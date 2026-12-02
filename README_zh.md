@@ -47,9 +47,9 @@ gswarp 是一个基于 **NVIDIA Warp** 的 3D Gaussian Splatting 加速后端，
 
 标准 3DGS 与可选 flow 后端共用预处理、分箱、调用级运行时选项、stream 互操作、workspace 管理和大部分反向实现。方法专属后端只适配阶段输入输出、辅助数据和需要保留的反向状态。
 
-每次调用都会冻结自己的运行时选项，并将 Warp 绑定到当前 PyTorch CUDA 设备和 stream。可复用 workspace 与 recorded launch 按设备和 stream 有界缓存；forward 所有的张量随 autograd graph 保留，直到 backward 释放。`clear_warp_caches()` 和 `get_warp_cache_report()` 用于显式管理缓存生命周期。
+每次调用都会冻结自己的运行时选项，并将 Warp 绑定到当前 PyTorch CUDA 设备和 stream。可复用 workspace 与 recorded launch 按设备和 stream 有界缓存。每个活跃的 forward 图持有自己的反向状态，直接丢弃图也会释放这份引用。`clear_warp_caches()` 和 `get_warp_cache_report()` 用于显式管理缓存生命周期。
 
-stable 后端面向声明的最低 Warp 版本。可选 advanced 后端只有在最低版本与所需 Warp 能力同时满足时才会启用；当前发布尚未启用任何 advanced 后端。
+Warp 1.20+ 下，standard 和 flow 3DGS 可设置 `GSWARP_WARP_BACKEND=advanced`，让 radix sort 只处理 tile 编号占用的位，适合粒子覆盖大量 tile 的输入。默认 `auto` 选择 stable。SSIM 训练另有独立选项 `GSWARP_SSIM_REGISTER_CAP=80`，在导入 gswarp 前设置，仅作用于两个垂直 tiled kernel。[工作负载对照与适用条件](docs/warp_optional_paths.md)
 
 ---
 

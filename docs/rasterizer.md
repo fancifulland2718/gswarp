@@ -362,6 +362,6 @@ Reusable workspaces are bounded by device and stream count, and launch caches ha
 
 ### 6. Advanced Warp Backends
 
-The resolver can gate optional implementations by Warp version and required public capabilities. No optional high-version backend is currently distributed, so automatic selection uses the stable backend.
+For standard and flow 3DGS, `GSWARP_WARP_BACKEND=advanced` enables bounded radix sorting on Warp 1.20+ with `wp.utils.radix_sort_pairs(..., end_bit=...)`. For a grid of T tiles the second stable pass needs only `(T - 1).bit_length()` bits. The packed-key path keeps all 32 depth bits and the same tile bits. This changes the work per reference after emission. The scan, host count readback and graph-private point list still apply. `auto` and `stable` use full-width keys. Explicit advanced selection requires a supported method family. [Benchmark and correctness evidence](warp_optional_paths.md)
 
 ---

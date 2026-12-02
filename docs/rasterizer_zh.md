@@ -356,6 +356,6 @@ CUDA 基线的大部分编排发生在 C++。gswarp 仍需从 Python 提交多�
 
 ### 6. Advanced Warp 后端
 
-resolver 可以按 Warp 版本和公开能力门控可选实现。当前发行版未包含可选的高版本后端，因此自动选择使用 stable 后端。
+在 Warp 1.20+ 且 `wp.utils.radix_sort_pairs` 支持 `end_bit` 时，standard 与 flow 3DGS 可用 `GSWARP_WARP_BACKEND=advanced`。若网格有 T 个 tile，稳定排序的第二遍只需处理 `(T - 1).bit_length()` 位。packed key 模式另保留全部 32 位深度。收益落在引用生成后的排序阶段，scan、精确引用数的 Host 回读以及每个计算图持有的 point list 仍有成本。`auto` 与 `stable` 使用全宽排序。显式选择 advanced 时要求方法族提供该实现。[计时与正确性证据](warp_optional_paths.md)
 
 ---

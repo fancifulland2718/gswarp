@@ -47,9 +47,9 @@ public API -> validation/autograd -> method plan
 
 Standard 3DGS and the optional flow backend share preprocessing, binning, runtime options, stream interop, workspace management, and most backward operations. Method-specific backend modules only adapt stage inputs, outputs, auxiliary data, and retained backward state.
 
-Every call snapshots its runtime options and binds Warp to the current PyTorch CUDA device and stream. Reusable workspaces and recorded launches are bounded by device/stream keys; forward-owned tensors remain attached to their autograd graph until backward releases them. `clear_warp_caches()` and `get_warp_cache_report()` provide explicit cache lifecycle control.
+Every call snapshots its runtime options and binds Warp to the current PyTorch CUDA device and stream. Reusable workspaces and recorded launches are bounded by device/stream keys. Each live forward graph owns its backward state. Discarding the graph releases that ownership even if backward never ran. `clear_warp_caches()` and `get_warp_cache_report()` provide explicit cache lifecycle control.
 
-The stable backend targets the declared minimum Warp version. Optional advanced backends are selected only when both their minimum version and required Warp capabilities are available; no advanced backend is enabled in the current release.
+On Warp 1.20+, set `GSWARP_WARP_BACKEND=advanced` for standard or flow 3DGS to sort only the occupied tile-key bits. This is most useful when Gaussians cover many tiles. The default `auto` uses the stable plan. SSIM training has an independent opt-in, `GSWARP_SSIM_REGISTER_CAP=80`, for the two vertical tiled kernels. Set it before importing gswarp. See the [workload comparisons and compatibility notes](docs/warp_optional_paths.md).
 
 ---
 

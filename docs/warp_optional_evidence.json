@@ -1,0 +1,2445 @@
+{
+  "hardware": "Windows x86-64, RTX 4060 Laptop sm_89, driver 610.62; CPython 3.11.15, torch 2.7.0+cu126 unless specified",
+  "radix": [
+    {
+      "warp": "1.20.0",
+      "torch": "2.7.0+cu126",
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "side_stream": false,
+      "warmups": 10,
+      "repeats": 30,
+      "cases": [
+        {
+          "scale": 1,
+          "mode": "warp_depth_stable_tile",
+          "blocks": [
+            {
+              "backend": "stable",
+              "pairs": 98028,
+              "end_bits": [
+                null,
+                null
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 1.4304499982245034,
+                  "event_ms": 1.900543987751007,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.05045000034442637,
+                  "event_ms": 0.12185599654912949,
+                  "n": 30
+                },
+                "radix_2": {
+                  "host_ms": 0.04814999920199625,
+                  "event_ms": 0.07782399654388428,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 0.9413499992660945,
+                  "event_ms": 0.47360000014305115,
+                  "n": 30
+                }
+              }
+            },
+            {
+              "backend": "advanced",
+              "pairs": 98028,
+              "end_bits": [
+                null,
+                12
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 1.421249999111751,
+                  "event_ms": 1.85343998670578,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.05030000102124177,
+                  "event_ms": 0.1228799968957901,
+                  "n": 30
+                },
+                "radix_2": {
+                  "host_ms": 0.0395499992009718,
+                  "event_ms": 0.048128001391887665,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 0.8426499989582226,
+                  "event_ms": 0.463359996676445,
+                  "n": 30
+                }
+              },
+              "max_abs_grad_delta": {
+                "grad_means3D": 3.4924596548080444e-10,
+                "grad_means2D": 3.4924596548080444e-10,
+                "grad_sh": 7.275957614183426e-12,
+                "grad_opacities": 7.275957614183426e-12,
+                "grad_scales": 6.984919309616089e-10,
+                "grad_rotations": 5.4569682106375694e-12
+              }
+            },
+            {
+              "backend": "advanced",
+              "pairs": 98028,
+              "end_bits": [
+                null,
+                12
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 1.3798499985568924,
+                  "event_ms": 1.885536015033722,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.0503999999637017,
+                  "event_ms": 0.1228799968957901,
+                  "n": 30
+                },
+                "radix_2": {
+                  "host_ms": 0.04179999996267725,
+                  "event_ms": 0.04864000156521797,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 0.8967500016296981,
+                  "event_ms": 0.5217280089855194,
+                  "n": 30
+                }
+              }
+            },
+            {
+              "backend": "stable",
+              "pairs": 98028,
+              "end_bits": [
+                null,
+                null
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 1.4544499990734039,
+                  "event_ms": 1.9036160111427307,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.09449999924981967,
+                  "event_ms": 0.1228799968957901,
+                  "n": 30
+                },
+                "radix_2": {
+                  "host_ms": 0.1003500001388602,
+                  "event_ms": 0.11264000087976456,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 1.1135500008094823,
+                  "event_ms": 0.9333760142326355,
+                  "n": 30
+                }
+              },
+              "max_abs_grad_delta": {
+                "grad_means3D": 4.3655745685100555e-10,
+                "grad_means2D": 4.3655745685100555e-10,
+                "grad_sh": 7.275957614183426e-12,
+                "grad_opacities": 7.275957614183426e-12,
+                "grad_scales": 6.984919309616089e-10,
+                "grad_rotations": 3.637978807091713e-12
+              }
+            }
+          ]
+        },
+        {
+          "scale": 1,
+          "mode": "warp_radix",
+          "blocks": [
+            {
+              "backend": "stable",
+              "pairs": 98028,
+              "end_bits": [
+                null
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 1.2972499989700736,
+                  "event_ms": 1.7498720288276672,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.08460000026389025,
+                  "event_ms": 0.14643199741840363,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 0.8555999993404839,
+                  "event_ms": 0.4649440050125122,
+                  "n": 30
+                }
+              }
+            },
+            {
+              "backend": "advanced",
+              "pairs": 98028,
+              "end_bits": [
+                44
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 1.3947499992355006,
+                  "event_ms": 1.8718720078468323,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.13595000018540304,
+                  "event_ms": 0.15001600235700607,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 0.9663999990152661,
+                  "event_ms": 0.6896640062332153,
+                  "n": 30
+                }
+              },
+              "max_abs_grad_delta": {
+                "grad_means3D": 4.656612873077393e-10,
+                "grad_means2D": 4.656612873077393e-10,
+                "grad_sh": 1.0913936421275139e-11,
+                "grad_opacities": 7.275957614183426e-12,
+                "grad_scales": 9.313225746154785e-10,
+                "grad_rotations": 4.547473508864641e-12
+              }
+            },
+            {
+              "backend": "advanced",
+              "pairs": 98028,
+              "end_bits": [
+                44
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 2.2978500001045177,
+                  "event_ms": 2.8200159072875977,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.13635000141221099,
+                  "event_ms": 0.15001600235700607,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 1.00880000172765,
+                  "event_ms": 0.8616960048675537,
+                  "n": 30
+                }
+              }
+            },
+            {
+              "backend": "stable",
+              "pairs": 98028,
+              "end_bits": [
+                null
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 1.4408999995794147,
+                  "event_ms": 1.8686879873275757,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.08694999996805564,
+                  "event_ms": 0.14643199741840363,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 0.8323000020027393,
+                  "event_ms": 0.45875200629234314,
+                  "n": 30
+                }
+              },
+              "max_abs_grad_delta": {
+                "grad_means3D": 5.820766091346741e-10,
+                "grad_means2D": 5.820766091346741e-10,
+                "grad_sh": 1.0913936421275139e-11,
+                "grad_opacities": 7.275957614183426e-12,
+                "grad_scales": 6.984919309616089e-10,
+                "grad_rotations": 3.637978807091713e-12
+              }
+            }
+          ]
+        },
+        {
+          "scale": 5,
+          "mode": "warp_depth_stable_tile",
+          "blocks": [
+            {
+              "backend": "stable",
+              "pairs": 595028,
+              "end_bits": [
+                null,
+                null
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 2.8289500005485024,
+                  "event_ms": 3.964416027069092,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.09420000060345046,
+                  "event_ms": 0.1228799968957901,
+                  "n": 30
+                },
+                "radix_2": {
+                  "host_ms": 0.09124999996856786,
+                  "event_ms": 0.19865599274635315,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 1.028549999318784,
+                  "event_ms": 0.7572479844093323,
+                  "n": 30
+                }
+              }
+            },
+            {
+              "backend": "advanced",
+              "pairs": 595028,
+              "end_bits": [
+                null,
+                12
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 1.433499997801846,
+                  "event_ms": 2.5383520126342773,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.05020000025979243,
+                  "event_ms": 0.1228799968957901,
+                  "n": 30
+                },
+                "radix_2": {
+                  "host_ms": 0.03744999958144035,
+                  "event_ms": 0.11673600226640701,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 0.8797999998932937,
+                  "event_ms": 0.5411840081214905,
+                  "n": 30
+                }
+              },
+              "max_abs_grad_delta": {
+                "grad_means3D": 1.1641532182693481e-09,
+                "grad_means2D": 1.3969838619232178e-09,
+                "grad_sh": 2.0372681319713593e-10,
+                "grad_opacities": 1.1641532182693481e-10,
+                "grad_scales": 1.862645149230957e-09,
+                "grad_rotations": 5.093170329928398e-11
+              }
+            },
+            {
+              "backend": "advanced",
+              "pairs": 595028,
+              "end_bits": [
+                null,
+                12
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 1.4052500009711366,
+                  "event_ms": 2.38374400138855,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.09130000034929253,
+                  "event_ms": 0.11059200018644333,
+                  "n": 30
+                },
+                "radix_2": {
+                  "host_ms": 0.06985000072745606,
+                  "event_ms": 0.10547199845314026,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 0.987600000371458,
+                  "event_ms": 0.7086080014705658,
+                  "n": 30
+                }
+              }
+            },
+            {
+              "backend": "stable",
+              "pairs": 595028,
+              "end_bits": [
+                null,
+                null
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 1.5289000020857202,
+                  "event_ms": 2.588544011116028,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.049450000005890615,
+                  "event_ms": 0.11059200018644333,
+                  "n": 30
+                },
+                "radix_2": {
+                  "host_ms": 0.04799999987881165,
+                  "event_ms": 0.17817600071430206,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 0.8835000007820781,
+                  "event_ms": 0.59443199634552,
+                  "n": 30
+                }
+              },
+              "max_abs_grad_delta": {
+                "grad_means3D": 9.313225746154785e-10,
+                "grad_means2D": 9.313225746154785e-10,
+                "grad_sh": 1.7462298274040222e-10,
+                "grad_opacities": 1.1641532182693481e-10,
+                "grad_scales": 1.3969838619232178e-09,
+                "grad_rotations": 5.820766091346741e-11
+              }
+            }
+          ]
+        },
+        {
+          "scale": 5,
+          "mode": "warp_radix",
+          "blocks": [
+            {
+              "backend": "stable",
+              "pairs": 595028,
+              "end_bits": [
+                null
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 2.053100000921404,
+                  "event_ms": 2.979327917098999,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.14605000069423113,
+                  "event_ms": 0.31438399851322174,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 0.9532499989290955,
+                  "event_ms": 0.7434240281581879,
+                  "n": 30
+                }
+              }
+            },
+            {
+              "backend": "advanced",
+              "pairs": 595028,
+              "end_bits": [
+                44
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 1.916349998282385,
+                  "event_ms": 2.720255970954895,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.1281000022572698,
+                  "event_ms": 0.24780799448490143,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 0.9470499971939716,
+                  "event_ms": 0.6871039867401123,
+                  "n": 30
+                }
+              },
+              "max_abs_grad_delta": {
+                "grad_means3D": 2.0954757928848267e-09,
+                "grad_means2D": 2.0954757928848267e-09,
+                "grad_sh": 1.7462298274040222e-10,
+                "grad_opacities": 1.7462298274040222e-10,
+                "grad_scales": 1.862645149230957e-09,
+                "grad_rotations": 4.3655745685100555e-11
+              }
+            },
+            {
+              "backend": "advanced",
+              "pairs": 595028,
+              "end_bits": [
+                44
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 2.2910500010766555,
+                  "event_ms": 3.101696014404297,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.12539999988803174,
+                  "event_ms": 0.24780799448490143,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 0.9612499998183921,
+                  "event_ms": 0.7086719870567322,
+                  "n": 30
+                }
+              }
+            },
+            {
+              "backend": "stable",
+              "pairs": 595028,
+              "end_bits": [
+                null
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 1.5906999997241655,
+                  "event_ms": 2.6065919399261475,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.14840000039839651,
+                  "event_ms": 0.31540799140930176,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 0.9683999996923376,
+                  "event_ms": 0.7490559816360474,
+                  "n": 30
+                }
+              },
+              "max_abs_grad_delta": {
+                "grad_means3D": 1.3969838619232178e-09,
+                "grad_means2D": 1.3969838619232178e-09,
+                "grad_sh": 2.3283064365386963e-10,
+                "grad_opacities": 1.7462298274040222e-10,
+                "grad_scales": 2.7939677238464355e-09,
+                "grad_rotations": 5.820766091346741e-11
+              }
+            }
+          ]
+        },
+        {
+          "scale": 12,
+          "mode": "warp_depth_stable_tile",
+          "blocks": [
+            {
+              "backend": "stable",
+              "pairs": 2466304,
+              "end_bits": [
+                null,
+                null
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 3.146250001009321,
+                  "event_ms": 4.972975969314575,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.0957000011112541,
+                  "event_ms": 0.11366400122642517,
+                  "n": 30
+                },
+                "radix_2": {
+                  "host_ms": 0.0926000011531869,
+                  "event_ms": 0.6190080046653748,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 1.2260000003152527,
+                  "event_ms": 1.6819199919700623,
+                  "n": 30
+                }
+              }
+            },
+            {
+              "backend": "advanced",
+              "pairs": 2466304,
+              "end_bits": [
+                null,
+                12
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 1.53995000073337,
+                  "event_ms": 3.381760001182556,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.05509999937203247,
+                  "event_ms": 0.10239999741315842,
+                  "n": 30
+                },
+                "radix_2": {
+                  "host_ms": 0.03934999949706253,
+                  "event_ms": 0.319487988948822,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 0.9179500011669006,
+                  "event_ms": 1.0403839945793152,
+                  "n": 30
+                }
+              },
+              "max_abs_grad_delta": {
+                "grad_means3D": 3.725290298461914e-09,
+                "grad_means2D": 3.725290298461914e-09,
+                "grad_sh": 9.313225746154785e-10,
+                "grad_opacities": 4.656612873077393e-10,
+                "grad_scales": 3.725290298461914e-09,
+                "grad_rotations": 4.656612873077393e-10
+              }
+            },
+            {
+              "backend": "advanced",
+              "pairs": 2466304,
+              "end_bits": [
+                null,
+                12
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 1.666599999225582,
+                  "event_ms": 3.5527679920196533,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.09225000030710362,
+                  "event_ms": 0.11008000001311302,
+                  "n": 30
+                },
+                "radix_2": {
+                  "host_ms": 0.07114999971236102,
+                  "event_ms": 0.3184640109539032,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 1.1918500003957888,
+                  "event_ms": 1.2631040215492249,
+                  "n": 30
+                }
+              }
+            },
+            {
+              "backend": "stable",
+              "pairs": 2466304,
+              "end_bits": [
+                null,
+                null
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 1.5454500025953166,
+                  "event_ms": 3.6303999423980713,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.09704999865789432,
+                  "event_ms": 0.1013759970664978,
+                  "n": 30
+                },
+                "radix_2": {
+                  "host_ms": 0.0900999984878581,
+                  "event_ms": 0.5836799740791321,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 1.0804500016092788,
+                  "event_ms": 1.46943998336792,
+                  "n": 30
+                }
+              },
+              "max_abs_grad_delta": {
+                "grad_means3D": 2.3283064365386963e-09,
+                "grad_means2D": 2.3283064365386963e-09,
+                "grad_sh": 1.3969838619232178e-09,
+                "grad_opacities": 6.984919309616089e-10,
+                "grad_scales": 3.725290298461914e-09,
+                "grad_rotations": 2.3283064365386963e-10
+              }
+            }
+          ]
+        },
+        {
+          "scale": 12,
+          "mode": "warp_radix",
+          "blocks": [
+            {
+              "backend": "stable",
+              "pairs": 2466304,
+              "end_bits": [
+                null
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 2.1684500006813323,
+                  "event_ms": 5.2669761180877686,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.15469999925699085,
+                  "event_ms": 1.9292160272598267,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 1.0671499985619448,
+                  "event_ms": 2.934272050857544,
+                  "n": 30
+                }
+              }
+            },
+            {
+              "backend": "advanced",
+              "pairs": 2466304,
+              "end_bits": [
+                44
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 1.4767000011488562,
+                  "event_ms": 4.485631942749023,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.06514999768114649,
+                  "event_ms": 1.4392319917678833,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 0.8879999986675102,
+                  "event_ms": 2.2031359672546387,
+                  "n": 30
+                }
+              },
+              "max_abs_grad_delta": {
+                "grad_means3D": 2.7939677238464355e-09,
+                "grad_means2D": 2.7939677238464355e-09,
+                "grad_sh": 1.0477378964424133e-09,
+                "grad_opacities": 6.984919309616089e-10,
+                "grad_scales": 2.7939677238464355e-09,
+                "grad_rotations": 1.7462298274040222e-10
+              }
+            },
+            {
+              "backend": "advanced",
+              "pairs": 2466304,
+              "end_bits": [
+                44
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 2.810650001265458,
+                  "event_ms": 5.357568025588989,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.12679999963438604,
+                  "event_ms": 1.4402559995651245,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 1.0024999992310768,
+                  "event_ms": 2.314751982688904,
+                  "n": 30
+                }
+              }
+            },
+            {
+              "backend": "stable",
+              "pairs": 2466304,
+              "end_bits": [
+                null
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 2.129899999999907,
+                  "event_ms": 5.542399883270264,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.14209999972081278,
+                  "event_ms": 1.9281920194625854,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 1.0061499979201471,
+                  "event_ms": 2.69158399105072,
+                  "n": 30
+                }
+              },
+              "max_abs_grad_delta": {
+                "grad_means3D": 3.4924596548080444e-09,
+                "grad_means2D": 3.4924596548080444e-09,
+                "grad_sh": 1.3969838619232178e-09,
+                "grad_opacities": 6.984919309616089e-10,
+                "grad_scales": 3.725290298461914e-09,
+                "grad_rotations": 1.3096723705530167e-10
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "warp": "1.20.0",
+      "torch": "2.7.0+cu126",
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "side_stream": false,
+      "warmups": 10,
+      "repeats": 30,
+      "cases": [
+        {
+          "scale": 1,
+          "mode": "warp_depth_stable_tile",
+          "blocks": [
+            {
+              "backend": "stable",
+              "pairs": 98028,
+              "end_bits": [
+                null,
+                null
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 1.6437499998573912,
+                  "event_ms": 2.0765761137008667,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.05379999856813811,
+                  "event_ms": 0.1228799968957901,
+                  "n": 30
+                },
+                "radix_2": {
+                  "host_ms": 0.10054999984276947,
+                  "event_ms": 0.09932800009846687,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 1.0898999989876756,
+                  "event_ms": 0.6236159801483154,
+                  "n": 30
+                }
+              }
+            },
+            {
+              "backend": "advanced",
+              "pairs": 98028,
+              "end_bits": [
+                null,
+                12
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 1.5449000002263347,
+                  "event_ms": 1.994208037853241,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.05210000017541461,
+                  "event_ms": 0.1228799968957901,
+                  "n": 30
+                },
+                "radix_2": {
+                  "host_ms": 0.03780000042752363,
+                  "event_ms": 0.048128001391887665,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 1.0079000021505635,
+                  "event_ms": 0.5367200076580048,
+                  "n": 30
+                }
+              },
+              "max_abs_grad_delta": {
+                "grad_means3D": 5.820766091346741e-10,
+                "grad_means2D": 5.820766091346741e-10,
+                "grad_sh": 7.275957614183426e-12,
+                "grad_opacities": 7.275957614183426e-12,
+                "grad_scales": 6.984919309616089e-10,
+                "grad_rotations": 4.547473508864641e-12
+              }
+            },
+            {
+              "backend": "advanced",
+              "pairs": 98028,
+              "end_bits": [
+                null,
+                12
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 1.564700000017183,
+                  "event_ms": 1.9865599870681763,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.05084999793325551,
+                  "event_ms": 0.12390399724245071,
+                  "n": 30
+                },
+                "radix_2": {
+                  "host_ms": 0.046150000343914144,
+                  "event_ms": 0.06758400052785873,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 1.0344500024075387,
+                  "event_ms": 0.5765119791030884,
+                  "n": 30
+                }
+              }
+            },
+            {
+              "backend": "stable",
+              "pairs": 98028,
+              "end_bits": [
+                null,
+                null
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 1.609999999345746,
+                  "event_ms": 2.0377599000930786,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.09044999933394138,
+                  "event_ms": 0.12390399724245071,
+                  "n": 30
+                },
+                "radix_2": {
+                  "host_ms": 0.09974999920814298,
+                  "event_ms": 0.1106560006737709,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 1.1152499992022058,
+                  "event_ms": 0.754175990819931,
+                  "n": 30
+                }
+              },
+              "max_abs_grad_delta": {
+                "grad_means3D": 4.656612873077393e-10,
+                "grad_means2D": 4.656612873077393e-10,
+                "grad_sh": 7.275957614183426e-12,
+                "grad_opacities": 7.275957614183426e-12,
+                "grad_scales": 9.313225746154785e-10,
+                "grad_rotations": 3.637978807091713e-12
+              }
+            }
+          ]
+        },
+        {
+          "scale": 1,
+          "mode": "warp_radix",
+          "blocks": [
+            {
+              "backend": "stable",
+              "pairs": 98028,
+              "end_bits": [
+                null
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 1.516150001407368,
+                  "event_ms": 1.9607999920845032,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.1690499993856065,
+                  "event_ms": 0.17769599705934525,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 1.0117000001628185,
+                  "event_ms": 0.7461280226707458,
+                  "n": 30
+                }
+              }
+            },
+            {
+              "backend": "advanced",
+              "pairs": 98028,
+              "end_bits": [
+                44
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 1.509849998910795,
+                  "event_ms": 1.964031994342804,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.06659999962721486,
+                  "event_ms": 0.11724800243973732,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 0.9465500006626826,
+                  "event_ms": 0.49663999676704407,
+                  "n": 30
+                }
+              },
+              "max_abs_grad_delta": {
+                "grad_means3D": 4.656612873077393e-10,
+                "grad_means2D": 4.656612873077393e-10,
+                "grad_sh": 7.275957614183426e-12,
+                "grad_opacities": 7.275957614183426e-12,
+                "grad_scales": 4.656612873077393e-10,
+                "grad_rotations": 3.637978807091713e-12
+              }
+            },
+            {
+              "backend": "advanced",
+              "pairs": 98028,
+              "end_bits": [
+                44
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 1.515149999249843,
+                  "event_ms": 1.926144003868103,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.13619999845104758,
+                  "event_ms": 0.15619199723005295,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 0.9650499996496364,
+                  "event_ms": 0.6681599915027618,
+                  "n": 30
+                }
+              }
+            },
+            {
+              "backend": "stable",
+              "pairs": 98028,
+              "end_bits": [
+                null
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 1.4751999988220632,
+                  "event_ms": 1.9461119771003723,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.0883999982761452,
+                  "event_ms": 0.1454080045223236,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 0.8233499993366422,
+                  "event_ms": 0.44390399754047394,
+                  "n": 30
+                }
+              },
+              "max_abs_grad_delta": {
+                "grad_means3D": 4.656612873077393e-10,
+                "grad_means2D": 4.656612873077393e-10,
+                "grad_sh": 7.275957614183426e-12,
+                "grad_opacities": 7.275957614183426e-12,
+                "grad_scales": 6.984919309616089e-10,
+                "grad_rotations": 3.637978807091713e-12
+              }
+            }
+          ]
+        },
+        {
+          "scale": 5,
+          "mode": "warp_depth_stable_tile",
+          "blocks": [
+            {
+              "backend": "stable",
+              "pairs": 595028,
+              "end_bits": [
+                null,
+                null
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 1.6000500017980812,
+                  "event_ms": 2.733504056930542,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.04980000085197389,
+                  "event_ms": 0.12185599654912949,
+                  "n": 30
+                },
+                "radix_2": {
+                  "host_ms": 0.048350000724894926,
+                  "event_ms": 0.19865599274635315,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 0.9553999989293516,
+                  "event_ms": 0.6415360271930695,
+                  "n": 30
+                }
+              }
+            },
+            {
+              "backend": "advanced",
+              "pairs": 595028,
+              "end_bits": [
+                null,
+                12
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 1.5374999984487658,
+                  "event_ms": 2.6504639387130737,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.05059999966761097,
+                  "event_ms": 0.12083200365304947,
+                  "n": 30
+                },
+                "radix_2": {
+                  "host_ms": 0.037850000808248296,
+                  "event_ms": 0.1157120019197464,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 0.9136500011663884,
+                  "event_ms": 0.5478399991989136,
+                  "n": 30
+                }
+              },
+              "max_abs_grad_delta": {
+                "grad_means3D": 1.1059455573558807e-09,
+                "grad_means2D": 1.0477378964424133e-09,
+                "grad_sh": 1.7462298274040222e-10,
+                "grad_opacities": 1.1641532182693481e-10,
+                "grad_scales": 2.7939677238464355e-09,
+                "grad_rotations": 5.820766091346741e-11
+              }
+            },
+            {
+              "backend": "advanced",
+              "pairs": 595028,
+              "end_bits": [
+                null,
+                12
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 1.4387500032171374,
+                  "event_ms": 2.3561599254608154,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.10775000191642903,
+                  "event_ms": 0.11776000261306763,
+                  "n": 30
+                },
+                "radix_2": {
+                  "host_ms": 0.07310000182769727,
+                  "event_ms": 0.09728000313043594,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 1.1165500000061002,
+                  "event_ms": 0.8478720188140869,
+                  "n": 30
+                }
+              }
+            },
+            {
+              "backend": "stable",
+              "pairs": 595028,
+              "end_bits": [
+                null,
+                null
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 2.1280000000842847,
+                  "event_ms": 2.8814079761505127,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.09314999988419004,
+                  "event_ms": 0.1080319993197918,
+                  "n": 30
+                },
+                "radix_2": {
+                  "host_ms": 0.09165000119537581,
+                  "event_ms": 0.16486400365829468,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 1.0321999998268439,
+                  "event_ms": 0.7731519937515259,
+                  "n": 30
+                }
+              },
+              "max_abs_grad_delta": {
+                "grad_means3D": 1.1641532182693481e-09,
+                "grad_means2D": 1.1641532182693481e-09,
+                "grad_sh": 1.7462298274040222e-10,
+                "grad_opacities": 1.1641532182693481e-10,
+                "grad_scales": 2.7939677238464355e-09,
+                "grad_rotations": 5.820766091346741e-11
+              }
+            }
+          ]
+        },
+        {
+          "scale": 5,
+          "mode": "warp_radix",
+          "blocks": [
+            {
+              "backend": "stable",
+              "pairs": 595028,
+              "end_bits": [
+                null
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 2.2583999980270164,
+                  "event_ms": 3.005952000617981,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.15264999819919467,
+                  "event_ms": 0.319487988948822,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 0.9779499996511731,
+                  "event_ms": 0.7439360022544861,
+                  "n": 30
+                }
+              }
+            },
+            {
+              "backend": "advanced",
+              "pairs": 595028,
+              "end_bits": [
+                44
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 1.4429000020754756,
+                  "event_ms": 2.2952960729599,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.06045000009180512,
+                  "event_ms": 0.2519040107727051,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 0.829249998787418,
+                  "event_ms": 0.5826559960842133,
+                  "n": 30
+                }
+              },
+              "max_abs_grad_delta": {
+                "grad_means3D": 1.6880221664905548e-09,
+                "grad_means2D": 1.673470251262188e-09,
+                "grad_sh": 1.7462298274040222e-10,
+                "grad_opacities": 1.1641532182693481e-10,
+                "grad_scales": 1.3969838619232178e-09,
+                "grad_rotations": 3.637978807091713e-11
+              }
+            },
+            {
+              "backend": "advanced",
+              "pairs": 595028,
+              "end_bits": [
+                44
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 1.9547499978216365,
+                  "event_ms": 2.6705920696258545,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.13565000153903384,
+                  "event_ms": 0.2467840015888214,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 0.9765999984665541,
+                  "event_ms": 0.6821440160274506,
+                  "n": 30
+                }
+              }
+            },
+            {
+              "backend": "stable",
+              "pairs": 595028,
+              "end_bits": [
+                null
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 1.4876000004733214,
+                  "event_ms": 2.3893760442733765,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.06910000047355425,
+                  "event_ms": 0.31487999856472015,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 0.8100999984890223,
+                  "event_ms": 0.6476799845695496,
+                  "n": 30
+                }
+              },
+              "max_abs_grad_delta": {
+                "grad_means3D": 1.3969838619232178e-09,
+                "grad_means2D": 1.3969838619232178e-09,
+                "grad_sh": 2.3283064365386963e-10,
+                "grad_opacities": 1.1641532182693481e-10,
+                "grad_scales": 2.3283064365386963e-09,
+                "grad_rotations": 3.637978807091713e-11
+              }
+            }
+          ]
+        },
+        {
+          "scale": 12,
+          "mode": "warp_depth_stable_tile",
+          "blocks": [
+            {
+              "backend": "stable",
+              "pairs": 2466304,
+              "end_bits": [
+                null,
+                null
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 2.477650001310394,
+                  "event_ms": 4.1902079582214355,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.09980000140785705,
+                  "event_ms": 0.11724800243973732,
+                  "n": 30
+                },
+                "radix_2": {
+                  "host_ms": 0.09359999967273325,
+                  "event_ms": 0.582144021987915,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 1.0916999999608379,
+                  "event_ms": 1.5037440061569214,
+                  "n": 30
+                }
+              }
+            },
+            {
+              "backend": "advanced",
+              "pairs": 2466304,
+              "end_bits": [
+                null,
+                12
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 2.1802999999636086,
+                  "event_ms": 3.6813279390335083,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.11550000090210233,
+                  "event_ms": 0.13311999291181564,
+                  "n": 30
+                },
+                "radix_2": {
+                  "host_ms": 0.08130000060191378,
+                  "event_ms": 0.3179520070552826,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 1.952649998202105,
+                  "event_ms": 2.1222400069236755,
+                  "n": 30
+                }
+              },
+              "max_abs_grad_delta": {
+                "grad_means3D": 2.561137080192566e-09,
+                "grad_means2D": 2.6775524020195007e-09,
+                "grad_sh": 1.3969838619232178e-09,
+                "grad_opacities": 4.656612873077393e-10,
+                "grad_scales": 3.725290298461914e-09,
+                "grad_rotations": 1.8917489796876907e-10
+              }
+            },
+            {
+              "backend": "advanced",
+              "pairs": 2466304,
+              "end_bits": [
+                null,
+                12
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 1.5695500005676877,
+                  "event_ms": 3.283967971801758,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.09545000102662016,
+                  "event_ms": 0.10905599966645241,
+                  "n": 30
+                },
+                "radix_2": {
+                  "host_ms": 0.07220000043162145,
+                  "event_ms": 0.317440003156662,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 1.2960000003658934,
+                  "event_ms": 1.3219839930534363,
+                  "n": 30
+                }
+              }
+            },
+            {
+              "backend": "stable",
+              "pairs": 2466304,
+              "end_bits": [
+                null,
+                null
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 2.225600001111161,
+                  "event_ms": 4.022128105163574,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.09630000204197131,
+                  "event_ms": 0.10342399775981903,
+                  "n": 30
+                },
+                "radix_2": {
+                  "host_ms": 0.09234999924956355,
+                  "event_ms": 0.5816320180892944,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 1.0999999994965037,
+                  "event_ms": 1.4633280038833618,
+                  "n": 30
+                }
+              },
+              "max_abs_grad_delta": {
+                "grad_means3D": 2.0954757928848267e-09,
+                "grad_means2D": 2.0954757928848267e-09,
+                "grad_sh": 9.313225746154785e-10,
+                "grad_opacities": 5.820766091346741e-10,
+                "grad_scales": 3.725290298461914e-09,
+                "grad_rotations": 4.656612873077393e-10
+              }
+            }
+          ]
+        },
+        {
+          "scale": 12,
+          "mode": "warp_radix",
+          "blocks": [
+            {
+              "backend": "stable",
+              "pairs": 2466304,
+              "end_bits": [
+                null
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 1.5530000000580912,
+                  "event_ms": 4.975504159927368,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.07394999920506962,
+                  "event_ms": 1.934336006641388,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 0.944800000070245,
+                  "event_ms": 2.69212806224823,
+                  "n": 30
+                }
+              }
+            },
+            {
+              "backend": "advanced",
+              "pairs": 2466304,
+              "end_bits": [
+                44
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 2.970899999127141,
+                  "event_ms": 5.572544097900391,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.12164999861852266,
+                  "event_ms": 1.435647964477539,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 0.9770500000740867,
+                  "event_ms": 2.1759999990463257,
+                  "n": 30
+                }
+              },
+              "max_abs_grad_delta": {
+                "grad_means3D": 3.725290298461914e-09,
+                "grad_means2D": 2.7939677238464355e-09,
+                "grad_sh": 9.313225746154785e-10,
+                "grad_opacities": 4.656612873077393e-10,
+                "grad_scales": 3.725290298461914e-09,
+                "grad_rotations": 6.984919309616089e-10
+              }
+            },
+            {
+              "backend": "advanced",
+              "pairs": 2466304,
+              "end_bits": [
+                44
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 2.562749999924563,
+                  "event_ms": 5.113744020462036,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.11945000005653128,
+                  "event_ms": 1.4376959800720215,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 0.9845499989751261,
+                  "event_ms": 2.1831679344177246,
+                  "n": 30
+                }
+              }
+            },
+            {
+              "backend": "stable",
+              "pairs": 2466304,
+              "end_bits": [
+                null
+              ],
+              "timings": {
+                "forward": {
+                  "host_ms": 1.555049999296898,
+                  "event_ms": 5.1059041023254395,
+                  "n": 30
+                },
+                "radix_1": {
+                  "host_ms": 0.13875000149710104,
+                  "event_ms": 1.9240959882736206,
+                  "n": 30
+                },
+                "binning": {
+                  "host_ms": 0.9957500005839393,
+                  "event_ms": 2.676735997200012,
+                  "n": 30
+                }
+              },
+              "max_abs_grad_delta": {
+                "grad_means3D": 2.7939677238464355e-09,
+                "grad_means2D": 1.862645149230957e-09,
+                "grad_sh": 9.313225746154785e-10,
+                "grad_opacities": 4.656612873077393e-10,
+                "grad_scales": 4.6566128730773926e-09,
+                "grad_rotations": 2.3283064365386963e-10
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "radix_side_cu12": {
+    "warp": "1.20.0",
+    "torch": "2.7.0+cu126",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "side_stream": true,
+    "warmups": 3,
+    "repeats": 6,
+    "cases": [
+      {
+        "scale": 5.0,
+        "mode": "warp_depth_stable_tile",
+        "blocks": [
+          {
+            "backend": "stable",
+            "pairs": 595028,
+            "end_bits": [
+              null,
+              null
+            ],
+            "timings": {
+              "forward": {
+                "host_ms": 1.4940499986551004,
+                "event_ms": 2.7125760316848755,
+                "n": 6
+              },
+              "radix_1": {
+                "host_ms": 0.05035000140196644,
+                "event_ms": 0.12390399724245071,
+                "n": 6
+              },
+              "radix_2": {
+                "host_ms": 0.05154999780643266,
+                "event_ms": 0.19916799664497375,
+                "n": 6
+              },
+              "binning": {
+                "host_ms": 0.9932500015565893,
+                "event_ms": 0.6522879898548126,
+                "n": 6
+              }
+            }
+          },
+          {
+            "backend": "advanced",
+            "pairs": 595028,
+            "end_bits": [
+              null,
+              12
+            ],
+            "timings": {
+              "forward": {
+                "host_ms": 3.0440000009548385,
+                "event_ms": 4.421119928359985,
+                "n": 6
+              },
+              "radix_1": {
+                "host_ms": 0.10550000115472358,
+                "event_ms": 0.12543999776244164,
+                "n": 6
+              },
+              "radix_2": {
+                "host_ms": 0.07225000081234612,
+                "event_ms": 0.11827200278639793,
+                "n": 6
+              },
+              "binning": {
+                "host_ms": 2.518249999411637,
+                "event_ms": 2.1841920614242554,
+                "n": 6
+              }
+            },
+            "max_abs_grad_delta": {
+              "grad_means3D": 1.5425030142068863e-09,
+              "grad_means2D": 1.5425030142068863e-09,
+              "grad_sh": 2.3283064365386963e-10,
+              "grad_opacities": 1.1641532182693481e-10,
+              "grad_scales": 1.3969838619232178e-09,
+              "grad_rotations": 3.637978807091713e-11
+            }
+          },
+          {
+            "backend": "advanced",
+            "pairs": 595028,
+            "end_bits": [
+              null,
+              12
+            ],
+            "timings": {
+              "forward": {
+                "host_ms": 1.7718500002956716,
+                "event_ms": 2.9086719751358032,
+                "n": 6
+              },
+              "radix_1": {
+                "host_ms": 0.11855000047944486,
+                "event_ms": 0.16025599837303162,
+                "n": 6
+              },
+              "radix_2": {
+                "host_ms": 0.07084999924700242,
+                "event_ms": 0.12390399724245071,
+                "n": 6
+              },
+              "binning": {
+                "host_ms": 1.9219000023440458,
+                "event_ms": 1.414143979549408,
+                "n": 6
+              }
+            }
+          },
+          {
+            "backend": "stable",
+            "pairs": 595028,
+            "end_bits": [
+              null,
+              null
+            ],
+            "timings": {
+              "forward": {
+                "host_ms": 1.6128999995999038,
+                "event_ms": 2.822656035423279,
+                "n": 6
+              },
+              "radix_1": {
+                "host_ms": 0.05185000009078067,
+                "event_ms": 0.13260799646377563,
+                "n": 6
+              },
+              "radix_2": {
+                "host_ms": 0.05245000102149788,
+                "event_ms": 0.2104320004582405,
+                "n": 6
+              },
+              "binning": {
+                "host_ms": 1.2473500009946292,
+                "event_ms": 0.8232960104942322,
+                "n": 6
+              }
+            },
+            "max_abs_grad_delta": {
+              "grad_means3D": 1.862645149230957e-09,
+              "grad_means2D": 1.862645149230957e-09,
+              "grad_sh": 3.4924596548080444e-10,
+              "grad_opacities": 1.7462298274040222e-10,
+              "grad_scales": 3.725290298461914e-09,
+              "grad_rotations": 4.3655745685100555e-11
+            }
+          }
+        ]
+      },
+      {
+        "scale": 5.0,
+        "mode": "warp_radix",
+        "blocks": [
+          {
+            "backend": "stable",
+            "pairs": 595028,
+            "end_bits": [
+              null
+            ],
+            "timings": {
+              "forward": {
+                "host_ms": 1.3987000020279083,
+                "event_ms": 2.629136085510254,
+                "n": 6
+              },
+              "radix_1": {
+                "host_ms": 0.140949998240103,
+                "event_ms": 0.38655999302864075,
+                "n": 6
+              },
+              "binning": {
+                "host_ms": 0.9742999991431134,
+                "event_ms": 0.839167982339859,
+                "n": 6
+              }
+            }
+          },
+          {
+            "backend": "advanced",
+            "pairs": 595028,
+            "end_bits": [
+              44
+            ],
+            "timings": {
+              "forward": {
+                "host_ms": 1.691249999566935,
+                "event_ms": 3.0325759649276733,
+                "n": 6
+              },
+              "radix_1": {
+                "host_ms": 0.11935000111407135,
+                "event_ms": 0.30617600679397583,
+                "n": 6
+              },
+              "binning": {
+                "host_ms": 0.9820000013860408,
+                "event_ms": 0.7823359966278076,
+                "n": 6
+              }
+            },
+            "max_abs_grad_delta": {
+              "grad_means3D": 1.6298145055770874e-09,
+              "grad_means2D": 1.6298145055770874e-09,
+              "grad_sh": 1.7462298274040222e-10,
+              "grad_opacities": 1.7462298274040222e-10,
+              "grad_scales": 2.7939677238464355e-09,
+              "grad_rotations": 3.637978807091713e-11
+            }
+          },
+          {
+            "backend": "advanced",
+            "pairs": 595028,
+            "end_bits": [
+              44
+            ],
+            "timings": {
+              "forward": {
+                "host_ms": 2.412750000075903,
+                "event_ms": 3.353600025177002,
+                "n": 6
+              },
+              "radix_1": {
+                "host_ms": 0.13785000010102522,
+                "event_ms": 0.30720001459121704,
+                "n": 6
+              },
+              "binning": {
+                "host_ms": 0.9996999997383682,
+                "event_ms": 0.7756800055503845,
+                "n": 6
+              }
+            }
+          },
+          {
+            "backend": "stable",
+            "pairs": 595028,
+            "end_bits": [
+              null
+            ],
+            "timings": {
+              "forward": {
+                "host_ms": 2.231450000181212,
+                "event_ms": 3.1799519062042236,
+                "n": 6
+              },
+              "radix_1": {
+                "host_ms": 0.14340000052470714,
+                "event_ms": 0.38553600013256073,
+                "n": 6
+              },
+              "binning": {
+                "host_ms": 1.0015500010922551,
+                "event_ms": 0.8770560026168823,
+                "n": 6
+              }
+            },
+            "max_abs_grad_delta": {
+              "grad_means3D": 1.6880221664905548e-09,
+              "grad_means2D": 1.6880221664905548e-09,
+              "grad_sh": 2.3283064365386963e-10,
+              "grad_opacities": 1.1641532182693481e-10,
+              "grad_scales": 1.862645149230957e-09,
+              "grad_rotations": 5.820766091346741e-11
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "ssim_abba": [
+    {
+      "regs": [
+        112,
+        92
+      ],
+      "times": {
+        "ssim_800x800_fwd": {
+          "host_ms": 0.2076499986287672,
+          "event_ms": 1.016319990158081,
+          "n": 50
+        },
+        "ssim_800x800_bwd": {
+          "host_ms": 0.2442499990138458,
+          "event_ms": 0.8795360028743744,
+          "n": 50
+        },
+        "ssim_800x800_train": {
+          "host_ms": 0.49810000018624123,
+          "event_ms": 1.6203680038452148,
+          "n": 50
+        },
+        "ssim_800x800_l1_train": {
+          "host_ms": 0.9144999985437607,
+          "event_ms": 2.0310399532318115,
+          "n": 50
+        },
+        "ssim_545x980_fwd": {
+          "host_ms": 0.19830000019283034,
+          "event_ms": 0.7618560194969177,
+          "n": 50
+        },
+        "ssim_545x980_bwd": {
+          "host_ms": 0.23190000138129108,
+          "event_ms": 0.6906880140304565,
+          "n": 50
+        },
+        "ssim_545x980_train": {
+          "host_ms": 0.5112999988341471,
+          "event_ms": 1.2584960460662842,
+          "n": 50
+        },
+        "ssim_545x980_l1_train": {
+          "host_ms": 0.9223499982908834,
+          "event_ms": 1.647104024887085,
+          "n": 50
+        }
+      }
+    },
+    {
+      "regs": [
+        80,
+        80
+      ],
+      "times": {
+        "ssim_800x800_fwd": {
+          "host_ms": 0.1946499996847706,
+          "event_ms": 0.9337759912014008,
+          "n": 50
+        },
+        "ssim_800x800_bwd": {
+          "host_ms": 0.23705000239715446,
+          "event_ms": 0.7873759865760803,
+          "n": 50
+        },
+        "ssim_800x800_train": {
+          "host_ms": 0.49545000001671724,
+          "event_ms": 1.5175519585609436,
+          "n": 50
+        },
+        "ssim_800x800_l1_train": {
+          "host_ms": 0.8877500004018657,
+          "event_ms": 1.7652480006217957,
+          "n": 50
+        },
+        "ssim_545x980_fwd": {
+          "host_ms": 0.19584999972721562,
+          "event_ms": 0.7152640223503113,
+          "n": 50
+        },
+        "ssim_545x980_bwd": {
+          "host_ms": 0.2285999999003252,
+          "event_ms": 0.6071040034294128,
+          "n": 50
+        },
+        "ssim_545x980_train": {
+          "host_ms": 0.47530000119877513,
+          "event_ms": 1.1160799860954285,
+          "n": 50
+        },
+        "ssim_545x980_l1_train": {
+          "host_ms": 0.8928999995987397,
+          "event_ms": 1.3971360325813293,
+          "n": 50
+        }
+      }
+    },
+    {
+      "regs": [
+        80,
+        80
+      ],
+      "times": {
+        "ssim_800x800_fwd": {
+          "host_ms": 0.12394999976095278,
+          "event_ms": 0.8494080007076263,
+          "n": 50
+        },
+        "ssim_800x800_bwd": {
+          "host_ms": 0.17329999900539406,
+          "event_ms": 0.7337119877338409,
+          "n": 50
+        },
+        "ssim_800x800_train": {
+          "host_ms": 0.3314500008855248,
+          "event_ms": 1.4329439997673035,
+          "n": 50
+        },
+        "ssim_800x800_l1_train": {
+          "host_ms": 0.5179000017960789,
+          "event_ms": 1.708944022655487,
+          "n": 50
+        },
+        "ssim_545x980_fwd": {
+          "host_ms": 0.12579999929585028,
+          "event_ms": 0.6993120014667511,
+          "n": 50
+        },
+        "ssim_545x980_bwd": {
+          "host_ms": 0.18194999938714318,
+          "event_ms": 0.6240639984607697,
+          "n": 50
+        },
+        "ssim_545x980_train": {
+          "host_ms": 0.34144999881391414,
+          "event_ms": 1.1519359946250916,
+          "n": 50
+        },
+        "ssim_545x980_l1_train": {
+          "host_ms": 0.5000499986635987,
+          "event_ms": 1.3511680364608765,
+          "n": 50
+        }
+      }
+    },
+    {
+      "regs": [
+        112,
+        92
+      ],
+      "times": {
+        "ssim_800x800_fwd": {
+          "host_ms": 0.12690000039583538,
+          "event_ms": 0.9291680157184601,
+          "n": 50
+        },
+        "ssim_800x800_bwd": {
+          "host_ms": 0.17729999854054768,
+          "event_ms": 0.818591982126236,
+          "n": 50
+        },
+        "ssim_800x800_train": {
+          "host_ms": 0.32420000025012996,
+          "event_ms": 1.672160029411316,
+          "n": 50
+        },
+        "ssim_800x800_l1_train": {
+          "host_ms": 0.5307499995979015,
+          "event_ms": 1.9440640211105347,
+          "n": 50
+        },
+        "ssim_545x980_fwd": {
+          "host_ms": 0.1234499995916849,
+          "event_ms": 0.7490559816360474,
+          "n": 50
+        },
+        "ssim_545x980_bwd": {
+          "host_ms": 0.18404999900667462,
+          "event_ms": 0.6896640062332153,
+          "n": 50
+        },
+        "ssim_545x980_train": {
+          "host_ms": 0.32439999995403923,
+          "event_ms": 1.2769279479980469,
+          "n": 50
+        },
+        "ssim_545x980_l1_train": {
+          "host_ms": 0.5332500004442409,
+          "event_ms": 1.4827519655227661,
+          "n": 50
+        }
+      }
+    }
+  ],
+  "after_graph_fix_stable": {
+    "112": {
+      "warp": "1.12.0",
+      "torch": "2.7.0+cu126",
+      "python": "3.11.15",
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "wide_off": false,
+      "side_stream": false,
+      "warmups": 12,
+      "repeats": 40,
+      "torch_cuda": "12.6",
+      "capability": [
+        8,
+        9
+      ],
+      "raster": {
+        "first_fwd_bwd_ms": 714.5376000007673,
+        "visible": 36842,
+        "pairs": 98028
+      },
+      "ssim_first_ms": {
+        "800x800": 51.49190000156523,
+        "545x980": 2.3901000022306107
+      },
+      "timings": {
+        "raster_fwd": {
+          "host_ms": 2.6859999998123385,
+          "event_ms": 3.01311993598938,
+          "n": 40
+        },
+        "raster_bwd": {
+          "host_ms": 1.1061500008509029,
+          "event_ms": 5.796303987503052,
+          "n": 40
+        },
+        "depth_radix": {
+          "host_ms": 0.08519999937561806,
+          "event_ms": 0.09881599992513657,
+          "n": 40
+        },
+        "scan": {
+          "host_ms": 0.038950000089243986,
+          "event_ms": 0.060416001826524734,
+          "n": 40
+        },
+        "pair_count_item": {
+          "host_ms": 0.028100001145503484,
+          "event_ms": 0.056144000962376595,
+          "n": 40
+        },
+        "tile_radix": {
+          "host_ms": 0.10569999903964344,
+          "event_ms": 0.12031999975442886,
+          "n": 40
+        },
+        "binning": {
+          "host_ms": 1.2108000009902753,
+          "event_ms": 0.9528480172157288,
+          "n": 40
+        },
+        "ssim_800x800_fwd": {
+          "host_ms": 0.20864999896730296,
+          "event_ms": 0.7786399722099304,
+          "n": 40
+        },
+        "ssim_800x800_bwd": {
+          "host_ms": 0.24179999672924168,
+          "event_ms": 0.6731359958648682,
+          "n": 40
+        },
+        "ssim_800x800_train": {
+          "host_ms": 0.5004499998904066,
+          "event_ms": 1.2247040271759033,
+          "n": 40
+        },
+        "ssim_800x800_l1_train": {
+          "host_ms": 0.8865499985404313,
+          "event_ms": 1.5370240211486816,
+          "n": 40
+        },
+        "ssim_545x980_fwd": {
+          "host_ms": 0.18259999887959566,
+          "event_ms": 0.6594240069389343,
+          "n": 40
+        },
+        "ssim_545x980_bwd": {
+          "host_ms": 0.2142000012099743,
+          "event_ms": 0.5744639933109283,
+          "n": 40
+        },
+        "ssim_545x980_train": {
+          "host_ms": 0.4795499989995733,
+          "event_ms": 1.0383360385894775,
+          "n": 40
+        },
+        "ssim_545x980_l1_train": {
+          "host_ms": 0.8641000003990484,
+          "event_ms": 1.296783983707428,
+          "n": 40
+        }
+      },
+      "errors": {
+        "color": {
+          "max_abs": 0.0,
+          "rel_l1": 0.0
+        },
+        "radii": {
+          "max_abs": 0,
+          "rel_l1": 0.0
+        },
+        "depth": {
+          "max_abs": 0.0,
+          "rel_l1": 0.0
+        },
+        "alpha": {
+          "max_abs": 0.0,
+          "rel_l1": 0.0
+        },
+        "proj_2D": {
+          "max_abs": 0.0,
+          "rel_l1": 0.0
+        },
+        "conic_2D": {
+          "max_abs": 0.0,
+          "rel_l1": 0.0
+        },
+        "conic_2D_inv": {
+          "max_abs": 0.0,
+          "rel_l1": 0.0
+        },
+        "grad_means3D": {
+          "max_abs": 4.656612873077393e-10,
+          "rel_l1": 4.792320676406539e-08
+        },
+        "grad_means2D": {
+          "max_abs": 4.656612873077393e-10,
+          "rel_l1": 4.8026023609200694e-08
+        },
+        "grad_sh": {
+          "max_abs": 7.275957614183426e-12,
+          "rel_l1": 3.0433267354936386e-08
+        },
+        "grad_opacities": {
+          "max_abs": 7.275957614183426e-12,
+          "rel_l1": 2.7407782755974122e-08
+        },
+        "grad_scales": {
+          "max_abs": 6.984919309616089e-10,
+          "rel_l1": 2.8425718200781744e-08
+        },
+        "grad_rotations": {
+          "max_abs": 3.637978807091713e-12,
+          "rel_l1": 4.859960819566447e-08
+        },
+        "ssim_800x800": {
+          "max_abs": 0.0,
+          "rel_l1": 0.0
+        },
+        "ssim_800x800_grad": {
+          "max_abs": 0.0,
+          "rel_l1": 0.0
+        },
+        "ssim_545x980": {
+          "max_abs": 0.0,
+          "rel_l1": 0.0
+        },
+        "ssim_545x980_grad": {
+          "max_abs": 0.0,
+          "rel_l1": 0.0
+        }
+      }
+    },
+    "120": {
+      "warp": "1.20.0",
+      "torch": "2.7.0+cu126",
+      "python": "3.11.15",
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "wide_off": false,
+      "side_stream": false,
+      "warmups": 12,
+      "repeats": 40,
+      "torch_cuda": "12.6",
+      "capability": [
+        8,
+        9
+      ],
+      "raster": {
+        "first_fwd_bwd_ms": 535.6668999993417,
+        "visible": 36842,
+        "pairs": 98028
+      },
+      "ssim_first_ms": {
+        "800x800": 34.266099999513244,
+        "545x980": 3.0369000014616176
+      },
+      "timings": {
+        "raster_fwd": {
+          "host_ms": 2.3196500005724374,
+          "event_ms": 2.676735997200012,
+          "n": 40
+        },
+        "raster_bwd": {
+          "host_ms": 0.9690999995655147,
+          "event_ms": 5.545983791351318,
+          "n": 40
+        },
+        "depth_radix": {
+          "host_ms": 0.09870000030787196,
+          "event_ms": 0.10188799723982811,
+          "n": 40
+        },
+        "scan": {
+          "host_ms": 0.05115000021760352,
+          "event_ms": 0.07475200295448303,
+          "n": 40
+        },
+        "pair_count_item": {
+          "host_ms": 0.030749999496038072,
+          "event_ms": 0.0579840000718832,
+          "n": 40
+        },
+        "tile_radix": {
+          "host_ms": 0.10769999971671496,
+          "event_ms": 0.12588799744844437,
+          "n": 40
+        },
+        "binning": {
+          "host_ms": 1.1974500012001954,
+          "event_ms": 0.9328480064868927,
+          "n": 40
+        },
+        "ssim_800x800_fwd": {
+          "host_ms": 0.18855000053008553,
+          "event_ms": 0.8908160030841827,
+          "n": 40
+        },
+        "ssim_800x800_bwd": {
+          "host_ms": 0.24890000167943072,
+          "event_ms": 0.8058879971504211,
+          "n": 40
+        },
+        "ssim_800x800_train": {
+          "host_ms": 0.5187499991734512,
+          "event_ms": 1.484287977218628,
+          "n": 40
+        },
+        "ssim_800x800_l1_train": {
+          "host_ms": 0.8744999995542457,
+          "event_ms": 1.778063952922821,
+          "n": 40
+        },
+        "ssim_545x980_fwd": {
+          "host_ms": 0.18930000078398734,
+          "event_ms": 0.766319990158081,
+          "n": 40
+        },
+        "ssim_545x980_bwd": {
+          "host_ms": 0.22584999896935187,
+          "event_ms": 0.6853760182857513,
+          "n": 40
+        },
+        "ssim_545x980_train": {
+          "host_ms": 0.4776999994646758,
+          "event_ms": 1.2538880109786987,
+          "n": 40
+        },
+        "ssim_545x980_l1_train": {
+          "host_ms": 0.8906999992177589,
+          "event_ms": 1.5163999795913696,
+          "n": 40
+        }
+      },
+      "errors": {
+        "color": {
+          "max_abs": 0.0,
+          "rel_l1": 0.0
+        },
+        "radii": {
+          "max_abs": 0,
+          "rel_l1": 0.0
+        },
+        "depth": {
+          "max_abs": 0.0,
+          "rel_l1": 0.0
+        },
+        "alpha": {
+          "max_abs": 0.0,
+          "rel_l1": 0.0
+        },
+        "proj_2D": {
+          "max_abs": 0.0,
+          "rel_l1": 0.0
+        },
+        "conic_2D": {
+          "max_abs": 0.0,
+          "rel_l1": 0.0
+        },
+        "conic_2D_inv": {
+          "max_abs": 0.0,
+          "rel_l1": 0.0
+        },
+        "grad_means3D": {
+          "max_abs": 1.1420706869103014e-06,
+          "rel_l1": 2.439944173479675e-07
+        },
+        "grad_means2D": {
+          "max_abs": 1.1414085747674108e-06,
+          "rel_l1": 2.4488511637828373e-07
+        },
+        "grad_sh": {
+          "max_abs": 1.9617800717242062e-09,
+          "rel_l1": 5.995327864095823e-08
+        },
+        "grad_opacities": {
+          "max_abs": 1.0605617717374116e-08,
+          "rel_l1": 7.724603447106318e-08
+        },
+        "grad_scales": {
+          "max_abs": 1.2215168680995703e-06,
+          "rel_l1": 1.1319818944940935e-07
+        },
+        "grad_rotations": {
+          "max_abs": 5.85305315325968e-09,
+          "rel_l1": 3.9045300618623015e-07
+        },
+        "ssim_800x800": {
+          "max_abs": 0.0,
+          "rel_l1": 0.0
+        },
+        "ssim_800x800_grad": {
+          "max_abs": 1.8189894035458565e-12,
+          "rel_l1": 2.6633072860723568e-08
+        },
+        "ssim_545x980": {
+          "max_abs": 0.0,
+          "rel_l1": 0.0
+        },
+        "ssim_545x980_grad": {
+          "max_abs": 1.8189894035458565e-12,
+          "rel_l1": 2.7168759148611536e-08
+        }
+      }
+    }
+  },
+  "discarded_forward": {
+    "calls": [
+      1,
+      2,
+      5,
+      10
+    ],
+    "before": {
+      "node_alive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "allocated_MiB": [
+        122,
+        149,
+        271,
+        475
+      ]
+    },
+    "after": {
+      "node_alive": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "allocated_MiB": [
+        122,
+        71,
+        71,
+        71
+      ]
+    }
+  },
+  "suites": {
+    "opt_suite120": "Ran 74 tests in 3.857s\n\nOK (skipped=1)",
+    "opt_suite112": "Ran 74 tests in 15.783s\n\nOK (skipped=2)",
+    "opt_suite120cu12": "Ran 74 tests in 19.066s\n\nOK (skipped=1)",
+    "opt_advanced": "Ran 35 tests in 1.620s\n\nOK (skipped=1)",
+    "opt_floor181": "Ran 74 tests in 14.539s\n\nOK (skipped=2)"
+  },
+  "compute_sanitizer": {
+    "tool": "memcheck",
+    "track_stream_ordered_races": "all",
+    "gswarp_warp_backend": "advanced",
+    "gswarp_ssim_register_cap": 80,
+    "warp": "1.20.0",
+    "tests": 3,
+    "errors": 0
+  }
+}
