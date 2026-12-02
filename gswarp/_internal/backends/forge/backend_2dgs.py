@@ -1,11 +1,20 @@
 """2DGS stage bindings for the forge runtime."""
 
 from .. import surfel
+from ..surfel import (
+    _build_binning_state,
+    build_state_stage,
+    empty_forward_stage,
+    feature_stage,
+    preprocess_stage,
+    rasterize_gaussians_backward_typed,
+    render_stage,
+)
 from . import standard as _base
-
 
 BACKEND_CAPABILITIES = _base.BACKEND_CAPABILITIES | {"twodgs", "torch_autograd_geometry"}
 ForwardState = surfel.TwoDForwardState
+mark_visible = _base.mark_visible
 
 
 def __getattr__(name):

@@ -62,6 +62,12 @@ def evaluate(means: points, camera: scalars, sh: coefficients, count: ti.i32, ra
         raw[i] = rgb
 
 
+@ti.func
+def normalized_adjoint(vector, grad):
+    squared = vector.dot(vector)
+    return (squared * grad - vector * vector.dot(grad)) / ti.sqrt(ti.max(squared**3, 1e-20))
+
+
 @ti.kernel
 def backward(
     means: points,
@@ -76,6 +82,7 @@ def backward(
     for i in range(means.shape[0]):
         d = means[i] - vec3(camera[0], camera[1], camera[2])
         inv_length = 1 / ti.sqrt(ti.max(d.dot(d), 1e-20))
+        original = d
         d *= inv_length
         grad = ti.select(raw[i] >= 0, g_rgb[i], 0.0)
         gd = vec3(0)
@@ -83,4 +90,4 @@ def backward(
             h = harmonic(k, d)
             g_sh[i, k] = grad * h[0]
             gd += h.yzw * grad.dot(sh[i, k])
-        g_mean[i] += (gd - d * d.dot(gd)) * inv_length
+        g_mean[i] += normalized_adjoint(original, gd)

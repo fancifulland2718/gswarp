@@ -1,23 +1,29 @@
 """Forge implementation of the registered standard 3DGS stage protocol."""
 
-import math
 from dataclasses import dataclass
 from typing import NamedTuple
 
 import torch
 
+from ...coverage import (
+    BASELINE_3DGS_COVERAGE,
+    normalize_tile_coverage_mode,
+    resolve_tile_coverage_mode_id,
+)
 from ...methods.results import BinningState, ForwardResult, RenderStageResult
 from ..warp.runtime import (  # noqa: F401
+    get_active_binning_sort_mode,
     get_active_compute_depth,
+    get_active_tile_coverage_mode,
     get_compute_depth,
     set_compute_depth,
 )
-from ...coverage import normalize_tile_coverage_mode, resolve_tile_coverage_mode_id, BASELINE_3DGS_COVERAGE
-from ..warp.runtime import get_active_tile_coverage_mode, get_active_binning_sort_mode
 from . import appearance, geometry, tiles
 from .runtime import execution_context, launch  # noqa: F401
 
-BACKEND_CAPABILITIES = frozenset({"typed_forward", "typed_backward", "mark_visible", "mip_3dgs", "generated_3dgs"})
+BACKEND_CAPABILITIES = frozenset(
+    {"typed_forward", "typed_backward", "mark_visible", "generated_3dgs"}
+)
 
 
 @dataclass
@@ -82,18 +88,15 @@ def mark_visible(positions, view, proj):
     return mask.bool()
 
 
-def preprocess_stage(inputs):
+def preprocess_stage(inputs, *, candidates=None, variance=0.0):
     if inputs.prefiltered:
         raise NotImplementedError("prefiltered=True is unsupported")
     m = inputs.means3d
     n = m.shape[0]
     cov = inputs.cov3d_precomp
-    if cov.numel() == 0:
+    from_scales = cov.numel() == 0
+    if from_scales:
         cov = m.new_empty((n, 6))
-        launch(geometry.covariance, inputs.scales, inputs.rotations, inputs.scale_modifier, cov)
-    variance = float(getattr(inputs, 'filter_variance', 0.0))
-    if not math.isfinite(variance) or variance < 0:
-        raise ValueError('filter_variance must be finite and non-negative')
     p = Projected(
         cov,
         m.new_empty(n, dtype=torch.int32),
@@ -106,10 +109,33 @@ def preprocess_stage(inputs):
         inputs.opacities.reshape(-1),
         resolve_tile_coverage_mode_id(get_active_tile_coverage_mode(), BASELINE_3DGS_COVERAGE),
     )
+    if not from_scales and candidates is None:
+        candidates = (torch.empty_like(p.radii), m.new_empty((n, 3)), torch.empty_like(p.depth))
+        launch(
+            geometry.project_candidates,
+            m,
+            cov,
+            m,
+            inputs.scale_modifier,
+            inputs.viewmatrix,
+            inputs.projmatrix,
+            inputs.image_width,
+            inputs.image_height,
+            inputs.tan_fovx,
+            inputs.tan_fovy,
+            "covariance",
+            *candidates,
+        )
     launch(
         geometry.project,
         m,
         cov,
+        inputs.scales if from_scales else m,
+        inputs.rotations if from_scales else m.new_empty((0, 4)),
+        inputs.scale_modifier,
+        from_scales,
+        candidates is not None,
+        *(candidates if candidates is not None else (p.radii, m, p.depth)),
         inputs.opacities.reshape(-1),
         inputs.viewmatrix,
         inputs.projmatrix,
@@ -169,8 +195,22 @@ def _build_binning_state(p, height, width):
     if count:
         keys = ends.new_empty(count)
         packed = sort == "warp_radix" or sort == "auto"
-        launch(tiles.emit, p.rect, ends, p.depth, p.proj_2d, p.conic_2d, p.opacity,
-               p.coverage_mode, nx, order, ordered, packed, keys, ids)
+        launch(
+            tiles.emit,
+            p.rect,
+            ends,
+            p.depth,
+            p.proj_2d,
+            p.conic_2d,
+            p.opacity,
+            p.coverage_mode,
+            nx,
+            order,
+            ordered,
+            packed,
+            keys,
+            ids,
+        )
         if not (ordered or packed):
             launch(tiles.pack_keys, keys, ids, p.depth)
         keys, permutation = keys.sort(stable=True)
@@ -181,7 +221,7 @@ def _build_binning_state(p, height, width):
     return BinningState(nx, ny, ids, ranges, count)
 
 
-def render_stage(inputs, p, bins, features):
+def render_stage(inputs, p, bins, features, aux=()):
     m = inputs.means3d
     h, w = inputs.image_height, inputs.image_width
     color, depth, alpha = m.new_empty((3, h, w)), m.new_empty((1, h, w)), m.new_empty((1, h, w))
@@ -204,6 +244,11 @@ def render_stage(inputs, p, bins, features):
             alpha,
             last,
             transmittance,
+            aux[0].shape[0] if aux else 0,
+            bool(aux and aux[0].numel()),
+            aux[0].reshape(-1) if aux and aux[0].numel() else bins.point_list,
+            aux[1].reshape(-1) if aux and aux[0].numel() else p.depth,
+            aux[2].reshape(-1) if aux and aux[0].numel() else p.depth,
         )
     else:
         color.copy_(inputs.background.reshape(3, 1, 1))
@@ -211,7 +256,7 @@ def render_stage(inputs, p, bins, features):
         alpha.zero_()
         last.zero_()
         transmittance.fill_(1)
-    return RenderStageResult(color, depth, alpha, last, backward_interop=transmittance)
+    return RenderStageResult(color, depth, alpha, last, backward_interop=transmittance, aux=aux)
 
 
 def build_state_stage(projected, bins, rendered):
@@ -260,6 +305,7 @@ def rasterize_gaussians_backward_typed(
     alpha,
     *,
     forward_state,
+    flow_grad=False,
 ):
     n = len(means)
 
@@ -317,10 +363,11 @@ def rasterize_gaussians_backward_typed(
         conic_grad,
         gconic,
         gfoot,
+        int(flow_grad),
+        proxy,
         gmean,
         gcov,
     )
-    proxy[:, :2] = center_grad
     if scales.numel():
         launch(geometry.covariance_backward, scales, rotations, modifier, gcov, gs, gr)
     if sh.numel():
@@ -352,7 +399,7 @@ def get_backward_mode():
 
 
 _sort_mode = "torch"
-_coverage_mode = "snugbox"
+_coverage_mode = "auto"
 _SORT_MODES = {"torch", "warp_radix", "warp_depth_stable_tile", "auto"}
 
 

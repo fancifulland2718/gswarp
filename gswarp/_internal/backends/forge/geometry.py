@@ -27,14 +27,30 @@ def rotation(q):
     )
 
 
+@ti.func
+def scale_rotation_factor(scale, q, modifier):
+    r = rotation(q)
+    for a, b in ti.static(ti.ndrange(3, 3)):
+        r[a, b] *= modifier * scale[a]
+    return r
+
+
+@ti.func
+def pack_cov(s):
+    return vec6(s[0, 0], s[0, 1], s[0, 2], s[1, 1], s[1, 2], s[2, 2])
+
+
+@ti.func
+def projected_gram(factor, transform_matrix):
+    a = factor @ transform_matrix
+    return a.transpose() @ a
+
+
 @ti.kernel
 def covariance(scales: points, rotations: quats, modifier: ti.f32, out: covariances):
     for i in range(out.shape[0]):
-        r = rotation(rotations[i])
-        for a, b in ti.static(ti.ndrange(3, 3)):
-            r[a, b] *= modifier * scales[i][a]
-        s = r.transpose() @ r
-        out[i] = vec6(s[0, 0], s[0, 1], s[0, 2], s[1, 1], s[1, 2], s[2, 2])
+        factor = scale_rotation_factor(scales[i], rotations[i], modifier)
+        out[i] = pack_cov(factor.transpose() @ factor)
 
 
 @ti.func
@@ -74,10 +90,93 @@ def tile_rect(xy, radius, grid):
     return ti.math.ivec4(lo.x, lo.y, hi.x, hi.y)
 
 
+@ti.func
+def covariance_bound(packed):
+    s = ti.abs(unpack(packed))
+    return ti.max(
+        s[0, 0] + s[0, 1] + s[0, 2], s[1, 0] + s[1, 1] + s[1, 2], s[2, 0] + s[2, 1] + s[2, 2]
+    )
+
+
+@ti.func
+def radius_bound(bound, z, fov, size):
+    focal = size / (2.0 * fov)
+    norm2 = focal * focal * (1 + (1.3 * fov) ** 2) / (z * z)
+    return ti.ceil(3 * ti.sqrt(ti.max(0, bound * norm2.sum() + 0.3)), ti.i32)
+
+
+@ti.func
+def ndc_to_pixel(ndc, size):
+    return ((ndc + 1) * size - 1) * 0.5
+
+
+@ti.func
+def in_grid(center, radius, grid):
+    rect = tile_rect(center, vec2(radius), grid)
+    return rect.z > rect.x and rect.w > rect.y
+
+
+@ti.kernel
+def project_candidates(
+    means: points,
+    cov: covariances,
+    scales: points,
+    modifier: ti.f32,
+    view: matrix,
+    proj: matrix,
+    w: ti.i32,
+    h: ti.i32,
+    tanx: ti.f32,
+    tany: ti.f32,
+    bound_kind: ti.template(),
+    mask: indices,
+    ndc: points,
+    depth: scalars,
+):
+    """Projected coordinates, view depths and the optional conservative visibility mask."""
+    for i in mask:
+        p = transform(means[i], proj)
+        projected = p.xyz / (p.w + 1e-7)
+        z = transform(means[i], view).z
+        accepted = z > 0.2
+        if ti.static(bound_kind != "none"):  # noqa: SIM102 - compile out the optional ndarray reads
+            if accepted:
+                bound = 0.0
+                if ti.static(bound_kind == "covariance"):
+                    bound = covariance_bound(cov[i])
+                else:
+                    bound = (modifier * ti.abs(scales[i]).max()) ** 2
+                size = vec2(w, h)
+                radius = radius_bound(bound, z, vec2(tanx, tany), size)
+                accepted = in_grid(
+                    ndc_to_pixel(projected.xy, size),
+                    radius,
+                    ti.math.ivec2((w + 15) // 16, (h + 15) // 16),
+                )
+        depth[i], mask[i] = z, accepted
+        ndc[i] = projected if accepted or ti.static(bound_kind == "none") else vec3(0)
+
+
+@ti.func
+def snug_rect(center, diagonal, threshold, bounds, grid):
+    snug = tile_rect(center, ti.ceil(ti.sqrt(ti.max(threshold * diagonal, 0)) + 1), grid)
+    lower = ti.max(bounds.xy, snug.xy)
+    upper = ti.max(lower, ti.min(bounds.zw, snug.zw))
+    return ti.math.ivec4(lower.x, lower.y, upper.x, upper.y)
+
+
 @ti.kernel
 def project(
     means: points,
     cov: covariances,
+    scales: points,
+    rotations: quats,
+    modifier: ti.f32,
+    from_scales: ti.template(),
+    masked: ti.template(),
+    candidate_mask: indices,
+    candidate_ndc: points,
+    candidate_depth: scalars,
     opacity: scalars,
     view: matrix,
     proj: matrix,
@@ -99,17 +198,34 @@ def project(
         v = transform(means[i], view)
         xy[i], inverse[i], footprint[i] = vec2(0), vec3(0), vec3(0)
         z[i], radii[i], counts[i], rect[i] = 0.0, 0, 0, ti.math.ivec4(0)
-        if v.z > 0.2:
+        if ti.static(from_scales):
+            cov[i] = vec6(0)
+        visible = v.z > 0.2
+        if ti.static(masked):
+            visible = candidate_mask[i] != 0
+        if visible:
             t = basis(view) @ jacobian(v, w / (2 * tanx), h / (2 * tany), tanx, tany)
-            s = t.transpose() @ unpack(cov[i]) @ t
+            center = vec2(0)
+            depth = v.z
+            if ti.static(masked):
+                center = ndc_to_pixel(candidate_ndc[i].xy, vec2(w, h))
+                depth = candidate_depth[i]
+            else:
+                p = transform(means[i], proj)
+                center = ndc_to_pixel(p.xy / (p.w + 1e-7), vec2(w, h))
+            grid = ti.math.ivec2((w + 15) // 16, (h + 15) // 16)
+            s = ti.Matrix.zero(ti.f32, 2, 2)
+            if ti.static(from_scales):
+                factor = scale_rotation_factor(scales[i], rotations[i], modifier)
+                cov[i] = pack_cov(factor.transpose() @ factor)
+                s = projected_gram(factor, t)
+            else:
+                s = t.transpose() @ unpack(cov[i]) @ t
             a, b, c = s[0, 0] + 0.3, s[0, 1], s[1, 1] + 0.3
             det = a * c - b * b
             if ti.abs(det) > 1e-7:
                 mid = (a + c) * 0.5
                 radius = ti.ceil(3 * ti.sqrt(mid + ti.sqrt(ti.max(0.1, mid * mid - det))), ti.i32)
-                p = transform(means[i], proj)
-                center = ((p.xy / (p.w + 1e-7) + 1) * vec2(w, h) - 1) * 0.5
-                grid = ti.math.ivec2((w + 15) // 16, (h + 15) // 16)
                 bounds = tile_rect(center, vec2(radius), grid)
                 if bounds.z > bounds.x and bounds.w > bounds.y:
                     if variance > 0:
@@ -117,20 +233,25 @@ def project(
                         det = a * c - b * b
                         if det <= 1e-12:
                             continue
-                        eigen = (a + c) * 0.5 + ti.sqrt(0.25 * (a - c)**2 + b*b)
+                        eigen = (a + c) * 0.5 + ti.sqrt(0.25 * (a - c) ** 2 + b * b)
                         radius = ti.ceil(3 * ti.sqrt(ti.max(0.1, eigen)), ti.i32)
                         bounds = tile_rect(center, vec2(radius), grid)
-                    xy[i], z[i], radii[i] = center, v.z, radius
+                    xy[i], z[i], radii[i] = center, depth, radius
                     footprint[i], inverse[i] = vec3(a, b, c), vec3(c, -b, a) / det
                     threshold = 2 * ti.log(ti.max(255 * opacity[i], 1.0))
                     if threshold > 0:
-                        snug = tile_rect(
-                            center, ti.ceil(ti.sqrt(ti.max(threshold * vec2(a, c), 0)) + 1), grid
-                        )
-                        lower = ti.max(bounds.xy, snug.xy)
-                        upper = ti.max(lower, ti.min(bounds.zw, snug.zw))
-                        rect[i] = ti.math.ivec4(lower.x, lower.y, upper.x, upper.y)
+                        rect[i] = snug_rect(center, vec2(a, c), threshold, bounds, grid)
                         counts[i] = coverage.count(center, inverse[i], threshold, rect[i], mode)
+
+
+@ti.func
+def inverse_determinant_squared(det):
+    return 1 / (det * det + 1e-7)
+
+
+@ti.func
+def flow_gradients(meta_xy, meta_conic, center, conic):
+    return meta_xy + center, meta_conic + conic
 
 
 @ti.kernel
@@ -151,15 +272,23 @@ def project_backward(
     g_conic: points,
     g_meta_conic: points,
     g_foot: points,
+    flow_grad: ti.i32,
+    proxy: points,
     g_mean: points,
     g_cov: covariances,
 ):
     for i in range(means.shape[0]):
+        proxy[i] = vec3(g_center[i].x, g_center[i].y, 0)
         if radii[i] > 0:
             p = transform(means[i], proj)
             v = transform(means[i], view)
             # Both the proxy and the projected metadata use the baseline's NDC adjoint.
-            g = (g_center[i] + g_meta_xy[i]) / (p.w + 1e-7)
+            # Flow's enabled mode accumulates render adjoints into the metadata
+            # adjoints before the regular projection chain (including both paths).
+            meta_xy, meta_conic = g_meta_xy[i], g_meta_conic[i]
+            if flow_grad:
+                meta_xy, meta_conic = flow_gradients(meta_xy, meta_conic, g_center[i], g_conic[i])
+            g = (g_center[i] + meta_xy) / (p.w + 1e-7)
             grad = vec3(0)
             for k in ti.static(range(3)):
                 grad[k] = (
@@ -171,8 +300,8 @@ def project_backward(
 
             a, b, c = footprint[i]
             # The off-diagonal conic gradient is stored per symmetric matrix entry.
-            u, vv, w = g_conic[i] + g_meta_conic[i]
-            inv = 1 / ((a * c - b * b) ** 2 + 1e-7)
+            u, vv, w = g_conic[i] + meta_conic
+            inv = inverse_determinant_squared(a * c - b * b)
             da = (-c * c * u + 2 * b * c * vv - b * b * w) * inv + g_foot[i].x
             db = 2 * (b * c * u - (a * c + b * b) * vv + a * b * w) * inv + g_foot[i].y
             dc = (-b * b * u + 2 * a * b * vv - a * a * w) * inv + g_foot[i].z

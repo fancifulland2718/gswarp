@@ -1,4 +1,4 @@
-"""Standard rasterizer autograd implementation surface."""
+"""Autograd bridge for the Gaussian methods with manual backward stages."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ def rasterize_gaussians(
     cov3Ds_precomp,
     raster_settings,
 ):
-    return _WarpRasterizeGaussians.apply(
+    return _RasterizeGaussians.apply(
         plan,
         means3D,
         means2D,
@@ -33,7 +33,7 @@ def rasterize_gaussians(
     )
 
 
-class _WarpRasterizeGaussians(torch.autograd.Function):
+class _RasterizeGaussians(torch.autograd.Function):
     @staticmethod
     def forward(
         ctx,
@@ -69,6 +69,9 @@ class _WarpRasterizeGaussians(torch.autograd.Function):
             raster_settings.prefiltered,
         )
 
+        if plan.spec.filtering == "mip":
+            args += (raster_settings.filter_variance,)
+
         result, execution_options = common.run_typed_forward(plan, raster_settings, args)
 
         ctx.plan = plan
@@ -100,6 +103,7 @@ class _WarpRasterizeGaussians(torch.autograd.Function):
             result.proj_2d,
             result.conic_2d,
             result.conic_2d_inv,
+            *result.aux,
         )
 
     @staticmethod
@@ -112,6 +116,7 @@ class _WarpRasterizeGaussians(torch.autograd.Function):
         grad_proj_2D,
         grad_conic_2D,
         grad_conic_2D_inv,
+        *grad_aux,
     ):
         plan = ctx.plan
         num_rendered = ctx.num_rendered
@@ -151,6 +156,7 @@ class _WarpRasterizeGaussians(torch.autograd.Function):
             grad_proj_2D,
             grad_conic_2D,
             grad_conic_2D_inv,
+            *grad_aux,
             sh,
             raster_settings.sh_degree,
             raster_settings.campos,
@@ -160,6 +166,9 @@ class _WarpRasterizeGaussians(torch.autograd.Function):
             empty_buffer,
             alpha,
         )
+
+        if plan.flow:
+            args += (raster_settings.enable_flow_grad,)
 
         try:
             grads = common.run_typed_backward(

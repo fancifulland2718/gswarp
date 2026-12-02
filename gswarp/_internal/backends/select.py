@@ -24,6 +24,14 @@ _STABLE_BACKENDS = {
     "warp_2dgs": "gswarp._internal.backends.warp.backend_2dgs",
 }
 
+_FORGE_BACKENDS = {
+    "warp_3dgs": "standard",
+    "warp_3dgs_flow": "flow",
+    "warp_generated_3dgs": "standard",
+    "warp_mip_3dgs": "mip",
+    "warp_2dgs": "backend_2dgs",
+}
+
 _STAGE_PROFILES = {
     "warp_3dgs": {
         "output_mode": "standard_meta",
@@ -199,11 +207,10 @@ def build_method_plan(
 def _resolve_registered_plan(method_name: str, mode: str, dsl: str) -> MethodPlan:
     method = get_method(method_name)
     if dsl == "forge":
-        if method.backend_family == "warp_2dgs":
-            return build_method_plan(method, importlib.import_module("gswarp._internal.backends.forge.backend_2dgs"))
-        if method.backend_family not in {"warp_3dgs", "warp_mip_3dgs", "warp_generated_3dgs"}:
+        provider = _FORGE_BACKENDS.get(method.backend_family)
+        if provider is None:
             raise NotImplementedError(f"Forge does not implement {method.name!r}")
-        return build_method_plan(method, importlib.import_module("gswarp._internal.backends.forge.standard"))
+        return build_method_plan(method, importlib.import_module(f"gswarp._internal.backends.forge.{provider}"))
     stable = _load_stable_backend(method)
     if mode == "stable":
         return build_method_plan(method, stable)

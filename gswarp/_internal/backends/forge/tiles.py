@@ -1,6 +1,6 @@
 """Gaussian-to-tile expansion and per-pixel front-to-back compositing."""
 
-from .coverage import accepts
+from .coverage import band_interval, intersects, uses_bands
 from .geometry import array, indices, pairs, points, scalars, vec2, vec3
 from .runtime import ti
 
@@ -28,10 +28,33 @@ def pair_key(tile, depth):
     return (ti.cast(tile, ti.i64) << 32) | ti.bit_cast(depth, ti.i32)
 
 
+@ti.func
+def emit_pair(
+    pos, point, tile, depth, packed: ti.template(), keys: ti.template(), ids: ti.template()
+):
+    if ti.static(packed):
+        keys[pos] = pair_key(tile, depth)
+    else:
+        keys[pos] = tile
+    ids[pos] = point
+
+
 @ti.kernel
-def emit(rect: array(ti.math.ivec4, ndim=1), ends: longs, z: scalars, xy: pairs,
-         conic: points, opacity: scalars, mode: ti.i32, nx: ti.i32, order: indices,
-         ordered: ti.template(), packed: ti.template(), keys: longs, ids: indices):
+def emit(
+    rect: array(ti.math.ivec4, ndim=1),
+    ends: longs,
+    z: scalars,
+    xy: pairs,
+    conic: points,
+    opacity: scalars,
+    mode: ti.i32,
+    nx: ti.i32,
+    order: indices,
+    ordered: ti.template(),
+    packed: ti.template(),
+    keys: longs,
+    ids: indices,
+):
     for j in range(rect.shape[0]):
         i = j
         if ti.static(ordered):
@@ -41,16 +64,31 @@ def emit(rect: array(ti.math.ivec4, ndim=1), ends: longs, z: scalars, xy: pairs,
         if j > 0:
             pos = ends[j - 1]
         threshold = 2 * ti.log(ti.max(255 * opacity[i], 1.0))
-        for y in range(r.y, r.w):
-            for x in range(r.x, r.z):
-                if accepts(xy[i], conic[i], threshold, r, x, y, mode):
-                    tile = y * nx + x
-                    if ti.static(packed):
-                        keys[pos] = pair_key(tile, z[i])
-                    else:
-                        keys[pos] = tile
-                    ids[pos] = i
+        sx, sy = r.z - r.x, r.w - r.y
+        area = sx * sy
+        if uses_bands(area, mode):
+            across = sy <= sx
+            point = xy[i] if across else xy[i].yx
+            q = conic[i] if across else conic[i].zyx
+            u0, u1, v0, v1 = r.x, r.z, r.y, r.w
+            if not across:
+                u0, u1, v0, v1 = r.y, r.w, r.x, r.z
+            for v in range(v0, v1):
+                span = band_interval(point, q, threshold, v, u0, u1)
+                for u in range(span.x, span.y):
+                    tile = v * nx + u if across else u * nx + v
+                    emit_pair(pos, i, tile, z[i], packed, keys, ids)
                     pos += 1
+        else:
+            for y in range(r.y, r.w):
+                for x in range(r.x, r.z):
+                    if (
+                        area <= 1
+                        or mode == 0
+                        or intersects(xy[i], conic[i], threshold, ti.Vector([x, y]))
+                    ):
+                        emit_pair(pos, i, y * nx + x, z[i], packed, keys, ids)
+                        pos += 1
 
 
 @ti.kernel
@@ -72,15 +110,23 @@ def ranges(sorted_keys: longs, packed: ti.template(), ranges_out: array(ti.math.
         tile = sorted_keys[k] >> shift
         if k == 0 or sorted_keys[ti.max(k - 1, 0)] >> shift != tile:
             ranges_out[tile][0] = k
-        if k + 1 == sorted_keys.shape[0] or sorted_keys[ti.min(k + 1, sorted_keys.shape[0] - 1)] >> shift != tile:
+        if (
+            k + 1 == sorted_keys.shape[0]
+            or sorted_keys[ti.min(k + 1, sorted_keys.shape[0] - 1)] >> shift != tile
+        ):
             ranges_out[tile][1] = k + 1
 
 
 @ti.func
-def sample(delta, conic, opacity):
+def power_at(delta, conic):
     dx, dy = delta
     a, b, c = conic
-    power = -0.5 * (a * dx * dx + c * dy * dy) - b * dx * dy
+    return -0.5 * (a * dx * dx + c * dy * dy) - b * dx * dy
+
+
+@ti.func
+def sample(delta, conic, opacity):
+    power = power_at(delta, conic)
     g = ti.exp(ti.min(power, 0.0))
     alpha = ti.min(0.99, opacity * g) if power <= 0 else 0.0
     return g, alpha
@@ -102,11 +148,17 @@ def render(
     alpha: pixels,
     last: image_indices,
     transmittance: pixels,
+    top_k: ti.i32,
+    write_flow: ti.template(),
+    contributors: indices,
+    weights: scalars,
+    offsets: scalars,
 ):
     for y, x in last:
         nx = (last.shape[1] + 15) // 16
         interval = ranges_in[(y // 16) * nx + x // 16]
         trans, weight, depth_sum, rgb_sum = 1.0, 0.0, 0.0, vec3(0)
+        success = 0
         end = interval.x
         for k in range(interval.x, interval.y):
             i = ids[k]
@@ -115,6 +167,14 @@ def render(
                 next_trans = trans * (1 - a)
                 if next_trans < 1e-4:
                     break
+                if ti.static(write_flow):
+                    if success < top_k:
+                        plane = last.shape[0] * last.shape[1]
+                        slot = success * plane + y * last.shape[1] + x
+                        contributors[slot], weights[slot] = i, a * trans
+                        offsets[slot] = xy[i].x - x
+                        offsets[top_k * plane + slot] = xy[i].y - y
+                    success += 1
                 rgb_sum += (a * trans) * rgb[i]
                 weight += a * trans
                 if depth_enabled:
