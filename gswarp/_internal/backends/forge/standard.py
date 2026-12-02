@@ -6,7 +6,11 @@ from typing import NamedTuple
 import torch
 
 from ...methods.results import BinningState, ForwardResult, RenderStageResult
-from ..warp.runtime import get_active_compute_depth, get_compute_depth, set_compute_depth  # noqa: F401
+from ..warp.runtime import (  # noqa: F401
+    get_active_compute_depth,
+    get_compute_depth,
+    set_compute_depth,
+)
 from . import appearance, geometry, tiles
 from .runtime import execution_context, launch  # noqa: F401
 
@@ -40,6 +44,7 @@ class ForwardState(NamedTuple):
     ranges: torch.Tensor
     point_list: torch.Tensor
     last: torch.Tensor
+    transmittance: torch.Tensor
 
 
 TENSOR_FORWARD_STATE = True
@@ -154,6 +159,7 @@ def render_stage(inputs, p, bins, features):
     h, w = inputs.image_height, inputs.image_width
     color, depth, alpha = m.new_empty((3, h, w)), m.new_empty((1, h, w)), m.new_empty((1, h, w))
     last = m.new_empty((h, w), dtype=torch.int32)
+    transmittance = torch.empty_like(alpha)
     if bins.num_rendered:
         launch(
             tiles.render,
@@ -170,13 +176,15 @@ def render_stage(inputs, p, bins, features):
             depth,
             alpha,
             last,
+            transmittance,
         )
     else:
         color.copy_(inputs.background.reshape(3, 1, 1))
         depth.zero_()
         alpha.zero_()
         last.zero_()
-    return RenderStageResult(color, depth, alpha, last)
+        transmittance.fill_(1)
+    return RenderStageResult(color, depth, alpha, last, backward_interop=transmittance)
 
 
 def build_state_stage(projected, bins, rendered):
@@ -191,6 +199,7 @@ def build_state_stage(projected, bins, rendered):
         bins.ranges,
         bins.point_list,
         rendered.n_contrib,
+        rendered.backward_interop,
     )
 
 
@@ -250,7 +259,7 @@ def rasterize_gaussians_backward_typed(
             p.depth,
             bg,
             int(get_active_compute_depth()),
-            alpha,
+            p.transmittance,
             forward_state.last,
             gc,
             gz,

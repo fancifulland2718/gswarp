@@ -66,6 +66,7 @@ def render(
     depth: pixels,
     alpha: pixels,
     last: image_indices,
+    transmittance: pixels,
 ):
     for y, x in last:
         nx = (last.shape[1] + 15) // 16
@@ -88,6 +89,7 @@ def render(
         for channel in ti.static(range(3)):
             color[channel, y, x] = rgb_sum[channel] + trans * bg[channel]
         depth[0, y, x], alpha[0, y, x], last[y, x] = depth_sum, weight, end
+        transmittance[0, y, x] = trans
 
 
 @ti.kernel
@@ -101,7 +103,7 @@ def backward(
     z: scalars,
     bg: scalars,
     depth_enabled: ti.i32,
-    alpha: pixels,
+    transmittance: pixels,
     last: image_indices,
     gc: pixels,
     gz: pixels,
@@ -116,7 +118,7 @@ def backward(
         h, w = last.shape[0], last.shape[1]
         start = ranges_in[(y // 16) * ((w + 15) // 16) + x // 16].x
         end = last[y, x]
-        trans = 1 - alpha[0, y, x]
+        trans = transmittance[0, y, x]
         grad_rgb = vec3(gc[0, y, x], gc[1, y, x], gc[2, y, x])
         grad_z = gz[0, y, x] if depth_enabled else 0.0
         # Accumulated loss sensitivity of the sub-composite behind this splat.
