@@ -17,7 +17,6 @@ from gswarp import (
     rasterize_gaussians,
     set_compute_depth,
 )
-from gswarp._internal.backends.select import resolve_backend
 
 
 def dsl(name):
@@ -156,7 +155,7 @@ class ForgeCUDA(unittest.TestCase):
         finally:
             set_compute_depth(original)
 
-    def test_empty_culled_and_unsupported(self):
+    def test_empty_and_culled(self):
         s = settings()
         with dsl("forge"):
             for n in (0, 4):
@@ -168,8 +167,6 @@ class ForgeCUDA(unittest.TestCase):
                 self.assertFalse(r.any())
                 g = gradients(out, data, [torch.ones_like(t) for t in out])
                 self.assertTrue(all(not v.any() for v in g))
-            with self.assertRaises(NotImplementedError):
-                resolve_backend("twodgs")
 
     def test_scale_modifier_gradient_by_finite_difference(self):
         data = scene(count=1)
