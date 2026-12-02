@@ -13,6 +13,7 @@ No C++/CUDA compilation required.
 """
 
 from collections import OrderedDict
+import os
 from threading import RLock
 import weakref
 
@@ -518,7 +519,23 @@ def _fwd_h(
     h3[tid] = a3
 
 
-@wp.kernel
+def _vertical_train_kernel():
+    setting = os.environ.get("GSWARP_SSIM_REGISTER_CAP", "auto").strip().lower()
+    if setting == "auto":
+        return wp.kernel
+    if setting != "80":
+        raise ValueError("GSWARP_SSIM_REGISTER_CAP must be auto or 80")
+    from inspect import signature
+
+    if "cuda_max_registers" not in signature(wp.kernel).parameters:
+        raise RuntimeError("GSWARP_SSIM_REGISTER_CAP=80 requires Warp with @wp.kernel(cuda_max_registers=...)")
+    return wp.kernel(cuda_max_registers=80)
+
+
+_vertical_train = _vertical_train_kernel()
+
+
+@_vertical_train
 def _fwd_v_train_tiled(
     h0: wp.array3d(dtype=wp.float32),
     h1: wp.array3d(dtype=wp.float32),
@@ -981,7 +998,7 @@ def _bwd_v(
     dL_dimg1[tid] = a0 + wp.float32(2.0) * pix1 * a1 + pix2 * a2
 
 
-@wp.kernel
+@_vertical_train
 def _bwd_v_tiled(
     img1: wp.array(dtype=wp.float32),
     img2: wp.array(dtype=wp.float32),

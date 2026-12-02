@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 import gc
+import os
 from threading import Barrier
 import unittest
 import weakref
@@ -33,6 +34,7 @@ from gswarp.rasterizer_flow import (
     clear_warp_caches as clear_flow_caches,
     rasterize_gaussians as rasterize_flow,
 )
+from gswarp._internal.backends.warp.capabilities import detect_warp_features
 from gswarp._internal.backends.warp.memory import (
     _C4_LAUNCH_CACHE_BWD_FUSED_PREPROCESS,
     _C4_LAUNCH_CACHE_RENDER_BWD,
@@ -139,6 +141,28 @@ class RasterizerCUDAContractTests(unittest.TestCase):
                 del outputs
                 gc.collect()
                 self.assertIsNone(node())
+
+    @unittest.skipUnless("bounded_radix" in detect_warp_features().capabilities, "requires bounded radix")
+    def test_bounded_radix_preserves_ties_on_single_and_partial_tile_grids(self):
+        bg = torch.zeros(3, device=DEVICE)
+        positions = torch.tensor([[-0.1, 0.0, 2.0], [0.1, 0.0, 2.0]], device=DEVICE)
+        inputs = _inputs(positions)
+        inputs["colors_precomp"] = torch.tensor([[1., 0., 0.], [0., 1., 0.]], device=DEVICE)
+        for size in (16, 33):
+            for mode in ("warp_radix", "warp_depth_stable_tile"):
+                for flow in (False, True):
+                    with self.subTest(size=size, mode=mode, flow=flow):
+                        settings = _settings(bg, image_size=size, flow=flow)._replace(binning_sort_mode=mode)
+                        rasterize = rasterize_flow if flow else rasterize_standard
+                        with patch.dict(os.environ, GSWARP_WARP_BACKEND="stable"):
+                            ref = rasterize(**inputs, raster_settings=settings)[0]
+                        with patch.dict(os.environ, GSWARP_WARP_BACKEND="advanced"):
+                            actual = rasterize(**inputs, raster_settings=settings)[0]
+                        self.assertGreater(ref.max().item(), 0.0)
+                        torch.testing.assert_close(actual, ref, atol=0, rtol=0)
+                        a, = torch.autograd.grad(actual[0].sum(), inputs["means2D"])
+                        b, = torch.autograd.grad(ref[0].sum(), inputs["means2D"])
+                        torch.testing.assert_close(a, b, atol=1e-4, rtol=1e-5)
 
     def test_depth_disable_preserves_color_and_returns_zero_depth(self) -> None:
         background = torch.tensor(

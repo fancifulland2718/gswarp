@@ -579,29 +579,15 @@ def _warp_radix_sort_pairs_in_place(
     count: int,
     key_warp=None,
     value_warp=None,
+    *,
+    end_bit: int | None = None,
 ):
-    wp.utils.radix_sort_pairs(
-        key_warp if key_warp is not None else wp.from_torch(key_buffer, dtype=wp.int64),
-        value_warp if value_warp is not None else wp.from_torch(value_buffer, dtype=wp.int32),
-        count,
-    )
-    return key_buffer[:count], value_buffer[:count]
-
-
-def _warp_radix_sort_i32_pairs_in_place(
-    key_buffer: torch.Tensor,
-    value_buffer: torch.Tensor,
-    count: int,
-    key_warp=None,
-    value_warp=None,
-):
-    _key_arr = key_warp if key_warp is not None else wp.from_torch(key_buffer, dtype=wp.int32)
-    _val_arr = value_warp if value_warp is not None else wp.from_torch(value_buffer, dtype=wp.int32)
-    wp.utils.radix_sort_pairs(
-        _key_arr,
-        _val_arr,
-        count,
-    )
+    keys = key_warp if key_warp is not None else wp.from_torch(key_buffer)
+    values = value_warp if value_warp is not None else wp.from_torch(value_buffer)
+    if end_bit is None:
+        wp.utils.radix_sort_pairs(keys, values, count)
+    else:
+        wp.utils.radix_sort_pairs(keys, values, count, end_bit=end_bit)
     return key_buffer[:count], value_buffer[:count]
 
 

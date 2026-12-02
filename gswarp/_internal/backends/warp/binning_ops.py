@@ -30,7 +30,6 @@ from .memory import (
     _get_radix_sort_i32_buffers,
     _inclusive_scan_i32,
     _pack_binning_sort_keys,
-    _warp_radix_sort_i32_pairs_in_place,
     _warp_radix_sort_pairs_in_place,
 )
 from .packing import _as_detached_contiguous_dtype
@@ -87,6 +86,8 @@ def _build_binning_state(
     image_height,
     image_width,
     sort_mode: str | None = None,
+    *,
+    bounded_tile_keys: bool = False,
 ):
         radii = preprocess_outputs.radii
         points_xy_image = preprocess_outputs.points_xy_image
@@ -97,6 +98,8 @@ def _build_binning_state(
         grid_x = (image_width + BLOCK_X - 1) // BLOCK_X
         grid_y = (image_height + BLOCK_Y - 1) // BLOCK_Y
         tile_count = grid_x * grid_y
+        # Emission clips tile coordinates to the grid. All higher tile bits are zero.
+        tile_bits = (tile_count - 1).bit_length() if bounded_tile_keys else None
 
         if sort_mode is None:
             sort_mode = _runtime.get_active_binning_sort_mode()
@@ -189,7 +192,7 @@ def _build_binning_state(
                 ],
                 device=str(device),
             )
-            point_depth_keys, sorted_point_ids = _warp_radix_sort_i32_pairs_in_place(
+            point_depth_keys, sorted_point_ids = _warp_radix_sort_pairs_in_place(
                 _ds_key_buf, _ds_val_buf, point_count, _ds_key_wp, _ds_val_wp
             )
             if use_packed_payload:
@@ -300,6 +303,7 @@ def _build_binning_state(
                 num_rendered,
                 point_list_keys_wp,
                 point_list_wp,
+                end_bit=32 + tile_bits if tile_bits is not None else None,
             )
         elif sort_mode == "warp_depth_stable_tile":
             tile_id_buffer, point_list_buffer, tile_id_buffer_wp, point_list_buffer_wp = (
@@ -341,12 +345,13 @@ def _build_binning_state(
             _g1_cmd.launch()
             tile_ids = tile_id_buffer[:num_rendered]
             point_list = point_list_buffer[:num_rendered]
-            tile_ids, point_list = _warp_radix_sort_i32_pairs_in_place(
+            tile_ids, point_list = _warp_radix_sort_pairs_in_place(
                 tile_id_buffer,
                 point_list_buffer,
                 num_rendered,
                 tile_id_buffer_wp,
                 point_list_buffer_wp,
+                end_bit=tile_bits,
             )
         else:
             if _can_use_warp_scalar_alloc(device):

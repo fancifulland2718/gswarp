@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from inspect import signature
 import re
 from types import ModuleType
 
@@ -57,6 +58,10 @@ def detect_warp_features(module: ModuleType = wp) -> WarpFeatureSet:
             capabilities.add("approx_math")
         if hasattr(module, "Texture2D"):
             capabilities.add("texture_sampling")
+    if version >= (1, 20, 0):
+        sort_pairs = getattr(getattr(module, "utils", None), "radix_sort_pairs", None)
+        if sort_pairs is not None and "end_bit" in signature(sort_pairs).parameters:
+            capabilities.add("bounded_radix")
     if hasattr(module, "capture_if") and hasattr(module, "is_conditional_graph_supported"):
         capabilities.add("conditional_graph")
     if hasattr(module, "compile_aot_module") and hasattr(module, "load_aot_module"):

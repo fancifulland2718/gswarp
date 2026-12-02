@@ -1,15 +1,17 @@
-"""Advanced Warp backend placeholder for standard 3DGS."""
+"""Opt-in binning using the occupied tile-key bits on CUDA."""
 
-BACKEND_AVAILABLE = False
-BACKEND = None
-MIN_WARP_VERSION = (1, 12, 0)
-REQUIRED_WARP_CAPABILITIES = frozenset()
-BACKEND_CAPABILITIES = frozenset()
+from functools import partial
 
-__all__ = [
-    "BACKEND_AVAILABLE",
-    "BACKEND",
-    "MIN_WARP_VERSION",
-    "REQUIRED_WARP_CAPABILITIES",
-    "BACKEND_CAPABILITIES",
-]
+from . import backend_3dgs as _stable
+
+BACKEND_AVAILABLE = True
+AUTO_SELECT = False
+MIN_WARP_VERSION = (1, 20, 0)
+REQUIRED_WARP_CAPABILITIES = frozenset({"bounded_radix"})
+BACKEND_CAPABILITIES = _stable.BACKEND_CAPABILITIES | {"advanced_warp", "bounded_radix"}
+
+_build_binning_state = partial(_stable._build_binning_state, bounded_tile_keys=True)
+
+
+def __getattr__(name):
+    return getattr(_stable, name)

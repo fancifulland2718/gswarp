@@ -203,7 +203,7 @@ def _resolve_registered_plan(method_name: str, mode: str) -> MethodPlan:
 
     from gswarp._internal.backends.warp.advanced import resolve_advanced_backend
 
-    advanced, unavailable_reason = resolve_advanced_backend(method)
+    advanced, unavailable_reason = resolve_advanced_backend(method, automatic=mode == "auto")
     if advanced is not None:
         try:
             return build_method_plan(method, advanced)
