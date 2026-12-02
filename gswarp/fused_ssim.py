@@ -1196,6 +1196,10 @@ def fused_ssim(img1, img2, padding="same", train=True):
         Scalar - mean SSIM across all pixels.
     """
     _validate_fused_ssim_inputs(img1, img2, padding, train)
+    from ._internal.backends.dsl import selected_dsl
+    if selected_dsl() == "forge":
+        from ._internal.backends.forge.ssim import ForgeSSIM
+        return ForgeSSIM.apply(img1, img2, padding, train)
     C1 = 0.01 ** 2
     C2 = 0.03 ** 2
     return FusedSSIMMap.apply(C1, C2, img1, img2, padding, train)

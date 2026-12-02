@@ -261,7 +261,7 @@ def _box_mean_dist_kernel(
 # ---------------------------------------------------------------------------
 
 
-def _distCUDA2_impl(points: torch.Tensor) -> torch.Tensor:
+def _distCUDA2_impl(points: torch.Tensor, dsl="warp") -> torch.Tensor:
     """Compute mean squared distance to 3 nearest neighbours for each point.
 
     Drop-in replacement for ``simple_knn._C.distCUDA2``.
@@ -296,6 +296,10 @@ def _distCUDA2_impl(points: torch.Tensor) -> torch.Tensor:
         raise ValueError(f"points must have dtype torch.float32, got {points.dtype}")
     if not bool(torch.isfinite(points).all()):
         raise ValueError("points contains NaN or Inf values")
+
+    if dsl == "forge":
+        from ._internal.backends.forge.knn import distances
+        return distances(points)
 
     points = points.contiguous()
     dev_str = str(device)
@@ -404,7 +408,9 @@ def _distCUDA2_impl(points: torch.Tensor) -> torch.Tensor:
 def distCUDA2(points: torch.Tensor) -> torch.Tensor:
     """Compute mean squared distance to three nearest neighbours."""
 
-    if isinstance(points, torch.Tensor) and points.is_cuda:
+    from ._internal.backends.dsl import selected_dsl
+    dsl = selected_dsl()
+    if dsl == "warp" and isinstance(points, torch.Tensor) and points.is_cuda:
         with execution_context(points.device):
             return _distCUDA2_impl(points)
-    return _distCUDA2_impl(points)
+    return _distCUDA2_impl(points, dsl)
