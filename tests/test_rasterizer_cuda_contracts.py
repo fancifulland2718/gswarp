@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
+import gc
 from threading import Barrier
 import unittest
+import weakref
 from unittest.mock import patch
 
 import torch
@@ -126,6 +128,18 @@ def _inputs(means3d: torch.Tensor, *, scales: torch.Tensor | None = None, covari
 
 @unittest.skipUnless(CUDA_AVAILABLE, "CUDA is required for Warp rasterizer tests")
 class RasterizerCUDAContractTests(unittest.TestCase):
+    def test_discarded_forward_releases_autograd_node_with_warm_launch_caches(self):
+        background = torch.zeros(3, device=DEVICE)
+        inputs = _inputs(torch.tensor([[0., 0., 2.]], device=DEVICE))
+        for flow, rasterize in ((False, rasterize_standard), (True, rasterize_flow)):
+            settings = _settings(background, flow=flow)
+            for _ in range(2):
+                outputs = rasterize(**inputs, raster_settings=settings)
+                node = weakref.ref(outputs[0].grad_fn)
+                del outputs
+                gc.collect()
+                self.assertIsNone(node())
+
     def test_depth_disable_preserves_color_and_returns_zero_depth(self) -> None:
         background = torch.tensor(
             [0.1, 0.2, 0.3], dtype=torch.float32, device=DEVICE

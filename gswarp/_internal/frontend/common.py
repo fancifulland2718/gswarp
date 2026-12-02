@@ -44,6 +44,21 @@ def run_typed_backward(plan, raster_settings, args, options, forward_state):
     )
 
 
+def raster_autograd_outputs(result):
+    # PyTorch attaches the custom grad_fn to the returned Tensor objects.
+    # State and Warp descriptors own the original tensors. Give the graph
+    # separate Tensor objects over the same storage to avoid ctx -> output -> ctx.
+    return (
+        result.color.detach(),
+        result.radii,
+        result.depth.detach(),
+        result.alpha.detach(),
+        result.proj_2d.detach(),
+        result.conic_2d.detach(),
+        result.conic_2d_inv.detach(),
+    )
+
+
 def adapt_outputs(plan, outputs, meta_type=None):
     return plan.output_adapter(outputs, meta_type)
 
@@ -62,6 +77,7 @@ __all__ = [
     "backend_for",
     "mark_visible",
     "plan_for",
+    "raster_autograd_outputs",
     "run_typed_backward",
     "run_typed_forward",
 ]

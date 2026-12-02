@@ -86,15 +86,7 @@ class _MipWarpRasterizeGaussians(torch.autograd.Function):
             sh,
             result.alpha,
         )
-        return (
-            result.color,
-            result.radii,
-            result.depth,
-            result.alpha,
-            result.proj_2d,
-            result.conic_2d,
-            result.conic_2d_inv,
-        )
+        return common.raster_autograd_outputs(result)
 
     @staticmethod
     def backward(
