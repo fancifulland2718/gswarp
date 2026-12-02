@@ -1,5 +1,6 @@
 """Gaussian-to-tile expansion and per-pixel front-to-back compositing."""
 
+from .coverage import accepts
 from .geometry import array, indices, pairs, points, scalars, vec2, vec3
 from .runtime import ti
 
@@ -9,35 +10,69 @@ image_indices = array(ti.i32, ndim=2)
 
 
 @ti.kernel
-def emit(
-    rect: array(ti.math.ivec4, ndim=1),
-    ends: longs,
-    z: scalars,
-    nx: ti.i32,
-    keys: longs,
-    ids: indices,
-):
-    for i in range(rect.shape[0]):
-        r = rect[i]
-        pos = ends[i] - (r.z - r.x) * (r.w - r.y)
-        for y in range(r.y, r.w):
-            for x in range(r.x, r.z):
-                tile = y * nx + x
-                keys[pos] = (ti.cast(tile, ti.i64) << 32) | ti.bit_cast(z[i], ti.i32)
-                ids[pos] = i
-                pos += 1
+def depth_payload(z: scalars, counts: indices, depths: indices, payload: longs):
+    for i in counts:
+        depths[i] = ti.bit_cast(z[i], ti.i32)
+        payload[i] = (ti.cast(counts[i], ti.i64) << 32) | i
 
 
 @ti.kernel
-def ranges(sorted_keys: longs, ranges_out: array(ti.math.ivec2, ndim=1)):
+def unpack_payload(payload: longs, order: longs, points_out: indices, counts_out: indices):
+    for i in order:
+        value = payload[order[i]]
+        points_out[i], counts_out[i] = ti.cast(value, ti.i32), ti.cast(value >> 32, ti.i32)
+
+
+@ti.func
+def pair_key(tile, depth):
+    return (ti.cast(tile, ti.i64) << 32) | ti.bit_cast(depth, ti.i32)
+
+
+@ti.kernel
+def emit(rect: array(ti.math.ivec4, ndim=1), ends: longs, z: scalars, xy: pairs,
+         conic: points, opacity: scalars, mode: ti.i32, nx: ti.i32, order: indices,
+         ordered: ti.template(), packed: ti.template(), keys: longs, ids: indices):
+    for j in range(rect.shape[0]):
+        i = j
+        if ti.static(ordered):
+            i = order[j]
+        r = rect[i]
+        pos = ti.i64(0)
+        if j > 0:
+            pos = ends[j - 1]
+        threshold = 2 * ti.log(ti.max(255 * opacity[i], 1.0))
+        for y in range(r.y, r.w):
+            for x in range(r.x, r.z):
+                if accepts(xy[i], conic[i], threshold, r, x, y, mode):
+                    tile = y * nx + x
+                    if ti.static(packed):
+                        keys[pos] = pair_key(tile, z[i])
+                    else:
+                        keys[pos] = tile
+                    ids[pos] = i
+                    pos += 1
+
+
+@ti.kernel
+def pack_keys(keys: longs, ids: indices, depths: scalars):
+    for i in keys:
+        keys[i] = pair_key(keys[i], depths[ids[i]])
+
+
+@ti.kernel
+def gather_ids(ids: indices, order: longs, out: indices):
+    for i in order:
+        out[i] = ids[order[i]]
+
+
+@ti.kernel
+def ranges(sorted_keys: longs, packed: ti.template(), ranges_out: array(ti.math.ivec2, ndim=1)):
     for k in range(sorted_keys.shape[0]):
-        tile = sorted_keys[k] >> 32
-        if k == 0 or sorted_keys[ti.max(k - 1, 0)] >> 32 != tile:
+        shift = ti.static(32 if packed else 0)
+        tile = sorted_keys[k] >> shift
+        if k == 0 or sorted_keys[ti.max(k - 1, 0)] >> shift != tile:
             ranges_out[tile][0] = k
-        if (
-            k + 1 == sorted_keys.shape[0]
-            or sorted_keys[ti.min(k + 1, sorted_keys.shape[0] - 1)] >> 32 != tile
-        ):
+        if k + 1 == sorted_keys.shape[0] or sorted_keys[ti.min(k + 1, sorted_keys.shape[0] - 1)] >> shift != tile:
             ranges_out[tile][1] = k + 1
 
 

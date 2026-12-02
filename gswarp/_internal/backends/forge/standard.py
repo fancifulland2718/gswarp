@@ -1,5 +1,6 @@
 """Forge implementation of the registered standard 3DGS stage protocol."""
 
+import math
 from dataclasses import dataclass
 from typing import NamedTuple
 
@@ -11,10 +12,12 @@ from ..warp.runtime import (  # noqa: F401
     get_compute_depth,
     set_compute_depth,
 )
+from ...coverage import normalize_tile_coverage_mode, resolve_tile_coverage_mode_id, BASELINE_3DGS_COVERAGE
+from ..warp.runtime import get_active_tile_coverage_mode, get_active_binning_sort_mode
 from . import appearance, geometry, tiles
 from .runtime import execution_context, launch  # noqa: F401
 
-BACKEND_CAPABILITIES = frozenset({"typed_forward", "typed_backward", "mark_visible"})
+BACKEND_CAPABILITIES = frozenset({"typed_forward", "typed_backward", "mark_visible", "mip_3dgs", "generated_3dgs"})
 
 
 @dataclass
@@ -27,6 +30,8 @@ class Projected:
     depth: torch.Tensor
     rect: torch.Tensor
     counts: torch.Tensor
+    opacity: torch.Tensor
+    coverage_mode: int
     raw_rgb: torch.Tensor | None = None
     features: torch.Tensor | None = None
 
@@ -86,6 +91,9 @@ def preprocess_stage(inputs):
     if cov.numel() == 0:
         cov = m.new_empty((n, 6))
         launch(geometry.covariance, inputs.scales, inputs.rotations, inputs.scale_modifier, cov)
+    variance = float(getattr(inputs, 'filter_variance', 0.0))
+    if not math.isfinite(variance) or variance < 0:
+        raise ValueError('filter_variance must be finite and non-negative')
     p = Projected(
         cov,
         m.new_empty(n, dtype=torch.int32),
@@ -95,6 +103,8 @@ def preprocess_stage(inputs):
         m.new_empty(n),
         m.new_empty((n, 4), dtype=torch.int32),
         m.new_empty(n, dtype=torch.int32),
+        inputs.opacities.reshape(-1),
+        resolve_tile_coverage_mode_id(get_active_tile_coverage_mode(), BASELINE_3DGS_COVERAGE),
     )
     launch(
         geometry.project,
@@ -107,6 +117,8 @@ def preprocess_stage(inputs):
         inputs.image_height,
         inputs.tan_fovx,
         inputs.tan_fovy,
+        p.coverage_mode,
+        variance,
         p.proj_2d,
         p.conic_2d,
         p.conic_2d_inv,
@@ -138,7 +150,16 @@ def feature_stage(inputs, p):
 
 def _build_binning_state(p, height, width):
     nx, ny = (width + 15) // 16, (height + 15) // 16
-    ends = p.counts.cumsum(0, dtype=torch.int64)
+    sort = get_active_binning_sort_mode()
+    ordered = sort == "warp_depth_stable_tile"
+    counts, order = p.counts, p.radii
+    if ordered:
+        depth_keys = torch.empty_like(counts)
+        payload = counts.new_empty(counts.shape, dtype=torch.int64)
+        launch(tiles.depth_payload, p.depth, counts, depth_keys, payload)
+        order, counts = torch.empty_like(counts), torch.empty_like(counts)
+        launch(tiles.unpack_payload, payload, depth_keys.argsort(stable=True), order, counts)
+    ends = counts.cumsum(0, dtype=torch.int64)
     # One scalar read sizes the variable-length pair buffers.
     count = int(ends[-1])
     if count > 2**31 - 1:
@@ -147,10 +168,16 @@ def _build_binning_state(p, height, width):
     ranges = p.counts.new_zeros((nx * ny, 2))
     if count:
         keys = ends.new_empty(count)
-        launch(tiles.emit, p.rect, ends, p.depth, nx, keys, ids)
-        keys, order = keys.sort(stable=True)
-        ids = ids[order]
-        launch(tiles.ranges, keys, ranges)
+        packed = sort == "warp_radix" or sort == "auto"
+        launch(tiles.emit, p.rect, ends, p.depth, p.proj_2d, p.conic_2d, p.opacity,
+               p.coverage_mode, nx, order, ordered, packed, keys, ids)
+        if not (ordered or packed):
+            launch(tiles.pack_keys, keys, ids, p.depth)
+        keys, permutation = keys.sort(stable=True)
+        sorted_ids = torch.empty_like(ids)
+        launch(tiles.gather_ids, ids, permutation, sorted_ids)
+        ids = sorted_ids
+        launch(tiles.ranges, keys, not ordered, ranges)
     return BinningState(nx, ny, ids, ranges, count)
 
 
@@ -324,12 +351,17 @@ def get_backward_mode():
     return "manual"
 
 
+_sort_mode = "torch"
+_coverage_mode = "snugbox"
+_SORT_MODES = {"torch", "warp_radix", "warp_depth_stable_tile", "auto"}
+
+
 def get_binning_sort_mode():
-    return "torch"
+    return _sort_mode
 
 
 def get_tile_coverage_mode():
-    return "snugbox"
+    return _coverage_mode
 
 
 def _fixed(name, requested, supported):
@@ -342,16 +374,21 @@ def set_backward_mode(mode):
 
 
 def set_binning_sort_mode(mode):
-    _fixed("sort", mode, get_binning_sort_mode())
+    global _sort_mode
+    if mode not in _SORT_MODES:
+        raise ValueError(f"Unknown binning sort mode {mode!r}")
+    _sort_mode = mode
 
 
 def set_tile_coverage_mode(mode):
-    _fixed("coverage", mode, get_tile_coverage_mode())
+    global _coverage_mode
+    _coverage_mode = normalize_tile_coverage_mode(mode)
 
 
 def validate_execution_modes(backward, sort):
     set_backward_mode(backward)
-    set_binning_sort_mode(sort)
+    if sort is not None and sort not in _SORT_MODES:
+        raise ValueError(f"Unknown binning sort mode {sort!r}")
 
 
 # Explicit Warp cache controls keep their existing meaning under either DSL.

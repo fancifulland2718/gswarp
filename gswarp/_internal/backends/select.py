@@ -199,7 +199,7 @@ def build_method_plan(
 def _resolve_registered_plan(method_name: str, mode: str, dsl: str) -> MethodPlan:
     method = get_method(method_name)
     if dsl == "forge":
-        if method.name != "baseline_3dgs":
+        if method.backend_family not in {"warp_3dgs", "warp_mip_3dgs", "warp_generated_3dgs"}:
             raise NotImplementedError(f"Forge does not implement {method.name!r}")
         return build_method_plan(method, importlib.import_module("gswarp._internal.backends.forge.standard"))
     stable = _load_stable_backend(method)

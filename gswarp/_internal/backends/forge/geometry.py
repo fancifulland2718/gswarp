@@ -1,5 +1,6 @@
 """Perspective projection and the standard 3DGS covariance adjoint."""
 
+from . import coverage
 from .runtime import ti
 
 vec2, vec3, vec4 = ti.math.vec2, ti.math.vec3, ti.math.vec4
@@ -84,6 +85,8 @@ def project(
     h: ti.i32,
     tanx: ti.f32,
     tany: ti.f32,
+    mode: ti.i32,
+    variance: ti.f32,
     xy: pairs,
     inverse: points,
     footprint: points,
@@ -109,6 +112,14 @@ def project(
                 grid = ti.math.ivec2((w + 15) // 16, (h + 15) // 16)
                 bounds = tile_rect(center, vec2(radius), grid)
                 if bounds.z > bounds.x and bounds.w > bounds.y:
+                    if variance > 0:
+                        a, c = a + variance, c + variance
+                        det = a * c - b * b
+                        if det <= 1e-12:
+                            continue
+                        eigen = (a + c) * 0.5 + ti.sqrt(0.25 * (a - c)**2 + b*b)
+                        radius = ti.ceil(3 * ti.sqrt(ti.max(0.1, eigen)), ti.i32)
+                        bounds = tile_rect(center, vec2(radius), grid)
                     xy[i], z[i], radii[i] = center, v.z, radius
                     footprint[i], inverse[i] = vec3(a, b, c), vec3(c, -b, a) / det
                     threshold = 2 * ti.log(ti.max(255 * opacity[i], 1.0))
@@ -119,7 +130,7 @@ def project(
                         lower = ti.max(bounds.xy, snug.xy)
                         upper = ti.max(lower, ti.min(bounds.zw, snug.zw))
                         rect[i] = ti.math.ivec4(lower.x, lower.y, upper.x, upper.y)
-                        counts[i] = (upper.x - lower.x) * (upper.y - lower.y)
+                        counts[i] = coverage.count(center, inverse[i], threshold, rect[i], mode)
 
 
 @ti.kernel
