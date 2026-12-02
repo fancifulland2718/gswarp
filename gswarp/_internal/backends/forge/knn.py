@@ -37,6 +37,14 @@ def _search(
 
 
 def distances(points):
+    import os
+
+    method = os.environ.get("GSWARP_FORGE_KNN", "sweep")
+    if method == "morton":
+        from .morton import distances as morton_distances
+        return morton_distances(points)
+    if method != "sweep":
+        raise ValueError("GSWARP_FORGE_KNN must be 'sweep' or 'morton'")
     with execution_context(points.device):
         order = points[:, 0].argsort(stable=True)
         result = points.new_empty(points.shape[0])
