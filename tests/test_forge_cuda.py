@@ -1,0 +1,290 @@
+"""Small public-API comparisons. The native CUDA extensions are optional oracles."""
+
+import gc
+import importlib.util
+import os
+import unittest
+from unittest.mock import patch
+
+import torch
+
+from benchmarks.rasterizer_microbench import _make_inputs, _settings
+from gswarp import (
+    GaussianRasterizer,
+    distCUDA2,
+    fused_ssim,
+    get_compute_depth,
+    rasterize_gaussians,
+    set_compute_depth,
+)
+from gswarp._internal.backends.select import resolve_backend
+
+
+def dsl(name):
+    return patch.dict(os.environ, GSWARP_DSL=name, GSWARP_WARP_BACKEND="stable")
+
+
+def settings():
+    return _settings(35, 49)._replace(binning_sort_mode=None, sh_degree=3)
+
+
+def scene(sh=False, cov=False, count=81):
+    data = _make_inputs(count, 422)
+    device = data["means3D"].device
+    gen = torch.Generator(device=device).manual_seed(333)
+    if count:
+        with torch.no_grad():
+            data["means3D"][::9, 2] = -1
+            data["means3D"][1::11, 0] = 8
+            q = torch.randn(count, 4, device=device, generator=gen)
+            data["rotations"].copy_(torch.nn.functional.normalize(q))
+    if sh:
+        data["colors_precomp"] = torch.empty(0)
+        data["sh"] = torch.randn(count, 16, 3, device=device, generator=gen).requires_grad_()
+    if cov:
+        data["scales"] = data["rotations"] = torch.empty(0)
+        data["cov3Ds_precomp"] = (
+            torch.tensor([0.008, 0.001, -0.0002, 0.006, 0.0004, 0.008], device=device)
+            .repeat(count, 1)
+            .requires_grad_()
+        )
+    return data
+
+
+def parameters(data):
+    return [v for v in data.values() if v.requires_grad]
+
+
+def render(data, config):
+    color, radii, meta = rasterize_gaussians(**data, raster_settings=config)
+    return radii, (color, *meta)
+
+
+def gradients(outputs, inputs, weights):
+    return torch.autograd.grad(outputs, parameters(inputs), weights)
+
+
+@unittest.skipUnless(
+    torch.cuda.is_available() and importlib.util.find_spec("taichi_forge"),
+    "requires Forge and CUDA",
+)
+class ForgeCUDA(unittest.TestCase):
+    def test_standard_outputs_and_gradients(self):
+        s = settings()
+        # Nontrivial camera rotation, perspective division, hidden points and edge tiles.
+        s.viewmatrix[:2, :2] = torch.tensor([[0.8, 0.6], [-0.6, 0.8]], device="cuda")
+        s.projmatrix[2, 3] = 0.4
+        s = s._replace(scale_modifier=1.2)
+        for sh in (False, True):
+            for cov in (False, True):
+                with self.subTest(sh=sh, cov=cov):
+                    data = scene(sh, cov)
+                    with dsl("warp"):
+                        radii, out = render(data, s)
+                        weights = [
+                            torch.cos(torch.arange(t.numel(), device=t.device)).reshape_as(t)
+                            for t in out
+                        ]
+                        expected = gradients(out, data, weights)
+                    with dsl("forge"):
+                        r, actual = render(data, s)
+                        visible = GaussianRasterizer(s).markVisible(data["means3D"])
+                    torch.testing.assert_close(visible, data["means3D"][:, 2] > 0.2)
+                    torch.testing.assert_close(r, radii)
+                    for a, b in zip(actual, out):
+                        torch.testing.assert_close(a, b, atol=2e-5, rtol=2e-5)
+                    with dsl("warp"):
+                        g = gradients(actual, data, weights)
+                    for a, b in zip(g, expected):
+                        torch.testing.assert_close(a, b, atol=1e-3, rtol=3e-5)
+                        self.assertLess(float((a - b).norm()), 1e-5 * max(float(b.norm()), 1.0))
+
+    def test_lifetimes_and_nondefault_stream(self):
+        s = settings()
+        a, b = scene(), scene()
+        with torch.no_grad():
+            b["opacities"].mul_(0.37)
+            b["means3D"][:, 0].add_(0.13)
+        with dsl("forge"):
+            expected = [
+                gradients(render(d, s)[1][:1], d, [torch.ones(3, 35, 49, device="cuda")])
+                for d in (a, b)
+            ]
+            stream = torch.cuda.Stream()
+            stream.wait_stream(torch.cuda.current_stream())
+            with torch.cuda.stream(stream):
+                live = []
+                for d in (a, b):
+                    d["colors_precomp"] = (
+                        d["colors_precomp"].T.contiguous().T.detach().requires_grad_()
+                    )
+                    live.append(render(d, s)[1][0].sum())
+                with dsl("warp"):
+                    results = [
+                        torch.autograd.grad(loss, parameters(d))
+                        for loss, d in zip(reversed(live), (b, a))
+                    ]
+            torch.cuda.current_stream().wait_stream(stream)
+        for actual, ref in zip(reversed(results), expected):
+            for x, y in zip(actual, ref):
+                torch.testing.assert_close(x, y, atol=3e-4, rtol=2e-5)
+
+    def test_saturated_ties_and_depth_snapshot(self):
+        data = scene(count=64)
+        s = settings()
+        with torch.no_grad():
+            data["means3D"][:] = torch.tensor([0, 0, 2], device="cuda")
+            data["scales"].fill_(0.3)
+            data["opacities"].fill_(0.95)
+        original = get_compute_depth()
+        try:
+            for enabled in (True, False):
+                set_compute_depth(enabled)
+                with dsl("warp"):
+                    r, out = render(data, s)
+                    weights = [torch.ones_like(t) for t in out]
+                    expected = gradients(out, data, weights)
+                with dsl("forge"):
+                    actual_r, actual = render(data, s)
+                    set_compute_depth(not enabled)
+                    result = gradients(actual, data, weights)
+                torch.testing.assert_close(r, actual_r)
+                for a, b in zip(actual, out):
+                    torch.testing.assert_close(a, b, atol=2e-5, rtol=2e-5)
+                for a, b in zip(result, expected):
+                    torch.testing.assert_close(a, b, atol=3e-3, rtol=1e-4)
+        finally:
+            set_compute_depth(original)
+
+    def test_empty_culled_and_unsupported(self):
+        s = settings()
+        with dsl("forge"):
+            for n in (0, 4):
+                data = scene(count=n)
+                with torch.no_grad():
+                    data["means3D"][:, 2] = 0
+                r, out = render(data, s)
+                torch.testing.assert_close(out[0], s.bg[:, None, None].expand_as(out[0]))
+                self.assertFalse(r.any())
+                g = gradients(out, data, [torch.ones_like(t) for t in out])
+                self.assertTrue(all(not v.any() for v in g))
+            with self.assertRaises(NotImplementedError):
+                resolve_backend("twodgs")
+
+    def test_scale_modifier_gradient_by_finite_difference(self):
+        data = scene(count=1)
+        s = settings()._replace(scale_modifier=1.2)
+        with torch.no_grad():
+            data["means3D"][:] = torch.tensor([0.0, 0.0, 2.0], device="cuda")
+            data["scales"][:] = torch.tensor([0.14, 0.18, 0.11], device="cuda")
+            data["rotations"][:] = torch.tensor([1.0, 0.0, 0.0, 0.0], device="cuda")
+        scale = data["scales"]
+
+        def sample(scales):
+            return render(dict(data, scales=scales), s)[1][2][0, 17, 26]
+
+        with dsl("forge"):
+            actual = torch.autograd.grad(sample(scale), scale)[0][0, 0]
+            delta = torch.tensor([[1e-4, 0.0, 0.0]], device="cuda")
+            with torch.no_grad():
+                expected = (sample(scale + delta) - sample(scale - delta)) / (2e-4)
+            torch.testing.assert_close(actual, expected, atol=1e-3, rtol=2e-3)
+
+    def test_retained_backward_and_storage_retirement(self):
+        data = scene(count=512)
+        s = settings()
+        with dsl("forge"):
+            image = render(data, s)[1][0]
+            loss = image.sum()
+            retained = torch.autograd.grad(loss, parameters(data), retain_graph=True)
+            repeated = torch.autograd.grad(loss, parameters(data))
+            for a, b in zip(retained, repeated):
+                torch.testing.assert_close(a, b, atol=3e-4, rtol=2e-5)
+            del retained, repeated, image, loss
+
+            def live_bytes():
+                gc.collect()
+                torch.cuda.synchronize()
+                return torch.cuda.memory_allocated()
+
+            base = live_bytes()
+            for _ in range(20):
+                torch.autograd.grad(render(data, s)[1][0].sum(), parameters(data))
+            self.assertLessEqual(live_bytes(), base + 65536)
+
+    def test_ssim_and_knn(self):
+        torch.manual_seed(44)
+        x, y = (
+            torch.rand(2, 3, 17, 23, device="cuda").transpose(2, 3),
+            torch.rand(2, 3, 23, 17, device="cuda"),
+        )
+        x.requires_grad_()
+        pts = torch.randn(207, 6, device="cuda")[:, ::2]
+        pts[5:9] = pts[0]
+        for padding in ("valid", "same"):
+            with dsl("warp"):
+                loss = fused_ssim(x, y, padding)
+                (ref,) = torch.autograd.grad(loss, x)
+            with dsl("forge"):
+                train = fused_ssim(x, y, padding)
+                infer = fused_ssim(x, y, padding, False)
+                (actual,) = torch.autograd.grad(train, x)
+            torch.testing.assert_close(train, loss, rtol=2e-5, atol=2e-6)
+            torch.testing.assert_close(infer, train)
+            torch.testing.assert_close(actual, ref, rtol=2e-4, atol=2e-7)
+        exact = torch.cdist(pts, pts, compute_mode="donot_use_mm_for_euclid_dist").square()
+        exact.fill_diagonal_(float("inf"))
+        expected = exact.topk(3, largest=False).values.mean(1)
+        for name in ("warp", "forge"):
+            with dsl(name):
+                torch.testing.assert_close(distCUDA2(pts), expected)
+
+    @unittest.skipUnless(
+        importlib.util.find_spec("diff_gaussian_rasterization"), "native CUDA rasterizer"
+    )
+    def test_native_rasterizer(self):
+        import diff_gaussian_rasterization as native
+
+        for use_sh in (False, True):
+            data = scene(sh=use_sh)
+            s = settings()
+            with dsl("forge"):
+                r, out = render(data, s)
+            weights = torch.cos(torch.arange(out[0].numel(), device="cuda")).reshape_as(out[0])
+            color, radii, _ = native.rasterize_gaussians(**data, raster_settings=s)
+            torch.testing.assert_close(out[0], color, rtol=2e-5, atol=2e-5)
+            torch.testing.assert_close(r, radii)
+            ours = gradients(out[:1], data, [weights])
+            ref = gradients((color,), data, [weights])
+            for a, b in zip(ours, ref):
+                torch.testing.assert_close(a, b, atol=5e-4, rtol=5e-5)
+
+    @unittest.skipUnless(
+        importlib.util.find_spec("simple_knn") and importlib.util.find_spec("fused_ssim"),
+        "native CUDA SSIM and KNN",
+    )
+    def test_native_ssim_knn(self):
+        from fused_ssim import fused_ssim as native_ssim
+        from simple_knn._C import distCUDA2 as native_knn
+
+        torch.manual_seed(304)
+        x, y = (
+            torch.rand(2, 3, 32, 25, device="cuda", requires_grad=True),
+            torch.rand(2, 3, 32, 25, device="cuda"),
+        )
+        with dsl("forge"):
+            for pad in ("same", "valid"):
+                ours, native = fused_ssim(x, y, pad), native_ssim(x, y, pad)
+                torch.testing.assert_close(ours, native, rtol=2e-5, atol=2e-6)
+                torch.testing.assert_close(
+                    torch.autograd.grad(ours, x)[0],
+                    torch.autograd.grad(native, x)[0],
+                    rtol=2e-4,
+                    atol=2e-7,
+                )
+            pts = torch.randn(1029, 3, device="cuda")
+            torch.testing.assert_close(distCUDA2(pts), native_knn(pts))
+
+
+if __name__ == "__main__":
+    unittest.main()

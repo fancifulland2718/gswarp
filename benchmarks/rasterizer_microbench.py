@@ -21,6 +21,7 @@ if str(REPOSITORY_ROOT) not in sys.path:
 
 import torch
 import warp as wp
+from gswarp._internal.backends.dsl import selected_dsl
 
 from gswarp.rasterizer import (
     GaussianRasterizationSettings,
@@ -100,7 +101,7 @@ def _settings(height: int, width: int) -> GaussianRasterizationSettings:
         prefiltered=False,
         auto_tune=False,
         auto_tune_verbose=False,
-        binning_sort_mode="warp_depth_stable_tile",
+        binning_sort_mode="torch" if selected_dsl() == "forge" else "warp_depth_stable_tile",
     )
 
 
