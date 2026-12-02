@@ -1,5 +1,7 @@
 # 何时在 gswarp 中启用 Warp 的可选接口
 
+下表的 stable / advanced 对照用于判定开关的增量收益。与原生 3DGS 的直接性能比较使用同机重新编译的 Graphdeco CUDA Rasterizer。[CUDA 基准与精确计数时间线](binning_readback.md)
+
 在 RTX 4060 Laptop 上，**300K 粒子、约 247 万条 tile 引用的标准 3DGS 前向适合试用 bounded radix**。默认两阶段排序的末次 radix 从 0.583 降至 0.318 ms，公开前向从 4.106 降至 3.467 ms。同一输入换成 64 位 packed key，排序也变快，公开前向却没有稳定收益。对 SSIM，**在 1.20 上使用 same padding 训练时，可单独试用 80 寄存器上限**。本机两个图像尺寸的完整 SSIM loss 前反向均有改善。两项设置都保留显式选择。
 
 | 要运行的路径 | 启用条件 | 选择 |

@@ -350,6 +350,8 @@ README 分开报告独立训练质量与冻结 checkpoint 的 CUDA/Warp 对比�
 
 CUDA 基线的大部分编排发生在 C++。gswarp 仍需从 Python 提交多个 Warp kernel 和 PyTorch 操作；分箱阶段还要把精确的渲染引用数量读回主机，再分配并启动后续工作。recorded launch 与 ownerless descriptor 能降低但不能消除这部分开销。
 
+Graphdeco CUDA 同样回读精确计数。300K、中等重叠时，时间线上从标量拷贝结束到 duplicate 开始，CUDA 同流空档为 27 µs，gswarp 为 91 µs。上一轮 backward 已入队时，Host 在这一行等待的时间可达毫秒级。[原生 CUDA 对照与回读实验](binning_readback.md)
+
 ### 5. 缓存高水位
 
 可复用 workspace 按设备和 stream 数量有界，launch cache 也有条目上限。每个 workspace slot 内的 buffer 会保留该 slot 曾请求的最大容量，直到被淘汰或显式调用 `clear_warp_caches()`。可以用 `get_warp_cache_report()` 检查保留字节和 stream 分布。

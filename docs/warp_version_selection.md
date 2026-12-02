@@ -1,5 +1,7 @@
 # gswarp 的 Warp 版本选择
 
+这里的 1.12 是 Warp 版本内的性能参照。跨实现比较使用同输入的 Graphdeco CUDA 3DGS。[原生 CUDA 前反向与分箱时间线](binning_readback.md)
+
 2026-12-03，Windows x86-64，RTX 4060 Laptop 8 GiB。测试从 gswarp `7213e77` 开始，运行时修复位于 `675a7f3`。
 
 后续验证已将按 tile 位宽排序和 SSIM 垂直 kernel 寄存器上限接入公开调用路径，并修复了丢弃前向图时的引用环。下文保留首轮版本对照；连续丢弃前向输出会影响旧实现的显存和计时，排序阶段优先采用修复后重新测得的数据。[可选路径、复测与启用方法](warp_optional_paths.md)

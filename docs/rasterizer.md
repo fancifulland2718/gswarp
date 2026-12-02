@@ -356,6 +356,8 @@ Only `backward_mode="manual"` is supported. Gradient accumulation uses atomic op
 
 The CUDA baseline performs most orchestration in C++. gswarp still submits several Warp kernels and PyTorch operations from Python. Binning also reads the exact rendered-reference count back to the host before allocating and launching dependent work. Recorded launches and ownerless descriptors reduce this cost but do not eliminate it.
 
+Graphdeco's CUDA rasterizer also reads back the exact count. For 300K Gaussians and medium overlap, a same-stream trace measured a 27 µs gap between the copy and duplication in CUDA and 91 µs in gswarp. The host can spend milliseconds in the scalar read when the preceding backward is queued. [Direct CUDA comparison and readback experiments](binning_readback.md)
+
 ### 5. Cache High-Water Marks
 
 Reusable workspaces are bounded by device and stream count, and launch caches have entry limits. Individual workspace buffers retain the largest capacity requested by their slot until eviction or an explicit `clear_warp_caches()`. Use `get_warp_cache_report()` to inspect retained bytes and stream distribution.
