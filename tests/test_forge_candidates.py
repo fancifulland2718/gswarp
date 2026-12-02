@@ -23,8 +23,10 @@ class CandidateTests(unittest.TestCase):
         m, scales, rotations = d["means3D"], d["scales"], d["rotations"]
         cov = m.new_empty((len(m), 6))
         ref_cov = torch.empty_like(cov)
+
         def vec(x):
             return wp.from_torch(x, dtype=wp.vec3)
+
         with warp_context(m.device):
             wp.launch(
                 warp._cov3d_from_scale_rotation_warp_kernel,
@@ -138,3 +140,68 @@ class CandidateTests(unittest.TestCase):
                 result.proj_2d[active], m.new_tensor([24.0, 17.0]).expand(int(mask.sum()), 2)
             )
             torch.testing.assert_close(result.depth, depths * mask)
+
+            if precomputed:
+                kernel = warp._cov2d_preprocess_masked_pack_warp_kernel
+                shape_inputs = [wp.from_torch(d["cov3Ds_precomp"].detach().reshape(-1))]
+            else:
+                kernel = warp._cov2d_preprocess_masked_pack_scale_rotation_warp_kernel
+                shape_inputs = [
+                    wp.from_torch(d["scales"], dtype=wp.vec3),
+                    wp.from_torch(d["rotations"], dtype=wp.vec4),
+                    s.scale_modifier,
+                ]
+            w, h, n = s.image_width, s.image_height, len(m)
+            output = [
+                torch.empty_like(x)
+                for x in (
+                    result.depth,
+                    result.radii,
+                    result.proj_2d,
+                    result.conic_2d,
+                    result.conic_2d_inv,
+                    result.proj_2d,
+                    result.counts,
+                )
+            ]
+            output.append(m.new_empty((n, 4)))
+            types = (wp.float32, wp.int32, wp.vec2, wp.vec3, wp.vec3, wp.vec2, wp.int32, wp.vec4)
+            with warp_context(m.device):
+                wp.launch(
+                    kernel,
+                    dim=n,
+                    inputs=[
+                        wp.from_torch(mask),
+                        wp.from_torch(m, dtype=wp.vec3),
+                        *shape_inputs,
+                        wp.from_torch(s.viewmatrix.reshape(-1)),
+                        wp.from_torch(ndc, dtype=wp.vec3),
+                        wp.from_torch(depths),
+                        wp.from_torch(d["opacities"].detach().reshape(-1)),
+                        s.tanfovx,
+                        s.tanfovy,
+                        w / (2 * s.tanfovx),
+                        h / (2 * s.tanfovy),
+                        w,
+                        h,
+                        (w + 15) // 16,
+                        (h + 15) // 16,
+                        result.coverage_mode,
+                        *(wp.from_torch(x, dtype=t) for x, t in zip(output, types, strict=True)),
+                    ],
+                    device=str(m.device),
+                )
+            for actual, ref in zip(
+                (
+                    result.depth,
+                    result.radii,
+                    result.proj_2d,
+                    result.conic_2d,
+                    result.conic_2d_inv,
+                    result.proj_2d,
+                    result.counts,
+                ),
+                output[:7],
+                strict=True,
+            ):
+                torch.testing.assert_close(actual, ref, atol=3e-6, rtol=2e-5)

@@ -204,7 +204,10 @@ def project(
         if ti.static(masked):
             visible = candidate_mask[i] != 0
         if visible:
-            t = basis(view) @ jacobian(v, w / (2 * tanx), h / (2 * tany), tanx, tany)
+            jacobian_point = v
+            if ti.static(masked and from_scales):
+                jacobian_point.z += 1e-7
+            t = basis(view) @ jacobian(jacobian_point, w / (2 * tanx), h / (2 * tany), tanx, tany)
             center = vec2(0)
             depth = v.z
             if ti.static(masked):
@@ -223,7 +226,8 @@ def project(
                 s = t.transpose() @ unpack(cov[i]) @ t
             a, b, c = s[0, 0] + 0.3, s[0, 1], s[1, 1] + 0.3
             det = a * c - b * b
-            if ti.abs(det) > 1e-7:
+            valid_det = ti.abs(det) >= 1e-7 if ti.static(masked) else ti.abs(det) > 1e-7
+            if valid_det:
                 mid = (a + c) * 0.5
                 radius = ti.ceil(3 * ti.sqrt(mid + ti.sqrt(ti.max(0.1, mid * mid - det))), ti.i32)
                 bounds = tile_rect(center, vec2(radius), grid)
