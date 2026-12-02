@@ -19,6 +19,9 @@ def resolve_execution_options(
     """Merge public defaults and per-call settings into an immutable snapshot."""
     backward_mode = getattr(raster_settings, "backward_mode", None)
     binning_sort_mode = getattr(raster_settings, "binning_sort_mode", None)
+    validate = getattr(backend, "validate_execution_modes", None)
+    if validate is not None:
+        validate(backward_mode, binning_sort_mode)
     tile_coverage_mode = resolve_tile_coverage_mode(
         backend.get_tile_coverage_mode(), coverage_contract
     )
@@ -55,7 +58,7 @@ def runtime_overrides(
             flow=flow,
             coverage_contract=coverage_contract,
         )
-    with execution_context(raster_settings.bg.device):
+    with getattr(backend, "execution_context", execution_context)(raster_settings.bg.device):
         with execution_options(options):
             yield options
 

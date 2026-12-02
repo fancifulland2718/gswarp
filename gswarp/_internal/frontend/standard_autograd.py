@@ -75,7 +75,11 @@ class _WarpRasterizeGaussians(torch.autograd.Function):
         ctx.raster_settings = raster_settings
         ctx.execution_options = execution_options
         ctx.num_rendered = result.num_rendered
-        ctx.forward_state = result.state
+        # Tensor-only providers share PyTorch's saved-tensor release, hooks and
+        # retain_graph lifecycle. Warp also retains non-tensor launch bindings.
+        tensor_state = getattr(plan.backend, "TENSOR_FORWARD_STATE", False)
+        state_tensors = result.state if tensor_state and result.state is not None else ()
+        ctx.forward_state = None if tensor_state else result.state
         ctx.save_for_backward(
             colors_precomp,
             opacities,
@@ -86,6 +90,7 @@ class _WarpRasterizeGaussians(torch.autograd.Function):
             result.radii,
             sh,
             result.alpha,
+            *state_tensors,
         )
         return (
             result.color,
@@ -121,6 +126,7 @@ class _WarpRasterizeGaussians(torch.autograd.Function):
             radii,
             sh,
             alpha,
+            *state_tensors,
         ) = ctx.saved_tensors
 
         empty_buffer = torch.empty((0,), dtype=torch.uint8, device=means3D.device)
@@ -157,7 +163,8 @@ class _WarpRasterizeGaussians(torch.autograd.Function):
 
         try:
             grads = common.run_typed_backward(
-                plan, raster_settings, args, ctx.execution_options, ctx.forward_state
+                plan, raster_settings, args, ctx.execution_options,
+                plan.state_schema(*state_tensors) if state_tensors else ctx.forward_state,
             )
         finally:
             # Arbitrary autograd context attributes are not released by PyTorch.

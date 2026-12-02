@@ -6,6 +6,8 @@ import torch
 
 from dataclasses import dataclass
 
+from ...methods.results import BinningState, ForwardResult, RenderStageResult
+
 
 @dataclass(slots=True)
 class RenderBackwardInterop:
@@ -64,15 +66,6 @@ class PreprocessOutputs:
 
 
 @dataclass(slots=True)
-class BinningState:
-    grid_x: int
-    grid_y: int
-    point_list: torch.Tensor
-    ranges: torch.Tensor
-    num_rendered: int
-
-
-@dataclass(slots=True)
 class ForwardState:
     """Typed tensors retained by one normal frontend forward/backward pair."""
 
@@ -80,34 +73,6 @@ class ForwardState:
     binning: BinningState
     n_contrib: torch.Tensor
     backward_interop: StandardBackwardInterop | None = None
-
-
-@dataclass(slots=True)
-class RenderStageResult:
-    """Normalized render output consumed by the shared method pipeline."""
-
-    color: torch.Tensor
-    depth: torch.Tensor
-    alpha: torch.Tensor
-    n_contrib: torch.Tensor
-    backward_interop: RenderBackwardInterop | None = None
-    aux: tuple[torch.Tensor, ...] = ()
-
-
-@dataclass(slots=True)
-class ForwardResult:
-    """Normal frontend result that avoids raw compatibility-buffer packing."""
-
-    num_rendered: int
-    color: torch.Tensor
-    depth: torch.Tensor
-    alpha: torch.Tensor
-    radii: torch.Tensor
-    proj_2d: torch.Tensor
-    conic_2d: torch.Tensor
-    conic_2d_inv: torch.Tensor
-    state: ForwardState | None
-    aux: tuple[torch.Tensor, ...] = ()
 
 
 __all__ = [

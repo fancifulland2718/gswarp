@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from gswarp._internal.backends.warp.state import ForwardResult, RenderStageResult
+from gswarp._internal.methods.results import ForwardResult, RenderStageResult
 from gswarp._internal.methods.contracts import RasterPipelineInputs
 
 

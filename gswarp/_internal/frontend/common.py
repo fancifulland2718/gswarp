@@ -49,7 +49,7 @@ def adapt_outputs(plan, outputs, meta_type=None):
 
 
 def mark_visible(plan, positions, raster_settings):
-    with execution_context(positions.device):
+    with getattr(plan.backend, "execution_context", execution_context)(positions.device):
         return plan.stages.mark_visible(
             positions,
             raster_settings.viewmatrix,
