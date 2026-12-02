@@ -244,7 +244,12 @@ def clear_flow_warp_caches(device: torch.device | str | None = None) -> None:
 
 
 def _can_use_warp_scalar_alloc(device: torch.device | str) -> bool:
-    return wp is not None and _normalize_runtime_device(device).type == "cuda"
+    context = current_execution_context()
+    if context is None:
+        context = resolve_execution_context(device)
+    # Public Warp arrays can be destroyed on the NULL stream even on 1.20.
+    # PyTorch's allocator reuses side-stream storage in allocation-stream order.
+    return context is not None and context.stream_handle == 0
 
 
 def _get_runtime_warp_device(device: torch.device | str) -> str:
@@ -327,7 +332,7 @@ def _pack_binning_sort_keys(tile_ids: torch.Tensor, point_list: torch.Tensor, de
             inputs=[
                 wp.from_torch(tile_ids_i32, dtype=wp.int32),
                 wp.from_torch(point_list_i32, dtype=wp.int32),
-                wp.from_torch(depths_f32, dtype=wp.float32),
+                wp.from_torch(depths_f32.view(torch.int32), dtype=wp.int32),
             ],
             outputs=[
                 packed_keys_warp if packed_keys_warp is not None else wp.from_torch(packed_keys, dtype=wp.int64),

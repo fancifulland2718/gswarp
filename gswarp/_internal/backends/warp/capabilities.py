@@ -1,4 +1,4 @@
-"""Warp runtime feature detection used by optional advanced backends."""
+"""Warp capabilities used by backend selection and CUDA utilities."""
 
 from __future__ import annotations
 
@@ -6,7 +6,10 @@ from dataclasses import dataclass
 import re
 from types import ModuleType
 
+import torch
 import warp as wp
+
+from gswarp._stream import current_execution_context
 
 
 def parse_warp_version(value: str) -> tuple[int, int, int]:
@@ -15,6 +18,20 @@ def parse_warp_version(value: str) -> tuple[int, int, int]:
         return 0, 0, 0
     major, minor, patch = match.groups()
     return int(major), int(minor), int(patch or 0)
+
+
+_LEGACY_CUDA_UTILS = parse_warp_version(wp.__version__) < (1, 20, 0)
+
+
+def needs_torch_cuda_utils(device: torch.device) -> bool:
+    # Older CUB utilities can free scratch on the NULL stream (GH-2094)
+    # or use the ambient device and its stream (GH-2262). Old sort caches
+    # can also share the NULL-stream key across devices.
+    if not _LEGACY_CUDA_UTILS:
+        return False
+    context = current_execution_context()
+    handle = context.stream_handle if context else torch.cuda.current_stream(device).cuda_stream
+    return handle != 0 or torch.cuda.device_count() > 1
 
 
 @dataclass(frozen=True, slots=True)

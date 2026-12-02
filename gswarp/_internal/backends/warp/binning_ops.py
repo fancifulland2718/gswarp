@@ -8,6 +8,7 @@ from ...coverage import (
     BASELINE_3DGS_COVERAGE,
     resolve_tile_coverage_mode_id,
 )
+from .capabilities import needs_torch_cuda_utils
 from .constants import (
     BINNING_SORT_MODES,
     BLOCK_X,
@@ -106,6 +107,10 @@ def _build_binning_state(
 
         if sort_mode not in BINNING_SORT_MODES:
             raise ValueError("sort_mode must be one of 'torch', 'warp_radix', or 'warp_depth_stable_tile'")
+
+        torch_utils = needs_torch_cuda_utils(device)
+        if torch_utils:
+            sort_mode = "torch"
 
         if point_count > 0 and coverage_mode == TILE_COVERAGE_CONIC_RECT:
             coverage_masks = torch.empty(
@@ -220,8 +225,10 @@ def _build_binning_state(
                     tiles_touched, sorted_point_ids
                 )
             point_offsets = _inclusive_scan_i32(sorted_tiles_touched)
+        elif torch_utils:
+            point_offsets = torch.cumsum(tiles_touched, dim=0, dtype=torch.int32)
         else:
-            point_offsets = _inclusive_scan_i32(tiles_touched) if point_count > 0 else _allocate_scalar_tensor((0,), torch.int32, device)
+            point_offsets = _inclusive_scan_i32(tiles_touched)
         wide_pair_count = _wide_pair_count_if_needed(
             tiles_touched, point_count, tile_count
         )
@@ -274,7 +281,7 @@ def _build_binning_state(
                     wp.from_torch(radii_i32, dtype=wp.int32),
                     conic_opacity_wp,
                     cov2d_inv_wp,
-                    wp.from_torch(depths_f32, dtype=wp.float32),
+                    wp.from_torch(depths_f32.view(torch.int32), dtype=wp.int32),
                     int(grid_x),
                     int(grid_y),
                     int(coverage_mode),

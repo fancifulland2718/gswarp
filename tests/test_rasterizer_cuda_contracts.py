@@ -309,7 +309,7 @@ class RasterizerCUDAContractTests(unittest.TestCase):
                 wp.from_torch(radii, dtype=wp.int32),
                 wp.from_torch(conic_opacity, dtype=wp.vec4),
                 wp.from_torch(covariances, dtype=wp.vec3),
-                wp.from_torch(depths, dtype=wp.float32),
+                wp.from_torch(depths.view(torch.int32), dtype=wp.int32),
                 grid_x,
                 grid_y,
                 TILE_COVERAGE_ACCUTILE_SWEEP,
@@ -327,6 +327,10 @@ class RasterizerCUDAContractTests(unittest.TestCase):
         self.assertTrue(torch.all(tile_ids < grid_x * grid_y).item())
         torch.testing.assert_close(packed_points, point_list)
         torch.testing.assert_close((packed >> 32).to(torch.int32), tile_ids)
+        torch.testing.assert_close(
+            (packed & 0xFFFFFFFF).to(torch.int32),
+            depths.view(torch.int32)[point_list.long()],
+        )
         starts = torch.cat(
             (torch.zeros(1, dtype=torch.int32, device=DEVICE), offsets[:-1])
         )
@@ -876,6 +880,67 @@ class RasterizerCUDAContractTests(unittest.TestCase):
         self.assertEqual(len(grads), 8)
         self.assertTrue(all(torch.isfinite(grad).all() for grad in grads))
         self.assertGreater(grads[6].abs().sum().item(), 0.0)
+
+    @unittest.skipUnless(torch.cuda.device_count() >= 2, "requires two CUDA devices")
+    def test_binning_with_another_device_current(self) -> None:
+        device = torch.device("cuda:1")
+        background = torch.zeros(3, device=DEVICE)
+        settings = _settings(background, image_size=64)
+        settings = settings._replace(**{
+            name: value.to(device) for name, value in settings._asdict().items()
+            if isinstance(value, torch.Tensor)
+        })
+        points = torch.tensor([[-0.1, 0.0, 2.0], [0.1, 0.0, 2.2]], device=DEVICE)
+        inputs = {k: v.to(device).detach().requires_grad_(v.requires_grad)
+                  for k, v in _inputs(points).items()}
+        def render(mode):
+            color, radii, _ = rasterize_standard(
+                **inputs, raster_settings=settings._replace(binning_sort_mode=mode)
+            )
+            grad, = torch.autograd.grad(color.square().sum(), inputs["means2D"])
+            return color.detach(), radii, grad
+
+        with torch.cuda.device(device):
+            expected = render("torch")
+        torch.cuda.synchronize(device)
+        with torch.cuda.device(0), wp.ScopedDevice("cuda:0"):
+            for mode in ("warp_radix", "warp_depth_stable_tile"):
+                actual = render(mode)
+                torch.cuda.synchronize(device)
+                for value, reference in zip(actual, expected):
+                    torch.testing.assert_close(value, reference)
+
+    def test_side_stream_binning_grows_scratch_with_live_graphs(self) -> None:
+        # Also suitable as a standalone Compute Sanitizer memcheck target.
+        settings = _settings(torch.zeros(3, device=DEVICE), image_size=96)
+        gen = torch.Generator(device=DEVICE).manual_seed(2094)
+        cases = []
+        for n in (4096, 65536):
+            points = torch.rand(n, 3, device=DEVICE, generator=gen)
+            points[:, :2] = points[:, :2] * 1.5 - 0.75
+            points[:, 2] += 2
+            data = _inputs(points, scales=torch.full_like(points, 0.02))
+            data["colors_precomp"] = torch.rand(n, 3, device=DEVICE, generator=gen)
+            cases.append(data)
+
+        def forward(data, mode):
+            return rasterize_standard(**data, raster_settings=settings._replace(binning_sort_mode=mode))
+
+        def results(data, output):
+            color, radii, _ = output
+            grad, = torch.autograd.grad(color.square().mean(), data["means2D"])
+            return color.detach(), radii, grad
+
+        references = [results(data, forward(data, "torch")) for data in cases]
+        stream = torch.cuda.Stream(device=DEVICE)
+        stream.wait_stream(torch.cuda.current_stream(DEVICE))
+        with torch.cuda.stream(stream):
+            pending = [forward(data, mode) for data, mode in
+                       zip(cases, ("warp_radix", "warp_depth_stable_tile"))]
+            for data, output, expected in reversed(list(zip(cases, pending, references))):
+                for value, reference in zip(results(data, output), expected):
+                    torch.testing.assert_close(value, reference, rtol=2e-4, atol=2e-6)
+        stream.synchronize()
 
     def test_two_stream_forward_backward_matches_isolated_references(self) -> None:
         background = torch.zeros(3, dtype=torch.float32, device=DEVICE)
