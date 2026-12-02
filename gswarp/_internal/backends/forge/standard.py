@@ -1,0 +1,378 @@
+"""Forge implementation of the registered standard 3DGS stage protocol."""
+
+from dataclasses import dataclass
+from typing import NamedTuple
+
+import torch
+
+from ...methods.results import BinningState, ForwardResult, RenderStageResult
+from ..warp.runtime import get_active_compute_depth, get_compute_depth, set_compute_depth  # noqa: F401
+from . import appearance, geometry, tiles
+from .runtime import execution_context, launch  # noqa: F401
+
+BACKEND_CAPABILITIES = frozenset({"typed_forward", "typed_backward", "mark_visible"})
+
+
+@dataclass
+class Projected:
+    cov: torch.Tensor
+    radii: torch.Tensor
+    proj_2d: torch.Tensor
+    conic_2d: torch.Tensor
+    conic_2d_inv: torch.Tensor
+    depth: torch.Tensor
+    rect: torch.Tensor
+    counts: torch.Tensor
+    raw_rgb: torch.Tensor | None = None
+    features: torch.Tensor | None = None
+
+
+class ForwardState(NamedTuple):
+    """Only tensors needed for backward, owned by PyTorch's saved-tensor store."""
+
+    cov: torch.Tensor
+    proj_2d: torch.Tensor
+    conic_2d: torch.Tensor
+    conic_2d_inv: torch.Tensor
+    depth: torch.Tensor
+    features: torch.Tensor
+    raw_rgb: torch.Tensor | None
+    ranges: torch.Tensor
+    point_list: torch.Tensor
+    last: torch.Tensor
+
+
+TENSOR_FORWARD_STATE = True
+
+
+def empty_forward_stage(inputs):
+    m = inputs.means3d
+    h, w = inputs.image_height, inputs.image_width
+    return ForwardResult(
+        0,
+        inputs.background.view(3, 1, 1).expand(3, h, w).clone(),
+        m.new_zeros((1, h, w)),
+        m.new_zeros((1, h, w)),
+        m.new_empty(0, dtype=torch.int32),
+        m.new_empty((0, 2)),
+        m.new_empty((0, 3)),
+        m.new_empty((0, 3)),
+        None,
+    )
+
+
+def mark_visible(positions, view, proj):
+    if positions.ndim != 2 or positions.shape[1] != 3:
+        raise ValueError("positions must have shape (N, 3)")
+    if view.device != positions.device or view.shape != (4, 4):
+        raise ValueError("viewmatrix must have shape (4,4) on the positions device")
+    mask = positions.new_empty(positions.shape[0], dtype=torch.int32)
+    if mask.numel():
+        launch(geometry.visibility, positions, view, mask)
+    return mask.bool()
+
+
+def preprocess_stage(inputs):
+    if inputs.prefiltered:
+        raise NotImplementedError("prefiltered=True is unsupported")
+    m = inputs.means3d
+    n = m.shape[0]
+    cov = inputs.cov3d_precomp
+    if cov.numel() == 0:
+        cov = m.new_empty((n, 6))
+        launch(geometry.covariance, inputs.scales, inputs.rotations, inputs.scale_modifier, cov)
+    p = Projected(
+        cov,
+        m.new_empty(n, dtype=torch.int32),
+        m.new_empty((n, 2)),
+        m.new_empty((n, 3)),
+        m.new_empty((n, 3)),
+        m.new_empty(n),
+        m.new_empty((n, 4), dtype=torch.int32),
+        m.new_empty(n, dtype=torch.int32),
+    )
+    launch(
+        geometry.project,
+        m,
+        cov,
+        inputs.opacities.reshape(-1),
+        inputs.viewmatrix,
+        inputs.projmatrix,
+        inputs.image_width,
+        inputs.image_height,
+        inputs.tan_fovx,
+        inputs.tan_fovy,
+        p.proj_2d,
+        p.conic_2d,
+        p.conic_2d_inv,
+        p.depth,
+        p.radii,
+        p.rect,
+        p.counts,
+    )
+    return p
+
+
+def feature_stage(inputs, p):
+    if inputs.colors.numel():
+        p.features = inputs.colors
+    else:
+        m = inputs.means3d
+        p.raw_rgb = torch.empty_like(m, memory_format=torch.contiguous_format)
+        launch(
+            appearance.evaluate,
+            m,
+            inputs.campos,
+            inputs.sh.reshape(m.shape[0], -1, 3),
+            min(16, (inputs.degree + 1) ** 2),
+            p.raw_rgb,
+        )
+        p.features = p.raw_rgb.clamp_min(0)
+    return p.features
+
+
+def _build_binning_state(p, height, width):
+    nx, ny = (width + 15) // 16, (height + 15) // 16
+    ends = p.counts.cumsum(0, dtype=torch.int64)
+    # One scalar read sizes the variable-length pair buffers.
+    count = int(ends[-1])
+    if count > 2**31 - 1:
+        raise OverflowError("tile pair count exceeds int32 indexing")
+    ids = p.counts.new_empty(count)
+    ranges = p.counts.new_zeros((nx * ny, 2))
+    if count:
+        keys = ends.new_empty(count)
+        launch(tiles.emit, p.rect, ends, p.depth, nx, keys, ids)
+        keys, order = keys.sort(stable=True)
+        ids = ids[order]
+        launch(tiles.ranges, keys, ranges)
+    return BinningState(nx, ny, ids, ranges, count)
+
+
+def render_stage(inputs, p, bins, features):
+    m = inputs.means3d
+    h, w = inputs.image_height, inputs.image_width
+    color, depth, alpha = m.new_empty((3, h, w)), m.new_empty((1, h, w)), m.new_empty((1, h, w))
+    last = m.new_empty((h, w), dtype=torch.int32)
+    if bins.num_rendered:
+        launch(
+            tiles.render,
+            bins.ranges,
+            bins.point_list,
+            p.proj_2d,
+            p.conic_2d,
+            inputs.opacities.reshape(-1),
+            features,
+            p.depth,
+            inputs.background,
+            int(get_active_compute_depth()),
+            color,
+            depth,
+            alpha,
+            last,
+        )
+    else:
+        color.copy_(inputs.background.reshape(3, 1, 1))
+        depth.zero_()
+        alpha.zero_()
+        last.zero_()
+    return RenderStageResult(color, depth, alpha, last)
+
+
+def build_state_stage(projected, bins, rendered):
+    return ForwardState(
+        projected.cov,
+        projected.proj_2d,
+        projected.conic_2d,
+        projected.conic_2d_inv,
+        projected.depth,
+        projected.features,
+        projected.raw_rgb,
+        bins.ranges,
+        bins.point_list,
+        rendered.n_contrib,
+    )
+
+
+def rasterize_gaussians_backward_typed(
+    bg,
+    means,
+    radii,
+    colors,
+    opacity,
+    scales,
+    rotations,
+    modifier,
+    cov,
+    view,
+    proj,
+    tanx,
+    tany,
+    gc,
+    gz,
+    ga,
+    gxy,
+    gconic,
+    gfoot,
+    sh,
+    degree,
+    camera,
+    _geom,
+    _count,
+    _bins,
+    _img,
+    alpha,
+    *,
+    forward_state,
+):
+    n = len(means)
+
+    def zeros(t):
+        return torch.zeros_like(t, memory_format=torch.contiguous_format)
+
+    proxy, gmean, gs, gr, gsh = map(zeros, (means, means, scales, rotations, sh))
+    gopacity = zeros(opacity)
+    if n == 0:
+        return proxy, zeros(colors), gopacity, gmean, zeros(cov), gsh, gs, gr
+    p = forward_state
+    rgb_grad, center_grad, conic_grad, depth_grad = map(
+        zeros, (p.features, p.proj_2d, p.conic_2d, p.depth)
+    )
+    if p.point_list.numel():
+        launch(
+            tiles.backward,
+            p.ranges,
+            p.point_list,
+            p.proj_2d,
+            p.conic_2d,
+            opacity.reshape(-1),
+            p.features,
+            p.depth,
+            bg,
+            int(get_active_compute_depth()),
+            alpha,
+            forward_state.last,
+            gc,
+            gz,
+            ga,
+            center_grad,
+            conic_grad,
+            gopacity.reshape(-1),
+            rgb_grad,
+            depth_grad,
+        )
+    h, w = alpha.shape[1:]
+    gcov = zeros(p.cov)
+    launch(
+        geometry.project_backward,
+        means,
+        p.cov,
+        view,
+        proj,
+        tanx,
+        tany,
+        w / (2 * tanx),
+        h / (2 * tany),
+        radii,
+        p.conic_2d_inv,
+        center_grad,
+        gxy,
+        depth_grad,
+        conic_grad,
+        gconic,
+        gfoot,
+        gmean,
+        gcov,
+    )
+    proxy[:, :2] = center_grad
+    if scales.numel():
+        launch(geometry.covariance_backward, scales, rotations, modifier, gcov, gs, gr)
+    if sh.numel():
+        launch(
+            appearance.backward,
+            means,
+            camera,
+            sh.reshape(n, -1, 3),
+            min(16, (degree + 1) ** 2),
+            p.raw_rgb,
+            rgb_grad,
+            gsh.reshape(n, -1, 3),
+            gmean,
+        )
+    return (
+        proxy,
+        rgb_grad if colors.numel() else zeros(colors),
+        gopacity,
+        gmean,
+        (gcov if cov.numel() else zeros(cov)),
+        gsh,
+        gs,
+        gr,
+    )
+
+
+def get_backward_mode():
+    return "manual"
+
+
+def get_binning_sort_mode():
+    return "torch"
+
+
+def get_tile_coverage_mode():
+    return "snugbox"
+
+
+def _fixed(name, requested, supported):
+    if requested not in (None, "auto", supported):
+        raise ValueError(f"Forge {name} supports {supported!r}, got {requested!r}")
+
+
+def set_backward_mode(mode):
+    _fixed("backward", mode, get_backward_mode())
+
+
+def set_binning_sort_mode(mode):
+    _fixed("sort", mode, get_binning_sort_mode())
+
+
+def set_tile_coverage_mode(mode):
+    _fixed("coverage", mode, get_tile_coverage_mode())
+
+
+def validate_execution_modes(backward, sort):
+    set_backward_mode(backward)
+    set_binning_sort_mode(sort)
+
+
+# Explicit Warp cache controls keep their existing meaning under either DSL.
+def clear_warp_caches():
+    from ..warp.backend_3dgs import clear_warp_caches as clear
+
+    clear()
+
+
+def get_warp_cache_report():
+    from ..warp.memory import get_warp_cache_report as report
+
+    return report()
+
+
+def get_default_parameter_info():
+    return {
+        "backward_mode": get_backward_mode(),
+        "binning_sort_mode": get_binning_sort_mode(),
+        "tile_coverage_mode": get_tile_coverage_mode(),
+    }
+
+
+def get_runtime_auto_tuning_config():
+    return {"enabled": False, "verbose": False}
+
+
+def get_runtime_tuning_report(device=None):
+    return {"backend": "forge", **get_default_parameter_info()}
+
+
+def initialize_runtime_tuning(device=None, verbose=True):
+    return get_runtime_tuning_report(device)

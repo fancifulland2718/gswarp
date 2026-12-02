@@ -30,6 +30,9 @@ dependencies = [
   "warp-lang>=1.8.0",
 ]
 
+[project.optional-dependencies]
+forge = ["taichi-forge==0.7.1"]
+
 [tool.setuptools]
 [tool.setuptools.packages.find]
 include = ["gswarp*"]

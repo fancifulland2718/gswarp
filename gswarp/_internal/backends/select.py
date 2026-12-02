@@ -10,6 +10,7 @@ from types import ModuleType
 from typing import Any
 
 from gswarp._internal.api.outputs import pack_flow_outputs, pack_standard_outputs
+from gswarp._internal.backends.dsl import selected_dsl
 from gswarp._internal.methods.registry import get_method
 from gswarp._internal.methods.contracts import resolve_input_adapter
 from gswarp._internal.methods.spec import MethodPlan, MethodSpec, MethodStages
@@ -195,8 +196,12 @@ def build_method_plan(
 
 
 @lru_cache(maxsize=None)
-def _resolve_registered_plan(method_name: str, mode: str) -> MethodPlan:
+def _resolve_registered_plan(method_name: str, mode: str, dsl: str) -> MethodPlan:
     method = get_method(method_name)
+    if dsl == "forge":
+        if method.name != "baseline_3dgs":
+            raise NotImplementedError(f"Forge does not implement {method.name!r}")
+        return build_method_plan(method, importlib.import_module("gswarp._internal.backends.forge.standard"))
     stable = _load_stable_backend(method)
     if mode == "stable":
         return build_method_plan(method, stable)
@@ -222,7 +227,8 @@ def _resolve_registered_plan(method_name: str, mode: str) -> MethodPlan:
 def resolve_backend(method: str | MethodSpec) -> MethodPlan:
     """Resolve a registered method to one cached immutable execution plan."""
     registered = get_method(method)
-    return _resolve_registered_plan(registered.name, _backend_mode())
+    dsl = selected_dsl()
+    return _resolve_registered_plan(registered.name, _backend_mode() if dsl == "warp" else "", dsl)
 
 
 def clear_method_plan_cache() -> None:
