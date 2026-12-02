@@ -6,6 +6,7 @@ from dataclasses import replace
 import os
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 import torch
 
@@ -182,6 +183,7 @@ class MethodPlanTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "advanced_warp"):
             build_method_plan(advanced_only, baseline.backend)
 
+    @patch.dict(os.environ, GSWARP_DSL="warp")
     def test_auto_falls_back_and_forced_advanced_fails_clearly(self) -> None:
         os.environ["GSWARP_WARP_BACKEND"] = "auto"
         clear_method_plan_cache()

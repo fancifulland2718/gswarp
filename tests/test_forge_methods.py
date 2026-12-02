@@ -52,7 +52,7 @@ class MethodTests(unittest.TestCase):
 
     def test_variants(self):
         self.compare(generated, _inputs(), _settings())
-        self.compare(mip, _inputs(), _settings(mip_filter=1.25))
+        self.compare(mip, scene(count=31), _settings(mip_filter=1.25))
         self.compare(rasterize_surfels, _twod_inputs(), _twod_settings(), flat=True)
 
     def test_flow(self):

@@ -11,6 +11,7 @@ import torch
 import warp as wp
 
 import gswarp._stream as stream_interop
+from gswarp._internal.backends.dsl import selected_dsl
 from gswarp._rasterizer import (
     rasterize_gaussians as rasterize_standard_raw,
     rasterize_gaussians_backward as rasterize_standard_backward_raw,
@@ -755,6 +756,7 @@ class RasterizerCUDAContractTests(unittest.TestCase):
         torch.testing.assert_close(scales.grad, first_scale_grad)
         torch.testing.assert_close(inputs["sh"].grad, first_sh_grad)
 
+    @patch.dict("os.environ", GSWARP_DSL="warp")
     def test_standard_backward_does_not_attach_warp_autograd(self) -> None:
         background = torch.zeros(3, dtype=torch.float32, device=DEVICE)
         scales = torch.full(
@@ -934,7 +936,7 @@ class RasterizerCUDAContractTests(unittest.TestCase):
         torch.testing.assert_close(color_b, expected_b[0])
         torch.testing.assert_close(scales_b.grad, expected_b[1])
         report = get_standard_cache_report()
-        self.assertEqual(report["workspace_entries"], 2)
+        self.assertEqual(report["workspace_entries"], 2 if selected_dsl() == "warp" else 0)
 
     def test_two_threads_submit_on_independent_streams(self) -> None:
         background = torch.zeros(3, dtype=torch.float32, device=DEVICE)
@@ -976,6 +978,7 @@ class RasterizerCUDAContractTests(unittest.TestCase):
         torch.testing.assert_close(actual[0], expected[0])
         torch.testing.assert_close(actual[1], expected[1])
 
+    @patch.dict("os.environ", GSWARP_DSL="warp")
     def test_workspace_stream_slots_are_bounded_and_evict_safely(self) -> None:
         from gswarp._internal.backends.warp import memory
 

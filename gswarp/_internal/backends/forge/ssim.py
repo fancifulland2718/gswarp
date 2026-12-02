@@ -17,6 +17,11 @@ moments = ti.types.ndarray(ti.math.vec4, ndim=3)
 partials = ti.types.ndarray(ti.math.vec3, ndim=3)
 
 
+@ti.func
+def gaussian_weight(k: ti.template()):
+    return ti.static(weights[5 - abs(k)])
+
+
 @ti.kernel
 def _horizontal(x: image, y: image, out: moments):
     for p, h, w in out:
@@ -24,7 +29,7 @@ def _horizontal(x: image, y: image, out: moments):
         for k in ti.static(range(-5, 6)):
             if 0 <= w + k < x.shape[2]:
                 a, b = x[p, h, w + k], y[p, h, w + k]
-                total += weights[5 - abs(k)] * ti.math.vec4(a, b, a * a + b * b, a * b)
+                total += gaussian_weight(k) * ti.math.vec4(a, b, a * a + b * b, a * b)
         out[p, h, w] = total
 
 
@@ -35,7 +40,7 @@ def _vertical(tmp: moments, crop: ti.i32, out: image, grad: partials, train: ti.
         for k in ti.static(range(-5, 6)):
             row = h + crop + k
             if 0 <= row < tmp.shape[1]:
-                total += weights[5 - abs(k)] * tmp[p, row, w + crop]
+                total += gaussian_weight(k) * tmp[p, row, w + crop]
         x, y, s, xy = total
         a = x * x + y * y + 0.0001
         b = s - x * x - y * y + 0.0009
@@ -57,7 +62,7 @@ def _adjoint_x(grad: partials, crop: ti.i32, out: partials):
         for k in ti.static(range(-5, 6)):
             src = w + k - crop
             if 0 <= src < grad.shape[2]:
-                total += weights[5 - abs(k)] * grad[p, h, src]
+                total += gaussian_weight(k) * grad[p, h, src]
         out[p, h, w] = total
 
 
@@ -75,7 +80,7 @@ def _adjoint_y(
         for k in ti.static(range(-5, 6)):
             src = h + k - crop
             if 0 <= src < tmp.shape[1]:
-                total += weights[5 - abs(k)] * tmp[p, src, w]
+                total += gaussian_weight(k) * tmp[p, src, w]
         out[p, h, w] = scale[0] * (total.x + 2 * x[p, h, w] * total.y + y[p, h, w] * total.z)
 
 

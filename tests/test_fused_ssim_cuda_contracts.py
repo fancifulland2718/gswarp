@@ -9,6 +9,7 @@ from unittest.mock import patch
 import torch
 
 import gswarp._stream as stream_interop
+from gswarp._internal.backends.dsl import selected_dsl
 from gswarp.fused_ssim import (
     _get_fused_ssim_cache_report,
     clear_fused_ssim_caches,
@@ -75,6 +76,7 @@ class FusedSSIMCUDAContractTests(unittest.TestCase):
 
         torch.testing.assert_close(cached, reference)
 
+    @patch.dict("os.environ", GSWARP_DSL="warp")
     def test_manual_kernels_use_non_autograd_interop(self) -> None:
         generator = torch.Generator(device=DEVICE).manual_seed(9)
         image = torch.rand(
@@ -181,8 +183,12 @@ class FusedSSIMCUDAContractTests(unittest.TestCase):
         after = _get_fused_ssim_cache_report()
 
         torch.testing.assert_close(first, first_snapshot, rtol=0.0, atol=0.0)
-        self.assertGreaterEqual(before["free_training_plans"], 1)
-        self.assertGreater(after["training_plan_reuses"], 0)
+        if selected_dsl() == "warp":
+            self.assertGreaterEqual(before["free_training_plans"], 1)
+            self.assertGreater(after["training_plan_reuses"], 0)
+        else:
+            self.assertEqual(before["free_training_plans"], 0)
+            self.assertEqual(after["training_plan_reuses"], before["training_plan_reuses"])
         self.assertIsNot(first, second)
 
     def test_training_plan_pool_is_bounded_and_clearable(self) -> None:

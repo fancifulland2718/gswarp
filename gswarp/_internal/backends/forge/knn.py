@@ -42,6 +42,7 @@ def distances(points):
     method = os.environ.get("GSWARP_FORGE_KNN", "sweep")
     if method == "morton":
         from .morton import distances as morton_distances
+
         return morton_distances(points)
     if method != "sweep":
         raise ValueError("GSWARP_FORGE_KNN must be 'sweep' or 'morton'")
