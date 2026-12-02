@@ -62,6 +62,8 @@ stable 后端面向声明的最低 Warp 版本。可选 advanced 后端只有在
 | PyTorch | 1.13+（含 CUDA 支持） |
 | NVIDIA Warp | 1.8.0+ |
 
+训练性能基线为 Warp 1.12.0。Python 3.11+ 上需要在 PyTorch 侧流使用 Warp 原生排序时，建议测试 1.20.0。其默认 wheel 需要 Turing 或更新架构及 R580 系列或更新驱动。x86-64 上的 Volta 需要 CUDA 12 构建及支持该架构的 PyTorch。本次 Windows 实测中，可运行 Rasterizer 的最早版本为 1.8.1。[版本选择报告](docs/warp_version_selection.md)
+
 ---
 
 ## 安装

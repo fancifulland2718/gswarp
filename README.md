@@ -62,6 +62,8 @@ The stable backend targets the declared minimum Warp version. Optional advanced 
 | PyTorch | 1.13+ (with CUDA support) |
 | NVIDIA Warp | 1.8.0+ |
 
+Warp 1.12.0 is the training performance reference. Test Warp 1.20.0 on Python 3.11+ for native sorting on PyTorch side streams. Its default wheel requires Turing or newer and an R580-series driver. Volta on x86-64 requires a CUDA 12 build and compatible PyTorch. On the tested Windows system, Warp 1.8.1 is the earliest working rasterizer wheel. See the measurements and installation notes in the [version study](docs/warp_version_selection.md).
+
 ---
 
 ## Installation

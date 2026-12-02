@@ -27,6 +27,8 @@ The rasterizer is internally organized as an immutable staged method plan (`prep
 - PyTorch 1.13+ (with CUDA support)
 - NVIDIA Warp 1.8.0+
 
+For CUDA training, Warp 1.12.0 is the performance reference. The 1.20.0 default wheel requires Python 3.11+, Turing or newer, and an R580-series driver. Use a compatible CUDA 12 wheel on x86-64 Volta. Warp 1.8.0 has a known vector-tile compilation failure on Windows; 1.8.1 passes the rasterizer tests there.
+
 ---
 
 ## Installation
