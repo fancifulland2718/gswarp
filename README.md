@@ -2,6 +2,8 @@
 
 **English** · [中文](README_zh.md)
 
+This branch adds an optional Taichi-Forge CUDA implementation of standard 3DGS, SSIM and exact KNN. Select it with `GSWARP_DSL=forge`. [Installation, support and reproducible comparisons](docs/forge_backend.md)
+
 gswarp is a pure-Python **NVIDIA Warp** backend for 3D Gaussian Splatting, reimplementing the three core CUDA modules used in 3DGS training — the rasterizer, SSIM loss, and KNN initialization. No C++/CUDA compilation required; install via pip and swap out the original CUDA implementations directly.
 
 > **License**: [Apache License 2.0](LICENSE). Third-party attributions in [NOTICE](NOTICE).

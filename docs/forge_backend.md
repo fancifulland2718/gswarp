@@ -1,0 +1,63 @@
+# Taichi-Forge CUDA 后端
+
+在本地分支 `exp/taichi-forge-backend` 中，`GSWARP_DSL=forge` 选择 Taichi-Forge。默认值为 `warp`。两种实现使用相同的 `gswarp.rasterize_gaussians`、`GaussianRasterizer`、`fused_ssim` 和 `distCUDA2` 入口。每次前向确定 Method Plan，反向沿用这次前向的实现和状态。
+
+## 安装和复现
+
+本轮使用 Windows、CPython 3.14.3、PyTorch 2.11.0+cu130、Warp 1.12.1、RTX 5090 和驱动 610.88。数值基线为本地 `main` 的 `7213e77`，选择 stable Warp。Forge 0.7.1 build 2 的前端标识为 `b9dafb2a`，LLVM 20.1.7，同一版本的原生 DLL 和 Python 绑定必须配套。使用发行页的 Windows cp314 前端及 py3 原生 runtime wheel。[Forge 0.7.1 发行包](https://github.com/fancifulland2718/taichi-forge/releases/tag/forge-v0.7.1)
+
+在分支工作树和已有 CUDA Torch 的 Python 3.14 环境中运行以下命令。示例假定两个发行 wheel 位于 `wheels` 目录。选项 `.[forge]` 声明额外依赖，源码使用 `import taichi_forge`。
+
+```powershell
+python -m pip install ./wheels/taichi_forge-0.7.1-2-cp314-cp314-win_amd64.whl ./wheels/taichi_forge_runtime-0.7.1-2-py3-none-win_amd64.whl
+python -m pip install -e ".[forge]"
+
+$env:GSWARP_DSL = "forge"
+python -c "import torch, gswarp; print(gswarp.distCUDA2(torch.rand(8, 3, device='cuda')))"
+Remove-Item Env:GSWARP_DSL
+python -m unittest discover -s tests -p test_forge_cuda.py -v
+python benchmarks/dsl_microbench.py --dsl warp --repeats 20 --profile-gpu --output warp.json
+python benchmarks/dsl_microbench.py --dsl forge --repeats 20 --profile-gpu --output forge.json
+```
+
+原生 CUDA 对照通过当前环境中的 `diff_gaussian_rasterization._C`、`fused_ssim_cuda` 和 `simple_knn._C` 执行。缺少对应扩展时，测试输出会标记跳过。本次验收三种扩展均已加载。计时请使用独立进程。可将 `WARP_CACHE_PATH` 与 `TI_OFFLINE_CACHE_FILE_PATH` 指向新的目录做首次调用测量，再用相同目录启动新进程测量磁盘缓存复用。
+
+## 实现和支持范围
+
+- **Standard 3DGS**。Forge kernels 处理可见性、投影、协方差变换、RGB 或 0–3 阶 SH、16×16 tile 展开、区间构建、颜色／深度／alpha 合成及手写反向。支持预计算协方差、尺度／四元数、屏幕坐标梯度代理和现有投影／conic 辅助输出。Torch CUDA 执行前缀和与稳定排序。一次读取 tile pair 总数用于分配变长缓冲。平深度按输入次序排序。
+- **SSIM**。11-tap 可分离卷积支持 `same` 和 `valid`。训练模式保存当前图的导数，只向第一幅图像返回梯度。推理模式仅计算分数。
+- **KNN**。先按 x 轴排序，每个点双向扫描，利用轴向距离下界剪枝，输出三个最近邻的平均平方距离。重合点按不同点处理。排序后在单轴高度退化的分布上仍可能需要二次方数量的距离计算。
+- **资源与流**。Torch 拥有输入、输出及临时张量。连续张量的设备指针直接绑定到固定版本 Forge 的 external ndarray ABI。非连续输入在 GPU 上转为连续布局。普通 Forge kernel 在 CUDA legacy default stream 执行，调用方使用其他流时，通过事件双向排序，使用 `record_stream` 保护仍在执行的存储。每张 Autograd 图通过 `save_for_backward` 保存自己的 tensor state，支持多个活图和 `retain_graph=True`。
+- **选择范围**。设备为 `cuda:0`，可在进程启动前用 `CUDA_VISIBLE_DEVICES` 选择物理卡。支持 eager 执行。Forge 的固定策略为 `manual` 反向、`torch` 排序和 `snugbox` 覆盖。2DGS、Mip、Generated、Flow、prefiltered 输入和 CUDA Graph capture 不在本轮支持范围。Warp 用户继续使用原依赖和参数策略。
+
+## 数值结果
+
+81 个 Gaussian、35×49 像素的基准使用非平凡相机旋转、透视除法、非单位尺度倍率，并包含近裁剪面后的点和屏外点。对 RGB／三阶 SH 与两种协方差输入的四种组合，Forge 对 Warp 的半径差异均为零，图像及全部浮点辅助输出最大绝对差为 `4.36e-6` 以内，各输入梯度张量相对 L2 误差均小于 `1.8e-6`。另有空场景、全部裁剪、同深度高遮挡、关闭深度、非连续布局、侧流和活图寿命回归。
+
+独立 CUDA rasterizer 导出累积逆深度，gswarp 导出累积视空间深度。CUDA 对照比较颜色、半径及颜色损失的梯度，gswarp 辅助输出逐项对 Warp 验证。倍率为 1 时，RGB 和 SH 的原生颜色损失反向对照均通过。倍率为 1.2 时，Forge 和 Warp 的 scales 梯度包含链式法则中的倍率，实测相对本机原生 CUDA 尺度梯度高 20%。独立像素 alpha 的中心有限差分验证了 gswarp 的尺度导数。高遮挡下保存前向终点透射率，可避免用接近 1 的累积 alpha 反推小透射率时的消减误差。
+
+对独立 CUDA，SSIM 标量绝对差至多 `1.50e-8`，第一幅图像梯度绝对差至多 `2.10e-9`。1,029 个随机点的 KNN 最大绝对差为 `2.39e-7`，另用含重合点、非连续输入和全距离矩阵验证了最近邻定义。
+
+## 耗时与显存
+
+四次原始测量、逐项误差以及实际加载的原生库 SHA-256 随分支保存。[原始数据](../benchmarks/results/forge-cuda-rtx5090.json)
+
+下表给出 RTX 5090 上两次独立进程各自 20 次稳态调用的中位数范围，单位为毫秒。进程顺序为 Forge、Warp、Warp、Forge。光栅器的计时包含公共 API 前向及颜色梯度反向，SSIM 计时包含前反向。CUPTI 在另一轮调用中采样，未计入表中耗时。
+
+| 输入 | Warp | Forge |
+| --- | ---: | ---: |
+| 64 点，64×64 光栅 | 1.20–3.88 | 2.21–2.31 |
+| 512 点，64×64 光栅 | 1.33–1.38 | 2.47–2.68 |
+| 4,096 点，128×128 光栅，尺度加倍 | 1.55–1.71 | 2.51–2.55 |
+| 1×3×128×128，SSIM | 0.26–0.34 | 0.81–0.84 |
+| 4,096 个均匀随机点，精确 KNN | 1.63–1.96 | 0.46–0.47 |
+
+64 点 Warp 的两次结果波动较大。4,096 点时两轮的 Forge 前向为 1.32–1.36 ms，反向为 1.10–1.16 ms。CUPTI 实测整步 GPU kernel 时间总和约为 Forge 0.614 ms、Warp 0.458 ms。Forge 使用 snugbox 展开 15,180 对，Warp 默认用更紧的覆盖展开 13,050 对。Forge 的逐像素反向原子累加、额外候选遍历和逐 kernel 的 Python／原生绑定都计入了完整 API 的差距。设备 kernel 时间与 host 提交可重叠，两者不能直接相加。KNN 的收益对应表中的均匀随机点分布。
+
+首次 64 点完整调用包含运行时加载和 JIT。空 DSL 磁盘缓存时 Forge 1.99 秒、Warp 12.52 秒，复用磁盘缓存的新进程为 1.55 秒、3.67 秒。4,096 点时 Torch 分配器测得的峰值增量为 Forge 1,772 KiB、Warp 1,828 KiB。Forge 原生 telemetry 另报告约 160.4 MiB device raw，首次调用前后设备空闲量减少约 196 MiB。Warp 同一输入的持久工作区报告约 252 KiB。原生 raw、设备空闲量变化、工作区字节和 Torch 峰值口径各异，设备全进程显存峰值未单独采样。
+
+### 张量所有权的实测差异
+
+直接调用 Forge 0.7.1 的 eager kernel 并传 Torch Tensor 时，绑定器会尝试创建 managed DLPack view。本机 4,096 点前反向循环在 Torch 同步后仍每步多持有约 1.88 MB，显式 `ti.sync()` 后下降。可用同一 CUDA kernel 重复接收新分配的 Torch 输出，分别在 `torch.cuda.synchronize()` 与 `ti.sync()` 后记录 `torch.cuda.memory_allocated()` 来定位该现象。
+
+本分支复用 Forge 的 JIT 类型检查与编译入口，并在一处绑定借用的连续 Torch 存储。它将生命周期交还给本来就拥有这些分配的 Torch stream allocator。回归测试在释放计算图后检查重复运行的显存，快速迭代无需在每次 kernel 后同步整个设备。该适配使用版本相关的 launch context 接口，所以可选依赖固定在 0.7.1。

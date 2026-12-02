@@ -1,0 +1,1311 @@
+{
+  "base": "7213e77",
+  "provenance": {
+    "taichi-forge": {
+      "version": "0.7.1",
+      "wheel_metadata": "Wheel-Version: 1.0\nGenerator: scikit-build-core 1.0.3\nRoot-Is-Purelib: false\nTag: cp314-cp314-win_amd64\nBuild: 2\n\n",
+      "wheel": "taichi_forge-0.7.1-2-cp314-cp314-win_amd64.whl",
+      "wheel_sha256": "e6b3a575abc6e8d208c1b8e4a56b6de8e219d8d79f93c874a47e433789ebf7a3"
+    },
+    "taichi-forge-runtime": {
+      "version": "0.7.1",
+      "wheel_metadata": "Wheel-Version: 1.0\nGenerator: scikit-build-core 1.0.3\nRoot-Is-Purelib: false\nTag: py3-none-win_amd64\nBuild: 2\n\n",
+      "wheel": "taichi_forge_runtime-0.7.1-2-py3-none-win_amd64.whl",
+      "wheel_sha256": "9f22de239181359e72f8f8356b8e54614127b73c2b416a7f851ef0f05ee15531"
+    },
+    "warp-lang": {
+      "version": "1.12.1",
+      "wheel_metadata": "Wheel-Version: 1.0\nGenerator: setuptools (82.0.1)\nRoot-Is-Purelib: false\nTag: py3-none-win_amd64\n\n"
+    },
+    "torch": {
+      "version": "2.11.0+cu130",
+      "wheel_metadata": "Wheel-Version: 1.0\nGenerator: setuptools (72.1.0)\nRoot-Is-Purelib: false\nTag: cp314-cp314-win_amd64\n\n"
+    },
+    "loaded_runtime": {
+      "file": "taichi_runtime.dll",
+      "sha256": "8ff803de726ea703a1b039584d3a8ee408da86f8e92f7114d09904cd00cc2c2a"
+    },
+    "native_raster": {
+      "file": "_C.cp314-win_amd64.pyd",
+      "sha256": "b475d9beb7a4201ea6ff3895a62fda950bf17946d0affadca4748a5ec36b0583"
+    },
+    "native_ssim": {
+      "file": "fused_ssim_cuda.cp314-win_amd64.pyd",
+      "sha256": "2b41b1123ed98a511a76c009adbdc23b9ca5f29023645d157abeb074eb2179cd"
+    },
+    "native_knn": {
+      "file": "_C.cp314-win_amd64.pyd",
+      "sha256": "7261146605ac64e335a95f89e1804d094b3a354f03d54d6e76860d3b588ced85"
+    }
+  },
+  "metrics": {
+    "rgb_scale_rotation": {
+      "vs_warp": {
+        "radii_mismatches": 0,
+        "outputs": {
+          "color": {
+            "max_abs": 1.0132789611816406e-06,
+            "ref_max": 0.8224577307701111,
+            "relative_l2": 2.794139615562723e-07
+          },
+          "depth": {
+            "max_abs": 4.351139068603516e-06,
+            "ref_max": 2.478868007659912,
+            "relative_l2": 6.433024532801113e-07
+          },
+          "alpha": {
+            "max_abs": 1.817941665649414e-06,
+            "ref_max": 0.9450960755348206,
+            "relative_l2": 6.442772957026223e-07
+          },
+          "proj_2D": {
+            "max_abs": 3.814697265625e-06,
+            "ref_max": 31.66180419921875,
+            "relative_l2": 3.5720652643886337e-08
+          },
+          "conic_2D": {
+            "max_abs": 4.76837158203125e-07,
+            "ref_max": 2.860875129699707,
+            "relative_l2": 8.698791223353303e-08
+          },
+          "conic_2D_inv": {
+            "max_abs": 1.1920928955078125e-07,
+            "ref_max": 0.8692965507507324,
+            "relative_l2": 7.287702938344584e-08
+          }
+        },
+        "grads": {
+          "means3D": {
+            "max_abs": 0.00024962425231933594,
+            "ref_max": 51.90351867675781,
+            "relative_l2": 1.6666601833955936e-06
+          },
+          "means2D": {
+            "max_abs": 0.000492095947265625,
+            "ref_max": 99.23992919921875,
+            "relative_l2": 1.6462434128973329e-06
+          },
+          "colors_precomp": {
+            "max_abs": 4.127621650695801e-06,
+            "ref_max": 1.4950844049453735,
+            "relative_l2": 1.505831080027998e-06
+          },
+          "opacities": {
+            "max_abs": 1.706555485725403e-05,
+            "ref_max": 6.541350841522217,
+            "relative_l2": 1.3906949527684484e-06
+          },
+          "scales": {
+            "max_abs": 4.1961669921875e-05,
+            "ref_max": 66.5067367553711,
+            "relative_l2": 4.868802001086836e-07
+          },
+          "rotations": {
+            "max_abs": 6.9141387939453125e-06,
+            "ref_max": 7.571103096008301,
+            "relative_l2": 5.837322209674838e-07
+          }
+        }
+      },
+      "vs_native": {
+        "radii_mismatches": 0,
+        "color": {
+          "max_abs": 1.0132789611816406e-06,
+          "ref_max": 0.8224575519561768,
+          "relative_l2": 3.321565905358384e-07
+        },
+        "color_loss_grads": {
+          "means3D": {
+            "max_abs": 8.26120376586914e-05,
+            "ref_max": 12.406128883361816,
+            "relative_l2": 2.7915467635980224e-06
+          },
+          "means2D": {
+            "max_abs": 0.0001544952392578125,
+            "ref_max": 22.940290451049805,
+            "relative_l2": 2.7426953796071234e-06
+          },
+          "colors_precomp": {
+            "max_abs": 2.913177013397217e-06,
+            "ref_max": 1.4950844049453735,
+            "relative_l2": 1.525214272475679e-06
+          },
+          "opacities": {
+            "max_abs": 3.159046173095703e-06,
+            "ref_max": 2.4875173568725586,
+            "relative_l2": 1.2786348490281761e-06
+          },
+          "scales": {
+            "max_abs": 2.691218376159668,
+            "ref_max": 13.456042289733887,
+            "relative_l2": 0.2000001470891488
+          },
+          "rotations": {
+            "max_abs": 2.3245811462402344e-06,
+            "ref_max": 1.2153723239898682,
+            "relative_l2": 1.2541744121232828e-06
+          }
+        }
+      }
+    },
+    "rgb_cov": {
+      "vs_warp": {
+        "radii_mismatches": 0,
+        "outputs": {
+          "color": {
+            "max_abs": 7.450580596923828e-07,
+            "ref_max": 0.8380456566810608,
+            "relative_l2": 2.1950908637628748e-07
+          },
+          "depth": {
+            "max_abs": 3.337860107421875e-06,
+            "ref_max": 2.535463333129883,
+            "relative_l2": 3.917105053241827e-07
+          },
+          "alpha": {
+            "max_abs": 1.341104507446289e-06,
+            "ref_max": 0.971598744392395,
+            "relative_l2": 3.888284616353846e-07
+          },
+          "proj_2D": {
+            "max_abs": 3.814697265625e-06,
+            "ref_max": 31.66180419921875,
+            "relative_l2": 3.5720652643886337e-08
+          },
+          "conic_2D": {
+            "max_abs": 3.5762786865234375e-07,
+            "ref_max": 1.7530053853988647,
+            "relative_l2": 9.865340565154063e-08
+          },
+          "conic_2D_inv": {
+            "max_abs": 2.384185791015625e-07,
+            "ref_max": 1.300485372543335,
+            "relative_l2": 8.73925014993368e-08
+          }
+        },
+        "grads": {
+          "means3D": {
+            "max_abs": 0.00025653839111328125,
+            "ref_max": 52.362545013427734,
+            "relative_l2": 1.7629530198218981e-06
+          },
+          "means2D": {
+            "max_abs": 0.0005035400390625,
+            "ref_max": 106.0708236694336,
+            "relative_l2": 1.7323557968870928e-06
+          },
+          "colors_precomp": {
+            "max_abs": 3.0025839805603027e-06,
+            "ref_max": 1.6425683498382568,
+            "relative_l2": 1.4569060869405486e-06
+          },
+          "opacities": {
+            "max_abs": 1.5616416931152344e-05,
+            "ref_max": 8.133094787597656,
+            "relative_l2": 1.311970227038227e-06
+          },
+          "cov3Ds_precomp": {
+            "max_abs": 0.0005340576171875,
+            "ref_max": 320.2777404785156,
+            "relative_l2": 8.774737109096003e-07
+          }
+        }
+      }
+    },
+    "sh_scale_rotation": {
+      "vs_warp": {
+        "radii_mismatches": 0,
+        "outputs": {
+          "color": {
+            "max_abs": 4.0531158447265625e-06,
+            "ref_max": 2.165144681930542,
+            "relative_l2": 6.78019827149076e-07
+          },
+          "depth": {
+            "max_abs": 4.351139068603516e-06,
+            "ref_max": 2.478868007659912,
+            "relative_l2": 6.433024532801113e-07
+          },
+          "alpha": {
+            "max_abs": 1.817941665649414e-06,
+            "ref_max": 0.9450960755348206,
+            "relative_l2": 6.442772957026223e-07
+          },
+          "proj_2D": {
+            "max_abs": 3.814697265625e-06,
+            "ref_max": 31.66180419921875,
+            "relative_l2": 3.5720652643886337e-08
+          },
+          "conic_2D": {
+            "max_abs": 4.76837158203125e-07,
+            "ref_max": 2.860875129699707,
+            "relative_l2": 8.698791223353303e-08
+          },
+          "conic_2D_inv": {
+            "max_abs": 1.1920928955078125e-07,
+            "ref_max": 0.8692965507507324,
+            "relative_l2": 7.287702938344584e-08
+          }
+        },
+        "grads": {
+          "means3D": {
+            "max_abs": 0.0003161430358886719,
+            "ref_max": 97.70260620117188,
+            "relative_l2": 1.631222283041547e-06
+          },
+          "means2D": {
+            "max_abs": 0.0006284713745117188,
+            "ref_max": 197.82908630371094,
+            "relative_l2": 1.5908979459541711e-06
+          },
+          "sh": {
+            "max_abs": 2.592802047729492e-06,
+            "ref_max": 0.9434977769851685,
+            "relative_l2": 1.4881404345939373e-06
+          },
+          "opacities": {
+            "max_abs": 2.0265579223632812e-05,
+            "ref_max": 9.105311393737793,
+            "relative_l2": 1.612004794968137e-06
+          },
+          "scales": {
+            "max_abs": 5.91278076171875e-05,
+            "ref_max": 77.60759735107422,
+            "relative_l2": 7.047324223758894e-07
+          },
+          "rotations": {
+            "max_abs": 8.58306884765625e-06,
+            "ref_max": 7.578729629516602,
+            "relative_l2": 8.018643434657533e-07
+          }
+        }
+      },
+      "vs_native": {
+        "radii_mismatches": 0,
+        "color": {
+          "max_abs": 3.993511199951172e-06,
+          "ref_max": 2.1651461124420166,
+          "relative_l2": 7.462737352089432e-07
+        },
+        "color_loss_grads": {
+          "means3D": {
+            "max_abs": 0.00017547607421875,
+            "ref_max": 61.579307556152344,
+            "relative_l2": 2.3388163692522917e-06
+          },
+          "means2D": {
+            "max_abs": 0.000354766845703125,
+            "ref_max": 124.63278198242188,
+            "relative_l2": 2.332018159581438e-06
+          },
+          "sh": {
+            "max_abs": 1.7844140529632568e-06,
+            "ref_max": 0.9434975981712341,
+            "relative_l2": 1.6736563586962825e-06
+          },
+          "opacities": {
+            "max_abs": 9.775161743164062e-06,
+            "ref_max": 5.134982109069824,
+            "relative_l2": 1.9575081141916894e-06
+          },
+          "scales": {
+            "max_abs": 4.687414169311523,
+            "ref_max": 23.437149047851562,
+            "relative_l2": 0.20000007500816183
+          },
+          "rotations": {
+            "max_abs": 5.662441253662109e-06,
+            "ref_max": 2.177793264389038,
+            "relative_l2": 1.9208745072922014e-06
+          }
+        }
+      }
+    },
+    "sh_cov": {
+      "vs_warp": {
+        "radii_mismatches": 0,
+        "outputs": {
+          "color": {
+            "max_abs": 3.2186508178710938e-06,
+            "ref_max": 2.065695285797119,
+            "relative_l2": 5.241466919649569e-07
+          },
+          "depth": {
+            "max_abs": 3.337860107421875e-06,
+            "ref_max": 2.535463333129883,
+            "relative_l2": 3.917105053241827e-07
+          },
+          "alpha": {
+            "max_abs": 1.341104507446289e-06,
+            "ref_max": 0.971598744392395,
+            "relative_l2": 3.888284616353846e-07
+          },
+          "proj_2D": {
+            "max_abs": 3.814697265625e-06,
+            "ref_max": 31.66180419921875,
+            "relative_l2": 3.5720652643886337e-08
+          },
+          "conic_2D": {
+            "max_abs": 3.5762786865234375e-07,
+            "ref_max": 1.7530053853988647,
+            "relative_l2": 9.865340565154063e-08
+          },
+          "conic_2D_inv": {
+            "max_abs": 2.384185791015625e-07,
+            "ref_max": 1.300485372543335,
+            "relative_l2": 8.73925014993368e-08
+          }
+        },
+        "grads": {
+          "means3D": {
+            "max_abs": 0.00033533573150634766,
+            "ref_max": 104.19001770019531,
+            "relative_l2": 1.7404960114175734e-06
+          },
+          "means2D": {
+            "max_abs": 0.0006647109985351562,
+            "ref_max": 210.72930908203125,
+            "relative_l2": 1.6899086025216154e-06
+          },
+          "sh": {
+            "max_abs": 1.903623342514038e-06,
+            "ref_max": 1.0365699529647827,
+            "relative_l2": 1.5170382780863738e-06
+          },
+          "opacities": {
+            "max_abs": 2.47955322265625e-05,
+            "ref_max": 11.865618705749512,
+            "relative_l2": 1.645302472010022e-06
+          },
+          "cov3Ds_precomp": {
+            "max_abs": 0.00079345703125,
+            "ref_max": 369.2629699707031,
+            "relative_l2": 1.1685307189663724e-06
+          }
+        }
+      }
+    },
+    "ssim_same": {
+      "vs_native": {
+        "max_abs": 1.4901161193847656e-08,
+        "ref_max": 0.1499052494764328,
+        "relative_l2": 9.940386508072439e-08
+      },
+      "grad": {
+        "max_abs": 6.984919309616089e-10,
+        "ref_max": 0.0014717456651851535,
+        "relative_l2": 2.7011270905854126e-07
+      }
+    },
+    "ssim_valid": {
+      "vs_native": {
+        "max_abs": 9.313225746154785e-09,
+        "ref_max": 0.02204420603811741,
+        "relative_l2": 4.224795272758275e-07
+      },
+      "grad": {
+        "max_abs": 2.0954757928848267e-09,
+        "ref_max": 0.0033548111096024513,
+        "relative_l2": 2.899690905672002e-07
+      }
+    },
+    "knn": {
+      "vs_native": {
+        "max_abs": 2.384185791015625e-07,
+        "ref_max": 2.3874623775482178,
+        "relative_l2": 6.672129516724748e-08
+      }
+    }
+  },
+  "benchmark_runs": {
+    "qualified-forge-1": {
+      "dsl": "forge",
+      "python": "3.14.3",
+      "torch": "2.11.0+cu130",
+      "warp": "1.12.1",
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "cuda": "13.0",
+      "repeats": 20,
+      "forge": "0.7.1",
+      "runtime": "0.7.1",
+      "raster": [
+        {
+          "count": 64,
+          "size": 64,
+          "scale_factor": 1,
+          "first_call_ms": 1989.9661,
+          "forward": {
+            "submit_ms": 1.0394999999999999,
+            "stream_span_ms": 1.0547999739646912,
+            "wall_ms": 1.0628000000000002
+          },
+          "backward": {
+            "submit_ms": 0.9702,
+            "stream_span_ms": 1.029424011707306,
+            "wall_ms": 1.04155
+          },
+          "step": {
+            "submit_ms": 2.2371,
+            "stream_span_ms": 2.2824959754943848,
+            "wall_ms": 2.3142
+          },
+          "torch_peak_increment_bytes": 172032,
+          "device_free_delta_bytes": 205520896,
+          "isolated_stage_wall_ms": {
+            "preprocess": 0.3339,
+            "binning": 0.4286,
+            "tile_pairs": 140,
+            "features": 0.014,
+            "render": 0.2181,
+            "build_state": 0.0137
+          },
+          "runtime_memory": {
+            "live_resources": 1,
+            "retiring_resources": 0,
+            "inflight_resources": 0,
+            "host_allocator": {
+              "requested_live_bytes": 0,
+              "peak_requested_live_bytes": 0,
+              "reserved_bytes": 0,
+              "committed_bytes": 0,
+              "capacity_bytes": 0,
+              "used_bytes": 0,
+              "available_bytes": 0,
+              "alignment_waste_bytes": 0,
+              "unreclaimed_released_bytes": 0,
+              "wasted_bytes": 0,
+              "chunk_count": 0,
+              "slab_chunk_count": 0,
+              "large_chunk_count": 0,
+              "exclusive_chunk_count": 0,
+              "peak_reserved_bytes": 0,
+              "peak_used_bytes": 0,
+              "peak_wasted_bytes": 0,
+              "peak_chunk_count": 0
+            },
+            "host_requested_live_bytes": 0,
+            "host_raw_bytes": 0,
+            "host_capacity_bytes": 0,
+            "device_requested_live_bytes": 168173696,
+            "device_raw_bytes": 168173696,
+            "device_cached_bytes": 0,
+            "cuda_mempool_reserved_bytes": null,
+            "cuda_mempool_used_bytes": null
+          },
+          "step_device_activity": {
+            "kernels": 32,
+            "kernel_sum_ms": 0.0556150000000016,
+            "transfers": [
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy DtoH (Device -> Pinned)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy HtoD (Pageable -> Device)"
+            ]
+          }
+        },
+        {
+          "count": 512,
+          "size": 64,
+          "scale_factor": 1,
+          "first_call_ms": 3.654,
+          "forward": {
+            "submit_ms": 1.1043500000000002,
+            "stream_span_ms": 1.1210560202598572,
+            "wall_ms": 1.12955
+          },
+          "backward": {
+            "submit_ms": 0.9916,
+            "stream_span_ms": 1.0284480452537537,
+            "wall_ms": 1.0568
+          },
+          "step": {
+            "submit_ms": 2.6130500000000003,
+            "stream_span_ms": 2.6557120084762573,
+            "wall_ms": 2.67945
+          },
+          "torch_peak_increment_bytes": 297472,
+          "device_free_delta_bytes": 0,
+          "isolated_stage_wall_ms": {
+            "preprocess": 0.3825,
+            "binning": 0.4003,
+            "tile_pairs": 1020,
+            "features": 0.0139,
+            "render": 0.242,
+            "build_state": 0.0142
+          },
+          "runtime_memory": {
+            "live_resources": 1,
+            "retiring_resources": 0,
+            "inflight_resources": 0,
+            "host_allocator": {
+              "requested_live_bytes": 0,
+              "peak_requested_live_bytes": 0,
+              "reserved_bytes": 0,
+              "committed_bytes": 0,
+              "capacity_bytes": 0,
+              "used_bytes": 0,
+              "available_bytes": 0,
+              "alignment_waste_bytes": 0,
+              "unreclaimed_released_bytes": 0,
+              "wasted_bytes": 0,
+              "chunk_count": 0,
+              "slab_chunk_count": 0,
+              "large_chunk_count": 0,
+              "exclusive_chunk_count": 0,
+              "peak_reserved_bytes": 0,
+              "peak_used_bytes": 0,
+              "peak_wasted_bytes": 0,
+              "peak_chunk_count": 0
+            },
+            "host_requested_live_bytes": 0,
+            "host_raw_bytes": 0,
+            "host_capacity_bytes": 0,
+            "device_requested_live_bytes": 168173696,
+            "device_raw_bytes": 168173696,
+            "device_cached_bytes": 0,
+            "cuda_mempool_reserved_bytes": null,
+            "cuda_mempool_used_bytes": null
+          },
+          "step_device_activity": {
+            "kernels": 32,
+            "kernel_sum_ms": 0.11795099999999979,
+            "transfers": [
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy DtoH (Device -> Pinned)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy HtoD (Pageable -> Device)"
+            ]
+          }
+        },
+        {
+          "count": 4096,
+          "size": 128,
+          "scale_factor": 2,
+          "first_call_ms": 12.8312,
+          "forward": {
+            "submit_ms": 1.2229999999999999,
+            "stream_span_ms": 1.3550240397453308,
+            "wall_ms": 1.3636499999999998
+          },
+          "backward": {
+            "submit_ms": 1.09665,
+            "stream_span_ms": 1.1376479864120483,
+            "wall_ms": 1.16195
+          },
+          "step": {
+            "submit_ms": 2.49675,
+            "stream_span_ms": 2.5430880784988403,
+            "wall_ms": 2.5543
+          },
+          "torch_peak_increment_bytes": 1814528,
+          "device_free_delta_bytes": 2097152,
+          "isolated_stage_wall_ms": {
+            "preprocess": 0.4515,
+            "binning": 0.6824,
+            "tile_pairs": 15180,
+            "features": 0.0376,
+            "render": 0.4009,
+            "build_state": 0.0192
+          },
+          "runtime_memory": {
+            "live_resources": 1,
+            "retiring_resources": 0,
+            "inflight_resources": 0,
+            "host_allocator": {
+              "requested_live_bytes": 0,
+              "peak_requested_live_bytes": 0,
+              "reserved_bytes": 0,
+              "committed_bytes": 0,
+              "capacity_bytes": 0,
+              "used_bytes": 0,
+              "available_bytes": 0,
+              "alignment_waste_bytes": 0,
+              "unreclaimed_released_bytes": 0,
+              "wasted_bytes": 0,
+              "chunk_count": 0,
+              "slab_chunk_count": 0,
+              "large_chunk_count": 0,
+              "exclusive_chunk_count": 0,
+              "peak_reserved_bytes": 0,
+              "peak_used_bytes": 0,
+              "peak_wasted_bytes": 0,
+              "peak_chunk_count": 0
+            },
+            "host_requested_live_bytes": 0,
+            "host_raw_bytes": 0,
+            "host_capacity_bytes": 0,
+            "device_requested_live_bytes": 168173696,
+            "device_raw_bytes": 168173696,
+            "device_cached_bytes": 0,
+            "cuda_mempool_reserved_bytes": null,
+            "cuda_mempool_used_bytes": null
+          },
+          "step_device_activity": {
+            "kernels": 41,
+            "kernel_sum_ms": 0.6129060000000005,
+            "transfers": [
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy DtoH (Device -> Pinned)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy HtoD (Pageable -> Device)"
+            ]
+          }
+        }
+      ],
+      "ssim_step": {
+        "first_call_ms": 267.0684,
+        "submit_ms": 0.74675,
+        "stream_span_ms": 0.7884480059146881,
+        "wall_ms": 0.815
+      },
+      "knn": {
+        "first_call_ms": 123.8681,
+        "submit_ms": 0.3317,
+        "stream_span_ms": 0.44700799882411957,
+        "wall_ms": 0.45575
+      }
+    },
+    "qualified-forge-2": {
+      "dsl": "forge",
+      "python": "3.14.3",
+      "torch": "2.11.0+cu130",
+      "warp": "1.12.1",
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "cuda": "13.0",
+      "repeats": 20,
+      "forge": "0.7.1",
+      "runtime": "0.7.1",
+      "raster": [
+        {
+          "count": 64,
+          "size": 64,
+          "scale_factor": 1,
+          "first_call_ms": 1550.9024,
+          "forward": {
+            "submit_ms": 0.9629,
+            "stream_span_ms": 0.9780640006065369,
+            "wall_ms": 0.98455
+          },
+          "backward": {
+            "submit_ms": 0.8826499999999999,
+            "stream_span_ms": 0.9179680049419403,
+            "wall_ms": 0.94495
+          },
+          "step": {
+            "submit_ms": 2.1036,
+            "stream_span_ms": 2.182815909385681,
+            "wall_ms": 2.20595
+          },
+          "torch_peak_increment_bytes": 172032,
+          "device_free_delta_bytes": 205520896,
+          "isolated_stage_wall_ms": {
+            "preprocess": 0.4871,
+            "binning": 0.7465,
+            "tile_pairs": 140,
+            "features": 0.0654,
+            "render": 0.2993,
+            "build_state": 0.0391
+          },
+          "runtime_memory": {
+            "live_resources": 1,
+            "retiring_resources": 0,
+            "inflight_resources": 0,
+            "host_allocator": {
+              "requested_live_bytes": 0,
+              "peak_requested_live_bytes": 0,
+              "reserved_bytes": 0,
+              "committed_bytes": 0,
+              "capacity_bytes": 0,
+              "used_bytes": 0,
+              "available_bytes": 0,
+              "alignment_waste_bytes": 0,
+              "unreclaimed_released_bytes": 0,
+              "wasted_bytes": 0,
+              "chunk_count": 0,
+              "slab_chunk_count": 0,
+              "large_chunk_count": 0,
+              "exclusive_chunk_count": 0,
+              "peak_reserved_bytes": 0,
+              "peak_used_bytes": 0,
+              "peak_wasted_bytes": 0,
+              "peak_chunk_count": 0
+            },
+            "host_requested_live_bytes": 0,
+            "host_raw_bytes": 0,
+            "host_capacity_bytes": 0,
+            "device_requested_live_bytes": 168173696,
+            "device_raw_bytes": 168173696,
+            "device_cached_bytes": 0,
+            "cuda_mempool_reserved_bytes": null,
+            "cuda_mempool_used_bytes": null
+          },
+          "step_device_activity": {
+            "kernels": 32,
+            "kernel_sum_ms": 0.055648000000005596,
+            "transfers": [
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy DtoH (Device -> Pinned)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy HtoD (Pageable -> Device)"
+            ]
+          }
+        },
+        {
+          "count": 512,
+          "size": 64,
+          "scale_factor": 1,
+          "first_call_ms": 2.892,
+          "forward": {
+            "submit_ms": 1.0117,
+            "stream_span_ms": 1.027504026889801,
+            "wall_ms": 1.03465
+          },
+          "backward": {
+            "submit_ms": 1.218,
+            "stream_span_ms": 1.2599200010299683,
+            "wall_ms": 1.2692999999999999
+          },
+          "step": {
+            "submit_ms": 2.4232,
+            "stream_span_ms": 2.466256022453308,
+            "wall_ms": 2.4748
+          },
+          "torch_peak_increment_bytes": 297472,
+          "device_free_delta_bytes": 0,
+          "isolated_stage_wall_ms": {
+            "preprocess": 0.344,
+            "binning": 0.376,
+            "tile_pairs": 1020,
+            "features": 0.0134,
+            "render": 0.2314,
+            "build_state": 0.0137
+          },
+          "runtime_memory": {
+            "live_resources": 1,
+            "retiring_resources": 0,
+            "inflight_resources": 0,
+            "host_allocator": {
+              "requested_live_bytes": 0,
+              "peak_requested_live_bytes": 0,
+              "reserved_bytes": 0,
+              "committed_bytes": 0,
+              "capacity_bytes": 0,
+              "used_bytes": 0,
+              "available_bytes": 0,
+              "alignment_waste_bytes": 0,
+              "unreclaimed_released_bytes": 0,
+              "wasted_bytes": 0,
+              "chunk_count": 0,
+              "slab_chunk_count": 0,
+              "large_chunk_count": 0,
+              "exclusive_chunk_count": 0,
+              "peak_reserved_bytes": 0,
+              "peak_used_bytes": 0,
+              "peak_wasted_bytes": 0,
+              "peak_chunk_count": 0
+            },
+            "host_requested_live_bytes": 0,
+            "host_raw_bytes": 0,
+            "host_capacity_bytes": 0,
+            "device_requested_live_bytes": 168173696,
+            "device_raw_bytes": 168173696,
+            "device_cached_bytes": 0,
+            "cuda_mempool_reserved_bytes": null,
+            "cuda_mempool_used_bytes": null
+          },
+          "step_device_activity": {
+            "kernels": 32,
+            "kernel_sum_ms": 0.11792299999999864,
+            "transfers": [
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy DtoH (Device -> Pinned)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy HtoD (Pageable -> Device)"
+            ]
+          }
+        },
+        {
+          "count": 4096,
+          "size": 128,
+          "scale_factor": 2,
+          "first_call_ms": 10.4899,
+          "forward": {
+            "submit_ms": 1.1715,
+            "stream_span_ms": 1.3133919835090637,
+            "wall_ms": 1.3206
+          },
+          "backward": {
+            "submit_ms": 1.0326499999999998,
+            "stream_span_ms": 1.0805439949035645,
+            "wall_ms": 1.1027
+          },
+          "step": {
+            "submit_ms": 2.457,
+            "stream_span_ms": 2.4980639219284058,
+            "wall_ms": 2.5084
+          },
+          "torch_peak_increment_bytes": 1814528,
+          "device_free_delta_bytes": 2097152,
+          "isolated_stage_wall_ms": {
+            "preprocess": 0.3477,
+            "binning": 0.5256,
+            "tile_pairs": 15180,
+            "features": 0.014,
+            "render": 0.3808,
+            "build_state": 0.0178
+          },
+          "runtime_memory": {
+            "live_resources": 1,
+            "retiring_resources": 0,
+            "inflight_resources": 0,
+            "host_allocator": {
+              "requested_live_bytes": 0,
+              "peak_requested_live_bytes": 0,
+              "reserved_bytes": 0,
+              "committed_bytes": 0,
+              "capacity_bytes": 0,
+              "used_bytes": 0,
+              "available_bytes": 0,
+              "alignment_waste_bytes": 0,
+              "unreclaimed_released_bytes": 0,
+              "wasted_bytes": 0,
+              "chunk_count": 0,
+              "slab_chunk_count": 0,
+              "large_chunk_count": 0,
+              "exclusive_chunk_count": 0,
+              "peak_reserved_bytes": 0,
+              "peak_used_bytes": 0,
+              "peak_wasted_bytes": 0,
+              "peak_chunk_count": 0
+            },
+            "host_requested_live_bytes": 0,
+            "host_raw_bytes": 0,
+            "host_capacity_bytes": 0,
+            "device_requested_live_bytes": 168173696,
+            "device_raw_bytes": 168173696,
+            "device_cached_bytes": 0,
+            "cuda_mempool_reserved_bytes": null,
+            "cuda_mempool_used_bytes": null
+          },
+          "step_device_activity": {
+            "kernels": 41,
+            "kernel_sum_ms": 0.6143789999999993,
+            "transfers": [
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy DtoH (Device -> Pinned)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy HtoD (Pageable -> Device)",
+              "Memcpy HtoD (Pageable -> Device)"
+            ]
+          }
+        }
+      ],
+      "ssim_step": {
+        "first_call_ms": 182.924,
+        "submit_ms": 0.78945,
+        "stream_span_ms": 0.8291680216789246,
+        "wall_ms": 0.8389500000000001
+      },
+      "knn": {
+        "first_call_ms": 90.8816,
+        "submit_ms": 0.33775,
+        "stream_span_ms": 0.4556799978017807,
+        "wall_ms": 0.46255
+      }
+    },
+    "qualified-warp-1": {
+      "dsl": "warp",
+      "python": "3.14.3",
+      "torch": "2.11.0+cu130",
+      "warp": "1.12.1",
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "cuda": "13.0",
+      "repeats": 20,
+      "raster": [
+        {
+          "count": 64,
+          "size": 64,
+          "scale_factor": 1,
+          "first_call_ms": 12519.1171,
+          "forward": {
+            "submit_ms": 2.96565,
+            "stream_span_ms": 3.0402079820632935,
+            "wall_ms": 3.09465
+          },
+          "backward": {
+            "submit_ms": 0.4507,
+            "stream_span_ms": 0.7455520033836365,
+            "wall_ms": 1.03205
+          },
+          "step": {
+            "submit_ms": 3.2821,
+            "stream_span_ms": 3.76803195476532,
+            "wall_ms": 3.8756
+          },
+          "torch_peak_increment_bytes": 156672,
+          "device_free_delta_bytes": 33554432,
+          "isolated_stage_wall_ms": {
+            "preprocess": 1.4627,
+            "binning": 3.113,
+            "tile_pairs": 121,
+            "features": 0.0228,
+            "render": 0.6404,
+            "build_state": 0.59
+          },
+          "runtime_workspace_bytes": 2704,
+          "step_device_activity": {
+            "kernels": 24,
+            "kernel_sum_ms": 0.06064099999999598,
+            "transfers": [
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy DtoH (Device -> Pinned)",
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy DtoD (Device -> Device)"
+            ]
+          }
+        },
+        {
+          "count": 512,
+          "size": 64,
+          "scale_factor": 1,
+          "first_call_ms": 4.1223,
+          "forward": {
+            "submit_ms": 0.8551,
+            "stream_span_ms": 0.8765439987182617,
+            "wall_ms": 0.8864000000000001
+          },
+          "backward": {
+            "submit_ms": 0.45175,
+            "stream_span_ms": 0.510047972202301,
+            "wall_ms": 0.51875
+          },
+          "step": {
+            "submit_ms": 1.32465,
+            "stream_span_ms": 1.3750240206718445,
+            "wall_ms": 1.38425
+          },
+          "torch_peak_increment_bytes": 296960,
+          "device_free_delta_bytes": 0,
+          "isolated_stage_wall_ms": {
+            "preprocess": 0.2617,
+            "binning": 0.3915,
+            "tile_pairs": 883,
+            "features": 0.0188,
+            "render": 0.1152,
+            "build_state": 0.0135
+          },
+          "runtime_workspace_bytes": 20272,
+          "step_device_activity": {
+            "kernels": 24,
+            "kernel_sum_ms": 0.1417679999999997,
+            "transfers": [
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy DtoH (Device -> Pinned)",
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy DtoD (Device -> Device)"
+            ]
+          }
+        },
+        {
+          "count": 4096,
+          "size": 128,
+          "scale_factor": 2,
+          "first_call_ms": 3.0991,
+          "forward": {
+            "submit_ms": 0.9058999999999999,
+            "stream_span_ms": 0.944352000951767,
+            "wall_ms": 0.9533
+          },
+          "backward": {
+            "submit_ms": 0.46040000000000003,
+            "stream_span_ms": 0.6484959721565247,
+            "wall_ms": 0.6562
+          },
+          "step": {
+            "submit_ms": 1.3284500000000001,
+            "stream_span_ms": 1.54094398021698,
+            "wall_ms": 1.5485
+          },
+          "torch_peak_increment_bytes": 1871872,
+          "device_free_delta_bytes": 2097152,
+          "isolated_stage_wall_ms": {
+            "preprocess": 0.3227,
+            "binning": 2.5688,
+            "tile_pairs": 13050,
+            "features": 0.0754,
+            "render": 0.2089,
+            "build_state": 0.0137
+          },
+          "runtime_workspace_bytes": 257952,
+          "step_device_activity": {
+            "kernels": 29,
+            "kernel_sum_ms": 0.4580199999999991,
+            "transfers": [
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy DtoH (Device -> Pinned)",
+              "Memcpy DtoD (Device -> Device)"
+            ]
+          }
+        }
+      ],
+      "ssim_step": {
+        "first_call_ms": 4796.3389,
+        "submit_ms": 0.22605,
+        "stream_span_ms": 0.24728000909090042,
+        "wall_ms": 0.25525
+      },
+      "knn": {
+        "first_call_ms": 909.0549,
+        "submit_ms": 0.6774,
+        "stream_span_ms": 1.6217600107192993,
+        "wall_ms": 1.6287
+      }
+    },
+    "qualified-warp-2": {
+      "dsl": "warp",
+      "python": "3.14.3",
+      "torch": "2.11.0+cu130",
+      "warp": "1.12.1",
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "cuda": "13.0",
+      "repeats": 20,
+      "raster": [
+        {
+          "count": 64,
+          "size": 64,
+          "scale_factor": 1,
+          "first_call_ms": 3672.1424,
+          "forward": {
+            "submit_ms": 0.7418,
+            "stream_span_ms": 0.7579360008239746,
+            "wall_ms": 0.76395
+          },
+          "backward": {
+            "submit_ms": 0.4158,
+            "stream_span_ms": 0.4413920044898987,
+            "wall_ms": 0.44735
+          },
+          "step": {
+            "submit_ms": 1.14835,
+            "stream_span_ms": 1.1888320446014404,
+            "wall_ms": 1.1976499999999999
+          },
+          "torch_peak_increment_bytes": 156672,
+          "device_free_delta_bytes": 33554432,
+          "isolated_stage_wall_ms": {
+            "preprocess": 0.2541,
+            "binning": 0.3591,
+            "tile_pairs": 121,
+            "features": 0.0163,
+            "render": 0.1055,
+            "build_state": 0.0121
+          },
+          "runtime_workspace_bytes": 2704,
+          "step_device_activity": {
+            "kernels": 24,
+            "kernel_sum_ms": 0.060994999999995345,
+            "transfers": [
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy DtoH (Device -> Pinned)",
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy DtoD (Device -> Device)"
+            ]
+          }
+        },
+        {
+          "count": 512,
+          "size": 64,
+          "scale_factor": 1,
+          "first_call_ms": 2.6615,
+          "forward": {
+            "submit_ms": 0.7926500000000001,
+            "stream_span_ms": 0.8120159804821014,
+            "wall_ms": 0.819
+          },
+          "backward": {
+            "submit_ms": 0.46825,
+            "stream_span_ms": 0.5062080025672913,
+            "wall_ms": 0.51605
+          },
+          "step": {
+            "submit_ms": 1.2684,
+            "stream_span_ms": 1.3191680312156677,
+            "wall_ms": 1.3317
+          },
+          "torch_peak_increment_bytes": 296960,
+          "device_free_delta_bytes": 0,
+          "isolated_stage_wall_ms": {
+            "preprocess": 0.2606,
+            "binning": 0.4012,
+            "tile_pairs": 883,
+            "features": 0.0253,
+            "render": 0.1125,
+            "build_state": 0.0133
+          },
+          "runtime_workspace_bytes": 20272,
+          "step_device_activity": {
+            "kernels": 24,
+            "kernel_sum_ms": 0.14172900000000038,
+            "transfers": [
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy DtoH (Device -> Pinned)",
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy DtoD (Device -> Device)"
+            ]
+          }
+        },
+        {
+          "count": 4096,
+          "size": 128,
+          "scale_factor": 2,
+          "first_call_ms": 3.0881,
+          "forward": {
+            "submit_ms": 0.8331,
+            "stream_span_ms": 0.8732959926128387,
+            "wall_ms": 0.8805499999999999
+          },
+          "backward": {
+            "submit_ms": 0.62755,
+            "stream_span_ms": 0.8190400004386902,
+            "wall_ms": 0.82585
+          },
+          "step": {
+            "submit_ms": 1.5131999999999999,
+            "stream_span_ms": 1.698751986026764,
+            "wall_ms": 1.70675
+          },
+          "torch_peak_increment_bytes": 1871872,
+          "device_free_delta_bytes": 2097152,
+          "isolated_stage_wall_ms": {
+            "preprocess": 0.4346,
+            "binning": 0.8696,
+            "tile_pairs": 13050,
+            "features": 0.0729,
+            "render": 0.2229,
+            "build_state": 0.0437
+          },
+          "runtime_workspace_bytes": 257952,
+          "step_device_activity": {
+            "kernels": 29,
+            "kernel_sum_ms": 0.4579219999999988,
+            "transfers": [
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy DtoD (Device -> Device)",
+              "Memcpy DtoH (Device -> Pinned)",
+              "Memcpy DtoD (Device -> Device)"
+            ]
+          }
+        }
+      ],
+      "ssim_step": {
+        "first_call_ms": 1217.7178,
+        "submit_ms": 0.31589999999999996,
+        "stream_span_ms": 0.33662399649620056,
+        "wall_ms": 0.3437
+      },
+      "knn": {
+        "first_call_ms": 376.6312,
+        "submit_ms": 0.8702,
+        "stream_span_ms": 1.9471359848976135,
+        "wall_ms": 1.9548
+      }
+    }
+  },
+  "implementation_commit": "4d05beb",
+  "verification_commit": "fcb08be",
+  "nvidia_driver": "610.88",
+  "forge_reported_commit": "b9dafb2a",
+  "validation": "78 unittest cases, Windows CPython 3.14.3; optional native references present",
+  "order": [
+    "qualified-forge-1",
+    "qualified-warp-1",
+    "qualified-warp-2",
+    "qualified-forge-2"
+  ],
+  "raster_metric_scene": "81 Gaussians, 35x49, perspective division, off-axis view, scale_modifier=1.2, cosine output cotangents",
+  "native_scale_gradient_note": "Nonunit scale_modifier gives a proportional difference from the installed native CUDA reference. An independent centered difference at 1.2 validates the gswarp derivative.",
+  "saturated_color_loss": {
+    "means3D": {
+      "max_abs": 1.9073486328125e-05,
+      "ref_max": 24.020648956298828,
+      "l2_error_over_max_ref_norm_or_one": 7.060629627630988e-07
+    },
+    "means2D": {
+      "max_abs": 6.467103958129883e-06,
+      "ref_max": 5.502253770828247e-06,
+      "l2_error_over_max_ref_norm_or_one": 1.3781363122689072e-05
+    },
+    "colors_precomp": {
+      "max_abs": 1.9073486328125e-05,
+      "ref_max": 59.21534729003906,
+      "l2_error_over_max_ref_norm_or_one": 3.7305071032278647e-07
+    },
+    "opacities": {
+      "max_abs": 1.33514404296875e-05,
+      "ref_max": 17.08292579650879,
+      "l2_error_over_max_ref_norm_or_one": 6.2593517213827e-07
+    },
+    "scales": {
+      "max_abs": 9.1552734375e-05,
+      "ref_max": 78.85042572021484,
+      "l2_error_over_max_ref_norm_or_one": 7.081665671648807e-07
+    },
+    "rotations": {
+      "max_abs": 0.00012969970703125,
+      "ref_max": 82.26798248291016,
+      "l2_error_over_max_ref_norm_or_one": 7.610659622514504e-07
+    }
+  }
+}
