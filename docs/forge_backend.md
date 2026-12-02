@@ -15,7 +15,8 @@ python -m pip install -e ".[forge]"
 $env:GSWARP_DSL = "forge"
 python -c "import torch, gswarp; print(gswarp.distCUDA2(torch.rand(8, 3, device='cuda')))"
 Remove-Item Env:GSWARP_DSL
-python -m unittest discover -s tests -p test_forge_cuda.py -v
+python -m unittest discover -s tests -v
+python benchmarks/dsl_accuracy.py --output parity-accuracy.json
 python benchmarks/dsl_microbench.py --dsl warp --repeats 20 --profile-gpu --output warp.json
 python benchmarks/dsl_microbench.py --dsl forge --repeats 20 --profile-gpu --output forge.json
 ```
@@ -28,9 +29,15 @@ python benchmarks/dsl_microbench.py --dsl forge --repeats 20 --profile-gpu --out
 - **SSIM**。11-tap 可分离卷积支持 `same` 和 `valid`。训练模式保存当前图的导数，只向第一幅图像返回梯度。推理模式仅计算分数。
 - **KNN**。先按 x 轴排序，每个点双向扫描，利用轴向距离下界剪枝，输出三个最近邻的平均平方距离。重合点按不同点处理。排序后在单轴高度退化的分布上仍可能需要二次方数量的距离计算。
 - **资源与流**。Torch 拥有输入、输出及临时张量。连续张量的设备指针直接绑定到固定版本 Forge 的 external ndarray ABI。非连续输入在 GPU 上转为连续布局。普通 Forge kernel 在 CUDA legacy default stream 执行，调用方使用其他流时，通过事件双向排序，使用 `record_stream` 保护仍在执行的存储。每张 Autograd 图通过 `save_for_backward` 保存自己的 tensor state，支持多个活图和 `retain_graph=True`。
-- **选择范围**。设备为 `cuda:0`，可在进程启动前用 `CUDA_VISIBLE_DEVICES` 选择物理卡。支持 eager 执行。Forge 的固定策略为 `manual` 反向、`torch` 排序和 `snugbox` 覆盖。2DGS、Mip、Generated、Flow、prefiltered 输入和 CUDA Graph capture 不在本轮支持范围。Warp 用户继续使用原依赖和参数策略。
+- **方法与策略**。Generated 使用已有生成参数适配器并复用标准 3DGS 计算阶段，Mip 在有效投影上添加屏幕空间协方差滤波。Flow 支持逐像素前 K 个成功贡献者、权重、偏移和现有的梯度开关。2DGS 在两种选择下共享基线的 PyTorch surfel 实现，Forge 提供可见性入口。支持三种 tile 覆盖合同与三种排序配置。具体数据布局、分支和验证见[算子对应表](forge_operator_map.md)。
+- **设备**。支持 CUDA eager 模式的 `cuda:0`，可通过 `CUDA_VISIBLE_DEVICES` 选择物理设备。当前约束包括预滤波输入 `prefiltered=True` 和 CUDA Graph capture。
+- **精确 KNN 策略**。默认 `GSWARP_FORGE_KNN=sweep`，也可选择 `morton`，通过十位坐标交织、稳定排序、每 1,024 点的 AABB、种子半径及包围盒下界计算同一个三近邻距离。
 
-## 数值结果
+## 全量算子对照
+
+本轮以 `7213e77` 为参照，为 42 个 Warp kernel 和 21 个 Warp func 建立对应关系。按模块列出的每项映射均指向具体 Forge 设备定义。两端的公开 API、前反向数值、工作区和稳态耗时见[全量对照报告](forge_parity.md)。
+
+## 第一阶段数值结果（f653d93）
 
 81 个 Gaussian、35×49 像素的基准使用非平凡相机旋转、透视除法、非单位尺度倍率，并包含近裁剪面后的点和屏外点。对 RGB／三阶 SH 与两种协方差输入的四种组合，Forge 对 Warp 的半径差异均为零，图像及全部浮点辅助输出最大绝对差为 `4.36e-6` 以内，各输入梯度张量相对 L2 误差均小于 `1.8e-6`。另有空场景、全部裁剪、同深度高遮挡、关闭深度、非连续布局、侧流和活图寿命回归。
 
@@ -38,7 +45,7 @@ python benchmarks/dsl_microbench.py --dsl forge --repeats 20 --profile-gpu --out
 
 对独立 CUDA，SSIM 标量绝对差至多 `1.50e-8`，第一幅图像梯度绝对差至多 `2.10e-9`。1,029 个随机点的 KNN 最大绝对差为 `2.39e-7`，另用含重合点、非连续输入和全距离矩阵验证了最近邻定义。
 
-## 耗时与显存
+## 第一阶段耗时与显存（f653d93）
 
 四次原始测量、逐项误差以及实际加载的原生库 SHA-256 随分支保存。[原始数据](../benchmarks/results/forge-cuda-rtx5090.json)
 

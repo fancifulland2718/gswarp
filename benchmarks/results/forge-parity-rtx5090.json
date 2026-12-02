@@ -1,0 +1,2315 @@
+{
+  "warp_reference": "7213e7773f8b2588d915868c8eb683bf8a91ade2",
+  "tested_revision": "002ff9ae1915c9d77431667d28ca89c375958e77",
+  "environment": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.14.3",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "driver": "610.88",
+    "packages": {
+      "taichi-forge": {
+        "version": "0.7.1",
+        "wheel_metadata": "Wheel-Version: 1.0\nGenerator: scikit-build-core 1.0.3\nRoot-Is-Purelib: false\nTag: cp314-cp314-win_amd64\nBuild: 2\n\n"
+      },
+      "taichi-forge-runtime": {
+        "version": "0.7.1",
+        "wheel_metadata": "Wheel-Version: 1.0\nGenerator: scikit-build-core 1.0.3\nRoot-Is-Purelib: false\nTag: py3-none-win_amd64\nBuild: 2\n\n"
+      },
+      "warp-lang": {
+        "version": "1.12.1",
+        "wheel_metadata": "Wheel-Version: 1.0\nGenerator: setuptools (82.0.1)\nRoot-Is-Purelib: false\nTag: py3-none-win_amd64\n\n"
+      },
+      "torch": {
+        "version": "2.11.0+cu130",
+        "wheel_metadata": "Wheel-Version: 1.0\nGenerator: setuptools (72.1.0)\nRoot-Is-Purelib: false\nTag: cp314-cp314-win_amd64\n\n"
+      }
+    },
+    "native_libraries": {
+      "forge_runtime": {
+        "file": "taichi_runtime.dll",
+        "sha256": "8ff803de726ea703a1b039584d3a8ee408da86f8e92f7114d09904cd00cc2c2a"
+      },
+      "cuda_raster": {
+        "file": "_C.cp314-win_amd64.pyd",
+        "sha256": "b475d9beb7a4201ea6ff3895a62fda950bf17946d0affadca4748a5ec36b0583"
+      },
+      "cuda_knn": {
+        "file": "_C.cp314-win_amd64.pyd",
+        "sha256": "7261146605ac64e335a95f89e1804d094b3a354f03d54d6e76860d3b588ced85"
+      },
+      "cuda_ssim": {
+        "file": "fused_ssim_cuda.cp314-win_amd64.pyd",
+        "sha256": "2b41b1123ed98a511a76c009adbdc23b9ca5f29023645d157abeb074eb2179cd"
+      }
+    }
+  },
+  "inventory": {
+    "warp_kernels": 42,
+    "warp_funcs": 21,
+    "forge_targets_in_map": 45
+  },
+  "suite_by_default_dsl": {
+    "warp": {
+      "ran": 87,
+      "seconds": 15.255,
+      "status": "OK"
+    },
+    "forge": {
+      "ran": 87,
+      "seconds": 14.786,
+      "status": "OK"
+    }
+  },
+  "accuracy": {
+    "standard_sh0_cov0": {
+      "outputs": {
+        "color": {
+          "max_abs": 1.0132789611816406e-06,
+          "ref_max_abs": 0.8224577307701111,
+          "relative_l2": 2.7742871496566935e-07,
+          "cosine": 0.9999999999999615
+        },
+        "radii": {
+          "mismatches": 0
+        },
+        "depth": {
+          "max_abs": 4.351139068603516e-06,
+          "ref_max_abs": 2.478868007659912,
+          "relative_l2": 6.286322468919209e-07,
+          "cosine": 0.9999999999998025
+        },
+        "alpha": {
+          "max_abs": 1.817941665649414e-06,
+          "ref_max_abs": 0.9450960755348206,
+          "relative_l2": 6.436339429042863e-07,
+          "cosine": 0.9999999999997928
+        },
+        "proj": {
+          "max_abs": 3.814697265625e-06,
+          "ref_max_abs": 31.66180419921875,
+          "relative_l2": 3.5720651453701324e-08,
+          "cosine": 0.9999999999999993
+        },
+        "conic": {
+          "max_abs": 4.76837158203125e-07,
+          "ref_max_abs": 2.860875129699707,
+          "relative_l2": 7.498929403873452e-08,
+          "cosine": 0.9999999999999971
+        },
+        "footprint": {
+          "max_abs": 1.1920928955078125e-07,
+          "ref_max_abs": 0.8692965507507324,
+          "relative_l2": 6.000217093910154e-08,
+          "cosine": 0.9999999999999983
+        }
+      },
+      "gradients": {
+        "means3D": {
+          "max_abs": 0.00024950504302978516,
+          "ref_max_abs": 51.90351867675781,
+          "relative_l2": 1.6568601543411203e-06,
+          "cosine": 0.9999999999986284
+        },
+        "means2D": {
+          "max_abs": 0.000492095947265625,
+          "ref_max_abs": 99.23992919921875,
+          "relative_l2": 1.6391360837777112e-06,
+          "cosine": 0.9999999999986571
+        },
+        "colors_precomp": {
+          "max_abs": 4.127621650695801e-06,
+          "ref_max_abs": 1.4950844049453735,
+          "relative_l2": 1.510715892314775e-06,
+          "cosine": 0.9999999999988594
+        },
+        "opacities": {
+          "max_abs": 1.7333775758743286e-05,
+          "ref_max_abs": 6.541350841522217,
+          "relative_l2": 1.3956159563691254e-06,
+          "cosine": 0.9999999999990319
+        },
+        "scales": {
+          "max_abs": 4.57763671875e-05,
+          "ref_max_abs": 66.5067367553711,
+          "relative_l2": 4.787211378146013e-07,
+          "cosine": 0.9999999999998861
+        },
+        "rotations": {
+          "max_abs": 7.510185241699219e-06,
+          "ref_max_abs": 7.571103096008301,
+          "relative_l2": 5.804447948143599e-07,
+          "cosine": 0.9999999999998374
+        }
+      },
+      "native_at_modifier_1": {
+        "color": {
+          "max_abs": 1.1026859283447266e-06,
+          "ref_max_abs": 0.8092959523200989,
+          "relative_l2": 3.422424980999807e-07,
+          "cosine": 0.9999999999999415
+        },
+        "radii": {
+          "mismatches": 0
+        },
+        "gradients": {
+          "means3D": {
+            "max_abs": 9.042024612426758e-05,
+            "ref_max_abs": 11.87623405456543,
+            "relative_l2": 2.9375624724075307e-06,
+            "cosine": 0.999999999995701
+          },
+          "means2D": {
+            "max_abs": 0.00016927719116210938,
+            "ref_max_abs": 22.07640838623047,
+            "relative_l2": 2.8862256358807016e-06,
+            "cosine": 0.9999999999958646
+          },
+          "colors_precomp": {
+            "max_abs": 2.942979335784912e-06,
+            "ref_max_abs": 1.4073162078857422,
+            "relative_l2": 1.5597510273519064e-06,
+            "cosine": 0.9999999999987991
+          },
+          "opacities": {
+            "max_abs": 3.2186508178710938e-06,
+            "ref_max_abs": 2.4668407440185547,
+            "relative_l2": 1.3235056364048515e-06,
+            "cosine": 0.9999999999991447
+          },
+          "scales": {
+            "max_abs": 1.0251998901367188e-05,
+            "ref_max_abs": 12.874281883239746,
+            "relative_l2": 1.0678303476534015e-06,
+            "cosine": 0.99999999999943
+          },
+          "rotations": {
+            "max_abs": 1.8477439880371094e-06,
+            "ref_max_abs": 1.1295316219329834,
+            "relative_l2": 1.3072512641873908e-06,
+            "cosine": 0.9999999999991529
+          }
+        }
+      }
+    },
+    "standard_sh0_cov1": {
+      "outputs": {
+        "color": {
+          "max_abs": 7.450580596923828e-07,
+          "ref_max_abs": 0.8380456566810608,
+          "relative_l2": 2.0068903030596017e-07,
+          "cosine": 0.9999999999999798
+        },
+        "radii": {
+          "mismatches": 0
+        },
+        "depth": {
+          "max_abs": 3.337860107421875e-06,
+          "ref_max_abs": 2.535463333129883,
+          "relative_l2": 3.9991612309893426e-07,
+          "cosine": 0.99999999999992
+        },
+        "alpha": {
+          "max_abs": 1.341104507446289e-06,
+          "ref_max_abs": 0.971598744392395,
+          "relative_l2": 4.0110378848648966e-07,
+          "cosine": 0.9999999999999194
+        },
+        "proj": {
+          "max_abs": 3.814697265625e-06,
+          "ref_max_abs": 31.66180419921875,
+          "relative_l2": 2.8544225216124e-08,
+          "cosine": 0.9999999999999996
+        },
+        "conic": {
+          "max_abs": 2.384185791015625e-07,
+          "ref_max_abs": 1.7530053853988647,
+          "relative_l2": 7.409091605649974e-08,
+          "cosine": 0.9999999999999973
+        },
+        "footprint": {
+          "max_abs": 2.384185791015625e-07,
+          "ref_max_abs": 1.300485372543335,
+          "relative_l2": 7.878579377928257e-08,
+          "cosine": 0.9999999999999969
+        }
+      },
+      "gradients": {
+        "means3D": {
+          "max_abs": 0.00026035308837890625,
+          "ref_max_abs": 52.362545013427734,
+          "relative_l2": 1.6378471293185458e-06,
+          "cosine": 0.9999999999986595
+        },
+        "means2D": {
+          "max_abs": 0.00051116943359375,
+          "ref_max_abs": 106.0708236694336,
+          "relative_l2": 1.6065548877757964e-06,
+          "cosine": 0.9999999999987118
+        },
+        "colors_precomp": {
+          "max_abs": 3.129243850708008e-06,
+          "ref_max_abs": 1.6425683498382568,
+          "relative_l2": 1.2028304355137328e-06,
+          "cosine": 0.9999999999992819
+        },
+        "opacities": {
+          "max_abs": 1.9550323486328125e-05,
+          "ref_max_abs": 8.133094787597656,
+          "relative_l2": 1.2509773632655282e-06,
+          "cosine": 0.999999999999218
+        },
+        "cov3Ds_precomp": {
+          "max_abs": 0.000640869140625,
+          "ref_max_abs": 320.2777404785156,
+          "relative_l2": 9.065851778957978e-07,
+          "cosine": 0.9999999999995894
+        }
+      }
+    },
+    "standard_sh1_cov0": {
+      "outputs": {
+        "color": {
+          "max_abs": 4.0531158447265625e-06,
+          "ref_max_abs": 2.165144681930542,
+          "relative_l2": 6.697401477508065e-07,
+          "cosine": 0.9999999999997761
+        },
+        "radii": {
+          "mismatches": 0
+        },
+        "depth": {
+          "max_abs": 4.351139068603516e-06,
+          "ref_max_abs": 2.478868007659912,
+          "relative_l2": 6.286322468919209e-07,
+          "cosine": 0.9999999999998025
+        },
+        "alpha": {
+          "max_abs": 1.817941665649414e-06,
+          "ref_max_abs": 0.9450960755348206,
+          "relative_l2": 6.436339429042863e-07,
+          "cosine": 0.9999999999997928
+        },
+        "proj": {
+          "max_abs": 3.814697265625e-06,
+          "ref_max_abs": 31.66180419921875,
+          "relative_l2": 3.5720651453701324e-08,
+          "cosine": 0.9999999999999993
+        },
+        "conic": {
+          "max_abs": 4.76837158203125e-07,
+          "ref_max_abs": 2.860875129699707,
+          "relative_l2": 7.498929403873452e-08,
+          "cosine": 0.9999999999999971
+        },
+        "footprint": {
+          "max_abs": 1.1920928955078125e-07,
+          "ref_max_abs": 0.8692965507507324,
+          "relative_l2": 6.000217093910154e-08,
+          "cosine": 0.9999999999999983
+        }
+      },
+      "gradients": {
+        "means3D": {
+          "max_abs": 0.0003161430358886719,
+          "ref_max_abs": 97.70260620117188,
+          "relative_l2": 1.6186132853942657e-06,
+          "cosine": 0.9999999999986963
+        },
+        "means2D": {
+          "max_abs": 0.0006284713745117188,
+          "ref_max_abs": 197.82908630371094,
+          "relative_l2": 1.5789319908975494e-06,
+          "cosine": 0.9999999999987554
+        },
+        "sh": {
+          "max_abs": 2.592802047729492e-06,
+          "ref_max_abs": 0.9434977769851685,
+          "relative_l2": 1.489399493966564e-06,
+          "cosine": 0.999999999998891
+        },
+        "opacities": {
+          "max_abs": 2.0265579223632812e-05,
+          "ref_max_abs": 9.105311393737793,
+          "relative_l2": 1.6074694196396306e-06,
+          "cosine": 0.9999999999987145
+        },
+        "scales": {
+          "max_abs": 5.91278076171875e-05,
+          "ref_max_abs": 77.60759735107422,
+          "relative_l2": 6.944757394769293e-07,
+          "cosine": 0.9999999999997609
+        },
+        "rotations": {
+          "max_abs": 8.58306884765625e-06,
+          "ref_max_abs": 7.578729629516602,
+          "relative_l2": 7.741120737014886e-07,
+          "cosine": 0.9999999999997081
+        }
+      },
+      "native_at_modifier_1": {
+        "color": {
+          "max_abs": 4.172325134277344e-06,
+          "ref_max_abs": 2.1749651432037354,
+          "relative_l2": 7.920344779481141e-07,
+          "cosine": 0.9999999999996899
+        },
+        "radii": {
+          "mismatches": 0
+        },
+        "gradients": {
+          "means3D": {
+            "max_abs": 0.0001659393310546875,
+            "ref_max_abs": 59.315765380859375,
+            "relative_l2": 2.444968751679283e-06,
+            "cosine": 0.9999999999970206
+          },
+          "means2D": {
+            "max_abs": 0.000347137451171875,
+            "ref_max_abs": 120.0179214477539,
+            "relative_l2": 2.4312340502806904e-06,
+            "cosine": 0.9999999999970699
+          },
+          "sh": {
+            "max_abs": 1.8030405044555664e-06,
+            "ref_max_abs": 0.8881100416183472,
+            "relative_l2": 1.7101345787282478e-06,
+            "cosine": 0.9999999999985751
+          },
+          "opacities": {
+            "max_abs": 1.0758638381958008e-05,
+            "ref_max_abs": 5.0374274253845215,
+            "relative_l2": 1.9060344651685422e-06,
+            "cosine": 0.9999999999982228
+          },
+          "scales": {
+            "max_abs": 2.7567148208618164e-05,
+            "ref_max_abs": 23.53063201904297,
+            "relative_l2": 1.869976038960704e-06,
+            "cosine": 0.9999999999982538
+          },
+          "rotations": {
+            "max_abs": 4.120171070098877e-06,
+            "ref_max_abs": 1.890014410018921,
+            "relative_l2": 2.0587009417685945e-06,
+            "cosine": 0.9999999999978957
+          }
+        }
+      }
+    },
+    "standard_sh1_cov1": {
+      "outputs": {
+        "color": {
+          "max_abs": 3.2186508178710938e-06,
+          "ref_max_abs": 2.065695285797119,
+          "relative_l2": 3.884212774234003e-07,
+          "cosine": 0.9999999999999247
+        },
+        "radii": {
+          "mismatches": 0
+        },
+        "depth": {
+          "max_abs": 3.337860107421875e-06,
+          "ref_max_abs": 2.535463333129883,
+          "relative_l2": 3.9991612309893426e-07,
+          "cosine": 0.99999999999992
+        },
+        "alpha": {
+          "max_abs": 1.341104507446289e-06,
+          "ref_max_abs": 0.971598744392395,
+          "relative_l2": 4.0110378848648966e-07,
+          "cosine": 0.9999999999999194
+        },
+        "proj": {
+          "max_abs": 3.814697265625e-06,
+          "ref_max_abs": 31.66180419921875,
+          "relative_l2": 2.8544225216124e-08,
+          "cosine": 0.9999999999999996
+        },
+        "conic": {
+          "max_abs": 2.384185791015625e-07,
+          "ref_max_abs": 1.7530053853988647,
+          "relative_l2": 7.409091605649974e-08,
+          "cosine": 0.9999999999999973
+        },
+        "footprint": {
+          "max_abs": 2.384185791015625e-07,
+          "ref_max_abs": 1.300485372543335,
+          "relative_l2": 7.878579377928257e-08,
+          "cosine": 0.9999999999999969
+        }
+      },
+      "gradients": {
+        "means3D": {
+          "max_abs": 0.00034427642822265625,
+          "ref_max_abs": 104.19001770019531,
+          "relative_l2": 1.63844725063324e-06,
+          "cosine": 0.9999999999986628
+        },
+        "means2D": {
+          "max_abs": 0.0006818771362304688,
+          "ref_max_abs": 210.72930908203125,
+          "relative_l2": 1.5929482157885291e-06,
+          "cosine": 0.9999999999987333
+        },
+        "sh": {
+          "max_abs": 1.5497207641601562e-06,
+          "ref_max_abs": 1.0365699529647827,
+          "relative_l2": 1.1801716386334154e-06,
+          "cosine": 0.9999999999993074
+        },
+        "opacities": {
+          "max_abs": 1.5497207641601562e-05,
+          "ref_max_abs": 11.865618705749512,
+          "relative_l2": 1.12487186465104e-06,
+          "cosine": 0.9999999999993681
+        },
+        "cov3Ds_precomp": {
+          "max_abs": 0.0008087158203125,
+          "ref_max_abs": 369.2629699707031,
+          "relative_l2": 9.415603255900091e-07,
+          "cosine": 0.999999999999568
+        }
+      }
+    },
+    "generated": {
+      "outputs": {
+        "color": {
+          "max_abs": 5.364418029785156e-07,
+          "ref_max_abs": 0.7354400753974915,
+          "relative_l2": 1.9080091568766153e-07,
+          "cosine": 0.9999999999999819
+        },
+        "radii": {
+          "mismatches": 0
+        },
+        "depth": {
+          "max_abs": 1.9073486328125e-06,
+          "ref_max_abs": 1.921837568283081,
+          "relative_l2": 3.9860494770497693e-07,
+          "cosine": 0.999999999999921
+        },
+        "alpha": {
+          "max_abs": 7.152557373046875e-07,
+          "ref_max_abs": 0.8021593689918518,
+          "relative_l2": 3.695694326048603e-07,
+          "cosine": 0.999999999999932
+        },
+        "proj": {
+          "max_abs": 9.5367431640625e-07,
+          "ref_max_abs": 12.206228256225586,
+          "relative_l2": 2.7280140552052464e-08,
+          "cosine": 0.9999999999999997
+        },
+        "conic": {
+          "max_abs": 7.152557373046875e-07,
+          "ref_max_abs": 3.2571158409118652,
+          "relative_l2": 6.204558496969635e-08,
+          "cosine": 0.999999999999998
+        },
+        "footprint": {
+          "max_abs": 2.9802322387695312e-08,
+          "ref_max_abs": 0.34044256806373596,
+          "relative_l2": 2.7020961859242552e-08,
+          "cosine": 0.9999999999999996
+        }
+      },
+      "gradients": {
+        "means3D": {
+          "max_abs": 3.528594970703125e-05,
+          "ref_max_abs": 53.63833999633789,
+          "relative_l2": 5.675314779592768e-07,
+          "cosine": 0.9999999999998401
+        },
+        "means2D": {
+          "max_abs": 3.4809112548828125e-05,
+          "ref_max_abs": 53.10211181640625,
+          "relative_l2": 5.693933757785707e-07,
+          "cosine": 0.999999999999839
+        },
+        "colors_precomp": {
+          "max_abs": 1.296401023864746e-06,
+          "ref_max_abs": 0.49378684163093567,
+          "relative_l2": 1.1845977337253007e-06,
+          "cosine": 0.9999999999992985
+        },
+        "opacities": {
+          "max_abs": 5.245208740234375e-06,
+          "ref_max_abs": 2.771916151046753,
+          "relative_l2": 9.628642825954169e-07,
+          "cosine": 0.9999999999995368
+        },
+        "scales": {
+          "max_abs": 4.0531158447265625e-06,
+          "ref_max_abs": 13.758506774902344,
+          "relative_l2": 2.3760125634461187e-07,
+          "cosine": 0.9999999999999722
+        },
+        "rotations": {
+          "max_abs": 5.364418029785156e-07,
+          "ref_max_abs": 1.5542820692062378,
+          "relative_l2": 3.3047467349740615e-07,
+          "cosine": 0.9999999999999456
+        }
+      }
+    },
+    "mip": {
+      "outputs": {
+        "color": {
+          "max_abs": 2.384185791015625e-07,
+          "ref_max_abs": 0.7841067910194397,
+          "relative_l2": 1.1605135536684658e-07,
+          "cosine": 0.9999999999999933
+        },
+        "radii": {
+          "mismatches": 0
+        },
+        "depth": {
+          "max_abs": 8.344650268554688e-07,
+          "ref_max_abs": 2.4956271648406982,
+          "relative_l2": 1.2673346208515493e-07,
+          "cosine": 0.9999999999999922
+        },
+        "alpha": {
+          "max_abs": 2.980232238769531e-07,
+          "ref_max_abs": 0.9504812955856323,
+          "relative_l2": 1.1914295062370956e-07,
+          "cosine": 0.9999999999999931
+        },
+        "proj": {
+          "max_abs": 9.5367431640625e-07,
+          "ref_max_abs": 12.206228256225586,
+          "relative_l2": 2.7280140552052464e-08,
+          "cosine": 0.9999999999999997
+        },
+        "conic": {
+          "max_abs": 1.1920928955078125e-07,
+          "ref_max_abs": 0.6422524452209473,
+          "relative_l2": 4.866866059189421e-08,
+          "cosine": 0.9999999999999989
+        },
+        "footprint": {
+          "max_abs": 2.3283064365386963e-09,
+          "ref_max_abs": 1.5904425382614136,
+          "relative_l2": 3.889370445196826e-10,
+          "cosine": 0.9999999999999999
+        }
+      },
+      "gradients": {
+        "means3D": {
+          "max_abs": 6.020069122314453e-06,
+          "ref_max_abs": 2.600062370300293,
+          "relative_l2": 2.09783775176601e-06,
+          "cosine": 0.9999999999978044
+        },
+        "means2D": {
+          "max_abs": 6.038695573806763e-06,
+          "ref_max_abs": 1.93638277053833,
+          "relative_l2": 3.037081354059745e-06,
+          "cosine": 0.999999999995402
+        },
+        "colors_precomp": {
+          "max_abs": 8.586794137954712e-07,
+          "ref_max_abs": 0.05054129660129547,
+          "relative_l2": 1.1098457254261022e-05,
+          "cosine": 0.9999999999384122
+        },
+        "opacities": {
+          "max_abs": 2.130866050720215e-06,
+          "ref_max_abs": 0.5739181041717529,
+          "relative_l2": 3.232318244140068e-06,
+          "cosine": 0.9999999999949173
+        },
+        "scales": {
+          "max_abs": 4.172325134277344e-07,
+          "ref_max_abs": 0.7435231804847717,
+          "relative_l2": 4.2214552270761626e-07,
+          "cosine": 0.9999999999999118
+        },
+        "rotations": {
+          "max_abs": 6.705522537231445e-08,
+          "ref_max_abs": 0.08165965229272842,
+          "relative_l2": 5.668145867653015e-07,
+          "cosine": 0.9999999999998413
+        }
+      }
+    },
+    "surfel": {
+      "outputs": {
+        "color": {
+          "max_abs": 0.0,
+          "ref_max_abs": 0.499625027179718,
+          "relative_l2": 0.0,
+          "cosine": 1.0
+        },
+        "radii": {
+          "mismatches": 0
+        },
+        "depth": {
+          "max_abs": 0.0,
+          "ref_max_abs": 0.7975000143051147,
+          "relative_l2": 0.0,
+          "cosine": 1.0
+        },
+        "alpha": {
+          "max_abs": 0.0,
+          "ref_max_abs": 0.7975000143051147,
+          "relative_l2": 0.0,
+          "cosine": 1.0
+        },
+        "normal": {
+          "max_abs": 0.0,
+          "ref_max_abs": 0.7975000143051147,
+          "relative_l2": 0.0,
+          "cosine": 1.0
+        },
+        "distortion": {
+          "max_abs": 0.0,
+          "ref_max_abs": 0.0,
+          "relative_l2": null,
+          "cosine": null
+        },
+        "median_depth": {
+          "max_abs": 0.0,
+          "ref_max_abs": 1.0,
+          "relative_l2": 0.0,
+          "cosine": 1.0
+        },
+        "proj": {
+          "max_abs": 0.0,
+          "ref_max_abs": 8.699999809265137,
+          "relative_l2": 0.0,
+          "cosine": 0.9999999999999999
+        },
+        "conic": {
+          "max_abs": 0.0,
+          "ref_max_abs": 2.441406488418579,
+          "relative_l2": 0.0,
+          "cosine": 1.0
+        },
+        "footprint": {
+          "max_abs": 0.0,
+          "ref_max_abs": 0.40959998965263367,
+          "relative_l2": 0.0,
+          "cosine": 1.0
+        }
+      },
+      "gradients": {
+        "means3D": {
+          "max_abs": 0.0,
+          "ref_max_abs": 8.01060676574707,
+          "relative_l2": 0.0,
+          "cosine": 1.0
+        },
+        "means2D": {
+          "max_abs": 0.0,
+          "ref_max_abs": 1.0,
+          "relative_l2": 0.0,
+          "cosine": 0.9999999999999998
+        },
+        "colors_precomp": {
+          "max_abs": 0.0,
+          "ref_max_abs": 0.550000011920929,
+          "relative_l2": 0.0,
+          "cosine": 0.9999999999999998
+        },
+        "opacities": {
+          "max_abs": 0.0,
+          "ref_max_abs": 1.9977041482925415,
+          "relative_l2": 0.0,
+          "cosine": 1.0
+        },
+        "scales": {
+          "max_abs": 0.0,
+          "ref_max_abs": 50.795166015625,
+          "relative_l2": 0.0,
+          "cosine": 1.0
+        },
+        "rotations": {
+          "max_abs": 0.0,
+          "ref_max_abs": 1.100000023841858,
+          "relative_l2": 0.0,
+          "cosine": 0.9999999999999999
+        }
+      }
+    },
+    "flow_grad1_aux1": {
+      "outputs": {
+        "color": {
+          "max_abs": 4.76837158203125e-07,
+          "ref_max_abs": 2.48085880279541,
+          "relative_l2": 1.0709678839183875e-07,
+          "cosine": 0.9999999999999947
+        },
+        "radii": {
+          "mismatches": 0
+        },
+        "depth": {
+          "max_abs": 2.384185791015625e-07,
+          "ref_max_abs": 2.489290952682495,
+          "relative_l2": 7.715244831129616e-08,
+          "cosine": 0.9999999999999972
+        },
+        "alpha": {
+          "max_abs": 1.1920928955078125e-07,
+          "ref_max_abs": 0.9391530156135559,
+          "relative_l2": 7.47715888365925e-08,
+          "cosine": 0.9999999999999973
+        },
+        "proj": {
+          "max_abs": 0.0,
+          "ref_max_abs": 39.61909103393555,
+          "relative_l2": 0.0,
+          "cosine": 1.0000000000000002
+        },
+        "conic": {
+          "max_abs": 4.76837158203125e-07,
+          "ref_max_abs": 1.957306981086731,
+          "relative_l2": 7.554427192886382e-08,
+          "cosine": 0.9999999999999972
+        },
+        "footprint": {
+          "max_abs": 2.384185791015625e-07,
+          "ref_max_abs": 1.5523083209991455,
+          "relative_l2": 7.612734373083419e-08,
+          "cosine": 0.9999999999999971
+        },
+        "ids": {
+          "mismatches": 0
+        },
+        "weights": {
+          "max_abs": 1.1920928955078125e-07,
+          "ref_max_abs": 0.7655312418937683,
+          "relative_l2": 8.666877485995986e-08,
+          "cosine": 0.9999999999999964
+        },
+        "offsets": {
+          "max_abs": 0.0,
+          "ref_max_abs": 3.63571834564209,
+          "relative_l2": 0.0,
+          "cosine": 1.0
+        }
+      },
+      "gradients": {
+        "means3D": {
+          "max_abs": 6.103515625e-05,
+          "ref_max_abs": 487.6272888183594,
+          "relative_l2": 1.5280594316873307e-07,
+          "cosine": 0.9999999999999885
+        },
+        "means2D": {
+          "max_abs": 3.0517578125e-05,
+          "ref_max_abs": 242.43455505371094,
+          "relative_l2": 1.469048269621229e-07,
+          "cosine": 0.9999999999999893
+        },
+        "sh": {
+          "max_abs": 4.172325134277344e-07,
+          "ref_max_abs": 1.0460517406463623,
+          "relative_l2": 1.9933305167288782e-07,
+          "cosine": 0.9999999999999821
+        },
+        "opacities": {
+          "max_abs": 3.814697265625e-06,
+          "ref_max_abs": 13.54542064666748,
+          "relative_l2": 1.4785591834457625e-07,
+          "cosine": 0.9999999999999893
+        },
+        "cov3Ds_precomp": {
+          "max_abs": 0.00030517578125,
+          "ref_max_abs": 1722.5093994140625,
+          "relative_l2": 1.8509925872288078e-07,
+          "cosine": 0.9999999999999833
+        }
+      }
+    },
+    "flow_grad1_aux0": {
+      "outputs": {
+        "color": {
+          "max_abs": 1.6689300537109375e-06,
+          "ref_max_abs": 2.1661911010742188,
+          "relative_l2": 3.929173227937798e-07,
+          "cosine": 0.999999999999923
+        },
+        "radii": {
+          "mismatches": 0
+        },
+        "depth": {
+          "max_abs": 4.172325134277344e-06,
+          "ref_max_abs": 2.3647868633270264,
+          "relative_l2": 9.599041727693285e-07,
+          "cosine": 0.9999999999995429
+        },
+        "alpha": {
+          "max_abs": 1.4901161193847656e-06,
+          "ref_max_abs": 0.8874273300170898,
+          "relative_l2": 9.368018954357628e-07,
+          "cosine": 0.9999999999995643
+        },
+        "proj": {
+          "max_abs": 3.814697265625e-06,
+          "ref_max_abs": 39.61909103393555,
+          "relative_l2": 2.987317046995699e-08,
+          "cosine": 0.9999999999999996
+        },
+        "conic": {
+          "max_abs": 4.76837158203125e-07,
+          "ref_max_abs": 3.00059175491333,
+          "relative_l2": 5.892297693873715e-08,
+          "cosine": 0.9999999999999984
+        },
+        "footprint": {
+          "max_abs": 1.1920928955078125e-07,
+          "ref_max_abs": 0.7470961213111877,
+          "relative_l2": 5.87352025988246e-08,
+          "cosine": 0.9999999999999984
+        },
+        "ids": {
+          "mismatches": 0
+        },
+        "weights": {
+          "numel": 0
+        },
+        "offsets": {
+          "numel": 0
+        }
+      },
+      "gradients": {
+        "means3D": {
+          "max_abs": 0.0009918212890625,
+          "ref_max_abs": 437.6305236816406,
+          "relative_l2": 1.2519308008525454e-06,
+          "cosine": 0.9999999999992268
+        },
+        "means2D": {
+          "max_abs": 0.000492095947265625,
+          "ref_max_abs": 217.56707763671875,
+          "relative_l2": 1.2442448341839278e-06,
+          "cosine": 0.999999999999236
+        },
+        "sh": {
+          "max_abs": 2.175569534301758e-06,
+          "ref_max_abs": 0.9046933650970459,
+          "relative_l2": 1.4844793222256012e-06,
+          "cosine": 0.999999999998918
+        },
+        "opacities": {
+          "max_abs": 2.8133392333984375e-05,
+          "ref_max_abs": 11.630273818969727,
+          "relative_l2": 1.1572183584723513e-06,
+          "cosine": 0.9999999999993324
+        },
+        "scales": {
+          "max_abs": 0.0001647472381591797,
+          "ref_max_abs": 85.86942291259766,
+          "relative_l2": 9.44407858076642e-07,
+          "cosine": 0.999999999999576
+        },
+        "rotations": {
+          "max_abs": 2.384185791015625e-05,
+          "ref_max_abs": 12.82938003540039,
+          "relative_l2": 1.0396541246395217e-06,
+          "cosine": 0.9999999999994724
+        }
+      }
+    },
+    "flow_grad0_aux1": {
+      "outputs": {
+        "color": {
+          "max_abs": 4.76837158203125e-07,
+          "ref_max_abs": 2.48085880279541,
+          "relative_l2": 1.0709678839183875e-07,
+          "cosine": 0.9999999999999947
+        },
+        "radii": {
+          "mismatches": 0
+        },
+        "depth": {
+          "max_abs": 2.384185791015625e-07,
+          "ref_max_abs": 2.489290952682495,
+          "relative_l2": 7.715244831129616e-08,
+          "cosine": 0.9999999999999972
+        },
+        "alpha": {
+          "max_abs": 1.1920928955078125e-07,
+          "ref_max_abs": 0.9391530156135559,
+          "relative_l2": 7.47715888365925e-08,
+          "cosine": 0.9999999999999973
+        },
+        "proj": {
+          "max_abs": 0.0,
+          "ref_max_abs": 39.61909103393555,
+          "relative_l2": 0.0,
+          "cosine": 1.0000000000000002
+        },
+        "conic": {
+          "max_abs": 4.76837158203125e-07,
+          "ref_max_abs": 1.957306981086731,
+          "relative_l2": 7.554427192886382e-08,
+          "cosine": 0.9999999999999972
+        },
+        "footprint": {
+          "max_abs": 2.384185791015625e-07,
+          "ref_max_abs": 1.5523083209991455,
+          "relative_l2": 7.612734373083419e-08,
+          "cosine": 0.9999999999999971
+        },
+        "ids": {
+          "mismatches": 0
+        },
+        "weights": {
+          "max_abs": 1.1920928955078125e-07,
+          "ref_max_abs": 0.7655312418937683,
+          "relative_l2": 8.666877485995986e-08,
+          "cosine": 0.9999999999999964
+        },
+        "offsets": {
+          "max_abs": 0.0,
+          "ref_max_abs": 3.63571834564209,
+          "relative_l2": 0.0,
+          "cosine": 1.0
+        }
+      },
+      "gradients": {
+        "means3D": {
+          "max_abs": 4.00543212890625e-05,
+          "ref_max_abs": 245.24246215820312,
+          "relative_l2": 1.5539117868081565e-07,
+          "cosine": 0.9999999999999881
+        },
+        "means2D": {
+          "max_abs": 4.00543212890625e-05,
+          "ref_max_abs": 242.43455505371094,
+          "relative_l2": 1.5423195091099993e-07,
+          "cosine": 0.9999999999999882
+        },
+        "sh": {
+          "max_abs": 4.172325134277344e-07,
+          "ref_max_abs": 1.0460517406463623,
+          "relative_l2": 2.0290650467869823e-07,
+          "cosine": 0.9999999999999813
+        },
+        "opacities": {
+          "max_abs": 3.814697265625e-06,
+          "ref_max_abs": 13.54542064666748,
+          "relative_l2": 1.5691530527836268e-07,
+          "cosine": 0.9999999999999878
+        },
+        "cov3Ds_precomp": {
+          "max_abs": 0.00018310546875,
+          "ref_max_abs": 926.70263671875,
+          "relative_l2": 2.1999956456140906e-07,
+          "cosine": 0.9999999999999758
+        }
+      }
+    },
+    "flow_grad0_aux0": {
+      "outputs": {
+        "color": {
+          "max_abs": 1.6689300537109375e-06,
+          "ref_max_abs": 2.1661911010742188,
+          "relative_l2": 3.929173227937798e-07,
+          "cosine": 0.999999999999923
+        },
+        "radii": {
+          "mismatches": 0
+        },
+        "depth": {
+          "max_abs": 4.172325134277344e-06,
+          "ref_max_abs": 2.3647868633270264,
+          "relative_l2": 9.599041727693285e-07,
+          "cosine": 0.9999999999995429
+        },
+        "alpha": {
+          "max_abs": 1.4901161193847656e-06,
+          "ref_max_abs": 0.8874273300170898,
+          "relative_l2": 9.368018954357628e-07,
+          "cosine": 0.9999999999995643
+        },
+        "proj": {
+          "max_abs": 3.814697265625e-06,
+          "ref_max_abs": 39.61909103393555,
+          "relative_l2": 2.987317046995699e-08,
+          "cosine": 0.9999999999999996
+        },
+        "conic": {
+          "max_abs": 4.76837158203125e-07,
+          "ref_max_abs": 3.00059175491333,
+          "relative_l2": 5.892297693873715e-08,
+          "cosine": 0.9999999999999984
+        },
+        "footprint": {
+          "max_abs": 1.1920928955078125e-07,
+          "ref_max_abs": 0.7470961213111877,
+          "relative_l2": 5.87352025988246e-08,
+          "cosine": 0.9999999999999984
+        },
+        "ids": {
+          "mismatches": 0
+        },
+        "weights": {
+          "numel": 0
+        },
+        "offsets": {
+          "numel": 0
+        }
+      },
+      "gradients": {
+        "means3D": {
+          "max_abs": 0.00049591064453125,
+          "ref_max_abs": 220.08538818359375,
+          "relative_l2": 1.2454410068703986e-06,
+          "cosine": 0.9999999999992322
+        },
+        "means2D": {
+          "max_abs": 0.000492095947265625,
+          "ref_max_abs": 217.56707763671875,
+          "relative_l2": 1.246389173016928e-06,
+          "cosine": 0.9999999999992315
+        },
+        "sh": {
+          "max_abs": 2.175569534301758e-06,
+          "ref_max_abs": 0.9046933650970459,
+          "relative_l2": 1.480726011042412e-06,
+          "cosine": 0.9999999999989234
+        },
+        "opacities": {
+          "max_abs": 2.8133392333984375e-05,
+          "ref_max_abs": 11.630273818969727,
+          "relative_l2": 1.1507905405461652e-06,
+          "cosine": 0.9999999999993398
+        },
+        "scales": {
+          "max_abs": 8.296966552734375e-05,
+          "ref_max_abs": 58.90867614746094,
+          "relative_l2": 6.462950052264314e-07,
+          "cosine": 0.9999999999998019
+        },
+        "rotations": {
+          "max_abs": 1.2159347534179688e-05,
+          "ref_max_abs": 8.944168090820312,
+          "relative_l2": 7.330100415002766e-07,
+          "cosine": 0.9999999999997415
+        }
+      }
+    },
+    "ssim_same": {
+      "value": {
+        "max_abs": 1.4901161193847656e-08,
+        "ref_max_abs": 0.1499052494764328,
+        "relative_l2": 9.940386508072439e-08,
+        "cosine": 1.0
+      },
+      "gradient": {
+        "max_abs": 8.149072527885437e-10,
+        "ref_max_abs": 0.0014717455487698317,
+        "relative_l2": 2.510425081349446e-07,
+        "cosine": 0.9999999999999687
+      },
+      "native_value": {
+        "max_abs": 1.4901161193847656e-08,
+        "ref_max_abs": 0.1499052494764328,
+        "relative_l2": 9.940386508072439e-08,
+        "cosine": 1.0
+      },
+      "native_gradient": {
+        "max_abs": 6.984919309616089e-10,
+        "ref_max_abs": 0.0014717456651851535,
+        "relative_l2": 2.7011270751148926e-07,
+        "cosine": 0.9999999999999637
+      }
+    },
+    "ssim_valid": {
+      "value": {
+        "max_abs": 5.587935447692871e-09,
+        "ref_max_abs": 0.022044209763407707,
+        "relative_l2": 2.534876735281555e-07,
+        "cosine": 1.0
+      },
+      "gradient": {
+        "max_abs": 1.7462298274040222e-09,
+        "ref_max_abs": 0.0033548108767718077,
+        "relative_l2": 2.6463184390393897e-07,
+        "cosine": 0.9999999999999655
+      },
+      "native_value": {
+        "max_abs": 9.313225746154785e-09,
+        "ref_max_abs": 0.02204420603811741,
+        "relative_l2": 4.224795272758275e-07,
+        "cosine": 1.0
+      },
+      "native_gradient": {
+        "max_abs": 2.0954757928848267e-09,
+        "ref_max_abs": 0.0033548111096024513,
+        "relative_l2": 2.8996910657423035e-07,
+        "cosine": 0.9999999999999583
+      }
+    },
+    "knn_morton": {
+      "warp": {
+        "max_abs": 2.384185791015625e-07,
+        "ref_max_abs": 2.3874623775482178,
+        "relative_l2": 6.893570800451588e-08,
+        "cosine": 0.9999999999999978
+      },
+      "native": {
+        "max_abs": 2.384185791015625e-07,
+        "ref_max_abs": 2.3874623775482178,
+        "relative_l2": 6.893570800451588e-08,
+        "cosine": 0.9999999999999978
+      }
+    },
+    "knn_sweep": {
+      "warp": {
+        "max_abs": 2.384185791015625e-07,
+        "ref_max_abs": 2.3874623775482178,
+        "relative_l2": 6.672129149940336e-08,
+        "cosine": 0.999999999999998
+      },
+      "native": {
+        "max_abs": 2.384185791015625e-07,
+        "ref_max_abs": 2.3874623775482178,
+        "relative_l2": 6.672129149940336e-08,
+        "cosine": 0.999999999999998
+      }
+    }
+  },
+  "performance": {
+    "order": "Forge Warp Warp Forge, fresh process per repetition; first process per DSL uses a new disk cache",
+    "runs": [
+      {
+        "dsl": "forge",
+        "coverage": "accutile_sweep",
+        "sort": "warp_depth_stable_tile",
+        "python": "3.14.3",
+        "torch": "2.11.0+cu130",
+        "warp": "1.12.1",
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "cuda": "13.0",
+        "repeats": 20,
+        "forge": "0.7.1",
+        "runtime": "0.7.1",
+        "raster": [
+          {
+            "count": 64,
+            "size": 64,
+            "scale_factor": 1,
+            "first_call_ms": 1354.3268,
+            "forward": {
+              "submit_ms": 1.2217,
+              "stream_span_ms": 1.235264003276825,
+              "wall_ms": 1.24405
+            },
+            "backward": {
+              "submit_ms": 0.8987,
+              "stream_span_ms": 0.9278879761695862,
+              "wall_ms": 0.93815
+            },
+            "step": {
+              "submit_ms": 2.2103,
+              "stream_span_ms": 2.260480046272278,
+              "wall_ms": 2.27365
+            },
+            "torch_peak_increment_bytes": 171520,
+            "device_free_delta_bytes": 205520896,
+            "isolated_stage_wall_ms": {
+              "preprocess": 0.2912,
+              "binning": 0.6289,
+              "tile_pairs": 121,
+              "features": 0.0122,
+              "render": 0.2253,
+              "build_state": 0.013
+            },
+            "device_occupied_bytes_at_boundaries": {
+              "start": 2021195776,
+              "preprocess": 2021195776,
+              "binning": 2021195776,
+              "features": 2021195776,
+              "render": 2021195776,
+              "build_state": 2021195776,
+              "after_backward": 2021195776
+            },
+            "sampled_device_peak_bytes": 2021195776,
+            "runtime_memory": {
+              "live_resources": 1,
+              "retiring_resources": 0,
+              "inflight_resources": 0,
+              "host_allocator": {
+                "requested_live_bytes": 0,
+                "peak_requested_live_bytes": 0,
+                "reserved_bytes": 0,
+                "committed_bytes": 0,
+                "capacity_bytes": 0,
+                "used_bytes": 0,
+                "available_bytes": 0,
+                "alignment_waste_bytes": 0,
+                "unreclaimed_released_bytes": 0,
+                "wasted_bytes": 0,
+                "chunk_count": 0,
+                "slab_chunk_count": 0,
+                "large_chunk_count": 0,
+                "exclusive_chunk_count": 0,
+                "peak_reserved_bytes": 0,
+                "peak_used_bytes": 0,
+                "peak_wasted_bytes": 0,
+                "peak_chunk_count": 0
+              },
+              "host_requested_live_bytes": 0,
+              "host_raw_bytes": 0,
+              "host_capacity_bytes": 0,
+              "device_requested_live_bytes": 168173696,
+              "device_raw_bytes": 168173696,
+              "device_cached_bytes": 0,
+              "cuda_mempool_reserved_bytes": null,
+              "cuda_mempool_used_bytes": null
+            },
+            "step_device_activity": {
+              "kernels": 34,
+              "kernel_sum_ms": 0.05007999999999447,
+              "transfers": [
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy DtoH (Device -> Pinned)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)"
+              ]
+            }
+          },
+          {
+            "count": 512,
+            "size": 64,
+            "scale_factor": 1,
+            "first_call_ms": 2.8384,
+            "forward": {
+              "submit_ms": 1.3484,
+              "stream_span_ms": 1.3737919926643372,
+              "wall_ms": 1.37545
+            },
+            "backward": {
+              "submit_ms": 0.9823500000000001,
+              "stream_span_ms": 1.0097919702529907,
+              "wall_ms": 1.02525
+            },
+            "step": {
+              "submit_ms": 2.35095,
+              "stream_span_ms": 2.388864040374756,
+              "wall_ms": 2.3998
+            },
+            "torch_peak_increment_bytes": 296960,
+            "device_free_delta_bytes": 0,
+            "isolated_stage_wall_ms": {
+              "preprocess": 0.3547,
+              "binning": 0.6702,
+              "tile_pairs": 883,
+              "features": 0.0145,
+              "render": 0.2562,
+              "build_state": 0.0334
+            },
+            "device_occupied_bytes_at_boundaries": {
+              "start": 2100887552,
+              "preprocess": 2100887552,
+              "binning": 2100887552,
+              "features": 2100887552,
+              "render": 2100887552,
+              "build_state": 2100887552,
+              "after_backward": 2100887552
+            },
+            "sampled_device_peak_bytes": 2100887552,
+            "runtime_memory": {
+              "live_resources": 1,
+              "retiring_resources": 0,
+              "inflight_resources": 0,
+              "host_allocator": {
+                "requested_live_bytes": 0,
+                "peak_requested_live_bytes": 0,
+                "reserved_bytes": 0,
+                "committed_bytes": 0,
+                "capacity_bytes": 0,
+                "used_bytes": 0,
+                "available_bytes": 0,
+                "alignment_waste_bytes": 0,
+                "unreclaimed_released_bytes": 0,
+                "wasted_bytes": 0,
+                "chunk_count": 0,
+                "slab_chunk_count": 0,
+                "large_chunk_count": 0,
+                "exclusive_chunk_count": 0,
+                "peak_reserved_bytes": 0,
+                "peak_used_bytes": 0,
+                "peak_wasted_bytes": 0,
+                "peak_chunk_count": 0
+              },
+              "host_requested_live_bytes": 0,
+              "host_raw_bytes": 0,
+              "host_capacity_bytes": 0,
+              "device_requested_live_bytes": 168173696,
+              "device_raw_bytes": 168173696,
+              "device_cached_bytes": 0,
+              "cuda_mempool_reserved_bytes": null,
+              "cuda_mempool_used_bytes": null
+            },
+            "step_device_activity": {
+              "kernels": 34,
+              "kernel_sum_ms": 0.12349100000000113,
+              "transfers": [
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy DtoH (Device -> Pinned)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)"
+              ]
+            }
+          },
+          {
+            "count": 4096,
+            "size": 128,
+            "scale_factor": 2,
+            "first_call_ms": 11.9725,
+            "forward": {
+              "submit_ms": 1.42625,
+              "stream_span_ms": 1.5430559515953064,
+              "wall_ms": 1.55125
+            },
+            "backward": {
+              "submit_ms": 0.9285,
+              "stream_span_ms": 0.9711040258407593,
+              "wall_ms": 0.98035
+            },
+            "step": {
+              "submit_ms": 2.40825,
+              "stream_span_ms": 2.4544960260391235,
+              "wall_ms": 2.4636
+            },
+            "torch_peak_increment_bytes": 1805824,
+            "device_free_delta_bytes": 2097152,
+            "isolated_stage_wall_ms": {
+              "preprocess": 0.3254,
+              "binning": 0.7888,
+              "tile_pairs": 13050,
+              "features": 0.0219,
+              "render": 0.3947,
+              "build_state": 0.0162
+            },
+            "device_occupied_bytes_at_boundaries": {
+              "start": 2102984704,
+              "preprocess": 2102984704,
+              "binning": 2102984704,
+              "features": 2102984704,
+              "render": 2102984704,
+              "build_state": 2102984704,
+              "after_backward": 2102984704
+            },
+            "sampled_device_peak_bytes": 2102984704,
+            "runtime_memory": {
+              "live_resources": 1,
+              "retiring_resources": 0,
+              "inflight_resources": 0,
+              "host_allocator": {
+                "requested_live_bytes": 0,
+                "peak_requested_live_bytes": 0,
+                "reserved_bytes": 0,
+                "committed_bytes": 0,
+                "capacity_bytes": 0,
+                "used_bytes": 0,
+                "available_bytes": 0,
+                "alignment_waste_bytes": 0,
+                "unreclaimed_released_bytes": 0,
+                "wasted_bytes": 0,
+                "chunk_count": 0,
+                "slab_chunk_count": 0,
+                "large_chunk_count": 0,
+                "exclusive_chunk_count": 0,
+                "peak_reserved_bytes": 0,
+                "peak_used_bytes": 0,
+                "peak_wasted_bytes": 0,
+                "peak_chunk_count": 0
+              },
+              "host_requested_live_bytes": 0,
+              "host_raw_bytes": 0,
+              "host_capacity_bytes": 0,
+              "device_requested_live_bytes": 168173696,
+              "device_raw_bytes": 168173696,
+              "device_cached_bytes": 0,
+              "cuda_mempool_reserved_bytes": null,
+              "cuda_mempool_used_bytes": null
+            },
+            "step_device_activity": {
+              "kernels": 43,
+              "kernel_sum_ms": 0.5698040000000012,
+              "transfers": [
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy DtoH (Device -> Pinned)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)"
+              ]
+            }
+          }
+        ],
+        "ssim_step": {
+          "first_call_ms": 264.4922,
+          "submit_ms": 0.73315,
+          "stream_span_ms": 0.767984002828598,
+          "wall_ms": 0.7806500000000001
+        },
+        "knn": {
+          "first_call_ms": 77.7754,
+          "submit_ms": 0.32420000000000004,
+          "stream_span_ms": 0.437376007437706,
+          "wall_ms": 0.4443
+        },
+        "knn_morton": {
+          "first_call_ms": 169.5677,
+          "submit_ms": 0.58565,
+          "stream_span_ms": 0.7722080051898956,
+          "wall_ms": 0.7790999999999999
+        },
+        "flow_512": {
+          "first_call_ms": 174.0347,
+          "top_k": 20,
+          "submit_ms": 2.60145,
+          "stream_span_ms": 2.644063949584961,
+          "wall_ms": 2.6535
+        }
+      },
+      {
+        "dsl": "warp",
+        "coverage": "accutile_sweep",
+        "sort": "warp_depth_stable_tile",
+        "python": "3.14.3",
+        "torch": "2.11.0+cu130",
+        "warp": "1.12.1",
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "cuda": "13.0",
+        "repeats": 20,
+        "raster": [
+          {
+            "count": 64,
+            "size": 64,
+            "scale_factor": 1,
+            "first_call_ms": 12844.3912,
+            "forward": {
+              "submit_ms": 0.7883,
+              "stream_span_ms": 0.8047040104866028,
+              "wall_ms": 0.81315
+            },
+            "backward": {
+              "submit_ms": 0.45005,
+              "stream_span_ms": 0.4803999960422516,
+              "wall_ms": 0.48795
+            },
+            "step": {
+              "submit_ms": 1.2238,
+              "stream_span_ms": 1.248416006565094,
+              "wall_ms": 1.25775
+            },
+            "torch_peak_increment_bytes": 156672,
+            "device_free_delta_bytes": 33554432,
+            "isolated_stage_wall_ms": {
+              "preprocess": 0.2633,
+              "binning": 0.3693,
+              "tile_pairs": 121,
+              "features": 0.0232,
+              "render": 0.1115,
+              "build_state": 0.0153
+            },
+            "device_occupied_bytes_at_boundaries": {
+              "start": 1849229312,
+              "preprocess": 1849229312,
+              "binning": 1849229312,
+              "features": 1849229312,
+              "render": 1849229312,
+              "build_state": 1849229312,
+              "after_backward": 1849229312
+            },
+            "sampled_device_peak_bytes": 1849229312,
+            "runtime_workspace_bytes": 2704,
+            "step_device_activity": {
+              "kernels": 24,
+              "kernel_sum_ms": 0.061601000000006026,
+              "transfers": [
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoH (Device -> Pinned)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)"
+              ]
+            }
+          },
+          {
+            "count": 512,
+            "size": 64,
+            "scale_factor": 1,
+            "first_call_ms": 2.0446,
+            "forward": {
+              "submit_ms": 0.8806,
+              "stream_span_ms": 0.9014400243759155,
+              "wall_ms": 0.9094
+            },
+            "backward": {
+              "submit_ms": 0.4353,
+              "stream_span_ms": 0.4596960097551346,
+              "wall_ms": 0.47365
+            },
+            "step": {
+              "submit_ms": 1.3394,
+              "stream_span_ms": 1.3728479743003845,
+              "wall_ms": 1.38305
+            },
+            "torch_peak_increment_bytes": 296960,
+            "device_free_delta_bytes": 0,
+            "isolated_stage_wall_ms": {
+              "preprocess": 0.2706,
+              "binning": 0.4385,
+              "tile_pairs": 883,
+              "features": 0.0199,
+              "render": 0.1178,
+              "build_state": 0.0133
+            },
+            "device_occupied_bytes_at_boundaries": {
+              "start": 1928921088,
+              "preprocess": 1928921088,
+              "binning": 1928921088,
+              "features": 1928921088,
+              "render": 1928921088,
+              "build_state": 1928921088,
+              "after_backward": 1928921088
+            },
+            "sampled_device_peak_bytes": 1928921088,
+            "runtime_workspace_bytes": 20272,
+            "step_device_activity": {
+              "kernels": 24,
+              "kernel_sum_ms": 0.14192600000000039,
+              "transfers": [
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoH (Device -> Pinned)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)"
+              ]
+            }
+          },
+          {
+            "count": 4096,
+            "size": 128,
+            "scale_factor": 2,
+            "first_call_ms": 2.0262,
+            "forward": {
+              "submit_ms": 0.898,
+              "stream_span_ms": 0.9404000043869019,
+              "wall_ms": 0.9472
+            },
+            "backward": {
+              "submit_ms": 0.45125,
+              "stream_span_ms": 0.6432480216026306,
+              "wall_ms": 0.65125
+            },
+            "step": {
+              "submit_ms": 1.4336,
+              "stream_span_ms": 1.6221280097961426,
+              "wall_ms": 1.63305
+            },
+            "torch_peak_increment_bytes": 1871872,
+            "device_free_delta_bytes": 2097152,
+            "isolated_stage_wall_ms": {
+              "preprocess": 0.2838,
+              "binning": 0.5423,
+              "tile_pairs": 13050,
+              "features": 0.0234,
+              "render": 0.1769,
+              "build_state": 0.0167
+            },
+            "device_occupied_bytes_at_boundaries": {
+              "start": 1931018240,
+              "preprocess": 1931018240,
+              "binning": 1931018240,
+              "features": 1931018240,
+              "render": 1931018240,
+              "build_state": 1931018240,
+              "after_backward": 1931018240
+            },
+            "sampled_device_peak_bytes": 1931018240,
+            "runtime_workspace_bytes": 257952,
+            "step_device_activity": {
+              "kernels": 29,
+              "kernel_sum_ms": 0.457898000000001,
+              "transfers": [
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoH (Device -> Pinned)",
+                "Memcpy DtoD (Device -> Device)"
+              ]
+            }
+          }
+        ],
+        "ssim_step": {
+          "first_call_ms": 4831.6721,
+          "submit_ms": 0.31055,
+          "stream_span_ms": 0.3386240005493164,
+          "wall_ms": 0.3486
+        },
+        "knn": {
+          "first_call_ms": 911.5437,
+          "submit_ms": 0.68015,
+          "stream_span_ms": 1.6224480271339417,
+          "wall_ms": 1.6293
+        },
+        "flow_512": {
+          "first_call_ms": 489.9714,
+          "top_k": 20,
+          "submit_ms": 1.7549000000000001,
+          "stream_span_ms": 1.7999039888381958,
+          "wall_ms": 1.81285
+        }
+      },
+      {
+        "dsl": "warp",
+        "coverage": "accutile_sweep",
+        "sort": "warp_depth_stable_tile",
+        "python": "3.14.3",
+        "torch": "2.11.0+cu130",
+        "warp": "1.12.1",
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "cuda": "13.0",
+        "repeats": 20,
+        "raster": [
+          {
+            "count": 64,
+            "size": 64,
+            "scale_factor": 1,
+            "first_call_ms": 3735.2419,
+            "forward": {
+              "submit_ms": 0.8079000000000001,
+              "stream_span_ms": 0.8246719837188721,
+              "wall_ms": 0.8314999999999999
+            },
+            "backward": {
+              "submit_ms": 0.4593,
+              "stream_span_ms": 0.4971520006656647,
+              "wall_ms": 0.5046999999999999
+            },
+            "step": {
+              "submit_ms": 1.24315,
+              "stream_span_ms": 1.2830399870872498,
+              "wall_ms": 1.29805
+            },
+            "torch_peak_increment_bytes": 156672,
+            "device_free_delta_bytes": 33554432,
+            "isolated_stage_wall_ms": {
+              "preprocess": 0.251,
+              "binning": 0.3607,
+              "tile_pairs": 121,
+              "features": 0.0178,
+              "render": 0.115,
+              "build_state": 0.0497
+            },
+            "device_occupied_bytes_at_boundaries": {
+              "start": 1849229312,
+              "preprocess": 1849229312,
+              "binning": 1849229312,
+              "features": 1849229312,
+              "render": 1849229312,
+              "build_state": 1849229312,
+              "after_backward": 1849229312
+            },
+            "sampled_device_peak_bytes": 1849229312,
+            "runtime_workspace_bytes": 2704,
+            "step_device_activity": {
+              "kernels": 24,
+              "kernel_sum_ms": 0.06156899999999587,
+              "transfers": [
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoH (Device -> Pinned)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)"
+              ]
+            }
+          },
+          {
+            "count": 512,
+            "size": 64,
+            "scale_factor": 1,
+            "first_call_ms": 2.0397,
+            "forward": {
+              "submit_ms": 0.7608,
+              "stream_span_ms": 0.7775999903678894,
+              "wall_ms": 0.7924
+            },
+            "backward": {
+              "submit_ms": 0.44745,
+              "stream_span_ms": 0.4832479953765869,
+              "wall_ms": 0.49334999999999996
+            },
+            "step": {
+              "submit_ms": 1.23055,
+              "stream_span_ms": 1.2693920135498047,
+              "wall_ms": 1.27805
+            },
+            "torch_peak_increment_bytes": 296960,
+            "device_free_delta_bytes": 0,
+            "isolated_stage_wall_ms": {
+              "preprocess": 0.2671,
+              "binning": 0.4143,
+              "tile_pairs": 883,
+              "features": 0.017,
+              "render": 0.1129,
+              "build_state": 0.0135
+            },
+            "device_occupied_bytes_at_boundaries": {
+              "start": 1928921088,
+              "preprocess": 1928921088,
+              "binning": 1928921088,
+              "features": 1928921088,
+              "render": 1928921088,
+              "build_state": 1928921088,
+              "after_backward": 1928921088
+            },
+            "sampled_device_peak_bytes": 1928921088,
+            "runtime_workspace_bytes": 20272,
+            "step_device_activity": {
+              "kernels": 24,
+              "kernel_sum_ms": 0.141985,
+              "transfers": [
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoH (Device -> Pinned)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)"
+              ]
+            }
+          },
+          {
+            "count": 4096,
+            "size": 128,
+            "scale_factor": 2,
+            "first_call_ms": 1.9519,
+            "forward": {
+              "submit_ms": 0.82985,
+              "stream_span_ms": 0.8675839900970459,
+              "wall_ms": 0.8751
+            },
+            "backward": {
+              "submit_ms": 0.4455,
+              "stream_span_ms": 0.63919997215271,
+              "wall_ms": 0.6472
+            },
+            "step": {
+              "submit_ms": 1.2922500000000001,
+              "stream_span_ms": 1.464688003063202,
+              "wall_ms": 1.4749500000000002
+            },
+            "torch_peak_increment_bytes": 1871872,
+            "device_free_delta_bytes": 2097152,
+            "isolated_stage_wall_ms": {
+              "preprocess": 0.2655,
+              "binning": 0.4501,
+              "tile_pairs": 13050,
+              "features": 0.0189,
+              "render": 0.1692,
+              "build_state": 0.0136
+            },
+            "device_occupied_bytes_at_boundaries": {
+              "start": 1931018240,
+              "preprocess": 1931018240,
+              "binning": 1931018240,
+              "features": 1931018240,
+              "render": 1931018240,
+              "build_state": 1931018240,
+              "after_backward": 1931018240
+            },
+            "sampled_device_peak_bytes": 1931018240,
+            "runtime_workspace_bytes": 257952,
+            "step_device_activity": {
+              "kernels": 29,
+              "kernel_sum_ms": 0.45827300000000004,
+              "transfers": [
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoH (Device -> Pinned)",
+                "Memcpy DtoD (Device -> Device)"
+              ]
+            }
+          }
+        ],
+        "ssim_step": {
+          "first_call_ms": 1200.3844,
+          "submit_ms": 0.3204,
+          "stream_span_ms": 0.348703995347023,
+          "wall_ms": 0.35755000000000003
+        },
+        "knn": {
+          "first_call_ms": 378.0668,
+          "submit_ms": 0.7257,
+          "stream_span_ms": 1.6659199595451355,
+          "wall_ms": 1.6743999999999999
+        },
+        "flow_512": {
+          "first_call_ms": 131.83,
+          "top_k": 20,
+          "submit_ms": 1.71285,
+          "stream_span_ms": 1.747808039188385,
+          "wall_ms": 1.7576
+        }
+      },
+      {
+        "dsl": "forge",
+        "coverage": "accutile_sweep",
+        "sort": "warp_depth_stable_tile",
+        "python": "3.14.3",
+        "torch": "2.11.0+cu130",
+        "warp": "1.12.1",
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "cuda": "13.0",
+        "repeats": 20,
+        "forge": "0.7.1",
+        "runtime": "0.7.1",
+        "raster": [
+          {
+            "count": 64,
+            "size": 64,
+            "scale_factor": 1,
+            "first_call_ms": 1217.3456,
+            "forward": {
+              "submit_ms": 1.3632499999999999,
+              "stream_span_ms": 1.3789759874343872,
+              "wall_ms": 1.3863
+            },
+            "backward": {
+              "submit_ms": 0.9180999999999999,
+              "stream_span_ms": 0.9712640047073364,
+              "wall_ms": 0.98495
+            },
+            "step": {
+              "submit_ms": 2.26905,
+              "stream_span_ms": 2.3043839931488037,
+              "wall_ms": 2.3148
+            },
+            "torch_peak_increment_bytes": 171520,
+            "device_free_delta_bytes": 205520896,
+            "isolated_stage_wall_ms": {
+              "preprocess": 0.331,
+              "binning": 0.6634,
+              "tile_pairs": 121,
+              "features": 0.0122,
+              "render": 0.2307,
+              "build_state": 0.0126
+            },
+            "device_occupied_bytes_at_boundaries": {
+              "start": 2021195776,
+              "preprocess": 2021195776,
+              "binning": 2021195776,
+              "features": 2021195776,
+              "render": 2021195776,
+              "build_state": 2021195776,
+              "after_backward": 2021195776
+            },
+            "sampled_device_peak_bytes": 2021195776,
+            "runtime_memory": {
+              "live_resources": 1,
+              "retiring_resources": 0,
+              "inflight_resources": 0,
+              "host_allocator": {
+                "requested_live_bytes": 0,
+                "peak_requested_live_bytes": 0,
+                "reserved_bytes": 0,
+                "committed_bytes": 0,
+                "capacity_bytes": 0,
+                "used_bytes": 0,
+                "available_bytes": 0,
+                "alignment_waste_bytes": 0,
+                "unreclaimed_released_bytes": 0,
+                "wasted_bytes": 0,
+                "chunk_count": 0,
+                "slab_chunk_count": 0,
+                "large_chunk_count": 0,
+                "exclusive_chunk_count": 0,
+                "peak_reserved_bytes": 0,
+                "peak_used_bytes": 0,
+                "peak_wasted_bytes": 0,
+                "peak_chunk_count": 0
+              },
+              "host_requested_live_bytes": 0,
+              "host_raw_bytes": 0,
+              "host_capacity_bytes": 0,
+              "device_requested_live_bytes": 168173696,
+              "device_raw_bytes": 168173696,
+              "device_cached_bytes": 0,
+              "cuda_mempool_reserved_bytes": null,
+              "cuda_mempool_used_bytes": null
+            },
+            "step_device_activity": {
+              "kernels": 34,
+              "kernel_sum_ms": 0.04972700000001714,
+              "transfers": [
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy DtoH (Device -> Pinned)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)"
+              ]
+            }
+          },
+          {
+            "count": 512,
+            "size": 64,
+            "scale_factor": 1,
+            "first_call_ms": 3.1624,
+            "forward": {
+              "submit_ms": 1.4646,
+              "stream_span_ms": 1.4826239943504333,
+              "wall_ms": 1.4919
+            },
+            "backward": {
+              "submit_ms": 0.9662,
+              "stream_span_ms": 1.0341600179672241,
+              "wall_ms": 1.04685
+            },
+            "step": {
+              "submit_ms": 2.7134,
+              "stream_span_ms": 2.759376049041748,
+              "wall_ms": 2.7676499999999997
+            },
+            "torch_peak_increment_bytes": 296960,
+            "device_free_delta_bytes": 0,
+            "isolated_stage_wall_ms": {
+              "preprocess": 0.3508,
+              "binning": 0.8907,
+              "tile_pairs": 883,
+              "features": 0.0146,
+              "render": 0.2814,
+              "build_state": 0.0147
+            },
+            "device_occupied_bytes_at_boundaries": {
+              "start": 2100887552,
+              "preprocess": 2100887552,
+              "binning": 2100887552,
+              "features": 2100887552,
+              "render": 2100887552,
+              "build_state": 2100887552,
+              "after_backward": 2100887552
+            },
+            "sampled_device_peak_bytes": 2100887552,
+            "runtime_memory": {
+              "live_resources": 1,
+              "retiring_resources": 0,
+              "inflight_resources": 0,
+              "host_allocator": {
+                "requested_live_bytes": 0,
+                "peak_requested_live_bytes": 0,
+                "reserved_bytes": 0,
+                "committed_bytes": 0,
+                "capacity_bytes": 0,
+                "used_bytes": 0,
+                "available_bytes": 0,
+                "alignment_waste_bytes": 0,
+                "unreclaimed_released_bytes": 0,
+                "wasted_bytes": 0,
+                "chunk_count": 0,
+                "slab_chunk_count": 0,
+                "large_chunk_count": 0,
+                "exclusive_chunk_count": 0,
+                "peak_reserved_bytes": 0,
+                "peak_used_bytes": 0,
+                "peak_wasted_bytes": 0,
+                "peak_chunk_count": 0
+              },
+              "host_requested_live_bytes": 0,
+              "host_raw_bytes": 0,
+              "host_capacity_bytes": 0,
+              "device_requested_live_bytes": 168173696,
+              "device_raw_bytes": 168173696,
+              "device_cached_bytes": 0,
+              "cuda_mempool_reserved_bytes": null,
+              "cuda_mempool_used_bytes": null
+            },
+            "step_device_activity": {
+              "kernels": 34,
+              "kernel_sum_ms": 0.12345799999999986,
+              "transfers": [
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy DtoH (Device -> Pinned)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)"
+              ]
+            }
+          },
+          {
+            "count": 4096,
+            "size": 128,
+            "scale_factor": 2,
+            "first_call_ms": 13.5402,
+            "forward": {
+              "submit_ms": 1.47615,
+              "stream_span_ms": 1.5965920090675354,
+              "wall_ms": 1.6049
+            },
+            "backward": {
+              "submit_ms": 0.92995,
+              "stream_span_ms": 0.9770880043506622,
+              "wall_ms": 0.98525
+            },
+            "step": {
+              "submit_ms": 2.49895,
+              "stream_span_ms": 2.540320038795471,
+              "wall_ms": 2.57325
+            },
+            "torch_peak_increment_bytes": 1805824,
+            "device_free_delta_bytes": 2097152,
+            "isolated_stage_wall_ms": {
+              "preprocess": 0.4822,
+              "binning": 1.6047,
+              "tile_pairs": 13050,
+              "features": 0.0433,
+              "render": 0.4518,
+              "build_state": 0.0701
+            },
+            "device_occupied_bytes_at_boundaries": {
+              "start": 2102984704,
+              "preprocess": 2102984704,
+              "binning": 2102984704,
+              "features": 2102984704,
+              "render": 2102984704,
+              "build_state": 2102984704,
+              "after_backward": 2102984704
+            },
+            "sampled_device_peak_bytes": 2102984704,
+            "runtime_memory": {
+              "live_resources": 1,
+              "retiring_resources": 0,
+              "inflight_resources": 0,
+              "host_allocator": {
+                "requested_live_bytes": 0,
+                "peak_requested_live_bytes": 0,
+                "reserved_bytes": 0,
+                "committed_bytes": 0,
+                "capacity_bytes": 0,
+                "used_bytes": 0,
+                "available_bytes": 0,
+                "alignment_waste_bytes": 0,
+                "unreclaimed_released_bytes": 0,
+                "wasted_bytes": 0,
+                "chunk_count": 0,
+                "slab_chunk_count": 0,
+                "large_chunk_count": 0,
+                "exclusive_chunk_count": 0,
+                "peak_reserved_bytes": 0,
+                "peak_used_bytes": 0,
+                "peak_wasted_bytes": 0,
+                "peak_chunk_count": 0
+              },
+              "host_requested_live_bytes": 0,
+              "host_raw_bytes": 0,
+              "host_capacity_bytes": 0,
+              "device_requested_live_bytes": 168173696,
+              "device_raw_bytes": 168173696,
+              "device_cached_bytes": 0,
+              "cuda_mempool_reserved_bytes": null,
+              "cuda_mempool_used_bytes": null
+            },
+            "step_device_activity": {
+              "kernels": 43,
+              "kernel_sum_ms": 0.5690900000000022,
+              "transfers": [
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy DtoH (Device -> Pinned)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy DtoD (Device -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)",
+                "Memcpy HtoD (Pageable -> Device)"
+              ]
+            }
+          }
+        ],
+        "ssim_step": {
+          "first_call_ms": 196.5026,
+          "submit_ms": 0.8958999999999999,
+          "stream_span_ms": 0.941103994846344,
+          "wall_ms": 0.9503999999999999
+        },
+        "knn": {
+          "first_call_ms": 71.7245,
+          "submit_ms": 0.7051000000000001,
+          "stream_span_ms": 0.7869440019130707,
+          "wall_ms": 0.8335
+        },
+        "knn_morton": {
+          "first_call_ms": 132.0983,
+          "submit_ms": 1.1676,
+          "stream_span_ms": 1.3319039940834045,
+          "wall_ms": 1.3613
+        },
+        "flow_512": {
+          "first_call_ms": 144.3882,
+          "top_k": 20,
+          "submit_ms": 3.40835,
+          "stream_span_ms": 3.444416046142578,
+          "wall_ms": 3.4865
+        }
+      }
+    ],
+    "classic": {
+      "warp": {
+        "config": {
+          "count": 64,
+          "height": 32,
+          "output": null,
+          "repeats": 10,
+          "warmups": 3,
+          "width": 32
+        },
+        "device": "NVIDIA GeForce RTX 5090",
+        "equivalence": {
+          "generated_alpha_max_abs": 0.0,
+          "generated_color_max_abs": 0.0,
+          "mip_zero_alpha_max_abs": 0.0,
+          "mip_zero_color_max_abs": 0.0
+        },
+        "finite": {
+          "mip_filtered_loss": true,
+          "mip_filtered_means3d_grad": true,
+          "twod_loss": true,
+          "twod_means2d_grad": true
+        },
+        "records": {
+          "generated_3dgs": {
+            "finite_loss": true,
+            "forward_backward_ms": 1.932748794555664,
+            "peak_allocated_mb": 16.55029296875
+          },
+          "mip_3dgs_filter_0": {
+            "finite_loss": true,
+            "forward_backward_ms": 1.934556770324707,
+            "peak_allocated_mb": 16.55029296875
+          },
+          "mip_3dgs_filter_025": {
+            "finite_loss": true,
+            "forward_backward_ms": 3.027145576477051,
+            "peak_allocated_mb": 16.55078125
+          },
+          "twodgs": {
+            "finite_loss": true,
+            "forward_backward_ms": 205.600634765625,
+            "peak_allocated_mb": 20.7509765625
+          }
+        }
+      },
+      "forge": {
+        "config": {
+          "count": 64,
+          "height": 32,
+          "output": null,
+          "repeats": 10,
+          "warmups": 3,
+          "width": 32
+        },
+        "device": "NVIDIA GeForce RTX 5090",
+        "equivalence": {
+          "generated_alpha_max_abs": 0.0,
+          "generated_color_max_abs": 0.0,
+          "mip_zero_alpha_max_abs": 0.0,
+          "mip_zero_color_max_abs": 0.0
+        },
+        "finite": {
+          "mip_filtered_loss": true,
+          "mip_filtered_means3d_grad": true,
+          "twod_loss": true,
+          "twod_means2d_grad": true
+        },
+        "records": {
+          "generated_3dgs": {
+            "finite_loss": true,
+            "forward_backward_ms": 3.011964797973633,
+            "peak_allocated_mb": 16.5966796875
+          },
+          "mip_3dgs_filter_0": {
+            "finite_loss": true,
+            "forward_backward_ms": 3.2080448150634764,
+            "peak_allocated_mb": 16.5966796875
+          },
+          "mip_3dgs_filter_025": {
+            "finite_loss": true,
+            "forward_backward_ms": 3.1449567794799806,
+            "peak_allocated_mb": 16.5966796875
+          },
+          "twodgs": {
+            "finite_loss": true,
+            "forward_backward_ms": 205.085546875,
+            "peak_allocated_mb": 20.79638671875
+          }
+        }
+      }
+    }
+  }
+}
