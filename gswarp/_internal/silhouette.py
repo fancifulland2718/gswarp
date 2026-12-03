@@ -3,13 +3,16 @@
 import numpy as np
 
 
-def silhouette_queries(points, views, half_extent):
-    """Yield alpha and (x0,y0,x1,y1,LOD) in mip-cell coordinates, or LOD -1 for unknown."""
+def seed_positions(points, half_extent):
     points = np.asarray(points, dtype=np.float64)
     if points.ndim != 2 or points.shape[1] != 3 or not np.isfinite(points).all():
         raise ValueError("points must be finite world-space positions with shape (N,3)")
     if not np.isfinite(half_extent) or half_extent <= 0:
         raise ValueError("half_extent must be positive and finite")
+    return points
+
+
+def silhouette_views(views):
     count = 0
     for projection, alpha in views:
         count += 1
@@ -19,6 +22,15 @@ def silhouette_queries(points, views, half_extent):
             raise ValueError("expected a finite row-vector view-projection matrix")
         if alpha.dtype != np.uint8 or alpha.ndim != 2 or not all(1 <= n <= 4096 for n in alpha.shape):
             raise ValueError("alpha must be a 2D uint8 mask with axes in 1..4096")
+        yield p, np.ascontiguousarray(alpha)
+    if not count:
+        raise ValueError("at least one calibrated silhouette is required")
+
+
+def silhouette_queries(points, views, half_extent):
+    """Yield alpha and (x0,y0,x1,y1,LOD) in mip-cell coordinates, or LOD -1 for unknown."""
+    points = seed_positions(points, half_extent)
+    for p, alpha in silhouette_views(views):
         h, w = alpha.shape
         clip = points @ p[:3] + p[3]
         radius = half_extent * abs(p[:3]).sum(axis=0)
@@ -38,9 +50,7 @@ def silhouette_queries(points, views, half_extent):
         hi = np.clip(np.ceil((np.clip(upper, -1, 1) + 1) * size / 2 - .5), 0, size-1).astype(np.int32)
         level = np.frexp((hi - lo).max(axis=1))[1].astype(np.int32)
         cells = np.column_stack((lo >> level[:, None], hi >> level[:, None], np.where(valid, level, -1)))
-        yield np.ascontiguousarray(alpha), cells.astype(np.int32, copy=False)
-    if not count:
-        raise ValueError("at least one calibrated silhouette is required")
+        yield alpha, cells.astype(np.int32, copy=False)
 
 
 def integral_seed_mask(points, views, *, half_extent, device):

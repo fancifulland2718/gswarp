@@ -49,7 +49,7 @@ def test_integral_includes_last_texel_and_preserves_unknown_views():
         integral_seed_mask(pts, [], half_extent=.001, device="cpu")
 
 
-def test_vulkan_spd_selects_the_reference_ids():
+def test_vulkan_spd_selects_the_reference_ids(monkeypatch):
     ti = pytest.importorskip("taichi_forge")
     headers, compiler = os.getenv("TI_TEST_SPD_SOURCE"), os.getenv("TI_TEST_SPD_GLSLANG")
     if not (headers and compiler and ti.lang.misc.is_arch_supported(ti.vulkan)):
@@ -61,6 +61,7 @@ def test_vulkan_spd_selects_the_reference_ids():
         select = lambda xyz, masks, radius: silhouette_seed_mask(
             xyz, masks, half_extent=radius, source_path=headers, compiler_path=compiler)
         np.testing.assert_array_equal(select(pts, views, .001), expected)
+        assert select(pts[:0], views, .001).size == 0
         rng = np.random.default_rng(12)
         pts = rng.uniform(-1.1, 1.1, (400, 3))
         views = [(ortho(), (rng.random((h, w)) > .998).astype(np.uint8)) for h, w in ((97, 129), (97, 129), (65, 1))]
@@ -68,5 +69,24 @@ def test_vulkan_spd_selects_the_reference_ids():
         ref = integral_seed_mask(pts, views, half_extent=.031, device="cpu")
         assert 0 < ref.sum() < len(pts)
         np.testing.assert_array_equal(select(pts, views, .031), ref)
+        # Exercise perspective division, clip planes, and a mask that changes
+        # between views even when the iterator reuses its underlying storage.
+        camera = ortho()
+        camera[2, 3], camera[2, 2] = .8, .9
+        camera[0, 1], camera[1, 0] = -.125, .3
+        shared_alpha = np.empty((79, 103), dtype=np.uint8)
+        def streamed():
+            for offset in (0, 7, 3, 4, 1, 6, 0, 2, 9, 12):
+                shared_alpha.fill(0)
+                shared_alpha[offset:60, 21:83] = 1
+                yield camera, shared_alpha
+        ref = integral_seed_mask(pts, streamed(), half_extent=.042, device="cpu")
+        assert 0 < ref.sum() < len(pts)
+        np.testing.assert_array_equal(select(pts, streamed(), .042), ref)
+        # Also check the fallback without requiring a second physical GPU.
+        caps = type(ti.lang.impl.get_runtime().prog.get_device_caps())
+        get = caps.get
+        monkeypatch.setattr(caps, "get", lambda self, key: 0 if key == "spirv_has_float64" else get(self, key))
+        np.testing.assert_array_equal(select(pts, streamed(), .042), ref)
     finally:
         ti.reset()
