@@ -168,6 +168,34 @@ class ForgeCUDA(unittest.TestCase):
                 g = gradients(out, data, [torch.ones_like(t) for t in out])
                 self.assertTrue(all(not v.any() for v in g))
 
+    def test_flow_spans_multiple_warps_and_keeps_accepted_order(self):
+        from gswarp import rasterizer_flow as flow
+
+        data = scene(count=97)
+        cfg = flow.GaussianRasterizationSettings(**settings()._asdict())
+        with torch.no_grad():
+            data["means3D"][:] = data["means3D"].new_tensor([0, 0, 2])
+            data["scales"].fill_(0.2)
+            data["opacities"].fill_(0.02)
+            data["opacities"][::5] = 0.0
+        # Equal depth, noncontributors throughout the list, and a partial final warp.
+        old = flow.get_flow_topk()
+        try:
+            flow.set_flow_topk(96)
+            results = []
+            for backend in ("warp", "forge"):
+                with dsl(backend):
+                    out = flow.rasterize_gaussians(**data, raster_settings=cfg)
+                    grads = torch.autograd.grad(out[0].mean() + out[3].mean(), parameters(data))
+                    results.append((out, grads))
+            ids = results[1][0][7][:, 17, 24]
+            self.assertEqual(ids[ids >= 0].tolist(), [i for i in range(97) if i % 5])
+            for left, right in zip(*results, strict=True):
+                for a, b in zip(left, right, strict=True):
+                    torch.testing.assert_close(a, b, atol=2e-5, rtol=4e-5)
+        finally:
+            flow.set_flow_topk(old)
+
     def test_scale_modifier_gradient_by_finite_difference(self):
         data = scene(count=1)
         s = settings()._replace(scale_modifier=1.2)
@@ -186,6 +214,22 @@ class ForgeCUDA(unittest.TestCase):
             with torch.no_grad():
                 expected = (sample(scale + delta) - sample(scale - delta)) / (2e-4)
             torch.testing.assert_close(actual, expected, atol=1e-3, rtol=2e-3)
+
+    def test_raster_pixels_beyond_first_grid_stride(self):
+        data = scene(count=9)
+        config = settings()._replace(image_width=256, image_height=149)
+        with torch.no_grad():
+            data["means3D"][:, 1:] = data["means3D"].new_tensor([0.88, 2.0])
+        results = []
+        for backend in ("warp", "forge"):
+            with dsl(backend):
+                _, outputs = render(data, config)
+                loss = outputs[0][:, 128:].mean()
+                self.assertGreater(outputs[2][:, 128:].max().item(), 0.1)
+                results.append((outputs, torch.autograd.grad(loss, parameters(data))))
+        for left, right in zip(*results, strict=True):
+            for a, b in zip(left, right, strict=True):
+                torch.testing.assert_close(a, b, atol=2e-5, rtol=4e-5)
 
     def test_retained_backward_and_storage_retirement(self):
         data = scene(count=512)

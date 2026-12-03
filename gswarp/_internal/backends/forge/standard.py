@@ -193,7 +193,7 @@ def _build_binning_state(p, height, width):
     ids = p.counts.new_empty(count)
     ranges = p.counts.new_zeros((nx * ny, 2))
     if count:
-        keys = ends.new_empty(count)
+        keys = ids.new_empty(count) if ordered else ends.new_empty(count)
         packed = sort == "warp_radix" or sort == "auto"
         launch(
             tiles.emit,
@@ -215,9 +215,8 @@ def _build_binning_state(p, height, width):
             launch(tiles.pack_keys, keys, ids, p.depth)
         keys, permutation = keys.sort(stable=True)
         sorted_ids = torch.empty_like(ids)
-        launch(tiles.gather_ids, ids, permutation, sorted_ids)
+        launch(tiles.ranges, keys, not ordered, ranges, ids, permutation, sorted_ids)
         ids = sorted_ids
-        launch(tiles.ranges, keys, not ordered, ranges)
     return BinningState(nx, ny, ids, ranges, count)
 
 
@@ -312,14 +311,21 @@ def rasterize_gaussians_backward_typed(
     def zeros(t):
         return torch.zeros_like(t, memory_format=torch.contiguous_format)
 
-    proxy, gmean, gs, gr, gsh = map(zeros, (means, means, scales, rotations, sh))
-    gopacity = zeros(opacity)
     if n == 0:
-        return proxy, zeros(colors), gopacity, gmean, zeros(cov), gsh, gs, gr
+        return tuple(map(zeros, (means, colors, opacity, means, cov, sh, scales, rotations)))
     p = forward_state
-    rgb_grad, center_grad, conic_grad, depth_grad = map(
-        zeros, (p.features, p.proj_2d, p.conic_2d, p.depth)
+    proxy, gmean, gcov, gs, gr = (
+        torch.empty_like(t, memory_format=torch.contiguous_format)
+        for t in (means, means, p.cov, scales, rotations)
     )
+    # The raster adjoint atomically adds to these arrays. Keep the two returned
+    # gradients independent of the temporary allocation so users can retain them.
+    gopacity = zeros(opacity)
+    rgb_grad = zeros(p.features)
+    scratch = means.new_zeros(6 * n)
+    center, conic, depth_grad = scratch.split((2 * n, 3 * n, n))
+    center_grad, conic_grad = center.view(n, 2), conic.view(n, 3)
+    gsh = zeros(sh)
     if p.point_list.numel():
         launch(
             tiles.backward,
@@ -344,7 +350,6 @@ def rasterize_gaussians_backward_typed(
             depth_grad,
         )
     h, w = alpha.shape[1:]
-    gcov = zeros(p.cov)
     launch(
         geometry.project_backward,
         means,

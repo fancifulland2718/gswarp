@@ -331,6 +331,8 @@ def project_backward(
                 + 2 * (j[2, 0] * dj[2, 0] + j[2, 1] * dj[2, 1])
             )
             g_mean[i] = grad + camera @ (vec3(dx, dy, dz) / v.z)
+        else:
+            g_mean[i], g_cov[i] = vec3(0), vec6(0)
 
 
 @ti.kernel
