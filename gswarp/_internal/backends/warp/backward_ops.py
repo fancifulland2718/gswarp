@@ -646,8 +646,6 @@ def _rasterize_gaussians_backward_python(*args: Any, forward_state=None, input_g
                 grad_means3D = torch.empty(means3D.shape, dtype=means3D.dtype, device=device)
                 grad_scales = torch.empty(_scales.shape, dtype=_scales.dtype, device=device)
                 grad_rotations = torch.empty(_rotations.shape, dtype=_rotations.dtype, device=device)
-                # L3: when has_sh=False the kernel never reads grad_sh_means 鈥?reuse means3D to avoid zero alloc
-                _sh_grad = _grad_mean_sh if _has_sh else means3D
                 _proj_flat = _projmatrix.contiguous().reshape(-1)
                 _view_flat = _viewmatrix.contiguous().reshape(-1)
                 _grad_conic_2d_flat = grad_conic_2d_active.contiguous().reshape(-1)
@@ -732,7 +730,8 @@ def _rasterize_gaussians_backward_python(*args: Any, forward_state=None, input_g
                     _w_scales,
                     _w_rotations,
                     float(_scale_modifier),
-                    _dynamic_array(_sh_grad, dtype=wp.vec3),
+                    # The kernel skips this slot for precomputed color.
+                    _dynamic_array(_grad_mean_sh, dtype=wp.vec3) if _has_sh else _w_means3d,
                     int(_has_sh),
                     _dynamic_array(render_grad_points, dtype=wp.vec2),
                 ]

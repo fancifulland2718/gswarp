@@ -243,6 +243,7 @@ def _compute_rgb_from_sh_warp(
     degree,
     *,
     capture_backward_interop=False,
+    means3d_array=None,
 ):
     point_count = means3D.shape[0]
     if point_count == 0 or shs.numel() == 0:
@@ -257,7 +258,7 @@ def _compute_rgb_from_sh_warp(
     _dev = str(means3D.device)
     # P2b: vec3 SH forward 鈥?3脳 fewer load/store instructions
     _inp = [
-        torch_launch_array(_prep(means3D), dtype=wp.vec3),
+        means3d_array if means3d_array is not None else torch_launch_array(_prep(means3D), dtype=wp.vec3),
         torch_launch_array(_prep(campos).reshape(-1), dtype=wp.float32),
         torch_launch_array(_prep(shs).reshape(-1, 3), dtype=wp.vec3),
         int(degree),
@@ -361,6 +362,7 @@ def preprocess_gaussians(
         focal_y = image_height / (2.0 * tanfovy)
         grid_x = (image_width + BLOCK_X - 1) // BLOCK_X
         grid_y = (image_height + BLOCK_Y - 1) // BLOCK_Y
+        projection_xyz_array = None
         if has_scale_rotation:
           # E1: fused project + cov3d + cov2d 鈥?visibility, cov3d, and all
           # preprocess outputs produced in a single kernel launch.
@@ -420,6 +422,7 @@ def preprocess_gaussians(
               else:
                   set_launch_params(_e1_cmd, _e1_inp + _e1_out)
               _e1_cmd.launch()
+              projection_xyz_array = _e1_inp[0]
               if backward_interop is not None:
                   backward_interop.means3d = _e1_inp[0]
                   backward_interop.scales = _e1_inp[1]
@@ -565,6 +568,7 @@ def preprocess_gaussians(
                 shs,
                 degree,
                 capture_backward_interop=capture_backward_interop,
+                means3d_array=projection_xyz_array,
             )
             if backward_interop is not None and sh_backward_interop is not None:
                 backward_interop.means3d = sh_backward_interop.means3d

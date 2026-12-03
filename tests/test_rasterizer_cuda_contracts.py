@@ -1297,9 +1297,12 @@ class RasterizerCUDAContractTests(unittest.TestCase):
             scales = torch.tensor([[0.18, 0.23, 0.31], [0.25, 0.17, 0.24]], device=DEVICE)
             data["scales"] = layout(scales).requires_grad_()
             data["rotations"] = layout(data["rotations"]).requires_grad_()
+            if i:
+                data["colors_precomp"] = _empty()
+                data["sh"] = torch.full((2, 4, 3), 0.04, device=DEVICE)
             camera = settings.viewmatrix.clone()
             camera[3, 0] = 0.25 * i
-            view = settings._replace(viewmatrix=layout(camera), projmatrix=layout(camera.clone()))
+            view = settings._replace(viewmatrix=layout(camera), projmatrix=layout(camera.clone()), sh_degree=i)
             rgb, _, meta = rasterize_standard(**data, raster_settings=view)
             loss = rgb.square().mean() + 0.002 * meta.proj_2D.sum()
             return loss, (points, data["scales"], data["rotations"])
