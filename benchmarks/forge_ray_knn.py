@@ -104,12 +104,14 @@ def measure(cases, repeats, sync, seed):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--route", choices=("rt", "public-ray", "forge-cuda", "forge-vulkan", "warp-cuda"), default="rt")
+    ap.add_argument("--route", choices=("rt", "public-ray", "forge-cuda", "forge-vulkan", "warp-cuda", "simple-knn"), default="rt")
     ap.add_argument("--endpoint", choices=("cuda", "cpu"), default="cuda", help="Torch endpoint for the public ray route")
     ap.add_argument("--geometry", choices=("aabb", "triangle"), default="aabb")
     ap.add_argument("--occupancy", type=float, default=5)
+    ap.add_argument("--global-radius", action="store_true", help="Internal RT control using only the full scene bounds")
     ap.add_argument("--serial-fallback", action="store_true")
     ap.add_argument("--n", type=int, default=4096)
+    ap.add_argument("--ply", type=Path, help="Draw a fixed sample without replacement from a PLY vertex cloud")
     ap.add_argument("--distribution", choices=("uniform", "sheet", "line", "ties", "cluster", "translated"), default="uniform")
     ap.add_argument("--repeats", type=int, default=15)
     ap.add_argument("--order-seed", type=int, default=1)
@@ -118,10 +120,22 @@ def main():
     if args.n < 4 or args.repeats < 1 or not 0 < args.occupancy < float("inf"):
         ap.error("requires at least four points and positive repeats")
     torch.set_num_threads(4)
-    points = make_points(args.n, args.distribution)
+    if args.ply:
+        import numpy as np
+        from plyfile import PlyData
+
+        vertices = PlyData.read(args.ply)["vertex"]
+        if args.n > len(vertices.data):
+            ap.error("--n exceeds the PLY vertex count")
+        rows = torch.randperm(len(vertices.data), generator=torch.Generator().manual_seed(714))[:args.n].numpy()
+        points = torch.from_numpy(np.stack([vertices[axis][rows] for axis in "xyz"], axis=1).astype(np.float32))
+    else:
+        points = make_points(args.n, args.distribution)
     props = torch.cuda.get_device_properties(0)
     report = {"n": args.n, "distribution": args.distribution, "route": args.route, "device": props.name,
               "uuid": uuid.UUID(str(props.uuid)).hex, "order_seed": args.order_seed}
+    if args.ply:
+        report.update(distribution="ply", input=args.ply.name, source_vertices=len(vertices.data), sample_seed=714)
     if args.route == "rt":
         ti.init(arch=ti.vulkan, enable_fallback=False)
         device = json.loads(ti.lang.impl.get_runtime().prog._vulkan_runtime_diagnostics()["device_json"])
@@ -133,12 +147,14 @@ def main():
         with ExitStack() as owners:
             p = points.cuda()
             report["geometry"] = args.geometry
-            report.update(occupancy=args.occupancy, serial_fallback=args.serial_fallback)
+            report.update(occupancy=args.occupancy, serial_fallback=args.serial_fallback,
+                          radius_policy="global" if args.global_radius else "sampled")
             if not args.serial_fallback and (device["subgroup_size"] != 32 or not ti.simt.subgroup.is_shuffle_supported("shuffle_xor")):
                 raise RuntimeError("Parallel completion requires the qualified 32-lane shuffle path")
             cls = ray_knn._RaySearch if args.geometry == "aabb" else TriangleSearch
             code = shader(args.geometry == "aabb", args.serial_fallback)
-            rt = cls(p, owners, occupancy=args.occupancy, serial=args.serial_fallback, shader_code=code)
+            rt = cls(p, owners, occupancy=args.occupancy, serial=args.serial_fallback,
+                     shader_code=code, sampled=not args.global_radius)
             rt.query()
             report["static_max_error"] = check(points, rt.fetch())
             moved = p.roll(1, dims=0) + torch.tensor([0.125, -0.25, 0.5], device=p.device)
@@ -170,6 +186,12 @@ def main():
             report["updated_error"] = check(moved, distCUDA2(moved))
             report["time"].update(measure({"workspace_rebuild": lambda: distCUDA2(p)}, args.repeats,
                                           torch.cuda.synchronize, args.order_seed))
+    elif args.route == "simple-knn":
+        from simple_knn._C import distCUDA2
+
+        p = points.cuda()
+        report["cuda_max_error"] = check(points, distCUDA2(p))
+        report["time"] = measure({"native": lambda: distCUDA2(p)}, args.repeats, torch.cuda.synchronize, args.order_seed)
     else:
         os.environ["GSWARP_DSL"], os.environ["GSWARP_FORGE_ARCH"] = args.route.split("-")
         from gswarp import distCUDA2

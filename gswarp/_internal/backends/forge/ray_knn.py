@@ -55,26 +55,40 @@ def finish_sparse(p: ti.types.ndarray(ti.f32, ndim=2), flags: ti.types.ndarray(t
                 result[row] = (best.x + best.y + best.z) / 3.0
 
 
-def radius_for(points, occupancy):
-    lo, hi = torch.aminmax(points, dim=0)
-    spans = (hi - lo).sort(descending=True).values
-    # Expected occupancy in a line, sheet or volume. Radius affects work only.
-    k = occupancy / len(points)
-    s = spans[0].clamp_min(torch.finfo(points.dtype).tiny)
+def _occupancy_radius(extents, k):
+    spans = extents.sort(descending=True).values
+    s = spans[0].clamp_min(torch.finfo(spans.dtype).tiny)
     ratios = spans / s
     fraction = torch.maximum((ratios.prod() * k).pow(1 / 3), (ratios[1] * k).sqrt()).clamp_min(k)
+    return s * fraction
+
+
+def radius_for(points, occupancy, sampled):
+    lo, hi = torch.aminmax(points, dim=0)
+    k = occupancy / len(points)
+    candidate = _occupancy_radius(hi - lo, k)
+    if sampled and len(points) >= 1024:
+        # A few far-away cameras' points can make almost every box overlap.
+        # Use central extents only for this case. The strict distance check and
+        # exhaustive completion keep both radius choices exact.
+        stride = (len(points) + 511) // 512
+        ordered = points[::stride].sort(dim=0).values
+        quartile = len(ordered) // 4
+        central = _occupancy_radius(ordered[-1 - quartile] - ordered[quartile], k)
+        candidate = torch.where((central > 0) & (candidate > 4 * central), central, candidate)
     magnitude = torch.maximum(lo.abs(), hi.abs()).amax()
     rounding = magnitude.clamp_min(torch.finfo(points.dtype).tiny) * (32 * torch.finfo(points.dtype).eps)
-    candidate = torch.maximum(s * fraction, rounding)
+    candidate = torch.maximum(candidate, rounding)
     # An extreme range can overflow squared distances, proxy bounds or ray
     # extents. Use the exhaustive stage, keeping the driver's geometry finite.
     return torch.where((magnitude < 1e18) & (candidate >= 1e-18), candidate, 0.0)
 
 
 class _RaySearch:
-    def __init__(self, points, owners, *, occupancy=5, shader_code=None, serial=False, lanes=32):
+    def __init__(self, points, owners, *, occupancy=5, shader_code=None, serial=False, lanes=32, sampled=True):
         n = len(points)
         self.occupancy = occupancy
+        self.sampled = sampled
         self.serial = serial
         self.lanes = lanes
         buffer = ti.interop.TorchVulkanBuffer
@@ -104,7 +118,7 @@ class _RaySearch:
         with ti.interop.torch_access((self.points, self.radius)) as (p, radius):
             points.record_stream(torch.cuda.current_stream(points.device))
             p.copy_(points)
-            radius.copy_(radius_for(points, self.occupancy))
+            radius.copy_(radius_for(points, self.occupancy, self.sampled))
 
     def create_geometry(self, count):
         return (ti.ndarray(ti.f32, (count, 6)),)
