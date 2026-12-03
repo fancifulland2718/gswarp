@@ -17,38 +17,50 @@ _lock = RLock()
 _cuda = torch.device("cuda", 0)
 _cpu = torch.device("cpu")
 _arches = {"cpu": ti.cpu, "cuda": ti.cuda, "vulkan": ti.vulkan}
+_arch_names = {arch: name for name, arch in _arches.items()}
 # Kernel.reset() replaces compiled_kernels. Keep only Python lookup keys across
 # calls, never native contexts, tensor pointers, or execution handles.
 _layouts = {}
-
 
 
 def active_arch():
     return ti.lang.impl.get_runtime().prog.config().arch
 
 
-@contextmanager
-def execution_context(device):
-    with _lock:
-        name = os.environ.get("GSWARP_FORGE_ARCH")
+def select_execution_arch(device):
+    name = os.environ.get("GSWARP_FORGE_ARCH")
+    if name is None:
         prog = ti.lang.impl.get_runtime().prog
-        if name is None:
-            arch = prog.config().arch if prog is not None else _arches.get(device.type)
+        if prog is None:
+            name = device.type
         else:
-            arch = _arches.get(name.strip().lower())
-        if arch not in _arches.values():
-            raise ValueError("Forge execution requires cpu, cuda or vulkan")
+            name = _arch_names.get(prog.config().arch, "")
+    name = name.strip().lower()
+    if name not in _arches:
+        raise ValueError("Forge execution requires cpu, cuda or vulkan")
+    return name
+
+
+@contextmanager
+def execution_context(device, *, execution_arch=None):
+    with _lock:
+        name = execution_arch if execution_arch is not None else select_execution_arch(device)
+        arch = _arches[name]
         required = _cuda if arch == ti.cuda else _cpu
         if device != required:
-            raise ValueError(f"The selected Forge architecture {arch.name} requires Torch tensors on {required}")
+            raise ValueError(
+                f"The selected Forge architecture {arch.name} requires Torch tensors on {required}"
+            )
         with torch.cuda.device(device) if arch == ti.cuda else nullcontext():
             if arch == ti.cuda and torch.cuda.is_current_stream_capturing():
                 raise RuntimeError("Forge eager execution does not support CUDA Graph capture")
-            if prog is None:
+            if ti.lang.impl.get_runtime().prog is None:
                 ti.init(arch=arch, enable_fallback=False)
             if active_arch() != arch:
-                raise RuntimeError("The active Forge runtime uses a different architecture; select one per process")
-            yield
+                raise RuntimeError(
+                    "The active Forge runtime uses a different architecture; select one per process"
+                )
+            yield name
 
 
 def launch(kernel, *args):

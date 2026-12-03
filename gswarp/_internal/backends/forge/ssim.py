@@ -131,7 +131,7 @@ def _adjoint_y(
 class ForgeSSIM(torch.autograd.Function):
     @staticmethod
     def forward(ctx, img1, img2, padding, train):
-        with execution_context(img1.device):
+        with execution_context(img1.device) as ctx.execution_arch:
             ctx.shape = img1.shape
             b, c, h, w = img1.shape
             crop = 5 if padding == "valid" else 0
@@ -151,7 +151,7 @@ class ForgeSSIM(torch.autograd.Function):
         if not ctx.train:
             return None, None, None, None
         x, y, grad = ctx.saved_tensors
-        with execution_context(x.device):
+        with execution_context(x.device, execution_arch=ctx.execution_arch):
             out = torch.empty_like(x)
             if out.numel():
                 launch(

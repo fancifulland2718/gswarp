@@ -142,8 +142,18 @@ def sample(delta, conic, opacity):
 
 
 @ti.func
-def record_flow(success, top_k, plane, pixel, point, contribution, delta,
-                contributors: ti.template(), weights: ti.template(), offsets: ti.template()):
+def record_flow(
+    success,
+    top_k,
+    plane,
+    pixel,
+    point,
+    contribution,
+    delta,
+    contributors: ti.template(),
+    weights: ti.template(),
+    offsets: ti.template(),
+):
     if success < top_k:
         slot = success * plane + pixel
         contributors[slot], weights[slot] = point, contribution
@@ -151,9 +161,25 @@ def record_flow(success, top_k, plane, pixel, point, contribution, delta,
 
 
 @ti.func
-def accumulate_adjoint(i, a, g, before, d_alpha, grad_rgb, grad_z, delta, q, w, h,
-                       opacity: ti.template(), g_xy: ti.template(), g_conic: ti.template(),
-                       g_opacity: ti.template(), g_rgb: ti.template(), g_z: ti.template()):
+def accumulate_adjoint(
+    i,
+    a,
+    g,
+    before,
+    d_alpha,
+    grad_rgb,
+    grad_z,
+    delta,
+    q,
+    w,
+    h,
+    opacity: ti.template(),
+    g_xy: ti.template(),
+    g_conic: ti.template(),
+    g_opacity: ti.template(),
+    g_rgb: ti.template(),
+    g_z: ti.template(),
+):
     g_rgb[i] += before * a * grad_rgb
     g_z[i] += before * a * grad_z
     g_opacity[i] += g * d_alpha
@@ -199,9 +225,18 @@ def render(
                 if next_trans < 1e-4:
                     break
                 if ti.static(write_flow):
-                    record_flow(success, top_k, last.shape[0] * last.shape[1],
-                                y * last.shape[1] + x, i, a * trans, xy[i] - vec2(x, y),
-                                contributors, weights, offsets)
+                    record_flow(
+                        success,
+                        top_k,
+                        last.shape[0] * last.shape[1],
+                        y * last.shape[1] + x,
+                        i,
+                        a * trans,
+                        xy[i] - vec2(x, y),
+                        contributors,
+                        weights,
+                        offsets,
+                    )
                     success += 1
                 rgb_sum += (a * trans) * rgb[i]
                 weight += a * trans
@@ -255,8 +290,25 @@ def backward(
                 local = grad_rgb.dot(rgb[i]) + grad_z * z[i] + ga[0, y, x]
                 d_alpha = trans * (local - behind)
                 behind = a * local + (1 - a) * behind
-                accumulate_adjoint(i, a, g, trans, d_alpha, grad_rgb, grad_z, delta, conic[i],
-                                   w, h, opacity, g_xy, g_conic, g_opacity, g_rgb, g_z)
+                accumulate_adjoint(
+                    i,
+                    a,
+                    g,
+                    trans,
+                    d_alpha,
+                    grad_rgb,
+                    grad_z,
+                    delta,
+                    conic[i],
+                    w,
+                    h,
+                    opacity,
+                    g_xy,
+                    g_conic,
+                    g_opacity,
+                    g_rgb,
+                    g_z,
+                )
 
 
 def raster_kernels():

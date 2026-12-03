@@ -19,7 +19,7 @@ from ..warp.runtime import (  # noqa: F401
     set_compute_depth,
 )
 from . import appearance, geometry, tiles
-from .runtime import execution_context, launch  # noqa: F401
+from .runtime import execution_context, launch, select_execution_arch  # noqa: F401
 
 BACKEND_CAPABILITIES = frozenset(
     {"typed_forward", "typed_backward", "mark_visible", "generated_3dgs"}

@@ -55,6 +55,7 @@ class ExecutionOptions:
     auto_tune: bool
     auto_tune_verbose: bool
     compute_flow_aux: bool | None = None
+    execution_arch: str | None = None
 
 
 _ACTIVE_EXECUTION_OPTIONS: ContextVar[ExecutionOptions | None] = ContextVar(

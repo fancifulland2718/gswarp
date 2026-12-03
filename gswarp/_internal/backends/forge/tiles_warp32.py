@@ -60,8 +60,18 @@ def render(
                     contribution = alpha_i * trans
                     if lane == 0:
                         if ti.static(write_flow):
-                            record_flow(success, top_k, h * w, pixel, point, contribution,
-                                        xy[point] - vec2(x, y), contributors, weights, offsets)
+                            record_flow(
+                                success,
+                                top_k,
+                                h * w,
+                                pixel,
+                                point,
+                                contribution,
+                                xy[point] - vec2(x, y),
+                                contributors,
+                                weights,
+                                offsets,
+                            )
                             success += 1
                         rgb_sum += contribution * rgb[point]
                         weight += contribution
@@ -146,8 +156,25 @@ def backward(
                 before = trans / product
                 if a >= 1 / 255:
                     d_alpha = before * (local - previous)
-                    accumulate_adjoint(i, a, g, before, d_alpha, grad_rgb, grad_z, delta, q,
-                                       w, h, opacity, g_xy, g_conic, g_opacity, g_rgb, g_z)
+                    accumulate_adjoint(
+                        i,
+                        a,
+                        g,
+                        before,
+                        d_alpha,
+                        grad_rgb,
+                        grad_z,
+                        delta,
+                        q,
+                        w,
+                        h,
+                        opacity,
+                        g_xy,
+                        g_conic,
+                        g_opacity,
+                        g_rgb,
+                        g_z,
+                    )
                 trans = ti.simt.warp.shfl_sync_f32(ti.u32(0xFFFFFFFF), before, 31)
                 behind = ti.simt.warp.shfl_sync_f32(ti.u32(0xFFFFFFFF), suffix, 31)
             pixel += stride

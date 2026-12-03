@@ -26,7 +26,9 @@ def resolve_execution_options(
         backend.get_tile_coverage_mode(), coverage_contract
     )
     compute_flow_aux = getattr(raster_settings, "compute_flow_aux", None) if flow else None
+    select_arch = getattr(backend, "select_execution_arch", None)
     return ExecutionOptions(
+        execution_arch=select_arch(raster_settings.bg.device) if select_arch else None,
         backward_mode=backend.get_backward_mode() if backward_mode is None else backward_mode,
         binning_sort_mode=backend.get_binning_sort_mode() if binning_sort_mode is None else binning_sort_mode,
         tile_coverage_mode=tile_coverage_mode,
@@ -58,7 +60,9 @@ def runtime_overrides(
             flow=flow,
             coverage_contract=coverage_contract,
         )
-    with getattr(backend, "execution_context", execution_context)(raster_settings.bg.device):
+    scope = getattr(backend, "execution_context", execution_context)
+    device = raster_settings.bg.device
+    with scope(device, execution_arch=options.execution_arch) if options.execution_arch else scope(device):
         with execution_options(options):
             yield options
 
