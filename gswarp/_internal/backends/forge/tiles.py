@@ -301,126 +301,168 @@ def accumulate_adjoint(
     g_z[i] += z
 
 
-@ti.kernel
-def render(
-    ranges_in: array(ti.math.ivec2, ndim=1),
-    ids: indices,
-    xy: pairs,
-    conic: points,
-    opacity: scalars,
-    rgb: points,
-    z: scalars,
-    bg: scalars,
-    depth_enabled: ti.i32,
-    color: pixels,
-    depth: pixels,
-    alpha: pixels,
-    last: image_indices,
-    transmittance: pixels,
-    top_k: ti.i32,
-    write_flow: ti.template(),
-    contributors: indices,
-    weights: scalars,
-    offsets: scalars,
-):
-    for y, x in last:
-        nx = (last.shape[1] + 15) // 16
-        interval = ranges_in[(y // 16) * nx + x // 16]
-        trans, weight, depth_sum, rgb_sum = 1.0, 0.0, 0.0, vec3(0)
-        success = 0
-        end = interval.x
-        for k in range(interval.x, interval.y):
-            i = ids[k]
-            _, a = sample(xy[i] - vec2(x, y), conic[i], opacity[i])
-            if a >= 1 / 255:
-                next_trans = trans * (1 - a)
-                if next_trans < 1e-4:
-                    break
-                if ti.static(write_flow):
-                    record_flow(
-                        success,
-                        top_k,
-                        last.shape[0] * last.shape[1],
-                        y * last.shape[1] + x,
+@ti.func
+def global_candidate(r, tx, ty, xy: ti.template(), conic: ti.template(), opacity: ti.template(), i, mode: ti.template()):
+    # Match pair emission on demand, including clamped support and sweep rounding.
+    accepted = r.x <= tx < r.z and r.y <= ty < r.w
+    if ti.static(mode != 0):
+        if accepted:
+            sx, sy = r.z - r.x, r.w - r.y
+            area = sx * sy
+            threshold = 2 * ti.log(ti.max(255 * opacity[i], 1.0))
+            if uses_bands(area, mode):
+                if sy <= sx:
+                    span = band_interval(xy[i], conic[i], threshold, ty, r.x, r.z)
+                    accepted = span.x <= tx < span.y
+                else:
+                    span = band_interval(xy[i].yx, conic[i].zyx, threshold, tx, r.y, r.w)
+                    accepted = span.x <= ty < span.y
+            elif area > 1:
+                accepted = intersects(xy[i], conic[i], threshold, ti.math.ivec2(tx, ty))
+    return accepted
+
+
+@lru_cache(maxsize=4)
+def pixel_kernels(global_mode=None):
+    """Specialize just the candidate traversal. Both layouts share compositing and its adjoint."""
+    global_order = global_mode is not None
+    region_array = array(ti.math.ivec4 if global_order else ti.math.ivec2, ndim=1)
+
+    @ti.kernel
+    def render(
+        ranges_in: region_array,
+        ids: indices,
+        xy: pairs,
+        conic: points,
+        opacity: scalars,
+        rgb: points,
+        z: scalars,
+        bg: scalars,
+        depth_enabled: ti.i32,
+        color: pixels,
+        depth: pixels,
+        alpha: pixels,
+        last: image_indices,
+        transmittance: pixels,
+        top_k: ti.i32,
+        write_flow: ti.template(),
+        contributors: indices,
+        weights: scalars,
+        offsets: scalars,
+    ):
+        for y, x in last:
+            nx = (last.shape[1] + 15) // 16
+            interval = ti.math.ivec2(0, ids.shape[0])
+            if ti.static(not global_order):
+                interval = ranges_in[(y // 16) * nx + x // 16]
+            trans, weight, depth_sum, rgb_sum = 1.0, 0.0, 0.0, vec3(0)
+            success = 0
+            end = interval.x
+            for k in range(interval.x, interval.y):
+                i = ids[k]
+                if ti.static(global_order):
+                    if not global_candidate(ranges_in[i], x // 16, y // 16, xy, conic, opacity, i, global_mode):
+                        continue
+                _, a = sample(xy[i] - vec2(x, y), conic[i], opacity[i])
+                if a >= 1 / 255:
+                    next_trans = trans * (1 - a)
+                    if next_trans < 1e-4:
+                        break
+                    if ti.static(write_flow):
+                        record_flow(
+                            success,
+                            top_k,
+                            last.shape[0] * last.shape[1],
+                            y * last.shape[1] + x,
+                            i,
+                            a * trans,
+                            xy[i] - vec2(x, y),
+                            contributors,
+                            weights,
+                            offsets,
+                        )
+                        success += 1
+                    rgb_sum += (a * trans) * rgb[i]
+                    weight += a * trans
+                    if depth_enabled:
+                        depth_sum += (a * trans) * z[i]
+                    trans = next_trans
+                    end = k + 1
+            for channel in ti.static(range(3)):
+                color[channel, y, x] = rgb_sum[channel] + trans * bg[channel]
+            depth[0, y, x], alpha[0, y, x], last[y, x] = depth_sum, weight, end
+            transmittance[0, y, x] = trans
+
+
+    @ti.kernel
+    def backward(
+        ranges_in: region_array,
+        ids: indices,
+        xy: pairs,
+        conic: points,
+        opacity: scalars,
+        rgb: points,
+        z: scalars,
+        bg: scalars,
+        depth_enabled: ti.i32,
+        transmittance: pixels,
+        last: image_indices,
+        gc: pixels,
+        gz: pixels,
+        ga: pixels,
+        g_xy: pairs,
+        g_conic: points,
+        g_opacity: scalars,
+        g_rgb: points,
+        g_z: scalars,
+    ):
+        for y, x in last:
+            h, w = last.shape[0], last.shape[1]
+            start = 0
+            if ti.static(not global_order):
+                start = ranges_in[(y // 16) * ((w + 15) // 16) + x // 16].x
+            end = last[y, x]
+            trans = transmittance[0, y, x]
+            grad_rgb = vec3(gc[0, y, x], gc[1, y, x], gc[2, y, x])
+            grad_z = gz[0, y, x] if depth_enabled else 0.0
+            # Accumulated loss sensitivity of the sub-composite behind this splat.
+            behind = vec3(bg[0], bg[1], bg[2]).dot(grad_rgb)
+            for j in range(end - start):
+                i = ids[end - 1 - j]
+                if ti.static(global_order):
+                    if not global_candidate(ranges_in[i], x // 16, y // 16, xy, conic, opacity, i, global_mode):
+                        continue
+                delta = xy[i] - vec2(x, y)
+                g, a = sample(delta, conic[i], opacity[i])
+                if a >= 1 / 255:
+                    trans /= 1 - a
+                    local = grad_rgb.dot(rgb[i]) + grad_z * z[i] + ga[0, y, x]
+                    d_alpha = trans * (local - behind)
+                    behind = a * local + (1 - a) * behind
+                    accumulate_adjoint(
                         i,
-                        a * trans,
-                        xy[i] - vec2(x, y),
-                        contributors,
-                        weights,
-                        offsets,
+                        a,
+                        g,
+                        trans,
+                        d_alpha,
+                        grad_rgb,
+                        grad_z,
+                        delta,
+                        conic[i],
+                        w,
+                        h,
+                        opacity,
+                        g_xy,
+                        g_conic,
+                        g_opacity,
+                        g_rgb,
+                        g_z,
                     )
-                    success += 1
-                rgb_sum += (a * trans) * rgb[i]
-                weight += a * trans
-                if depth_enabled:
-                    depth_sum += (a * trans) * z[i]
-                trans = next_trans
-                end = k + 1
-        for channel in ti.static(range(3)):
-            color[channel, y, x] = rgb_sum[channel] + trans * bg[channel]
-        depth[0, y, x], alpha[0, y, x], last[y, x] = depth_sum, weight, end
-        transmittance[0, y, x] = trans
+
+    return render, backward
 
 
-@ti.kernel
-def backward(
-    ranges_in: array(ti.math.ivec2, ndim=1),
-    ids: indices,
-    xy: pairs,
-    conic: points,
-    opacity: scalars,
-    rgb: points,
-    z: scalars,
-    bg: scalars,
-    depth_enabled: ti.i32,
-    transmittance: pixels,
-    last: image_indices,
-    gc: pixels,
-    gz: pixels,
-    ga: pixels,
-    g_xy: pairs,
-    g_conic: points,
-    g_opacity: scalars,
-    g_rgb: points,
-    g_z: scalars,
-):
-    for y, x in last:
-        h, w = last.shape[0], last.shape[1]
-        start = ranges_in[(y // 16) * ((w + 15) // 16) + x // 16].x
-        end = last[y, x]
-        trans = transmittance[0, y, x]
-        grad_rgb = vec3(gc[0, y, x], gc[1, y, x], gc[2, y, x])
-        grad_z = gz[0, y, x] if depth_enabled else 0.0
-        # Accumulated loss sensitivity of the sub-composite behind this splat.
-        behind = vec3(bg[0], bg[1], bg[2]).dot(grad_rgb)
-        for j in range(end - start):
-            i = ids[end - 1 - j]
-            delta = xy[i] - vec2(x, y)
-            g, a = sample(delta, conic[i], opacity[i])
-            if a >= 1 / 255:
-                trans /= 1 - a
-                local = grad_rgb.dot(rgb[i]) + grad_z * z[i] + ga[0, y, x]
-                d_alpha = trans * (local - behind)
-                behind = a * local + (1 - a) * behind
-                accumulate_adjoint(
-                    i,
-                    a,
-                    g,
-                    trans,
-                    d_alpha,
-                    grad_rgb,
-                    grad_z,
-                    delta,
-                    conic[i],
-                    w,
-                    h,
-                    opacity,
-                    g_xy,
-                    g_conic,
-                    g_opacity,
-                    g_rgb,
-                    g_z,
-                )
+render, backward = pixel_kernels()
 
 
 @lru_cache(maxsize=1)

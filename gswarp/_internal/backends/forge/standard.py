@@ -40,11 +40,23 @@ class Projected:
     conic_2d_inv: torch.Tensor
     depth: torch.Tensor
     rect: torch.Tensor
-    counts: torch.Tensor
+    counts: torch.Tensor | None
     opacity: torch.Tensor
     coverage_mode: int
     raw_rgb: torch.Tensor | None = None
     features: torch.Tensor | None = None
+
+
+@dataclass
+class GlobalDepthOrder:
+    """One sorted ID per nonempty footprint and the original per-point bounds."""
+
+    bounds: torch.Tensor
+    point_list: torch.Tensor
+
+    @property
+    def num_rendered(self):
+        return self.point_list.numel()
 
 
 class ForwardState(NamedTuple):
@@ -57,7 +69,7 @@ class ForwardState(NamedTuple):
     depth: torch.Tensor
     features: torch.Tensor
     raw_rgb: torch.Tensor | None
-    ranges: torch.Tensor | None
+    raster_regions: torch.Tensor | None
     point_list: torch.Tensor | None
     last: torch.Tensor | None
     transmittance: torch.Tensor | None
@@ -101,6 +113,7 @@ def preprocess_stage(inputs, *, candidates=None, variance=0.0):
     n = m.shape[0]
     cov = inputs.cov3d_precomp
     from_scales = cov.numel() == 0
+    count_tiles = get_active_binning_sort_mode() != "global_depth"
     if from_scales:
         cov = m.new_empty((n, 6))
     p = Projected(
@@ -111,7 +124,7 @@ def preprocess_stage(inputs, *, candidates=None, variance=0.0):
         m.new_empty((n, 3)),
         m.new_empty(n),
         m.new_empty((n, 4), dtype=torch.int32),
-        m.new_empty(n, dtype=torch.int32),
+        m.new_empty(n, dtype=torch.int32) if count_tiles else None,
         inputs.opacities.reshape(-1),
         resolve_tile_coverage_mode_id(get_active_tile_coverage_mode(), BASELINE_3DGS_COVERAGE),
     )
@@ -141,6 +154,7 @@ def preprocess_stage(inputs, *, candidates=None, variance=0.0):
         inputs.scale_modifier,
         from_scales,
         candidates is not None,
+        count_tiles,
         *(candidates if candidates is not None else (p.radii, m, p.depth)),
         inputs.opacities.reshape(-1),
         inputs.viewmatrix,
@@ -157,8 +171,11 @@ def preprocess_stage(inputs, *, candidates=None, variance=0.0):
         p.depth,
         p.radii,
         p.rect,
-        p.counts,
-        outputs=(("cov",) if from_scales else ()) + ("xy", "inverse", "footprint", "z", "radii", "rect", "counts"),
+        p.counts if count_tiles else p.radii,
+        outputs=(
+            (("cov",) if from_scales else ()) + ("xy", "inverse", "footprint", "z", "radii", "rect")
+            + (("counts",) if count_tiles else ())
+        ),
     )
     return p
 
@@ -184,6 +201,12 @@ def feature_stage(inputs, p):
 def _build_binning_state(p, height, width):
     nx, ny = (width + 15) // 16, (height + 15) // 16
     sort = get_active_binning_sort_mode()
+    if sort == "global_depth":
+        # One entry per eligible Gaussian. Stable depth ties retain input order.
+        bounds = p.rect
+        visible = ((bounds[:, 2] > bounds[:, 0]) & (bounds[:, 3] > bounds[:, 1])).nonzero().flatten()
+        order = p.depth.view(torch.int32)[visible].argsort(stable=True)
+        return GlobalDepthOrder(bounds, visible[order].int())
     ordered = sort == "warp_depth_stable_tile"
     counts, order = p.counts, p.radii
     if ordered and counts.device.type == "cpu":
@@ -253,8 +276,12 @@ def render_stage(inputs, p, bins, features, aux=()):
     last = m.new_empty((h, w), dtype=torch.int32)
     transmittance = torch.empty_like(alpha)
     if bins.num_rendered:
-        render, _ = tiles.raster_kernels()
-        ranges, ids = bins.kernel_args if isinstance(bins, ResidentBins) else (bins.ranges, bins.point_list)
+        if isinstance(bins, GlobalDepthOrder):
+            render, _ = tiles.pixel_kernels(p.coverage_mode)
+            ranges, ids = bins.bounds, bins.point_list
+        else:
+            render, _ = tiles.raster_kernels()
+            ranges, ids = bins.kernel_args if isinstance(bins, ResidentBins) else (bins.ranges, bins.point_list)
         args = (
             ranges,
             ids,
@@ -299,8 +326,11 @@ def render_stage(inputs, p, bins, features, aux=()):
 
 def build_state_stage(projected, bins, rendered):
     checkpoint = rendered.checkpoint if isinstance(rendered, ResidentRenderResult) else None
-    raster = ((None,) * 4 if checkpoint is not None else
-              (bins.ranges, bins.point_list, rendered.n_contrib, rendered.backward_interop))
+    if checkpoint is None:
+        regions = bins.bounds if isinstance(bins, GlobalDepthOrder) else bins.ranges
+        raster = regions, bins.point_list, rendered.n_contrib, rendered.backward_interop
+    else:
+        raster = (None,) * 4
     return ForwardState(
         projected.cov,
         projected.proj_2d,
@@ -369,9 +399,13 @@ def rasterize_gaussians_backward_typed(
     commands = []
     checkpoint = p.device_checkpoint
     ranges, ids, last, transmittance = (checkpoint.raster_args if checkpoint is not None else
-                                        (p.ranges, p.point_list, p.last, p.transmittance))
+                                        (p.raster_regions, p.point_list, p.last, p.transmittance))
     if ids.numel():
-        _, backward = tiles.raster_kernels()
+        if get_active_binning_sort_mode() == "global_depth":
+            mode = resolve_tile_coverage_mode_id(get_active_tile_coverage_mode(), BASELINE_3DGS_COVERAGE)
+            _, backward = tiles.pixel_kernels(mode)
+        else:
+            _, backward = tiles.raster_kernels()
         args = (
             ranges,
             ids,
@@ -461,7 +495,7 @@ def get_backward_mode():
 
 _sort_mode = "torch"
 _coverage_mode = "auto"
-_SORT_MODES = {"torch", "warp_radix", "warp_depth_stable_tile", "auto"}
+_SORT_MODES = {"torch", "warp_radix", "warp_depth_stable_tile", "global_depth", "auto"}
 
 
 def get_binning_sort_mode():
@@ -531,7 +565,8 @@ def get_runtime_tuning_report(device=None):
     program = ti.lang.impl.get_runtime().prog
     if program is not None:
         arch = program.config().arch
-        report.update(active_arch=arch.name, raster=tiles.raster_route())
+        raster = "global_pixel" if get_binning_sort_mode() == "global_depth" else tiles.raster_route()
+        report.update(active_arch=arch.name, raster=raster)
         if arch == ti.vulkan:
             report["hardware"] = tiles.vulkan_raster_caps()
             report["native_sort_available"] = program.vulkan_radix_sort_available()

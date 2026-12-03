@@ -174,6 +174,7 @@ def project(
     modifier: ti.f32,
     from_scales: ti.template(),
     masked: ti.template(),
+    count_tiles: ti.template(),
     candidate_mask: indices,
     candidate_ndc: points,
     candidate_depth: scalars,
@@ -197,7 +198,9 @@ def project(
     for i in range(means.shape[0]):
         v = transform(means[i], view)
         xy[i], inverse[i], footprint[i] = vec2(0), vec3(0), vec3(0)
-        z[i], radii[i], counts[i], rect[i] = 0.0, 0, 0, ti.math.ivec4(0)
+        z[i], radii[i], rect[i] = 0.0, 0, ti.math.ivec4(0)
+        if ti.static(count_tiles):
+            counts[i] = 0
         if ti.static(from_scales):
             cov[i] = vec6(0)
         visible = v.z > 0.2
@@ -249,7 +252,8 @@ def project(
                     threshold = 2 * ti.log(ti.max(255 * opacity[i], 1.0))
                     if threshold > 0:
                         rect[i] = snug_rect(center, vec2(a, c), threshold, bounds, grid)
-                        counts[i] = coverage.count(center, inverse[i], threshold, rect[i], mode)
+                        if ti.static(count_tiles):
+                            counts[i] = coverage.count(center, inverse[i], threshold, rect[i], mode)
 
 
 @ti.func
