@@ -87,7 +87,7 @@ def device_activity(step):
     }
 
 
-def case(dsl, n, size, spread, repeats, profile_gpu, sort):
+def raster_operations(n, size, spread, sort):
     s = _settings(size, size)._replace(binning_sort_mode=sort)
     data = _make_inputs(n, 64)
     with torch.no_grad():
@@ -104,6 +104,11 @@ def case(dsl, n, size, spread, repeats, profile_gpu, sort):
     def step():
         return backward(forward())
 
+    return forward, backward, step
+
+
+def case(dsl, n, size, spread, repeats, profile_gpu, sort):
+    forward, backward, step = raster_operations(n, size, spread, sort)
     torch.cuda.synchronize()
     initial = torch.cuda.mem_get_info()[0]
     _, first = measured(step)
@@ -162,11 +167,44 @@ def main():
         "--coverage", choices=("snugbox", "accutile_sweep", "conic_rect"), default="accutile_sweep"
     )
     parser.add_argument("--profile-gpu", action="store_true")
-    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--raster-case",
+        type=int,
+        nargs=3,
+        action="append",
+        metavar=("COUNT", "SIZE", "SCALE"),
+        help="Raster scene for timing or Nsight capture (repeatable).",
+    )
+    parser.add_argument(
+        "--nsight",
+        action="store_true",
+        help="Capture three warmed raster steps with cudaProfilerApi.",
+    )
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     os.environ.update(GSWARP_DSL=args.dsl, GSWARP_WARP_BACKEND="stable")
     set_tile_coverage_mode(args.coverage)
     torch.manual_seed(64)
+    scenes = args.raster_case or (
+        [(4096, 128, 2)] if args.nsight else [(64, 64, 1), (512, 64, 1), (4096, 128, 2)]
+    )
+    if args.nsight:
+        if len(scenes) != 1:
+            parser.error("Choose one --raster-case for Nsight.")
+        _, _, step = raster_operations(*scenes[0], args.sort)
+        for _ in range(5):
+            step()
+        torch.cuda.synchronize()
+        torch.cuda.cudart().cudaProfilerStart()
+        try:
+            for _ in range(3):
+                step()
+            torch.cuda.synchronize()
+        finally:
+            torch.cuda.cudart().cudaProfilerStop()
+        return
+    if args.output is None:
+        parser.error("--output is required for timing results")
     report = {
         "dsl": args.dsl,
         "coverage": args.coverage,
@@ -183,7 +221,7 @@ def main():
         report["runtime"] = version("taichi-forge-runtime")
     report["raster"] = [
         case(args.dsl, n, size, f, args.repeats, args.profile_gpu, args.sort)
-        for n, size, f in ((64, 64, 1), (512, 64, 1), (4096, 128, 2))
+        for n, size, f in scenes
     ]
     x = torch.rand(1, 3, 128, 128, device="cuda", requires_grad=True)
     y = torch.rand_like(x)
