@@ -180,6 +180,13 @@ def _backward_cov3d_from_scale_rotation_warp(scales, scale_modifier, rotations, 
     return grad_scales, grad_rot
 
 
+def _render_gradient_buffers(count, device):
+    widths = (2, 1, 4, NUM_CHANNELS)
+    flat = torch.zeros(count * sum(widths), device=device, dtype=torch.float32)
+    xy, depth, conic, feature = flat.split([count * width for width in widths])
+    return xy.view(count, 2), depth, conic.view(count, 4), feature.view(count, NUM_CHANNELS)
+
+
 def _backward_render_tiles_warp(
     preprocess_outputs,
     binning_state,
@@ -197,19 +204,12 @@ def _backward_render_tiles_warp(
     device = feature_ptr.device
     point_count = feature_ptr.shape[0]
 
-    # C3: Combined allocation 鈥?1 memset instead of 4
-    _stride = 2 + 1 + 4 + NUM_CHANNELS  # 10
-    _bwd_total = point_count * _stride
-    _combined = torch.zeros(_bwd_total, dtype=torch.float32, device=device)
-    _off = 0
-    grad_points_xy = _combined[_off:_off + point_count * 2].reshape(point_count, 2); _off += point_count * 2
-    grad_depths = _combined[_off:_off + point_count]; _off += point_count
-    grad_conic_opacity = _combined[_off:_off + point_count * 4].reshape(point_count, 4); _off += point_count * 4
-    grad_feature = _combined[_off:_off + point_count * NUM_CHANNELS].reshape(point_count, NUM_CHANNELS)
-
+    outputs = _render_gradient_buffers(point_count, device)
     if binning_state.num_rendered == 0:
-        outputs = (grad_points_xy, grad_depths, grad_conic_opacity, grad_feature)
         return outputs
+    deterministic = _runtime.get_active_backward_mode() == "deterministic"
+    destinations = _render_gradient_buffers(binning_state.num_rendered, device) if deterministic else outputs
+    grad_points_xy, grad_depths, grad_conic_opacity, grad_feature = destinations
 
     # C5: preprocess outputs are already contiguous (torch.empty/zeros); skip .detach().contiguous()
     points_xy_image = preprocess_outputs.points_xy_image
@@ -226,7 +226,6 @@ def _backward_render_tiles_warp(
     grad_depth = grad_depth.contiguous().reshape(-1)
     grad_alpha = grad_alpha.contiguous().reshape(-1)
 
-    # W1: Smart dispatch 鈥?warp32 for high density, non-tiled for low density
     _grid_x = int(binning_state.grid_x)
     _grid_y = (image_height + BLOCK_Y - 1) // BLOCK_Y
     _num_tiles = _grid_x * _grid_y
@@ -270,23 +269,27 @@ def _backward_render_tiles_warp(
     _compute_depth_flag = int(1 if _runtime.get_active_compute_depth() else 0)
 
     _dim = _num_tiles * (BLOCK_X * BLOCK_Y)
-    # W1: warp32 backward 鈥?warp-level tile_reduce gives 32脳 fewer atomicAdd
+    # A full tile block owns each reference slot in deterministic mode.
     _inp = [_wp_ranges, _wp_point_list, _wp_points_xy, _wp_features, _wp_depths,
             _wp_conic_opacity, _wp_bg, _wp_out_alpha, _wp_n_contrib,
             _wp_grad_color, _wp_grad_depth, _wp_grad_alpha,
-            int(image_width), int(image_height), _grid_x, _num_tiles, _compute_depth_flag]
+            int(image_width), int(image_height), _grid_x, _num_tiles, _compute_depth_flag, int(deterministic)]
     _out = [_wp_grad_xy, _wp_grad_d, _wp_grad_co, _wp_grad_f]
-    _key = ("w32", str(device), _dim)
+    block_dim = BLOCK_X * BLOCK_Y if deterministic else 32
+    _key = (block_dim, str(device), _dim)
     _cmd = _C4_LAUNCH_CACHE_RENDER_BWD.get(_key)
     if _cmd is None:
         _cmd = wp.launch(kernel=_backward_render_tiles_warp32_kernel, dim=_dim,
                          inputs=_inp, outputs=_out, device=str(device), record_cmd=True,
-                         block_dim=32)
+                         block_dim=block_dim)
         _C4_LAUNCH_CACHE_RENDER_BWD[_key] = _cmd
     else:
         set_launch_params(_cmd, _inp + _out)
     _cmd.launch()
-    outputs = (grad_points_xy, grad_depths, grad_conic_opacity, grad_feature)
+    if deterministic:
+        from .deterministic import sum_reference_gradients
+
+        sum_reference_gradients(binning_state.point_list, destinations, outputs)
     return outputs
 
 

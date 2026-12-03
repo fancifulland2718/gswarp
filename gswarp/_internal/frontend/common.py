@@ -17,13 +17,14 @@ def backend_for(method):
     return plan_for(method).backend
 
 
-def run_typed_forward(plan, raster_settings, args):
-    options = resolve_execution_options(
-        plan.backend,
-        raster_settings,
-        flow=plan.flow,
-        coverage_contract=plan.spec.coverage,
-    )
+def run_typed_forward(plan, raster_settings, args, *, options=None):
+    if options is None:
+        options = resolve_execution_options(
+            plan.backend,
+            raster_settings,
+            flow=plan.flow,
+            coverage_contract=plan.spec.coverage,
+        )
     result = run_with_runtime_overrides(
         plan.backend,
         raster_settings,

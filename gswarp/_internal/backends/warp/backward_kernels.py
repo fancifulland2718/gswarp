@@ -554,6 +554,7 @@ if wp is not None:
         grid_x: wp.int32,
         num_tiles: wp.int32,
         compute_depth: wp.int32,
+        per_reference: wp.int32,
         grad_points_xy: wp.array(dtype=wp.vec2),
         grad_depths: wp.array(dtype=wp.float32),
         grad_conic_opacity: wp.array(dtype=wp.vec4),
@@ -689,22 +690,23 @@ if wp is not None:
             if wp.tile_extract(s_has_contribution, 0) > 0:
                 # The vote is warp-uniform. Contributor steps with no valid
                 # footprint skip three vector reductions and zero atomics.
+                destination = start + pos if per_reference != 0 else coll_id
                 t_feat = wp.tile(my_grad_feat, preserve_type=True)
                 s_feat = wp.tile_reduce(wp.add, t_feat)
-                wp.tile_atomic_add(grad_feature, s_feat, offset=coll_id)
+                wp.tile_atomic_add(grad_feature, s_feat, offset=destination)
 
                 if compute_depth != 0:
                     t_depth = wp.tile(my_grad_depth)
                     s_depth = wp.tile_sum(t_depth)
-                    wp.tile_atomic_add(grad_depths, s_depth, offset=coll_id)
+                    wp.tile_atomic_add(grad_depths, s_depth, offset=destination)
 
                 t_xy = wp.tile(my_grad_xy, preserve_type=True)
                 s_xy = wp.tile_reduce(wp.add, t_xy)
-                wp.tile_atomic_add(grad_points_xy, s_xy, offset=coll_id)
+                wp.tile_atomic_add(grad_points_xy, s_xy, offset=destination)
 
                 t_co = wp.tile(my_grad_co, preserve_type=True)
                 s_co = wp.tile_reduce(wp.add, t_co)
-                wp.tile_atomic_add(grad_conic_opacity, s_co, offset=coll_id)
+                wp.tile_atomic_add(grad_conic_opacity, s_co, offset=destination)
 
     @wp.kernel
     def _backward_cov2d_warp_kernel(

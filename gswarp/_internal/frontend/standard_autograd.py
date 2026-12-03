@@ -33,6 +33,29 @@ def rasterize_gaussians(
     )
 
 
+def _forward_args(raster_settings, means3D, colors_precomp, opacities, scales, rotations, cov3Ds_precomp, sh):
+    return (
+        raster_settings.bg,
+        means3D,
+        colors_precomp,
+        opacities,
+        scales,
+        rotations,
+        raster_settings.scale_modifier,
+        cov3Ds_precomp,
+        raster_settings.viewmatrix,
+        raster_settings.projmatrix,
+        raster_settings.tanfovx,
+        raster_settings.tanfovy,
+        raster_settings.image_height,
+        raster_settings.image_width,
+        sh,
+        raster_settings.sh_degree,
+        raster_settings.campos,
+        raster_settings.prefiltered,
+    )
+
+
 class _WarpRasterizeGaussians(torch.autograd.Function):
     @staticmethod
     def forward(
@@ -48,27 +71,9 @@ class _WarpRasterizeGaussians(torch.autograd.Function):
         cov3Ds_precomp,
         raster_settings,
     ):
-        args = (
-            raster_settings.bg,
-            means3D,
-            colors_precomp,
-            opacities,
-            scales,
-            rotations,
-            raster_settings.scale_modifier,
-            cov3Ds_precomp,
-            raster_settings.viewmatrix,
-            raster_settings.projmatrix,
-            raster_settings.tanfovx,
-            raster_settings.tanfovy,
-            raster_settings.image_height,
-            raster_settings.image_width,
-            sh,
-            raster_settings.sh_degree,
-            raster_settings.campos,
-            raster_settings.prefiltered,
+        args = _forward_args(
+            raster_settings, means3D, colors_precomp, opacities, scales, rotations, cov3Ds_precomp, sh
         )
-
         result, execution_options = common.run_typed_forward(plan, raster_settings, args)
 
         ctx.plan = plan
@@ -147,9 +152,23 @@ class _WarpRasterizeGaussians(torch.autograd.Function):
             alpha,
         )
 
+        state = ctx.forward_state
+        if state is None and num_rendered and ctx.execution_options.backward_mode == "deterministic":
+            # A retained graph releases typed intermediates after its first backward.
+            # Replay the original stages: the raw compatibility path can round its
+            # separately computed covariance differently from fused preprocessing.
+            replay_args = _forward_args(
+                raster_settings, means3D, colors_precomp, opacities, scales, rotations, cov3Ds_precomp, sh
+            )
+            result, _ = common.run_typed_forward(
+                plan, raster_settings, replay_args, options=ctx.execution_options
+            )
+            state = result.state
+            del result
+
         try:
             grads = common.run_typed_backward(
-                plan, raster_settings, args, ctx.execution_options, ctx.forward_state
+                plan, raster_settings, args, ctx.execution_options, state
             )
         finally:
             # Arbitrary autograd context attributes are not released by PyTorch.

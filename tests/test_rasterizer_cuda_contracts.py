@@ -130,6 +130,65 @@ def _inputs(means3d: torch.Tensor, *, scales: torch.Tensor | None = None, covari
 
 @unittest.skipUnless(CUDA_AVAILABLE, "CUDA is required for Warp rasterizer tests")
 class RasterizerCUDAContractTests(unittest.TestCase):
+    def test_deterministic_requires_standard_advanced_backend(self):
+        inputs = _inputs(torch.tensor([[0., 0., 2.]], device=DEVICE))
+        for flow in (False, True):
+            settings = _settings(torch.zeros(3, device=DEVICE), flow=flow)
+            providers = ["stable"]
+            if flow and "bounded_radix" in detect_warp_features().capabilities:
+                providers.append("advanced")
+            for provider in providers:
+                with self.subTest(flow=flow, provider=provider), patch.dict(
+                    os.environ, GSWARP_WARP_BACKEND=provider
+                ), self.assertRaisesRegex(ValueError, "standard 3DGS"):
+                    rasterize = rasterize_flow if flow else rasterize_standard
+                    rasterize(**inputs, raster_settings=settings._replace(backward_mode="deterministic"))
+
+    @unittest.skipUnless("bounded_radix" in detect_warp_features().capabilities, "requires bounded radix")
+    def test_deterministic_backward_on_retained_and_interleaved_graphs(self):
+        generator = torch.Generator(device=DEVICE).manual_seed(362)
+        bg = torch.rand(3, device=DEVICE, generator=generator)
+        settings = _settings(bg, image_size=33)
+        stream = torch.cuda.Stream(device=DEVICE)
+        stream.wait_stream(torch.cuda.current_stream(DEVICE))
+        self.addCleanup(set_compute_depth, get_compute_depth())
+        with patch.dict(os.environ, GSWARP_WARP_BACKEND="advanced"), torch.cuda.stream(stream):
+            for count, depth in ((0, True), (1, True), (127, True), (127, False)):
+                set_compute_depth(depth)
+                points = torch.rand(count, 3, device=DEVICE, generator=generator)
+                points[:, :2] -= 0.5
+                points[:, 2] += 1.5
+                data = _inputs(points)
+                data["scales"] = torch.rand(count, 3, device=DEVICE, generator=generator) * 0.3 + 0.1
+                data["colors_precomp"] = torch.rand(count, 3, device=DEVICE, generator=generator)
+                data["opacities"].mul_(0.25)
+                leaves = tuple(data[key].requires_grad_() for key in (
+                    "means3D", "means2D", "colors_precomp", "opacities", "scales", "rotations"
+                ))
+                seed = torch.randn(3, 33, 33, device=DEVICE, generator=generator)
+
+                def loss(mode):
+                    color, _, aux = rasterize_standard(
+                        **data, raster_settings=settings._replace(backward_mode=mode)
+                    )
+                    return (color * seed).mean() + aux.alpha.mean() + aux.depth.mean()
+
+                first = loss("deterministic")
+                manual = loss("manual")
+                second = loss("deterministic")
+                set_compute_depth(not depth)  # Replay must use the saved forward options.
+                expected = torch.autograd.grad(second, leaves)
+                reference = torch.autograd.grad(manual, leaves)
+                for retain in (True, False):
+                    actual = torch.autograd.grad(first, leaves, retain_graph=retain)
+                    for index, (a, b, c) in enumerate(zip(actual, expected, reference)):
+                        torch.testing.assert_close(
+                            a.view(torch.int32), b.view(torch.int32), atol=0, rtol=0,
+                            msg=lambda message: f"{count=} {depth=} {retain=} gradient {index}: {message}",
+                        )
+                        torch.testing.assert_close(a, c, atol=2e-6, rtol=2e-4)
+        stream.synchronize()
+
     def test_discarded_forward_releases_autograd_node_with_warm_launch_caches(self):
         background = torch.zeros(3, device=DEVICE)
         inputs = _inputs(torch.tensor([[0., 0., 2.]], device=DEVICE))

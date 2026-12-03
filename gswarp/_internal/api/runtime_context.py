@@ -18,13 +18,24 @@ def resolve_execution_options(
 ) -> ExecutionOptions:
     """Merge public defaults and per-call settings into an immutable snapshot."""
     backward_mode = getattr(raster_settings, "backward_mode", None)
+    if backward_mode is None:
+        backward_mode = backend.get_backward_mode()
+    if backward_mode not in ("manual", "deterministic"):
+        raise ValueError("backward_mode must be manual or deterministic")
+    if backward_mode == "deterministic" and "deterministic_backward" not in getattr(
+        backend, "BACKEND_CAPABILITIES", ()
+    ):
+        raise ValueError(
+            "backward_mode='deterministic' requires GSWARP_WARP_BACKEND=advanced "
+            "with standard 3DGS on Warp 1.20+"
+        )
     binning_sort_mode = getattr(raster_settings, "binning_sort_mode", None)
     tile_coverage_mode = resolve_tile_coverage_mode(
         backend.get_tile_coverage_mode(), coverage_contract
     )
     compute_flow_aux = getattr(raster_settings, "compute_flow_aux", None) if flow else None
     return ExecutionOptions(
-        backward_mode=backend.get_backward_mode() if backward_mode is None else backward_mode,
+        backward_mode=backward_mode,
         binning_sort_mode=backend.get_binning_sort_mode() if binning_sort_mode is None else binning_sort_mode,
         tile_coverage_mode=tile_coverage_mode,
         compute_depth=backend.get_compute_depth(),
