@@ -39,10 +39,15 @@ class View:
     target: torch.Tensor
 
 
-def inputs_from_ply(path):
-    points = PlyData.read(path)["vertex"]
-    if sum(name.startswith("f_rest_") for name in points.data.dtype.names) != 45:
+def inputs_from_ply(path, *, sample_points=None):
+    points = PlyData.read(path)["vertex"].data
+    if sum(name.startswith("f_rest_") for name in points.dtype.names) != 45:
         raise ValueError("This replay requires a degree-three SH checkpoint")
+    if sample_points is not None:
+        if not 0 < sample_points <= len(points):
+            raise ValueError("sample_points must be positive and fit the checkpoint")
+        ids = np.random.default_rng(533).permutation(len(points))[:sample_points]
+        points = points[np.sort(ids)]
 
     def columns(names):
         return torch.from_numpy(np.stack([points[name] for name in names], axis=1)).cuda()
@@ -76,7 +81,7 @@ def camera(settings, intrinsics, c2w, target, name):
                 campos=torch.tensor(c2w[:3, 3], device="cuda", dtype=torch.float32), prefiltered=False), target)
 
 
-def load_views(args):
+def load_views(args, *, colmap_holdout=None, offset=0):
     transform = args.data / "transforms_train.json"
     synthetic = transform.is_file()
     if synthetic:
@@ -84,9 +89,11 @@ def load_views(args):
         frames = scene["frames"]
     else:
         frames = sorted(json.loads((args.checkpoint / "cameras.json").read_text()), key=lambda c: c["img_name"])
+        if colmap_holdout is not None:
+            frames = [frame for i, frame in enumerate(frames) if i % colmap_holdout]
     views = []
     for i in range(args.views):
-        frame = frames[i * len(frames) // args.views]
+        frame = frames[(i * len(frames) // args.views + offset) % len(frames)]
         if synthetic:
             name = frame["file_path"] + ".png"
             c2w = np.array(frame["transform_matrix"])

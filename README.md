@@ -49,6 +49,8 @@ Standard 3DGS and the optional flow backend share preprocessing, binning, runtim
 
 Every call snapshots its runtime options and binds Warp to the current PyTorch CUDA device and stream. Reusable workspaces and recorded launches are bounded by device/stream keys. Each live forward graph owns its backward state. Discarding the graph releases that ownership even if backward never ran. `clear_warp_caches()` and `get_warp_cache_report()` provide explicit cache lifecycle control.
 
+Training code can use PyTorch CUDA Graphs for a fixed-shape photometric loss when each forward is followed by its backward. On 16K and 65K point subsets at 320 pixels wide, loss capture reduced ordinary step time including Adam by 10–13%. The benefit varied on full-size checkpoints. Capturing the full rasterizer on Warp 1.12 or 1.20 stops at the exact tile-reference count readback. [Capture measurements and lifetime requirements](docs/training_graph_capture.md)
+
 On Warp 1.20+, set `GSWARP_WARP_BACKEND=advanced` for standard or flow 3DGS to sort only the occupied tile-key bits. This is most useful when Gaussians cover many tiles. The default `auto` uses the stable plan. SSIM training has an independent opt-in, `GSWARP_SSIM_REGISTER_CAP=80`, for the two vertical tiled kernels. Set it before importing gswarp. See the [workload comparisons and compatibility notes](docs/warp_optional_paths.md).
 
 For reproducible gradient comparisons on a fixed GPU and software build, select the advanced standard 3DGS backend and set `backward_mode="deterministic"` in `GaussianRasterizationSettings`. It uses additional reference-sized buffers and takes longer than the default backward. [Repeatability and CUDA comparisons](docs/warp_tile_backward.md)
@@ -268,6 +270,8 @@ Then switch backends at each usage site using the `GSWARP_AVAILABLE` flag. A ref
 ---
 
 ## Benchmarks
+
+For end-to-end timing, the Truck study compares gswarp with native Graphdeco CUDA across nine training phases, including density updates, Adam and the final evaluation and save. It reports 30K and 50K projections alongside a backtest against archived full runs. [Phase timings, assumptions and estimates](docs/training_time_projection.md)
 
 The current package artifact was retested from a locally built installation, not from a checkout import. The CUDA reference was the native `diff_gaussian_rasterization` extension; gswarp was installed into a separate target directory and its source hash was checked before training. This prevents either package from shadowing the other through `PYTHONPATH`.
 
