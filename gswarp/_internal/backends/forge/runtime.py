@@ -13,6 +13,10 @@ except ModuleNotFoundError as exc:
     raise ImportError("Install gswarp[forge] to use GSWARP_DSL=forge") from exc
 
 _lock = RLock()
+_device = torch.device("cuda", 0)
+# Kernel.reset() replaces compiled_kernels. Keep only Python lookup keys across
+# calls, never native contexts, tensor pointers, or execution handles.
+_layouts = {}
 
 
 @contextmanager
@@ -32,9 +36,7 @@ def execution_context(device):
 
 def launch(kernel, *args):
     # Stage layout conversions and allocate outputs on the Torch caller stream.
-    bound = tuple(
-        arg.detach().contiguous() if isinstance(arg, torch.Tensor) else arg for arg in args
-    )
+    bound = tuple(arg.contiguous() if isinstance(arg, torch.Tensor) else arg for arg in args)
     caller = torch.cuda.current_stream()
     if caller.cuda_stream == 0:
         _submit_borrowed(kernel, bound)
@@ -58,28 +60,49 @@ def _submit_borrowed(kernel, args):
     Torch stream order and record_stream cover the allocation lifetime.
     """
     primal = kernel._primal
-    key = primal.ensure_compiled(*args)
-    compiled = primal.compiled_kernels[key]
+    if len(args) != len(primal.arguments):
+        raise TypeError(f"{len(primal.arguments)} arguments needed, got {len(args)}")
+    layout = _layouts.get(primal)
+    if layout is None or layout[0] is not primal.mapper:
+        arrays, scalars, templates = [], [], []
+        for i, param in enumerate(primal.arguments):
+            annotation = param.annotation
+            slot = i - len(templates)
+            if isinstance(annotation, ti.template):
+                templates.append(i)
+            elif isinstance(annotation, ti.types.ndarray):
+                arrays.append((i, (slot,), annotation.ndim))
+            else:
+                scalars.append((i, (slot,), annotation))
+        layout = primal.mapper, arrays, scalars, templates, {}
+        _layouts[primal] = layout
+    _, arrays, scalars, templates, keys = layout
+    table = primal.compiled_kernels
+    # Logical extents are dynamic. Rank, element axes, dtype and template
+    # values determine specialization for our dense manual CUDA kernels.
+    signature = tuple(args[i] for i in templates) + tuple(
+        (args[i].dtype, args[i].ndim, args[i].shape[ndim:]) for i, _, ndim in arrays
+    )
+    compiled = table.get(keys.get(signature))
+    if compiled is None:
+        detached = tuple(arg.detach() if isinstance(arg, torch.Tensor) else arg for arg in args)
+        key = primal.ensure_compiled(*detached)
+        keys[signature] = key
+        compiled = primal.compiled_kernels[key]
     context = compiled.make_launch_context()
-    slot = 0
-    for param, arg in zip(primal.arguments, args, strict=True):
-        annotation = param.annotation
-        if isinstance(annotation, ti.template):
-            continue
-        if isinstance(arg, torch.Tensor):
-            if arg.device != torch.device("cuda", 0):
-                raise ValueError("all Forge NDArray arguments must be on cuda:0")
-            # ensure_compiled checked element shape and array rank. The vector
-            # trailing axis is part of the ABI element type, not an array axis.
-            context.set_arg_external_array_with_shape(
-                (slot,), arg.data_ptr(), arg.nbytes, arg.shape[: annotation.ndim], 0
-            )
-        elif annotation == ti.f32:
-            context.set_arg_float((slot,), float(arg))
-        elif annotation == ti.i32:
-            context.set_arg_int((slot,), int(arg))
+    for i, slot, ndim in arrays:
+        arg = args[i]
+        if arg.device != _device:
+            raise ValueError("all Forge NDArray arguments must be on cuda:0")
+        context.set_arg_external_array_with_shape(
+            slot, arg.data_ptr(), arg.nbytes, arg.shape[:ndim], 0
+        )
+    for i, slot, dtype in scalars:
+        if dtype == ti.f32:
+            context.set_arg_float(slot, float(args[i]))
+        elif dtype == ti.i32:
+            context.set_arg_int(slot, int(args[i]))
         else:
-            raise TypeError(f"Unsupported Forge launch argument {param.name!r}")
-        slot += 1
+            raise TypeError(f"Unsupported Forge scalar type {dtype}")
     prog = ti.lang.impl.get_runtime().prog
     prog.compile_and_launch_kernel(prog.config(), prog.get_device_caps(), compiled, context)
