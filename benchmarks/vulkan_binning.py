@@ -22,7 +22,7 @@ from gswarp._internal.backends.forge import standard
 from gswarp._internal.backends.select import clear_method_plan_cache
 
 
-def measure(count, size, scale, mode, repeats, snapshots):
+def measure(count, size, scale, mode, repeats, snapshots, reference):
     with patch.object(scene, "DEVICE", torch.device("cpu")):
         data = scene._make_inputs(count, 64)
         settings = scene._settings(size, size)._replace(binning_sort_mode=mode)
@@ -51,18 +51,7 @@ def measure(count, size, scale, mode, repeats, snapshots):
             grads = torch.autograd.grad(color, tuple(params.values()), weights)
             if run >= 3:
                 step_samples.append((time.perf_counter_ns() - start) / 1e6)
-    if snapshots:
-        snapshots.mkdir(parents=True, exist_ok=True)
-        outputs = {
-            "color": color.detach(),
-            "radii": radii,
-            **aux._asdict(),
-            "ranges": bins.ranges,
-            "point_ids": bins.point_list,
-        }
-        outputs.update(zip(("grad_" + k for k in params), grads, strict=True))
-        torch.save(outputs, snapshots / f"{count}-{mode}.pt")
-    return {
+    row = {
         "points": count,
         "side": size,
         "pairs": len(bins.point_list),
@@ -70,6 +59,35 @@ def measure(count, size, scale, mode, repeats, snapshots):
         "bin_ms": statistics.median(bin_samples[3:]),
         "step_ms": statistics.median(step_samples),
     }
+    if snapshots or reference:
+        outputs = {
+            "color": color.detach(),
+            "radii": radii,
+            **{name: tensor.detach() for name, tensor in aux._asdict().items()},
+            "ranges": bins.ranges,
+            "point_ids": bins.point_list,
+        }
+        outputs.update(zip(("grad_" + k for k in params), grads, strict=True))
+        filename = f"{count}-{size}-{scale}-{mode}.pt"
+        if snapshots:
+            snapshots.mkdir(parents=True, exist_ok=True)
+            torch.save(outputs, snapshots / filename)
+        if reference:
+            expected = torch.load(reference / filename, weights_only=True)
+            if expected.keys() != outputs.keys():
+                raise AssertionError(f"Different output fields for {filename}")
+            errors = {}
+            for key, value in outputs.items():
+                value = value.detach()
+                target = expected[key].detach()
+                if value.is_floating_point():
+                    torch.testing.assert_close(value, target, atol=1e-6, rtol=2e-5)
+                    errors[key] = {"max_abs": float((value - target).abs().max())}
+                else:
+                    torch.testing.assert_close(value, target, atol=0, rtol=0)
+                    errors[key] = {"mismatches": 0}
+            row["errors"] = errors
+    return row
 
 
 def main():
@@ -90,9 +108,12 @@ def main():
     parser.add_argument(
         "--snapshots", type=Path, help="Save public outputs, full tile lists and six gradients"
     )
+    parser.add_argument("--compare", type=Path, help="Check every field against saved snapshots")
     args = parser.parse_args()
     if args.repeats < 1:
         parser.error("--repeats must be positive")
+    if any(min(case) <= 0 for case in args.raster_case or ()):
+        parser.error("POINTS, SIDE and SCALE must be positive")
     os.environ.update(GSWARP_DSL="forge", GSWARP_FORGE_ARCH=args.arch)
     import taichi_forge as ti
 
@@ -120,7 +141,9 @@ def main():
     os.environ["GSWARP_FORGE_VULKAN_SORT"] = args.provider
     for count, size, scale in args.raster_case or ((512, 64, 1), (4096, 128, 2), (16384, 256, 2)):
         for mode in args.sort:
-            report["cases"].append(measure(count, size, scale, mode, args.repeats, args.snapshots))
+            report["cases"].append(
+                measure(count, size, scale, mode, args.repeats, args.snapshots, args.compare)
+            )
     args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
 
