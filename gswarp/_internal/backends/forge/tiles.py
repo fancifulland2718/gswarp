@@ -1,8 +1,10 @@
 """Gaussian-to-tile expansion and per-pixel front-to-back compositing."""
 
+import os
+
 from .coverage import band_interval, intersects, uses_bands
 from .geometry import array, indices, pairs, points, scalars, vec2, vec3
-from .runtime import ti
+from .runtime import active_arch, ti
 
 longs = array(ti.i64, ndim=1)
 pixels = array(ti.f32, ndim=3)
@@ -139,6 +141,28 @@ def sample(delta, conic, opacity):
     return g, alpha
 
 
+@ti.func
+def record_flow(success, top_k, plane, pixel, point, contribution, delta,
+                contributors: ti.template(), weights: ti.template(), offsets: ti.template()):
+    if success < top_k:
+        slot = success * plane + pixel
+        contributors[slot], weights[slot] = point, contribution
+        offsets[slot], offsets[top_k * plane + slot] = delta.x, delta.y
+
+
+@ti.func
+def accumulate_adjoint(i, a, g, before, d_alpha, grad_rgb, grad_z, delta, q, w, h,
+                       opacity: ti.template(), g_xy: ti.template(), g_conic: ti.template(),
+                       g_opacity: ti.template(), g_rgb: ti.template(), g_z: ti.template()):
+    g_rgb[i] += before * a * grad_rgb
+    g_z[i] += before * a * grad_z
+    g_opacity[i] += g * d_alpha
+    d_power = opacity[i] * g * d_alpha
+    dx, dy = delta
+    g_xy[i] += -0.5 * d_power * vec2(w * (q.x * dx + q.y * dy), h * (q.y * dx + q.z * dy))
+    g_conic[i] += -0.5 * d_power * vec3(dx * dx, dx * dy, dy * dy)
+
+
 @ti.kernel
 def render(
     ranges_in: array(ti.math.ivec2, ndim=1),
@@ -161,61 +185,34 @@ def render(
     weights: scalars,
     offsets: scalars,
 ):
-    h, w = last.shape[0], last.shape[1]
-    # Cap the lane launch size; even a single 8192² image has 2³¹ pixel lanes.
-    stride = ti.min(h * w, 32768)
-    ti.loop_config(block_dim=128)
-    for thread in range(stride * 32):
-        pixel, lane = thread // 32, thread % 32
-        while pixel < h * w:
-            y, x = pixel // w, pixel % w
-            interval = ranges_in[(y // 16) * ((w + 15) // 16) + x // 16]
-            trans, weight, depth_sum, rgb_sum = 1.0, 0.0, 0.0, vec3(0)
-            success, end = 0, interval.x
-            stopped = False
-            for batch in range((interval.y - interval.x + 31) // 32):
-                base = interval.x + 32 * batch
-                k = base + lane
-                i, a = 0, 0.0
-                if k < interval.y:
-                    i = ids[k]
-                    _, a = sample(xy[i] - vec2(x, y), conic[i], opacity[i])
-                mask = ti.u32(ti.simt.warp.ballot(ti.i32(a >= 1 / 255)))
-                while mask != 0:
-                    lowest = mask & (ti.u32(0) - mask)
-                    # A one-hot uint32 is exactly representable as f32. Its exponent is the lane.
-                    source = (ti.bit_cast(ti.cast(lowest, ti.f32), ti.i32) >> 23) - 127
-                    alpha_i = ti.simt.warp.shfl_sync_f32(ti.u32(0xFFFFFFFF), a, source)
-                    point = ti.simt.warp.shfl_sync_i32(ti.u32(0xFFFFFFFF), i, source)
-                    next_trans = trans * (1 - alpha_i)
-                    if next_trans < 1e-4:
-                        stopped = True
-                        break
-                    contribution = alpha_i * trans
-                    if lane == 0:
-                        if ti.static(write_flow):
-                            if success < top_k:
-                                plane = h * w
-                                slot = success * plane + pixel
-                                contributors[slot], weights[slot] = point, contribution
-                                offsets[slot] = xy[point].x - x
-                                offsets[top_k * plane + slot] = xy[point].y - y
-                            success += 1
-                        rgb_sum += contribution * rgb[point]
-                        weight += contribution
-                        if depth_enabled:
-                            depth_sum += contribution * z[point]
-                        end = base + source + 1
-                    trans = next_trans
-                    mask ^= lowest
-                if stopped:
+    for y, x in last:
+        nx = (last.shape[1] + 15) // 16
+        interval = ranges_in[(y // 16) * nx + x // 16]
+        trans, weight, depth_sum, rgb_sum = 1.0, 0.0, 0.0, vec3(0)
+        success = 0
+        end = interval.x
+        for k in range(interval.x, interval.y):
+            i = ids[k]
+            _, a = sample(xy[i] - vec2(x, y), conic[i], opacity[i])
+            if a >= 1 / 255:
+                next_trans = trans * (1 - a)
+                if next_trans < 1e-4:
                     break
-            if lane == 0:
-                for channel in ti.static(range(3)):
-                    color[channel, y, x] = rgb_sum[channel] + trans * bg[channel]
-                depth[0, y, x], alpha[0, y, x], last[y, x] = depth_sum, weight, end
-                transmittance[0, y, x] = trans
-            pixel += stride
+                if ti.static(write_flow):
+                    record_flow(success, top_k, last.shape[0] * last.shape[1],
+                                y * last.shape[1] + x, i, a * trans, xy[i] - vec2(x, y),
+                                contributors, weights, offsets)
+                    success += 1
+                rgb_sum += (a * trans) * rgb[i]
+                weight += a * trans
+                if depth_enabled:
+                    depth_sum += (a * trans) * z[i]
+                trans = next_trans
+                end = k + 1
+        for channel in ti.static(range(3)):
+            color[channel, y, x] = rgb_sum[channel] + trans * bg[channel]
+        depth[0, y, x], alpha[0, y, x], last[y, x] = depth_sum, weight, end
+        transmittance[0, y, x] = trans
 
 
 @ti.kernel
@@ -240,59 +237,35 @@ def backward(
     g_rgb: points,
     g_z: scalars,
 ):
-    # A warp scans a consecutive group of contributors for one pixel. Prefixes
-    # compose the affine recurrence behind' = (1 - a) * behind + a * local.
-    h, w = last.shape[0], last.shape[1]
-    # Cap the lane launch size; even a single 8192² image has 2³¹ pixel lanes.
-    stride = ti.min(h * w, 32768)
-    ti.loop_config(block_dim=128)
-    for thread in range(stride * 32):
-        pixel, lane = thread // 32, thread % 32
-        while pixel < h * w:
-            y, x = pixel // w, pixel % w
-            start = ranges_in[(y // 16) * ((w + 15) // 16) + x // 16].x
-            end = last[y, x]
-            trans = transmittance[0, y, x]
-            grad_rgb = vec3(gc[0, y, x], gc[1, y, x], gc[2, y, x])
-            grad_z = gz[0, y, x] if depth_enabled else 0.0
-            behind = vec3(bg[0], bg[1], bg[2]).dot(grad_rgb)
-            for chunk in range((end - start + 31) // 32):
-                k = end - 1 - chunk * 32 - lane
-                i, a, g, local = 0, 0.0, 0.0, 0.0
-                delta, q = vec2(0), vec3(0)
-                if k >= start:
-                    i = ids[k]
-                    delta = xy[i] - vec2(x, y)
-                    q = conic[i]
-                    g, a = sample(delta, q, opacity[i])
-                    if a >= 1 / 255:
-                        local = grad_rgb.dot(rgb[i]) + grad_z * z[i] + ga[0, y, x]
-                    else:
-                        a = 0.0
-                product, bias = 1.0 - a, a * local
-                for level in ti.static(range(5)):
-                    offset = 1 << level
-                    prev_p = ti.simt.warp.shfl_up_f32(ti.u32(0xFFFFFFFF), product, offset)
-                    prev_b = ti.simt.warp.shfl_up_f32(ti.u32(0xFFFFFFFF), bias, offset)
-                    if lane >= offset:
-                        bias += product * prev_b
-                        product *= prev_p
-                suffix = product * behind + bias
-                previous = ti.simt.warp.shfl_up_f32(ti.u32(0xFFFFFFFF), suffix, 1)
-                if lane == 0:
-                    previous = behind
-                before = trans / product
-                if a >= 1 / 255:
-                    d_alpha = before * (local - previous)
-                    g_rgb[i] += before * a * grad_rgb
-                    g_z[i] += before * a * grad_z
-                    g_opacity[i] += g * d_alpha
-                    d_power = opacity[i] * g * d_alpha
-                    dx, dy = delta
-                    g_xy[i] += (
-                        -0.5 * d_power * vec2(w * (q.x * dx + q.y * dy), h * (q.y * dx + q.z * dy))
-                    )
-                    g_conic[i] += -0.5 * d_power * vec3(dx * dx, dx * dy, dy * dy)
-                trans = ti.simt.warp.shfl_sync_f32(ti.u32(0xFFFFFFFF), before, 31)
-                behind = ti.simt.warp.shfl_sync_f32(ti.u32(0xFFFFFFFF), suffix, 31)
-            pixel += stride
+    for y, x in last:
+        h, w = last.shape[0], last.shape[1]
+        start = ranges_in[(y // 16) * ((w + 15) // 16) + x // 16].x
+        end = last[y, x]
+        trans = transmittance[0, y, x]
+        grad_rgb = vec3(gc[0, y, x], gc[1, y, x], gc[2, y, x])
+        grad_z = gz[0, y, x] if depth_enabled else 0.0
+        # Accumulated loss sensitivity of the sub-composite behind this splat.
+        behind = vec3(bg[0], bg[1], bg[2]).dot(grad_rgb)
+        for j in range(end - start):
+            i = ids[end - 1 - j]
+            delta = xy[i] - vec2(x, y)
+            g, a = sample(delta, conic[i], opacity[i])
+            if a >= 1 / 255:
+                trans /= 1 - a
+                local = grad_rgb.dot(rgb[i]) + grad_z * z[i] + ga[0, y, x]
+                d_alpha = trans * (local - behind)
+                behind = a * local + (1 - a) * behind
+                accumulate_adjoint(i, a, g, trans, d_alpha, grad_rgb, grad_z, delta, conic[i],
+                                   w, h, opacity, g_xy, g_conic, g_opacity, g_rgb, g_z)
+
+
+def raster_kernels():
+    """Select a traversal once per stage. The pixel implementation runs on all three targets."""
+    mode = os.environ.get("GSWARP_FORGE_RASTER", "auto")
+    if mode not in ("auto", "pixel"):
+        raise ValueError("GSWARP_FORGE_RASTER must be auto or pixel")
+    if mode == "auto" and active_arch() == ti.cuda:
+        from . import tiles_warp32
+
+        return tiles_warp32.render, tiles_warp32.backward
+    return render, backward

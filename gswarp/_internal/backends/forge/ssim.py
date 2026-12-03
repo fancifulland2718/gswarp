@@ -51,19 +51,22 @@ def _vertical(xi: image, yi: image, crop: ti.i32, out: image, grad: partials, tr
     tiles = ((height + 7) // 8) * ((width + 31) // 32) * out.shape[0]
     ti.loop_config(block_dim=_THREADS)
     for t in range(tiles * _THREADS):
-        shared = ti.simt.block.SharedArray((_TILE_H + 10, _TILE_W), ti.math.vec4)
+        shared = ti.simt.block.SharedArray((4, _TILE_H + 10, _TILE_W), ti.f32)
         p, row, col = _tile_origin(t, height, width)
         r, c = t // _TILE_W % _TILE_H, t % _TILE_W
         for j in ti.static(range(3)):
             i = r + j * _TILE_H
             if i < _TILE_H + 10:
-                shared[i, c] = _horizontal(xi, yi, p, row + i + crop - 5, col + c + crop)
+                row_sum = _horizontal(xi, yi, p, row + i + crop - 5, col + c + crop)
+                for axis in ti.static(range(4)):
+                    shared[axis, i, c] = row_sum[axis]
         ti.simt.block.sync()
         h, w = row + r, col + c
         if h < height and w < width:
             total = ti.math.vec4(0)
             for k in ti.static(range(-5, 6)):
-                total += gaussian_weight(k) * shared[r + k + 5, c]
+                for axis in ti.static(range(4)):
+                    total[axis] += gaussian_weight(k) * shared[axis, r + k + 5, c]
             x, y, s, xy = total
             a = x * x + y * y + 0.0001
             b = s - x * x - y * y + 0.0009
@@ -103,19 +106,22 @@ def _adjoint_y(
     tiles = ((height + 7) // 8) * ((width + 31) // 32) * out.shape[0]
     ti.loop_config(block_dim=_THREADS)
     for t in range(tiles * _THREADS):
-        shared = ti.simt.block.SharedArray((_TILE_H + 10, _TILE_W), ti.math.vec3)
+        shared = ti.simt.block.SharedArray((3, _TILE_H + 10, _TILE_W), ti.f32)
         p, row, col = _tile_origin(t, height, width)
         r, c = t // _TILE_W % _TILE_H, t % _TILE_W
         for j in ti.static(range(3)):
             i = r + j * _TILE_H
             if i < _TILE_H + 10:
-                shared[i, c] = _adjoint_x(grad, p, row + i - crop - 5, col + c - crop)
+                row_sum = _adjoint_x(grad, p, row + i - crop - 5, col + c - crop)
+                for axis in ti.static(range(3)):
+                    shared[axis, i, c] = row_sum[axis]
         ti.simt.block.sync()
         h, w = row + r, col + c
         if h < height and w < width:
             total = ti.math.vec3(0)
             for k in ti.static(range(-5, 6)):
-                total += gaussian_weight(k) * shared[r + k + 5, c]
+                for axis in ti.static(range(3)):
+                    total[axis] += gaussian_weight(k) * shared[axis, r + k + 5, c]
             out[p, h, w] = (scale[0] * inverse_count) * (
                 total.x + 2 * x[p, h, w] * total.y + y[p, h, w] * total.z
             )

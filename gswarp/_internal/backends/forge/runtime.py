@@ -1,6 +1,7 @@
-"""Submit one operation on the CUDA primary context's legacy default stream."""
+"""Bind Torch storage to the selected Forge device and order CUDA streams."""
 
-from contextlib import contextmanager
+import os
+from contextlib import contextmanager, nullcontext
 from threading import RLock
 
 import torch
@@ -13,30 +14,50 @@ except ModuleNotFoundError as exc:
     raise ImportError("Install gswarp[forge] to use GSWARP_DSL=forge") from exc
 
 _lock = RLock()
-_device = torch.device("cuda", 0)
+_cuda = torch.device("cuda", 0)
+_cpu = torch.device("cpu")
+_arches = {"cpu": ti.cpu, "cuda": ti.cuda, "vulkan": ti.vulkan}
 # Kernel.reset() replaces compiled_kernels. Keep only Python lookup keys across
 # calls, never native contexts, tensor pointers, or execution handles.
 _layouts = {}
 
 
+
+def active_arch():
+    return ti.lang.impl.get_runtime().prog.config().arch
+
+
 @contextmanager
 def execution_context(device):
-    if device.type != "cuda" or device.index != 0:
-        raise ValueError("Forge requires cuda:0 (select the physical GPU via CUDA_VISIBLE_DEVICES)")
-    with _lock, torch.cuda.device(device):
-        if torch.cuda.is_current_stream_capturing():
-            raise RuntimeError("Forge eager execution does not support CUDA Graph capture")
-        runtime = ti.lang.impl.get_runtime()
-        if runtime.prog is None:
-            ti.init(arch=ti.cuda, enable_fallback=False)
-        if ti.lang.impl.get_runtime().prog.config().arch != ti.cuda:
-            raise RuntimeError("The existing Taichi-Forge runtime must use CUDA")
-        yield
+    with _lock:
+        name = os.environ.get("GSWARP_FORGE_ARCH")
+        prog = ti.lang.impl.get_runtime().prog
+        if name is None:
+            arch = prog.config().arch if prog is not None else _arches.get(device.type)
+        else:
+            arch = _arches.get(name.strip().lower())
+        if arch not in _arches.values():
+            raise ValueError("Forge execution requires cpu, cuda or vulkan")
+        required = _cuda if arch == ti.cuda else _cpu
+        if device != required:
+            raise ValueError(f"The selected Forge architecture {arch.name} requires Torch tensors on {required}")
+        with torch.cuda.device(device) if arch == ti.cuda else nullcontext():
+            if arch == ti.cuda and torch.cuda.is_current_stream_capturing():
+                raise RuntimeError("Forge eager execution does not support CUDA Graph capture")
+            if prog is None:
+                ti.init(arch=arch, enable_fallback=False)
+            if active_arch() != arch:
+                raise RuntimeError("The active Forge runtime uses a different architecture; select one per process")
+            yield
 
 
 def launch(kernel, *args):
-    # Stage layout conversions and allocate outputs on the Torch caller stream.
     bound = tuple(arg.contiguous() if isinstance(arg, torch.Tensor) else arg for arg in args)
+    if active_arch() != ti.cuda:
+        # CPU kernels borrow host storage. Vulkan stages external host arrays and
+        # completes writeback before returning them to the Torch caller.
+        _submit_borrowed(kernel, bound, _cpu)
+        return
     caller = torch.cuda.current_stream()
     if caller.cuda_stream == 0:
         _submit_borrowed(kernel, bound)
@@ -52,7 +73,7 @@ def launch(kernel, *args):
         caller.wait_stream(default)
 
 
-def _submit_borrowed(kernel, args):
+def _submit_borrowed(kernel, args, device=_cuda):
     """Bind Torch allocations through Forge 0.7.1's external ndarray ABI.
 
     The eager managed DLPack route retires owners on Program synchronization.
@@ -79,7 +100,7 @@ def _submit_borrowed(kernel, args):
     _, arrays, scalars, templates, keys = layout
     table = primal.compiled_kernels
     # Logical extents are dynamic. Rank, element axes, dtype and template
-    # values determine specialization for our dense manual CUDA kernels.
+    # values determine specialization for our dense manual kernels.
     signature = tuple(args[i] for i in templates) + tuple(
         (args[i].dtype, args[i].ndim, args[i].shape[ndim:]) for i, _, ndim in arrays
     )
@@ -92,8 +113,8 @@ def _submit_borrowed(kernel, args):
     context = compiled.make_launch_context()
     for i, slot, ndim in arrays:
         arg = args[i]
-        if arg.device != _device:
-            raise ValueError("all Forge NDArray arguments must be on cuda:0")
+        if arg.device != device:
+            raise ValueError(f"all Forge NDArray arguments must be on {device}")
         context.set_arg_external_array_with_shape(
             slot, arg.data_ptr(), arg.nbytes, arg.shape[:ndim], 0
         )

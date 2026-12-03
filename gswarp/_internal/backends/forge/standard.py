@@ -227,8 +227,9 @@ def render_stage(inputs, p, bins, features, aux=()):
     last = m.new_empty((h, w), dtype=torch.int32)
     transmittance = torch.empty_like(alpha)
     if bins.num_rendered:
+        render, _ = tiles.raster_kernels()
         launch(
-            tiles.render,
+            render,
             bins.ranges,
             bins.point_list,
             p.proj_2d,
@@ -327,8 +328,9 @@ def rasterize_gaussians_backward_typed(
     center_grad, conic_grad = center.view(n, 2), conic.view(n, 3)
     gsh = zeros(sh)
     if p.point_list.numel():
+        _, backward = tiles.raster_kernels()
         launch(
-            tiles.backward,
+            backward,
             p.ranges,
             p.point_list,
             p.proj_2d,
