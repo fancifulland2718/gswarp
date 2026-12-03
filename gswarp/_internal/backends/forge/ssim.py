@@ -13,7 +13,6 @@ weights = (
     0.26601171493530273,
 )
 image = ti.types.ndarray(ti.f32, ndim=3)
-moments = ti.types.ndarray(ti.math.vec4, ndim=3)
 partials = ti.types.ndarray(ti.math.vec3, ndim=3)
 
 
@@ -22,66 +21,105 @@ def gaussian_weight(k: ti.template()):
     return ti.static(weights[5 - abs(k)])
 
 
-@ti.kernel
-def _horizontal(x: image, y: image, out: moments):
-    for p, h, w in out:
-        total = ti.math.vec4(0)
+# A 32 x 8 output tile needs 18 horizontally filtered rows. Keep
+# those rows in block-local memory until the vertical convolution finishes.
+_TILE_W, _TILE_H = 32, 8
+_THREADS = _TILE_W * _TILE_H
+
+
+@ti.func
+def _tile_origin(t, height, width):
+    nx, ny = (width + _TILE_W - 1) // _TILE_W, (height + _TILE_H - 1) // _TILE_H
+    tile = t // _THREADS
+    return tile // (nx * ny), (tile // nx % ny) * _TILE_H, (tile % nx) * _TILE_W
+
+
+@ti.func
+def _horizontal(x: ti.template(), y: ti.template(), p, row, col):
+    total = ti.math.vec4(0)
+    if 0 <= row < x.shape[1]:
         for k in ti.static(range(-5, 6)):
-            if 0 <= w + k < x.shape[2]:
-                a, b = x[p, h, w + k], y[p, h, w + k]
+            if 0 <= col + k < x.shape[2]:
+                a, b = x[p, row, col + k], y[p, row, col + k]
                 total += gaussian_weight(k) * ti.math.vec4(a, b, a * a + b * b, a * b)
-        out[p, h, w] = total
+    return total
 
 
 @ti.kernel
-def _vertical(tmp: moments, crop: ti.i32, out: image, grad: partials, train: ti.template()):
-    for p, h, w in out:
-        total = ti.math.vec4(0)
-        for k in ti.static(range(-5, 6)):
-            row = h + crop + k
-            if 0 <= row < tmp.shape[1]:
-                total += gaussian_weight(k) * tmp[p, row, w + crop]
-        x, y, s, xy = total
-        a = x * x + y * y + 0.0001
-        b = s - x * x - y * y + 0.0009
-        c = 2 * x * y + 0.0001
-        d = 2 * (xy - x * y) + 0.0009
-        inv = 1 / (a * b)
-        value = c * d * inv
-        out[p, h, w] = value
-        if ti.static(train):
-            grad[p, h, w] = ti.math.vec3(
-                2 * (y * (d - c) * inv + x * value * (1 / b - 1 / a)), -value / b, 2 * c * inv
-            )
+def _vertical(xi: image, yi: image, crop: ti.i32, out: image, grad: partials, train: ti.template()):
+    height, width = out.shape[1], out.shape[2]
+    tiles = ((height + 7) // 8) * ((width + 31) // 32) * out.shape[0]
+    ti.loop_config(block_dim=_THREADS)
+    for t in range(tiles * _THREADS):
+        shared = ti.simt.block.SharedArray((_TILE_H + 10, _TILE_W), ti.math.vec4)
+        p, row, col = _tile_origin(t, height, width)
+        r, c = t // _TILE_W % _TILE_H, t % _TILE_W
+        for j in ti.static(range(3)):
+            i = r + j * _TILE_H
+            if i < _TILE_H + 10:
+                shared[i, c] = _horizontal(xi, yi, p, row + i + crop - 5, col + c + crop)
+        ti.simt.block.sync()
+        h, w = row + r, col + c
+        if h < height and w < width:
+            total = ti.math.vec4(0)
+            for k in ti.static(range(-5, 6)):
+                total += gaussian_weight(k) * shared[r + k + 5, c]
+            x, y, s, xy = total
+            a = x * x + y * y + 0.0001
+            b = s - x * x - y * y + 0.0009
+            c1 = 2 * x * y + 0.0001
+            d = 2 * (xy - x * y) + 0.0009
+            inv = 1 / (a * b)
+            value = c1 * d * inv
+            out[p, h, w] = value
+            if ti.static(train):
+                grad[p, h, w] = ti.math.vec3(
+                    2 * (y * (d - c1) * inv + x * value * (1 / b - 1 / a)), -value / b, 2 * c1 * inv
+                )
+        ti.simt.block.sync()
 
 
-@ti.kernel
-def _adjoint_x(grad: partials, crop: ti.i32, out: partials):
-    for p, h, w in out:
-        total = ti.math.vec3(0)
+@ti.func
+def _adjoint_x(grad: ti.template(), p, row, col):
+    total = ti.math.vec3(0)
+    if 0 <= row < grad.shape[1]:
         for k in ti.static(range(-5, 6)):
-            src = w + k - crop
-            if 0 <= src < grad.shape[2]:
-                total += gaussian_weight(k) * grad[p, h, src]
-        out[p, h, w] = total
+            if 0 <= col + k < grad.shape[2]:
+                total += gaussian_weight(k) * grad[p, row, col + k]
+    return total
 
 
 @ti.kernel
 def _adjoint_y(
-    tmp: partials,
+    grad: partials,
     x: image,
     y: image,
     crop: ti.i32,
     scale: ti.types.ndarray(ti.f32, ndim=1),
+    inverse_count: ti.f32,
     out: image,
 ):
-    for p, h, w in out:
-        total = ti.math.vec3(0)
-        for k in ti.static(range(-5, 6)):
-            src = h + k - crop
-            if 0 <= src < tmp.shape[1]:
-                total += gaussian_weight(k) * tmp[p, src, w]
-        out[p, h, w] = scale[0] * (total.x + 2 * x[p, h, w] * total.y + y[p, h, w] * total.z)
+    height, width = out.shape[1], out.shape[2]
+    tiles = ((height + 7) // 8) * ((width + 31) // 32) * out.shape[0]
+    ti.loop_config(block_dim=_THREADS)
+    for t in range(tiles * _THREADS):
+        shared = ti.simt.block.SharedArray((_TILE_H + 10, _TILE_W), ti.math.vec3)
+        p, row, col = _tile_origin(t, height, width)
+        r, c = t // _TILE_W % _TILE_H, t % _TILE_W
+        for j in ti.static(range(3)):
+            i = r + j * _TILE_H
+            if i < _TILE_H + 10:
+                shared[i, c] = _adjoint_x(grad, p, row + i - crop - 5, col + c - crop)
+        ti.simt.block.sync()
+        h, w = row + r, col + c
+        if h < height and w < width:
+            total = ti.math.vec3(0)
+            for k in ti.static(range(-5, 6)):
+                total += gaussian_weight(k) * shared[r + k + 5, c]
+            out[p, h, w] = (scale[0] * inverse_count) * (
+                total.x + 2 * x[p, h, w] * total.y + y[p, h, w] * total.z
+            )
+        ti.simt.block.sync()
 
 
 class ForgeSSIM(torch.autograd.Function):
@@ -94,12 +132,10 @@ class ForgeSSIM(torch.autograd.Function):
             ctx.crop = crop
             ctx.train = train
             x, y = (t.reshape(b * c, h, w).contiguous() for t in (img1, img2))
-            tmp = x.new_empty((*x.shape, 4))
             out = x.new_empty((b * c, h - 2 * crop, w - 2 * crop))
             grad = x.new_empty((*out.shape, 3) if train else (1, 1, 1, 3))
             if out.numel():
-                launch(_horizontal, x, y, tmp)
-                launch(_vertical, tmp, crop, out, grad, train)
+                launch(_vertical, x, y, crop, out, grad, train)
             if train:
                 ctx.save_for_backward(x, y, grad)
             return out.mean()
@@ -112,8 +148,14 @@ class ForgeSSIM(torch.autograd.Function):
         with execution_context(x.device):
             out = torch.empty_like(x)
             if out.numel():
-                tmp = x.new_empty((x.shape[0], grad.shape[1], x.shape[2], 3))
-                launch(_adjoint_x, grad, ctx.crop, tmp)
-                scale = upstream.reshape(1) / (grad.numel() // 3)
-                launch(_adjoint_y, tmp, x, y, ctx.crop, scale, out)
+                launch(
+                    _adjoint_y,
+                    grad,
+                    x,
+                    y,
+                    ctx.crop,
+                    upstream.reshape(1),
+                    1.0 / (grad.numel() // 3),
+                    out,
+                )
             return out.reshape(ctx.shape), None, None, None
