@@ -176,15 +176,17 @@ def run_case(target, repeats, directory):
         if arch == "vulkan":
             from unittest.mock import patch
 
-            from gswarp._internal.backends.forge import tiles
-
+            diagnostics = ti.lang.impl.get_runtime().prog._vulkan_runtime_diagnostics()
+            details["physical_device"] = json.loads(diagnostics["device_json"])
             # Exercise native sort on the same fixture, including equal depth
             # keys, even though auto dispatch uses host sort at this size.
-            with patch.object(tiles, "NATIVE_TILE_SORT_MIN_PAIRS", 0):
-                details["native_sort_available"] = tiles.use_native_tile_sort(1)
-                if details["native_sort_available"]:
+            details["native_sort_available"] = (
+                ti.lang.impl.get_runtime().prog.vulkan_radix_sort_available()
+            )
+            if details["native_sort_available"]:
+                with patch.dict(os.environ, GSWARP_FORGE_VULKAN_SORT="native"):
                     for name, call in operations(device):
-                        if name in ("standard", "flow"):
+                        if name.startswith("standard") or name == "flow":
                             compare({name: call()}, {name: results[name]})
     else:
         import warp as wp
