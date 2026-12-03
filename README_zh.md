@@ -53,6 +53,8 @@ Warp 1.20+ 下，standard 和 flow 3DGS 可设置 `GSWARP_WARP_BACKEND=advanced`
 
 在同一 GPU 和软件版本上做逐位梯度对照时，可用 standard 3DGS 的 advanced 后端，并在 `GaussianRasterizationSettings` 中设置 `backward_mode="deterministic"`。该模式按 tile 引用数分配额外缓冲区，反向耗时也更长。[重复性、显存和原生 CUDA 对照](docs/warp_tile_backward.md)
 
+二阶、三阶 SH 反向直接读取按粒子排列的系数，并跳过屏幕半径为零的粒子。300K 粒子的 SH3 测试中，SH 反向阶段相对入口的 Torch 显存分配峰值从 168 MiB 降到 58–59 MiB。[集成复测与 Graphdeco CUDA 对照](docs/sh_backward_integration.md)
+
 ---
 
 ## 系统要求

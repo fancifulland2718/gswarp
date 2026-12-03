@@ -53,6 +53,8 @@ On Warp 1.20+, set `GSWARP_WARP_BACKEND=advanced` for standard or flow 3DGS to s
 
 For reproducible gradient comparisons on a fixed GPU and software build, select the advanced standard 3DGS backend and set `backward_mode="deterministic"` in `GaussianRasterizationSettings`. It uses additional reference-sized buffers and takes longer than the default backward. [Repeatability and CUDA comparisons](docs/warp_tile_backward.md)
 
+Degree-2 and degree-3 SH backward now reads particle-major coefficients directly and skips particles with zero screen radius. On a 300K-particle SH3 workload this reduced peak additional Torch allocations within SH backward from 168 MiB to 58–59 MiB. [Integration measurements and Graphdeco comparison](docs/sh_backward_integration.md)
+
 ---
 
 ## Requirements
