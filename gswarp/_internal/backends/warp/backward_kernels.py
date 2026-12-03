@@ -301,13 +301,17 @@ if wp is not None:
         shs_v3: wp.array(dtype=wp.vec3),
         degree: wp.int32,
         coeff_count: wp.int32,
-        point_count: wp.int32,
+        radii: wp.array(dtype=wp.int32),
         grad_color_v3: wp.array(dtype=wp.vec3),
         clamped_flat: wp.array(dtype=wp.int32),
         grad_means: wp.array(dtype=wp.vec3),
         grad_sh_v3: wp.array(dtype=wp.vec3),
     ):
         tid = wp.tid()
+        if radii[tid] <= 0:
+            grad_means[tid] = wp.vec3(0.0)
+            return
+        sh_base = tid * coeff_count
 
         dir_orig = means3d[tid] - wp.vec3(campos_flat[0], campos_flat[1], campos_flat[2])
         dir_len_sq = wp.dot(dir_orig, dir_orig)
@@ -329,21 +333,17 @@ if wp is not None:
         acc_dy = wp.vec3(0.0, 0.0, 0.0)
         acc_dz = wp.vec3(0.0, 0.0, 0.0)
 
-        # SoA stride: shs_v3 and grad_sh_v3 are (K, P, 3) layout
-        # shs_v3[k * _P + tid] gives coalesced access (adjacent threads 鈫?adjacent vec3s)
-        _P = point_count
-
         if coeff_count > 0:
-            grad_sh_v3[tid] = sh_c0 * grad_rgb
+            grad_sh_v3[sh_base] = sh_c0 * grad_rgb
 
         if degree > 0 and coeff_count > 3:
-            grad_sh_v3[_P + tid] = (-sh_c1 * y) * grad_rgb
-            grad_sh_v3[2 * _P + tid] = (sh_c1 * z) * grad_rgb
-            grad_sh_v3[3 * _P + tid] = (-sh_c1 * x) * grad_rgb
+            grad_sh_v3[sh_base + 1] = (-sh_c1 * y) * grad_rgb
+            grad_sh_v3[sh_base + 2] = (sh_c1 * z) * grad_rgb
+            grad_sh_v3[sh_base + 3] = (-sh_c1 * x) * grad_rgb
 
-            acc_dx = (-sh_c1) * shs_v3[3 * _P + tid]
-            acc_dy = (-sh_c1) * shs_v3[_P + tid]
-            acc_dz = sh_c1 * shs_v3[2 * _P + tid]
+            acc_dx = (-sh_c1) * shs_v3[sh_base + 3]
+            acc_dy = (-sh_c1) * shs_v3[sh_base + 1]
+            acc_dz = sh_c1 * shs_v3[sh_base + 2]
 
         if degree > 1 and coeff_count > 8:
             xx = x * x
@@ -353,38 +353,38 @@ if wp is not None:
             yz = y * z
             xz = x * z
 
-            grad_sh_v3[4 * _P + tid] = (sh_c2_0 * xy) * grad_rgb
-            grad_sh_v3[5 * _P + tid] = (sh_c2_1 * yz) * grad_rgb
-            grad_sh_v3[6 * _P + tid] = (sh_c2_2 * (2.0 * zz - xx - yy)) * grad_rgb
-            grad_sh_v3[7 * _P + tid] = (sh_c2_3 * xz) * grad_rgb
-            grad_sh_v3[8 * _P + tid] = (sh_c2_4 * (xx - yy)) * grad_rgb
+            grad_sh_v3[sh_base + 4] = (sh_c2_0 * xy) * grad_rgb
+            grad_sh_v3[sh_base + 5] = (sh_c2_1 * yz) * grad_rgb
+            grad_sh_v3[sh_base + 6] = (sh_c2_2 * (2.0 * zz - xx - yy)) * grad_rgb
+            grad_sh_v3[sh_base + 7] = (sh_c2_3 * xz) * grad_rgb
+            grad_sh_v3[sh_base + 8] = (sh_c2_4 * (xx - yy)) * grad_rgb
 
-            s4 = shs_v3[4 * _P + tid]
-            s5 = shs_v3[5 * _P + tid]
-            s6 = shs_v3[6 * _P + tid]
-            s7 = shs_v3[7 * _P + tid]
-            s8 = shs_v3[8 * _P + tid]
+            s4 = shs_v3[sh_base + 4]
+            s5 = shs_v3[sh_base + 5]
+            s6 = shs_v3[sh_base + 6]
+            s7 = shs_v3[sh_base + 7]
+            s8 = shs_v3[sh_base + 8]
 
             acc_dx = acc_dx + (sh_c2_0 * y) * s4 + (sh_c2_2 * (-2.0 * x)) * s6 + (sh_c2_3 * z) * s7 + (sh_c2_4 * (2.0 * x)) * s8
             acc_dy = acc_dy + (sh_c2_0 * x) * s4 + (sh_c2_1 * z) * s5 + (sh_c2_2 * (-2.0 * y)) * s6 + (sh_c2_4 * (-2.0 * y)) * s8
             acc_dz = acc_dz + (sh_c2_1 * y) * s5 + (sh_c2_2 * (4.0 * z)) * s6 + (sh_c2_3 * x) * s7
 
             if degree > 2 and coeff_count > 15:
-                grad_sh_v3[9 * _P + tid] = (sh_c3_0 * y * (3.0 * xx - yy)) * grad_rgb
-                grad_sh_v3[10 * _P + tid] = (sh_c3_1 * xy * z) * grad_rgb
-                grad_sh_v3[11 * _P + tid] = (sh_c3_2 * y * (4.0 * zz - xx - yy)) * grad_rgb
-                grad_sh_v3[12 * _P + tid] = (sh_c3_3 * z * (2.0 * zz - 3.0 * xx - 3.0 * yy)) * grad_rgb
-                grad_sh_v3[13 * _P + tid] = (sh_c3_4 * x * (4.0 * zz - xx - yy)) * grad_rgb
-                grad_sh_v3[14 * _P + tid] = (sh_c3_5 * z * (xx - yy)) * grad_rgb
-                grad_sh_v3[15 * _P + tid] = (sh_c3_6 * x * (xx - 3.0 * yy)) * grad_rgb
+                grad_sh_v3[sh_base + 9] = (sh_c3_0 * y * (3.0 * xx - yy)) * grad_rgb
+                grad_sh_v3[sh_base + 10] = (sh_c3_1 * xy * z) * grad_rgb
+                grad_sh_v3[sh_base + 11] = (sh_c3_2 * y * (4.0 * zz - xx - yy)) * grad_rgb
+                grad_sh_v3[sh_base + 12] = (sh_c3_3 * z * (2.0 * zz - 3.0 * xx - 3.0 * yy)) * grad_rgb
+                grad_sh_v3[sh_base + 13] = (sh_c3_4 * x * (4.0 * zz - xx - yy)) * grad_rgb
+                grad_sh_v3[sh_base + 14] = (sh_c3_5 * z * (xx - yy)) * grad_rgb
+                grad_sh_v3[sh_base + 15] = (sh_c3_6 * x * (xx - 3.0 * yy)) * grad_rgb
 
-                s9 = shs_v3[9 * _P + tid]
-                s10 = shs_v3[10 * _P + tid]
-                s11 = shs_v3[11 * _P + tid]
-                s12 = shs_v3[12 * _P + tid]
-                s13 = shs_v3[13 * _P + tid]
-                s14 = shs_v3[14 * _P + tid]
-                s15 = shs_v3[15 * _P + tid]
+                s9 = shs_v3[sh_base + 9]
+                s10 = shs_v3[sh_base + 10]
+                s11 = shs_v3[sh_base + 11]
+                s12 = shs_v3[sh_base + 12]
+                s13 = shs_v3[sh_base + 13]
+                s14 = shs_v3[sh_base + 14]
+                s15 = shs_v3[sh_base + 15]
 
                 acc_dx = acc_dx + (sh_c3_0 * (6.0 * xy)) * s9 + (sh_c3_1 * yz) * s10 + (sh_c3_2 * (-2.0 * xy)) * s11 + (sh_c3_3 * (-6.0 * xz)) * s12 + (sh_c3_4 * (-3.0 * xx + 4.0 * zz - yy)) * s13 + (sh_c3_5 * (2.0 * xz)) * s14 + (sh_c3_6 * (3.0 * (xx - yy))) * s15
                 acc_dy = acc_dy + (sh_c3_0 * (3.0 * (xx - yy))) * s9 + (sh_c3_1 * xz) * s10 + (sh_c3_2 * (-3.0 * yy + 4.0 * zz - xx)) * s11 + (sh_c3_3 * (-6.0 * yz)) * s12 + (sh_c3_4 * (-2.0 * xy)) * s13 + (sh_c3_5 * (-2.0 * yz)) * s14 + (sh_c3_6 * (-6.0 * xy)) * s15

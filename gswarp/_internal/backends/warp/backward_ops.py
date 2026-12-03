@@ -55,14 +55,15 @@ def _backward_rgb_from_sh_warp(
     degree,
     clamped,
     grad_color,
+    radii,
     backward_interop=None,
 ):
     point_count = means3D.shape[0]
-    grad_means = torch.empty(means3D.shape, dtype=means3D.dtype, device=means3D.device)
-    # S1: grad_sh allocated per-branch to avoid peak overlap
+    # Culled points and coefficients above the active degree keep zero gradients.
+    # Allocate a contiguous output even when the input is a strided SH view.
+    grad_sh = shs.new_zeros(shs.shape)
     if point_count == 0 or shs.numel() == 0:
-        grad_sh = torch.zeros(shs.shape, dtype=shs.dtype, device=shs.device)
-        return grad_means, grad_sh
+        return torch.zeros_like(means3D), grad_sh
 
     coeff_count = shs.shape[1]
     # L2: skip conversion when clamped already int32 (from geom_buffer unpack or SH forward)
@@ -87,11 +88,11 @@ def _backward_rgb_from_sh_warp(
         if _dynamic_scope is not None
         else torch_launch_array
     )
+    grad_means = torch.empty_like(means3D, memory_format=torch.contiguous_format)
     _w_grad_means = _dynamic_array(grad_means, dtype=wp.vec3)
 
     if degree <= 1:
         # degree 0-1: use monolithic kernel (scalar arrays, no deg 2-3 work)
-        grad_sh = torch.zeros(shs.shape, dtype=shs.dtype, device=shs.device)
         _w_shs = _dynamic_array(shs.contiguous().reshape(-1), dtype=wp.float32)
         _w_clamped = (
             _w_clamped_forward
@@ -114,14 +115,9 @@ def _backward_rgb_from_sh_warp(
             set_launch_params(_cmd, _inp + _out)
         _cmd.launch()
     else:
-        # SoA layout for coalesced GPU access: (P, K, 3) 鈫?(K, P, 3)
-        # Adjacent threads access adjacent vec3s 鈫?eliminates 86% excessive sectors
-        _w_shs_v3 = _dynamic_array(
-            shs.permute(1, 0, 2).contiguous().reshape(-1, 3),
-            dtype=wp.vec3,
-        )
-        grad_sh_soa = torch.zeros((coeff_count, point_count, 3), dtype=shs.dtype, device=means3D.device)
-        _w_grad_sh_v3 = _dynamic_array(grad_sh_soa.reshape(-1, 3), dtype=wp.vec3)
+        _w_shs_v3 = _dynamic_array(shs.contiguous().view(-1, 3), dtype=wp.vec3)
+        _w_grad_sh_v3 = _dynamic_array(grad_sh.view(-1, 3), dtype=wp.vec3)
+        _w_radii = _dynamic_array(radii.contiguous(), dtype=wp.int32)
         # M2: pass grad_color + clamped directly to kernel (avoids _masked_grad allocation)
         _w_grad_color_v3 = _dynamic_array(
             grad_color.contiguous().reshape(-1, 3), dtype=wp.vec3
@@ -133,7 +129,7 @@ def _backward_rgb_from_sh_warp(
         )
         _key = (_dev, point_count)
 
-        _inp = [_w_means, _w_campos, _w_shs_v3, int(degree), int(coeff_count), int(point_count), _w_grad_color_v3, _w_clamped_i32]
+        _inp = [_w_means, _w_campos, _w_shs_v3, int(degree), int(coeff_count), _w_radii, _w_grad_color_v3, _w_clamped_i32]
         _out = [_w_grad_means, _w_grad_sh_v3]
         _cmd = _C4_LAUNCH_CACHE_SH_V3.get(_key)
         if _cmd is None:
@@ -143,8 +139,6 @@ def _backward_rgb_from_sh_warp(
         else:
             set_launch_params(_cmd, _inp + _out)
         _cmd.launch()
-        # Transpose grad_sh from SoA (K, P, 3) back to AoS (P, K, 3)
-        grad_sh = grad_sh_soa.permute(1, 0, 2).contiguous()
 
     return grad_means, grad_sh
 
@@ -562,6 +556,7 @@ def _rasterize_gaussians_backward_python(*args: Any, forward_state=None):
                     _degree,
                     preprocess_outputs.clamped,
                     render_grad_feature,
+                    _radii,
                     sh_backward_interop,
                 )
                 grad_sh = grad_sh_local.reshape_as(_sh)

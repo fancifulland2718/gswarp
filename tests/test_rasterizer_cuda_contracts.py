@@ -130,6 +130,36 @@ def _inputs(means3d: torch.Tensor, *, scales: torch.Tensor | None = None, covari
 
 @unittest.skipUnless(CUDA_AVAILABLE, "CUDA is required for Warp rasterizer tests")
 class RasterizerCUDAContractTests(unittest.TestCase):
+    def test_strided_high_order_sh_gradients_match_directional_derivative(self):
+        gen = torch.Generator(device=DEVICE).manual_seed(71)
+        points = torch.tensor([[0.25, -0.1, 2.], [0.1, 0.3, -1.], [-0.3, 0.2, 2.4]], device=DEVICE)
+        data = _inputs(points)
+        data["colors_precomp"] = _empty()
+        # Keep 20 coefficients even when training a lower degree.
+        storage = torch.randn(3, 20, 6, device=DEVICE, generator=gen) * 0.04
+        sh = storage[:, :, ::2].requires_grad_()
+        direction = torch.randn(sh.shape, device=DEVICE, generator=gen)
+        weight = torch.randn(3, 33, 33, device=DEVICE, generator=gen)
+        for flow, render in ((False, rasterize_standard), (True, rasterize_flow)):
+            for degree in (2, 3):
+                with self.subTest(flow=flow, degree=degree):
+                    settings = _settings(torch.zeros(3, device=DEVICE), flow=flow, image_size=33)
+                    settings = settings._replace(sh_degree=degree)
+
+                    def loss(coeffs):
+                        color = render(**{**data, "sh": coeffs}, raster_settings=settings)[0]
+                        return (color * weight).double().mean()
+
+                    gradient, = torch.autograd.grad(loss(sh), sh)
+                    self.assertEqual(gradient[1].count_nonzero().item(), 0)
+                    self.assertEqual(gradient[:, (degree + 1) ** 2:].count_nonzero().item(), 0)
+                    self.assertGreater(gradient[0, 8].abs().max().item(), 0)
+                    with torch.no_grad():
+                        step = 0.002
+                        difference = (loss(sh + step * direction) - loss(sh - step * direction)) / (2 * step)
+                    torch.testing.assert_close((gradient * direction).double().sum(), difference,
+                                               atol=1e-6, rtol=1e-3)
+
     def test_deterministic_requires_standard_advanced_backend(self):
         inputs = _inputs(torch.tensor([[0., 0., 2.]], device=DEVICE))
         for flow in (False, True):

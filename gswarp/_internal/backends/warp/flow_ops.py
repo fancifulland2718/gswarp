@@ -386,6 +386,7 @@ def _rasterize_gaussians_backward_python(*args: Any, forward_state=None):
                     _degree,
                     preprocess_outputs.clamped,
                     render_grad_feature,
+                    _radii,
                 )
                 grad_sh = grad_sh_local.reshape_as(_sh)
         else:
