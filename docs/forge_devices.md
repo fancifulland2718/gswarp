@@ -1,5 +1,7 @@
 # Forge 与 Warp 的设备验证
 
+本页保留 `bf4c6b7` 的五种设备对照。后续版本扩展了 Vulkan 的 64 位排序，调整了有序 tile 的分流阈值，并实测了 AMD 核显。[当前排序策略、硬件能力与实测](vulkan_primitives.md)
+
 本地稳定 Warp 算法基线为 `7213e77`。本轮在 Windows、Ryzen 9 9950X 和 RTX 5090 上运行，使用 Python 3.14.3、Torch 2.11.0+cu130、Warp 1.12.1、Forge 0.7.1 build 2（`b9dafb2a`）及 NVIDIA 驱动 610.88。数值、耗时和完整的稳定排序检查见[逐项测量数据](../benchmarks/results/forge-devices-rtx5090.json)。
 
 ## 如何选择设备

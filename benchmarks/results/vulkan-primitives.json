@@ -1,0 +1,4627 @@
+{
+  "baseline": "bf4c6b7",
+  "sorting": "1491120",
+  "projection": "b04f600",
+  "torch": "2.11.0+cu130",
+  "forge": "0.7.1 build 2 b9dafb2a",
+  "warp": "1.12.1",
+  "python": "3.14.3",
+  "cpu_host": "Ryzen 9 9950X, torch.set_num_threads(4)",
+  "devices": {
+    "0": {
+      "runtime": {
+        "api_version": 4211003,
+        "device_id": 5056,
+        "device_name": "AMD Radeon(TM) Graphics",
+        "device_uuid": "00000000730000000000000000000000",
+        "driver_uuid": "414d442d57494e2d4452560000000000",
+        "driver_version": 8388961,
+        "max_shared_memory_bytes": 32768,
+        "max_workgroup_invocations": 1024,
+        "max_workgroup_size_x": 1024,
+        "pipeline_cache_uuid": "c741d2680f4e550884d3b327bcd0fd9b",
+        "subgroup_operations": 1791,
+        "subgroup_size": 64,
+        "subgroup_stages": 16383,
+        "vendor_id": 4098
+      },
+      "vulkaninfo": {
+        "device_type": "VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU",
+        "driver": "26.10.1 (AMD proprietary shader compiler)",
+        "api_version": 4211003,
+        "subgroup_min_max": [
+          32,
+          64
+        ],
+        "subgroup_stages": [
+          "VK_SHADER_STAGE_VERTEX_BIT",
+          "VK_SHADER_STAGE_TESSELLATION_CONTROL_BIT",
+          "VK_SHADER_STAGE_TESSELLATION_EVALUATION_BIT",
+          "VK_SHADER_STAGE_GEOMETRY_BIT",
+          "VK_SHADER_STAGE_FRAGMENT_BIT",
+          "VK_SHADER_STAGE_COMPUTE_BIT",
+          "VK_SHADER_STAGE_RAYGEN_BIT_KHR",
+          "VK_SHADER_STAGE_ANY_HIT_BIT_KHR",
+          "VK_SHADER_STAGE_CLOSEST_HIT_BIT_KHR",
+          "VK_SHADER_STAGE_MISS_BIT_KHR",
+          "VK_SHADER_STAGE_INTERSECTION_BIT_KHR",
+          "VK_SHADER_STAGE_CALLABLE_BIT_KHR",
+          "VK_SHADER_STAGE_TASK_BIT_EXT",
+          "VK_SHADER_STAGE_MESH_BIT_EXT"
+        ],
+        "subgroup_operations": [
+          "VK_SUBGROUP_FEATURE_BASIC_BIT",
+          "VK_SUBGROUP_FEATURE_VOTE_BIT",
+          "VK_SUBGROUP_FEATURE_ARITHMETIC_BIT",
+          "VK_SUBGROUP_FEATURE_BALLOT_BIT",
+          "VK_SUBGROUP_FEATURE_SHUFFLE_BIT",
+          "VK_SUBGROUP_FEATURE_SHUFFLE_RELATIVE_BIT",
+          "VK_SUBGROUP_FEATURE_CLUSTERED_BIT",
+          "VK_SUBGROUP_FEATURE_QUAD_BIT",
+          "VK_SUBGROUP_FEATURE_ROTATE_BIT",
+          "VK_SUBGROUP_FEATURE_ROTATE_CLUSTERED_BIT"
+        ],
+        "shaderInt64": true,
+        "size_control_compute": true
+      },
+      "isolated_u32_sort_21_repeats": [
+        {
+          "count": 13050,
+          "tiles": 64,
+          "provider": "native",
+          "prepare_ms": 0.3585,
+          "sort_median_ms": 0.2625
+        },
+        {
+          "count": 13050,
+          "tiles": 64,
+          "provider": "fidelityfx",
+          "prepare_ms": 266.1192,
+          "sort_median_ms": 0.4619,
+          "workspace_bytes": 106128,
+          "dispatch_count": 40,
+          "barrier_count": 41,
+          "upstream_commit": "0c539948c8d196ae338d91efbc8ca495f1ea0d1d",
+          "compiler_version": "dxcompiler.dll: 1.8 - 1.8.0.4775 (d39324e06)",
+          "source_sha256": "83bb1aee27a7a5951e24457b21c468d7b94b48f9ec3c792cfc692fe76e432f20",
+          "prefix_strategy": "reduced_scan_add"
+        },
+        {
+          "count": 13050,
+          "tiles": 64,
+          "provider": "fidelityfx-fused",
+          "prepare_ms": 130.0223,
+          "sort_median_ms": 0.4646,
+          "workspace_bytes": 107728,
+          "dispatch_count": 24,
+          "barrier_count": 25,
+          "upstream_commit": "0c539948c8d196ae338d91efbc8ca495f1ea0d1d",
+          "compiler_version": "dxcompiler.dll: 1.8 - 1.8.0.4775 (d39324e06)",
+          "source_sha256": "83bb1aee27a7a5951e24457b21c468d7b94b48f9ec3c792cfc692fe76e432f20",
+          "prefix_strategy": "separate_histogram_fused_prefix"
+        },
+        {
+          "count": 107293,
+          "tiles": 256,
+          "provider": "native",
+          "prepare_ms": 0.3101,
+          "sort_median_ms": 0.8637
+        },
+        {
+          "count": 107293,
+          "tiles": 256,
+          "provider": "fidelityfx",
+          "prepare_ms": 162.6433,
+          "sort_median_ms": 1.9828,
+          "workspace_bytes": 871848,
+          "dispatch_count": 40,
+          "barrier_count": 41,
+          "upstream_commit": "0c539948c8d196ae338d91efbc8ca495f1ea0d1d",
+          "compiler_version": "dxcompiler.dll: 1.8 - 1.8.0.4775 (d39324e06)",
+          "source_sha256": "83bb1aee27a7a5951e24457b21c468d7b94b48f9ec3c792cfc692fe76e432f20",
+          "prefix_strategy": "reduced_scan_add"
+        },
+        {
+          "count": 107293,
+          "tiles": 256,
+          "provider": "fidelityfx-fused",
+          "prepare_ms": 110.8476,
+          "sort_median_ms": 2.0752,
+          "workspace_bytes": 885224,
+          "dispatch_count": 24,
+          "barrier_count": 25,
+          "upstream_commit": "0c539948c8d196ae338d91efbc8ca495f1ea0d1d",
+          "compiler_version": "dxcompiler.dll: 1.8 - 1.8.0.4775 (d39324e06)",
+          "source_sha256": "83bb1aee27a7a5951e24457b21c468d7b94b48f9ec3c792cfc692fe76e432f20",
+          "prefix_strategy": "separate_histogram_fused_prefix"
+        },
+        {
+          "count": 262147,
+          "tiles": 1024,
+          "provider": "native",
+          "prepare_ms": 0.3619,
+          "sort_median_ms": 1.9997
+        },
+        {
+          "count": 262147,
+          "tiles": 1024,
+          "provider": "fidelityfx",
+          "prepare_ms": 203.3959,
+          "sort_median_ms": 5.2631,
+          "workspace_bytes": 2130136,
+          "dispatch_count": 40,
+          "barrier_count": 41,
+          "upstream_commit": "0c539948c8d196ae338d91efbc8ca495f1ea0d1d",
+          "compiler_version": "dxcompiler.dll: 1.8 - 1.8.0.4775 (d39324e06)",
+          "source_sha256": "83bb1aee27a7a5951e24457b21c468d7b94b48f9ec3c792cfc692fe76e432f20",
+          "prefix_strategy": "reduced_scan_add"
+        },
+        {
+          "count": 262147,
+          "tiles": 1024,
+          "provider": "fidelityfx-fused",
+          "prepare_ms": 121.155,
+          "sort_median_ms": 5.248,
+          "workspace_bytes": 2162840,
+          "dispatch_count": 24,
+          "barrier_count": 25,
+          "upstream_commit": "0c539948c8d196ae338d91efbc8ca495f1ea0d1d",
+          "compiler_version": "dxcompiler.dll: 1.8 - 1.8.0.4775 (d39324e06)",
+          "source_sha256": "83bb1aee27a7a5951e24457b21c468d7b94b48f9ec3c792cfc692fe76e432f20",
+          "prefix_strategy": "separate_histogram_fused_prefix"
+        }
+      ],
+      "inclusive_scan_21_repeats": [
+        {
+          "count": 4096,
+          "expected_tail": 2147518433,
+          "native_i64_available": true,
+          "torch_host_ms": 0.0047,
+          "resident_ms": 0.1444,
+          "staged_ms": 0.4666
+        },
+        {
+          "count": 16384,
+          "expected_tail": 2147624714,
+          "native_i64_available": true,
+          "torch_host_ms": 0.0107,
+          "resident_ms": 0.1486,
+          "staged_ms": 0.4809
+        }
+      ],
+      "binning_trials_15_repeats_before_ordered_threshold_update": {
+        "old1": [
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 0.9614,
+            "step_ms": 3.5292
+          },
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "warp_radix",
+            "bin_ms": 0.4956,
+            "step_ms": 3.0369
+          },
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "torch",
+            "bin_ms": 0.731,
+            "step_ms": 3.2187
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 2.0647,
+            "step_ms": 45.1365
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "warp_radix",
+            "bin_ms": 2.2897,
+            "step_ms": 60.9792
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "torch",
+            "bin_ms": 1.8123,
+            "step_ms": 40.2466
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 6.4585,
+            "step_ms": 209.7222
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_radix",
+            "bin_ms": 10.1111,
+            "step_ms": 207.7767
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "torch",
+            "bin_ms": 11.2762,
+            "step_ms": 217.8115
+          }
+        ],
+        "new1": [
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 0.4298,
+            "step_ms": 2.9059
+          },
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "warp_radix",
+            "bin_ms": 0.6216,
+            "step_ms": 3.219
+          },
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "torch",
+            "bin_ms": 0.7353,
+            "step_ms": 3.6248
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 1.0713,
+            "step_ms": 35.3687
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "warp_radix",
+            "bin_ms": 1.4135,
+            "step_ms": 41.4184
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "torch",
+            "bin_ms": 2.1311,
+            "step_ms": 56.8162
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 6.6334,
+            "step_ms": 200.7974
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_radix",
+            "bin_ms": 8.5686,
+            "step_ms": 200.4934
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "torch",
+            "bin_ms": 6.8289,
+            "step_ms": 211.9155
+          }
+        ],
+        "new2": [
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 0.6031,
+            "step_ms": 5.0644
+          },
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "warp_radix",
+            "bin_ms": 0.7073,
+            "step_ms": 4.1484
+          },
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "torch",
+            "bin_ms": 0.8518,
+            "step_ms": 3.9449
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 1.1895,
+            "step_ms": 39.2592
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "warp_radix",
+            "bin_ms": 1.3564,
+            "step_ms": 35.1401
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "torch",
+            "bin_ms": 1.8188,
+            "step_ms": 40.1175
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 6.313,
+            "step_ms": 210.7811
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_radix",
+            "bin_ms": 7.4998,
+            "step_ms": 202.7047
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "torch",
+            "bin_ms": 7.0102,
+            "step_ms": 215.5355
+          }
+        ],
+        "old2": [
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 0.9899,
+            "step_ms": 3.6177
+          },
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "warp_radix",
+            "bin_ms": 0.4801,
+            "step_ms": 2.8869
+          },
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "torch",
+            "bin_ms": 0.7383,
+            "step_ms": 3.1616
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 2.1742,
+            "step_ms": 52.6062
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "warp_radix",
+            "bin_ms": 1.5864,
+            "step_ms": 44.5633
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "torch",
+            "bin_ms": 1.5575,
+            "step_ms": 40.8804
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 7.9084,
+            "step_ms": 213.1913
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_radix",
+            "bin_ms": 9.8321,
+            "step_ms": 208.8267
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "torch",
+            "bin_ms": 10.8744,
+            "step_ms": 217.4401
+          }
+        ],
+        "host": [
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 0.4623,
+            "step_ms": 3.1581
+          },
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "warp_radix",
+            "bin_ms": 0.5692,
+            "step_ms": 3.2432
+          },
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "torch",
+            "bin_ms": 0.8549,
+            "step_ms": 3.6356
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 1.0568,
+            "step_ms": 32.0942
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "warp_radix",
+            "bin_ms": 1.4403,
+            "step_ms": 41.3712
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "torch",
+            "bin_ms": 2.5061,
+            "step_ms": 55.4685
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 3.7694,
+            "step_ms": 210.9137
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_radix",
+            "bin_ms": 8.6535,
+            "step_ms": 199.5667
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "torch",
+            "bin_ms": 10.0128,
+            "step_ms": 217.693
+          }
+        ]
+      },
+      "ordered_crossover_5_repeats": {
+        "host1": [
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 4.4632,
+            "step_ms": 213.6801
+          },
+          {
+            "points": 32768,
+            "side": 384,
+            "pairs": 368745,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 13.4898,
+            "step_ms": 524.0522
+          },
+          {
+            "points": 49152,
+            "side": 384,
+            "pairs": 553021,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 18.241,
+            "step_ms": 583.1451
+          }
+        ],
+        "native1": [
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 5.3605,
+            "step_ms": 198.1908
+          },
+          {
+            "points": 32768,
+            "side": 384,
+            "pairs": 368745,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 13.1542,
+            "step_ms": 568.1697
+          },
+          {
+            "points": 49152,
+            "side": 384,
+            "pairs": 553021,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 29.3552,
+            "step_ms": 700.5998
+          }
+        ],
+        "native2": [
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 11.6912,
+            "step_ms": 213.7742
+          },
+          {
+            "points": 32768,
+            "side": 384,
+            "pairs": 368745,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 33.5696,
+            "step_ms": 614.1948
+          },
+          {
+            "points": 49152,
+            "side": 384,
+            "pairs": 553021,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 23.2275,
+            "step_ms": 635.7757
+          }
+        ],
+        "host2": [
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 4.6569,
+            "step_ms": 240.8455
+          },
+          {
+            "points": 32768,
+            "side": 384,
+            "pairs": 368745,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 13.682,
+            "step_ms": 561.7599
+          },
+          {
+            "points": 49152,
+            "side": 384,
+            "pairs": 553021,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 23.9464,
+            "step_ms": 660.7867
+          }
+        ]
+      },
+      "final_vs_baseline": {
+        "auto": [
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 0.397,
+            "step_ms": 2.8362,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 6.984919309616089e-10
+              },
+              "grad_means2D": {
+                "max_abs": 6.984919309616089e-10
+              },
+              "grad_colors_precomp": {
+                "max_abs": 2.9103830456733704e-11
+              },
+              "grad_opacities": {
+                "max_abs": 5.820766091346741e-11
+              },
+              "grad_scales": {
+                "max_abs": 9.313225746154785e-10
+              },
+              "grad_rotations": {
+                "max_abs": 2.1827872842550278e-11
+              }
+            }
+          },
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "warp_radix",
+            "bin_ms": 0.5098,
+            "step_ms": 3.139,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 4.656612873077393e-10
+              },
+              "grad_means2D": {
+                "max_abs": 4.656612873077393e-10
+              },
+              "grad_colors_precomp": {
+                "max_abs": 5.820766091346741e-11
+              },
+              "grad_opacities": {
+                "max_abs": 5.820766091346741e-11
+              },
+              "grad_scales": {
+                "max_abs": 9.313225746154785e-10
+              },
+              "grad_rotations": {
+                "max_abs": 2.1827872842550278e-11
+              }
+            }
+          },
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "torch",
+            "bin_ms": 0.6733,
+            "step_ms": 3.0885,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 6.984919309616089e-10
+              },
+              "grad_means2D": {
+                "max_abs": 6.984919309616089e-10
+              },
+              "grad_colors_precomp": {
+                "max_abs": 2.9103830456733704e-11
+              },
+              "grad_opacities": {
+                "max_abs": 5.820766091346741e-11
+              },
+              "grad_scales": {
+                "max_abs": 9.313225746154785e-10
+              },
+              "grad_rotations": {
+                "max_abs": 1.0913936421275139e-11
+              }
+            }
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 0.9704,
+            "step_ms": 31.3668,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 2.7939677238464355e-09
+              },
+              "grad_means2D": {
+                "max_abs": 2.7939677238464355e-09
+              },
+              "grad_colors_precomp": {
+                "max_abs": 6.984919309616089e-10
+              },
+              "grad_opacities": {
+                "max_abs": 4.656612873077393e-10
+              },
+              "grad_scales": {
+                "max_abs": 1.3969838619232178e-09
+              },
+              "grad_rotations": {
+                "max_abs": 1.1641532182693481e-10
+              }
+            }
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "warp_radix",
+            "bin_ms": 1.3091,
+            "step_ms": 31.7011,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 2.9103830456733704e-09
+              },
+              "grad_means2D": {
+                "max_abs": 2.9103830456733704e-09
+              },
+              "grad_colors_precomp": {
+                "max_abs": 4.656612873077393e-10
+              },
+              "grad_opacities": {
+                "max_abs": 3.4924596548080444e-10
+              },
+              "grad_scales": {
+                "max_abs": 2.7939677238464355e-09
+              },
+              "grad_rotations": {
+                "max_abs": 1.7462298274040222e-10
+              }
+            }
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "torch",
+            "bin_ms": 1.4742,
+            "step_ms": 30.8088,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 1.7462298274040222e-09
+              },
+              "grad_means2D": {
+                "max_abs": 1.7462298274040222e-09
+              },
+              "grad_colors_precomp": {
+                "max_abs": 3.4924596548080444e-10
+              },
+              "grad_opacities": {
+                "max_abs": 8.149072527885437e-10
+              },
+              "grad_scales": {
+                "max_abs": 2.3283064365386963e-09
+              },
+              "grad_rotations": {
+                "max_abs": 1.4551915228366852e-10
+              }
+            }
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 3.3251,
+            "step_ms": 182.679,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 3.841705620288849e-09
+              },
+              "grad_means2D": {
+                "max_abs": 3.841705620288849e-09
+              },
+              "grad_colors_precomp": {
+                "max_abs": 8.149072527885437e-10
+              },
+              "grad_opacities": {
+                "max_abs": 5.820766091346741e-10
+              },
+              "grad_scales": {
+                "max_abs": 4.6566128730773926e-09
+              },
+              "grad_rotations": {
+                "max_abs": 1.6007106751203537e-10
+              }
+            }
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_radix",
+            "bin_ms": 5.7352,
+            "step_ms": 187.2031,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 3.6961864680051804e-09
+              },
+              "grad_means2D": {
+                "max_abs": 3.6961864680051804e-09
+              },
+              "grad_colors_precomp": {
+                "max_abs": 5.820766091346741e-10
+              },
+              "grad_opacities": {
+                "max_abs": 4.656612873077393e-10
+              },
+              "grad_scales": {
+                "max_abs": 3.725290298461914e-09
+              },
+              "grad_rotations": {
+                "max_abs": 1.1641532182693481e-10
+              }
+            }
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "torch",
+            "bin_ms": 6.6458,
+            "step_ms": 211.9682,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 3.841705620288849e-09
+              },
+              "grad_means2D": {
+                "max_abs": 3.841705620288849e-09
+              },
+              "grad_colors_precomp": {
+                "max_abs": 3.4924596548080444e-10
+              },
+              "grad_opacities": {
+                "max_abs": 3.4924596548080444e-10
+              },
+              "grad_scales": {
+                "max_abs": 2.7939677238464355e-09
+              },
+              "grad_rotations": {
+                "max_abs": 7.275957614183426e-11
+              }
+            }
+          }
+        ],
+        "host": [
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 0.4349,
+            "step_ms": 2.7234,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 6.984919309616089e-10
+              },
+              "grad_means2D": {
+                "max_abs": 6.984919309616089e-10
+              },
+              "grad_colors_precomp": {
+                "max_abs": 5.820766091346741e-11
+              },
+              "grad_opacities": {
+                "max_abs": 5.820766091346741e-11
+              },
+              "grad_scales": {
+                "max_abs": 1.3969838619232178e-09
+              },
+              "grad_rotations": {
+                "max_abs": 2.1827872842550278e-11
+              }
+            }
+          },
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "warp_radix",
+            "bin_ms": 0.5828,
+            "step_ms": 3.1553,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 8.149072527885437e-10
+              },
+              "grad_means2D": {
+                "max_abs": 8.149072527885437e-10
+              },
+              "grad_colors_precomp": {
+                "max_abs": 5.820766091346741e-11
+              },
+              "grad_opacities": {
+                "max_abs": 5.820766091346741e-11
+              },
+              "grad_scales": {
+                "max_abs": 6.984919309616089e-10
+              },
+              "grad_rotations": {
+                "max_abs": 2.1827872842550278e-11
+              }
+            }
+          },
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "torch",
+            "bin_ms": 0.8768,
+            "step_ms": 3.2954,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 4.656612873077393e-10
+              },
+              "grad_means2D": {
+                "max_abs": 4.656612873077393e-10
+              },
+              "grad_colors_precomp": {
+                "max_abs": 2.9103830456733704e-11
+              },
+              "grad_opacities": {
+                "max_abs": 5.820766091346741e-11
+              },
+              "grad_scales": {
+                "max_abs": 9.313225746154785e-10
+              },
+              "grad_rotations": {
+                "max_abs": 1.4551915228366852e-11
+              }
+            }
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 0.9606,
+            "step_ms": 34.2803,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 2.7939677238464355e-09
+              },
+              "grad_means2D": {
+                "max_abs": 2.7939677238464355e-09
+              },
+              "grad_colors_precomp": {
+                "max_abs": 6.402842700481415e-10
+              },
+              "grad_opacities": {
+                "max_abs": 4.0745362639427185e-10
+              },
+              "grad_scales": {
+                "max_abs": 3.026798367500305e-09
+              },
+              "grad_rotations": {
+                "max_abs": 5.820766091346741e-11
+              }
+            }
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "warp_radix",
+            "bin_ms": 1.2687,
+            "step_ms": 33.1953,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 2.444721758365631e-09
+              },
+              "grad_means2D": {
+                "max_abs": 2.444721758365631e-09
+              },
+              "grad_colors_precomp": {
+                "max_abs": 4.656612873077393e-10
+              },
+              "grad_opacities": {
+                "max_abs": 4.656612873077393e-10
+              },
+              "grad_scales": {
+                "max_abs": 2.3283064365386963e-09
+              },
+              "grad_rotations": {
+                "max_abs": 2.3283064365386963e-10
+              }
+            }
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "torch",
+            "bin_ms": 1.3808,
+            "step_ms": 29.5588,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 2.0954757928848267e-09
+              },
+              "grad_means2D": {
+                "max_abs": 2.0954757928848267e-09
+              },
+              "grad_colors_precomp": {
+                "max_abs": 2.3283064365386963e-10
+              },
+              "grad_opacities": {
+                "max_abs": 3.4924596548080444e-10
+              },
+              "grad_scales": {
+                "max_abs": 1.862645149230957e-09
+              },
+              "grad_rotations": {
+                "max_abs": 5.820766091346741e-11
+              }
+            }
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 5.9496,
+            "step_ms": 219.0866,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 3.6088749766349792e-09
+              },
+              "grad_means2D": {
+                "max_abs": 3.6088749766349792e-09
+              },
+              "grad_colors_precomp": {
+                "max_abs": 5.820766091346741e-10
+              },
+              "grad_opacities": {
+                "max_abs": 4.656612873077393e-10
+              },
+              "grad_scales": {
+                "max_abs": 3.259629011154175e-09
+              },
+              "grad_rotations": {
+                "max_abs": 1.7462298274040222e-10
+              }
+            }
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_radix",
+            "bin_ms": 7.6954,
+            "step_ms": 225.9849,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 3.259629011154175e-09
+              },
+              "grad_means2D": {
+                "max_abs": 3.259629011154175e-09
+              },
+              "grad_colors_precomp": {
+                "max_abs": 4.0745362639427185e-10
+              },
+              "grad_opacities": {
+                "max_abs": 8.149072527885437e-10
+              },
+              "grad_scales": {
+                "max_abs": 4.190951585769653e-09
+              },
+              "grad_rotations": {
+                "max_abs": 1.1641532182693481e-10
+              }
+            }
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "torch",
+            "bin_ms": 8.5332,
+            "step_ms": 213.4864,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 3.259629011154175e-09
+              },
+              "grad_means2D": {
+                "max_abs": 3.259629011154175e-09
+              },
+              "grad_colors_precomp": {
+                "max_abs": 4.656612873077393e-10
+              },
+              "grad_opacities": {
+                "max_abs": 3.4924596548080444e-10
+              },
+              "grad_scales": {
+                "max_abs": 4.6566128730773926e-09
+              },
+              "grad_rotations": {
+                "max_abs": 1.1641532182693481e-10
+              }
+            }
+          }
+        ],
+        "native": [
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 1.8695,
+            "step_ms": 4.6609,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 6.984919309616089e-10
+              },
+              "grad_means2D": {
+                "max_abs": 6.984919309616089e-10
+              },
+              "grad_colors_precomp": {
+                "max_abs": 2.9103830456733704e-11
+              },
+              "grad_opacities": {
+                "max_abs": 5.820766091346741e-11
+              },
+              "grad_scales": {
+                "max_abs": 9.313225746154785e-10
+              },
+              "grad_rotations": {
+                "max_abs": 2.1827872842550278e-11
+              }
+            }
+          },
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "warp_radix",
+            "bin_ms": 1.7352,
+            "step_ms": 6.2449,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 9.313225746154785e-10
+              },
+              "grad_means2D": {
+                "max_abs": 9.313225746154785e-10
+              },
+              "grad_colors_precomp": {
+                "max_abs": 2.9103830456733704e-11
+              },
+              "grad_opacities": {
+                "max_abs": 5.820766091346741e-11
+              },
+              "grad_scales": {
+                "max_abs": 9.313225746154785e-10
+              },
+              "grad_rotations": {
+                "max_abs": 2.1827872842550278e-11
+              }
+            }
+          },
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "torch",
+            "bin_ms": 1.6963,
+            "step_ms": 4.1954,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 6.984919309616089e-10
+              },
+              "grad_means2D": {
+                "max_abs": 6.984919309616089e-10
+              },
+              "grad_colors_precomp": {
+                "max_abs": 2.9103830456733704e-11
+              },
+              "grad_opacities": {
+                "max_abs": 5.820766091346741e-11
+              },
+              "grad_scales": {
+                "max_abs": 9.313225746154785e-10
+              },
+              "grad_rotations": {
+                "max_abs": 1.4551915228366852e-11
+              }
+            }
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 7.942,
+            "step_ms": 69.6324,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 1.862645149230957e-09
+              },
+              "grad_means2D": {
+                "max_abs": 1.862645149230957e-09
+              },
+              "grad_colors_precomp": {
+                "max_abs": 1.0477378964424133e-09
+              },
+              "grad_opacities": {
+                "max_abs": 2.9103830456733704e-10
+              },
+              "grad_scales": {
+                "max_abs": 1.862645149230957e-09
+              },
+              "grad_rotations": {
+                "max_abs": 1.1641532182693481e-10
+              }
+            }
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "warp_radix",
+            "bin_ms": 4.8659,
+            "step_ms": 52.6471,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 3.026798367500305e-09
+              },
+              "grad_means2D": {
+                "max_abs": 3.026798367500305e-09
+              },
+              "grad_colors_precomp": {
+                "max_abs": 6.984919309616089e-10
+              },
+              "grad_opacities": {
+                "max_abs": 3.4924596548080444e-10
+              },
+              "grad_scales": {
+                "max_abs": 2.7939677238464355e-09
+              },
+              "grad_rotations": {
+                "max_abs": 2.3283064365386963e-10
+              }
+            }
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "torch",
+            "bin_ms": 2.5619,
+            "step_ms": 48.6325,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 1.979060471057892e-09
+              },
+              "grad_means2D": {
+                "max_abs": 1.979060471057892e-09
+              },
+              "grad_colors_precomp": {
+                "max_abs": 5.238689482212067e-10
+              },
+              "grad_opacities": {
+                "max_abs": 9.313225746154785e-10
+              },
+              "grad_scales": {
+                "max_abs": 2.3283064365386963e-09
+              },
+              "grad_rotations": {
+                "max_abs": 8.731149137020111e-11
+              }
+            }
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 6.9602,
+            "step_ms": 201.6788,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 4.6566128730773926e-09
+              },
+              "grad_means2D": {
+                "max_abs": 4.6566128730773926e-09
+              },
+              "grad_colors_precomp": {
+                "max_abs": 5.820766091346741e-10
+              },
+              "grad_opacities": {
+                "max_abs": 9.313225746154785e-10
+              },
+              "grad_scales": {
+                "max_abs": 2.7939677238464355e-09
+              },
+              "grad_rotations": {
+                "max_abs": 1.7462298274040222e-10
+              }
+            }
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_radix",
+            "bin_ms": 24.2147,
+            "step_ms": 245.3788,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 3.550667315721512e-09
+              },
+              "grad_means2D": {
+                "max_abs": 3.6088749766349792e-09
+              },
+              "grad_colors_precomp": {
+                "max_abs": 6.402842700481415e-10
+              },
+              "grad_opacities": {
+                "max_abs": 4.656612873077393e-10
+              },
+              "grad_scales": {
+                "max_abs": 4.6566128730773926e-09
+              },
+              "grad_rotations": {
+                "max_abs": 2.3283064365386963e-10
+              }
+            }
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "torch",
+            "bin_ms": 11.2528,
+            "step_ms": 191.8604,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 3.4924596548080444e-09
+              },
+              "grad_means2D": {
+                "max_abs": 3.4924596548080444e-09
+              },
+              "grad_colors_precomp": {
+                "max_abs": 4.656612873077393e-10
+              },
+              "grad_opacities": {
+                "max_abs": 2.9103830456733704e-10
+              },
+              "grad_scales": {
+                "max_abs": 3.026798367500305e-09
+              },
+              "grad_rotations": {
+                "max_abs": 1.4915713109076023e-10
+              }
+            }
+          }
+        ]
+      },
+      "final_repeats": {
+        "auto": 15,
+        "host": 1,
+        "native": 1
+      },
+      "public_vs_warp_cuda": {
+        "warp-cuda": {
+          "cases": [
+            "standard",
+            "radius_boundary",
+            "standard_sh_cov_torch",
+            "standard_sh_cov_warp_radix",
+            "generated",
+            "mip",
+            "flow",
+            "surfel",
+            "ssim_same",
+            "ssim_valid",
+            "knn_default",
+            "knn_morton"
+          ],
+          "integer_mismatches": 0,
+          "max_forward_abs_3dgs": 0.0,
+          "max_input_gradient_relative_l2_3dgs": 0.0,
+          "boundary": {
+            "color": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "radii": {
+              "mismatches": 0
+            }
+          }
+        },
+        "forge-vulkan": {
+          "cases": [
+            "standard",
+            "radius_boundary",
+            "standard_sh_cov_torch",
+            "standard_sh_cov_warp_radix",
+            "generated",
+            "mip",
+            "flow",
+            "surfel",
+            "ssim_same",
+            "ssim_valid",
+            "knn_default",
+            "knn_morton"
+          ],
+          "integer_mismatches": 0,
+          "max_forward_abs_3dgs": 3.814697265625e-06,
+          "max_input_gradient_relative_l2_3dgs": 8.032613668866435e-07,
+          "boundary": {
+            "color": {
+              "max_abs": 5.960464477539063e-08,
+              "relative_l2": 2.4529164720820922e-09
+            },
+            "radii": {
+              "mismatches": 0
+            }
+          }
+        }
+      }
+    },
+    "1": {
+      "runtime": {
+        "api_version": 4211029,
+        "device_id": 11141,
+        "device_name": "NVIDIA GeForce RTX 5090",
+        "device_uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+        "driver_uuid": "8690f1c80a3f54999bf6ea2aee515602",
+        "driver_version": 2559967232,
+        "max_shared_memory_bytes": 49152,
+        "max_workgroup_invocations": 1024,
+        "max_workgroup_size_x": 1024,
+        "pipeline_cache_uuid": "51a3388a126ea8d9ef670dc3bf805afd",
+        "subgroup_operations": 2047,
+        "subgroup_size": 32,
+        "subgroup_stages": 16383,
+        "vendor_id": 4318
+      },
+      "vulkaninfo": {
+        "device_type": "VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU",
+        "driver": "610.88",
+        "api_version": 4211029,
+        "subgroup_min_max": [
+          32,
+          32
+        ],
+        "subgroup_stages": [
+          "VK_SHADER_STAGE_VERTEX_BIT",
+          "VK_SHADER_STAGE_TESSELLATION_CONTROL_BIT",
+          "VK_SHADER_STAGE_TESSELLATION_EVALUATION_BIT",
+          "VK_SHADER_STAGE_GEOMETRY_BIT",
+          "VK_SHADER_STAGE_FRAGMENT_BIT",
+          "VK_SHADER_STAGE_COMPUTE_BIT",
+          "VK_SHADER_STAGE_RAYGEN_BIT_KHR",
+          "VK_SHADER_STAGE_ANY_HIT_BIT_KHR",
+          "VK_SHADER_STAGE_CLOSEST_HIT_BIT_KHR",
+          "VK_SHADER_STAGE_MISS_BIT_KHR",
+          "VK_SHADER_STAGE_INTERSECTION_BIT_KHR",
+          "VK_SHADER_STAGE_CALLABLE_BIT_KHR",
+          "VK_SHADER_STAGE_TASK_BIT_EXT",
+          "VK_SHADER_STAGE_MESH_BIT_EXT"
+        ],
+        "subgroup_operations": [
+          "VK_SUBGROUP_FEATURE_BASIC_BIT",
+          "VK_SUBGROUP_FEATURE_VOTE_BIT",
+          "VK_SUBGROUP_FEATURE_ARITHMETIC_BIT",
+          "VK_SUBGROUP_FEATURE_BALLOT_BIT",
+          "VK_SUBGROUP_FEATURE_SHUFFLE_BIT",
+          "VK_SUBGROUP_FEATURE_SHUFFLE_RELATIVE_BIT",
+          "VK_SUBGROUP_FEATURE_CLUSTERED_BIT",
+          "VK_SUBGROUP_FEATURE_QUAD_BIT",
+          "VK_SUBGROUP_FEATURE_ROTATE_BIT",
+          "VK_SUBGROUP_FEATURE_ROTATE_CLUSTERED_BIT",
+          "VK_SUBGROUP_FEATURE_PARTITIONED_BIT_EXT"
+        ],
+        "shaderInt64": true,
+        "size_control_compute": true
+      },
+      "isolated_u32_sort_21_repeats": [
+        {
+          "count": 13050,
+          "tiles": 64,
+          "provider": "native",
+          "prepare_ms": 0.4895,
+          "sort_median_ms": 0.2434
+        },
+        {
+          "count": 13050,
+          "tiles": 64,
+          "provider": "fidelityfx",
+          "prepare_ms": 342.2708,
+          "sort_median_ms": 0.2427,
+          "workspace_bytes": 106128,
+          "dispatch_count": 40,
+          "barrier_count": 41,
+          "upstream_commit": "0c539948c8d196ae338d91efbc8ca495f1ea0d1d",
+          "compiler_version": "dxcompiler.dll: 1.8 - 1.8.0.4775 (d39324e06)",
+          "source_sha256": "83bb1aee27a7a5951e24457b21c468d7b94b48f9ec3c792cfc692fe76e432f20",
+          "prefix_strategy": "reduced_scan_add"
+        },
+        {
+          "count": 13050,
+          "tiles": 64,
+          "provider": "fidelityfx-fused",
+          "prepare_ms": 264.4158,
+          "sort_median_ms": 0.2488,
+          "workspace_bytes": 107728,
+          "dispatch_count": 24,
+          "barrier_count": 25,
+          "upstream_commit": "0c539948c8d196ae338d91efbc8ca495f1ea0d1d",
+          "compiler_version": "dxcompiler.dll: 1.8 - 1.8.0.4775 (d39324e06)",
+          "source_sha256": "83bb1aee27a7a5951e24457b21c468d7b94b48f9ec3c792cfc692fe76e432f20",
+          "prefix_strategy": "separate_histogram_fused_prefix"
+        },
+        {
+          "count": 107293,
+          "tiles": 256,
+          "provider": "native",
+          "prepare_ms": 0.326,
+          "sort_median_ms": 0.2322
+        },
+        {
+          "count": 107293,
+          "tiles": 256,
+          "provider": "fidelityfx",
+          "prepare_ms": 278.3654,
+          "sort_median_ms": 0.2508,
+          "workspace_bytes": 871848,
+          "dispatch_count": 40,
+          "barrier_count": 41,
+          "upstream_commit": "0c539948c8d196ae338d91efbc8ca495f1ea0d1d",
+          "compiler_version": "dxcompiler.dll: 1.8 - 1.8.0.4775 (d39324e06)",
+          "source_sha256": "83bb1aee27a7a5951e24457b21c468d7b94b48f9ec3c792cfc692fe76e432f20",
+          "prefix_strategy": "reduced_scan_add"
+        },
+        {
+          "count": 107293,
+          "tiles": 256,
+          "provider": "fidelityfx-fused",
+          "prepare_ms": 206.4026,
+          "sort_median_ms": 0.2348,
+          "workspace_bytes": 885224,
+          "dispatch_count": 24,
+          "barrier_count": 25,
+          "upstream_commit": "0c539948c8d196ae338d91efbc8ca495f1ea0d1d",
+          "compiler_version": "dxcompiler.dll: 1.8 - 1.8.0.4775 (d39324e06)",
+          "source_sha256": "83bb1aee27a7a5951e24457b21c468d7b94b48f9ec3c792cfc692fe76e432f20",
+          "prefix_strategy": "separate_histogram_fused_prefix"
+        },
+        {
+          "count": 262147,
+          "tiles": 1024,
+          "provider": "native",
+          "prepare_ms": 0.35,
+          "sort_median_ms": 0.2379
+        },
+        {
+          "count": 262147,
+          "tiles": 1024,
+          "provider": "fidelityfx",
+          "prepare_ms": 311.0845,
+          "sort_median_ms": 0.2632,
+          "workspace_bytes": 2130136,
+          "dispatch_count": 40,
+          "barrier_count": 41,
+          "upstream_commit": "0c539948c8d196ae338d91efbc8ca495f1ea0d1d",
+          "compiler_version": "dxcompiler.dll: 1.8 - 1.8.0.4775 (d39324e06)",
+          "source_sha256": "83bb1aee27a7a5951e24457b21c468d7b94b48f9ec3c792cfc692fe76e432f20",
+          "prefix_strategy": "reduced_scan_add"
+        },
+        {
+          "count": 262147,
+          "tiles": 1024,
+          "provider": "fidelityfx-fused",
+          "prepare_ms": 215.9281,
+          "sort_median_ms": 0.2757,
+          "workspace_bytes": 2162840,
+          "dispatch_count": 24,
+          "barrier_count": 25,
+          "upstream_commit": "0c539948c8d196ae338d91efbc8ca495f1ea0d1d",
+          "compiler_version": "dxcompiler.dll: 1.8 - 1.8.0.4775 (d39324e06)",
+          "source_sha256": "83bb1aee27a7a5951e24457b21c468d7b94b48f9ec3c792cfc692fe76e432f20",
+          "prefix_strategy": "separate_histogram_fused_prefix"
+        }
+      ],
+      "inclusive_scan_21_repeats": [
+        {
+          "count": 4096,
+          "expected_tail": 2147518433,
+          "native_i64_available": true,
+          "torch_host_ms": 0.0065,
+          "resident_ms": 0.1906,
+          "staged_ms": 0.6809
+        },
+        {
+          "count": 16384,
+          "expected_tail": 2147624714,
+          "native_i64_available": true,
+          "torch_host_ms": 0.0109,
+          "resident_ms": 0.2067,
+          "staged_ms": 0.8642
+        }
+      ],
+      "binning_trials_15_repeats_before_ordered_threshold_update": {
+        "old1": [
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 1.2569,
+            "step_ms": 3.791
+          },
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "warp_radix",
+            "bin_ms": 0.7048,
+            "step_ms": 3.147
+          },
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "torch",
+            "bin_ms": 0.9288,
+            "step_ms": 3.4843
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 2.3543,
+            "step_ms": 8.406
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "warp_radix",
+            "bin_ms": 1.9099,
+            "step_ms": 7.7655
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "torch",
+            "bin_ms": 2.4337,
+            "step_ms": 8.6467
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 6.3967,
+            "step_ms": 23.714
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_radix",
+            "bin_ms": 10.2637,
+            "step_ms": 27.2282
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "torch",
+            "bin_ms": 12.4202,
+            "step_ms": 29.9064
+          }
+        ],
+        "new1": [
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 0.5163,
+            "step_ms": 2.9263
+          },
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "warp_radix",
+            "bin_ms": 0.6534,
+            "step_ms": 3.0877
+          },
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "torch",
+            "bin_ms": 0.827,
+            "step_ms": 3.2935
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 1.1292,
+            "step_ms": 6.9254
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "warp_radix",
+            "bin_ms": 1.835,
+            "step_ms": 7.6735
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "torch",
+            "bin_ms": 2.1265,
+            "step_ms": 7.7926
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 4.4158,
+            "step_ms": 21.1296
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_radix",
+            "bin_ms": 3.6592,
+            "step_ms": 20.3987
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "torch",
+            "bin_ms": 3.6983,
+            "step_ms": 20.2229
+          }
+        ],
+        "new2": [
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 0.5061,
+            "step_ms": 3.0057
+          },
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "warp_radix",
+            "bin_ms": 0.6854,
+            "step_ms": 3.2913
+          },
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "torch",
+            "bin_ms": 0.9317,
+            "step_ms": 3.519
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 1.187,
+            "step_ms": 7.1694
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "warp_radix",
+            "bin_ms": 1.8668,
+            "step_ms": 7.6582
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "torch",
+            "bin_ms": 2.3712,
+            "step_ms": 8.5247
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 4.7187,
+            "step_ms": 22.2747
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_radix",
+            "bin_ms": 3.9825,
+            "step_ms": 20.8049
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "torch",
+            "bin_ms": 3.7497,
+            "step_ms": 20.5203
+          }
+        ],
+        "old2": [
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 1.1954,
+            "step_ms": 3.7727
+          },
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "warp_radix",
+            "bin_ms": 0.691,
+            "step_ms": 3.2559
+          },
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "torch",
+            "bin_ms": 0.8719,
+            "step_ms": 3.417
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 2.41,
+            "step_ms": 8.722
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "warp_radix",
+            "bin_ms": 1.8004,
+            "step_ms": 7.4693
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "torch",
+            "bin_ms": 2.3687,
+            "step_ms": 8.7951
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 5.7722,
+            "step_ms": 22.304
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_radix",
+            "bin_ms": 10.2419,
+            "step_ms": 27.3657
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "torch",
+            "bin_ms": 11.9881,
+            "step_ms": 28.8095
+          }
+        ],
+        "host": [
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 0.5558,
+            "step_ms": 3.1115
+          },
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "warp_radix",
+            "bin_ms": 0.6017,
+            "step_ms": 3.0077
+          },
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "torch",
+            "bin_ms": 0.8246,
+            "step_ms": 3.4128
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 1.1459,
+            "step_ms": 6.9948
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "warp_radix",
+            "bin_ms": 1.7861,
+            "step_ms": 7.5418
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "torch",
+            "bin_ms": 2.2081,
+            "step_ms": 8.1667
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 4.601,
+            "step_ms": 21.4465
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_radix",
+            "bin_ms": 10.0435,
+            "step_ms": 26.9018
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "torch",
+            "bin_ms": 11.9702,
+            "step_ms": 28.7867
+          }
+        ]
+      },
+      "ordered_crossover_5_repeats": {
+        "host1": [
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 4.4305,
+            "step_ms": 21.6152
+          },
+          {
+            "points": 32768,
+            "side": 384,
+            "pairs": 368745,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 13.2211,
+            "step_ms": 47.3873
+          },
+          {
+            "points": 49152,
+            "side": 384,
+            "pairs": 553023,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 21.1008,
+            "step_ms": 66.7682
+          }
+        ],
+        "native1": [
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 4.56,
+            "step_ms": 21.679
+          },
+          {
+            "points": 32768,
+            "side": 384,
+            "pairs": 368745,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 7.915,
+            "step_ms": 42.2443
+          },
+          {
+            "points": 49152,
+            "side": 384,
+            "pairs": 553023,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 11.3868,
+            "step_ms": 57.5583
+          }
+        ],
+        "native2": [
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 4.6719,
+            "step_ms": 21.9568
+          },
+          {
+            "points": 32768,
+            "side": 384,
+            "pairs": 368745,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 8.0253,
+            "step_ms": 41.9891
+          },
+          {
+            "points": 49152,
+            "side": 384,
+            "pairs": 553023,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 10.4483,
+            "step_ms": 54.87
+          }
+        ],
+        "host2": [
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 4.3394,
+            "step_ms": 20.8189
+          },
+          {
+            "points": 32768,
+            "side": 384,
+            "pairs": 368745,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 14.0344,
+            "step_ms": 49.4565
+          },
+          {
+            "points": 49152,
+            "side": 384,
+            "pairs": 553023,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 21.4079,
+            "step_ms": 66.8816
+          }
+        ]
+      },
+      "final_vs_baseline": {
+        "auto": [
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 0.5375,
+            "step_ms": 3.1819,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 5.820766091346741e-10
+              },
+              "grad_means2D": {
+                "max_abs": 5.238689482212067e-10
+              },
+              "grad_colors_precomp": {
+                "max_abs": 2.9103830456733704e-11
+              },
+              "grad_opacities": {
+                "max_abs": 5.820766091346741e-11
+              },
+              "grad_scales": {
+                "max_abs": 9.313225746154785e-10
+              },
+              "grad_rotations": {
+                "max_abs": 7.275957614183426e-12
+              }
+            }
+          },
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "warp_radix",
+            "bin_ms": 0.5969,
+            "step_ms": 3.0394,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 6.984919309616089e-10
+              },
+              "grad_means2D": {
+                "max_abs": 6.984919309616089e-10
+              },
+              "grad_colors_precomp": {
+                "max_abs": 2.9103830456733704e-11
+              },
+              "grad_opacities": {
+                "max_abs": 5.820766091346741e-11
+              },
+              "grad_scales": {
+                "max_abs": 5.820766091346741e-10
+              },
+              "grad_rotations": {
+                "max_abs": 7.275957614183426e-12
+              }
+            }
+          },
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "torch",
+            "bin_ms": 0.8913,
+            "step_ms": 3.3957,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 5.820766091346741e-10
+              },
+              "grad_means2D": {
+                "max_abs": 5.238689482212067e-10
+              },
+              "grad_colors_precomp": {
+                "max_abs": 2.9103830456733704e-11
+              },
+              "grad_opacities": {
+                "max_abs": 5.820766091346741e-11
+              },
+              "grad_scales": {
+                "max_abs": 5.820766091346741e-10
+              },
+              "grad_rotations": {
+                "max_abs": 7.275957614183426e-12
+              }
+            }
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 1.1183,
+            "step_ms": 6.9277,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 1.280568540096283e-09
+              },
+              "grad_means2D": {
+                "max_abs": 1.280568540096283e-09
+              },
+              "grad_colors_precomp": {
+                "max_abs": 2.3283064365386963e-10
+              },
+              "grad_opacities": {
+                "max_abs": 2.3283064365386963e-10
+              },
+              "grad_scales": {
+                "max_abs": 1.3969838619232178e-09
+              },
+              "grad_rotations": {
+                "max_abs": 1.1641532182693481e-10
+              }
+            }
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "warp_radix",
+            "bin_ms": 1.8373,
+            "step_ms": 7.8159,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 9.313225746154785e-10
+              },
+              "grad_means2D": {
+                "max_abs": 8.149072527885437e-10
+              },
+              "grad_colors_precomp": {
+                "max_abs": 1.1641532182693481e-10
+              },
+              "grad_opacities": {
+                "max_abs": 2.3283064365386963e-10
+              },
+              "grad_scales": {
+                "max_abs": 1.862645149230957e-09
+              },
+              "grad_rotations": {
+                "max_abs": 1.1641532182693481e-10
+              }
+            }
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "torch",
+            "bin_ms": 2.2319,
+            "step_ms": 8.094,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 9.313225746154785e-10
+              },
+              "grad_means2D": {
+                "max_abs": 9.313225746154785e-10
+              },
+              "grad_colors_precomp": {
+                "max_abs": 1.1641532182693481e-10
+              },
+              "grad_opacities": {
+                "max_abs": 2.3283064365386963e-10
+              },
+              "grad_scales": {
+                "max_abs": 1.3969838619232178e-09
+              },
+              "grad_rotations": {
+                "max_abs": 2.9103830456733704e-11
+              }
+            }
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 4.503,
+            "step_ms": 21.034,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 2.3283064365386963e-09
+              },
+              "grad_means2D": {
+                "max_abs": 2.3283064365386963e-09
+              },
+              "grad_colors_precomp": {
+                "max_abs": 8.149072527885437e-10
+              },
+              "grad_opacities": {
+                "max_abs": 5.820766091346741e-10
+              },
+              "grad_scales": {
+                "max_abs": 6.05359673500061e-09
+              },
+              "grad_rotations": {
+                "max_abs": 1.7462298274040222e-10
+              }
+            }
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_radix",
+            "bin_ms": 4.0626,
+            "step_ms": 21.0209,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 4.249159246683121e-09
+              },
+              "grad_means2D": {
+                "max_abs": 4.249159246683121e-09
+              },
+              "grad_colors_precomp": {
+                "max_abs": 6.984919309616089e-10
+              },
+              "grad_opacities": {
+                "max_abs": 6.984919309616089e-10
+              },
+              "grad_scales": {
+                "max_abs": 6.51925802230835e-09
+              },
+              "grad_rotations": {
+                "max_abs": 1.7462298274040222e-10
+              }
+            }
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "torch",
+            "bin_ms": 4.3315,
+            "step_ms": 22.5697,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 3.7834979593753815e-09
+              },
+              "grad_means2D": {
+                "max_abs": 3.7834979593753815e-09
+              },
+              "grad_colors_precomp": {
+                "max_abs": 9.313225746154785e-10
+              },
+              "grad_opacities": {
+                "max_abs": 5.820766091346741e-10
+              },
+              "grad_scales": {
+                "max_abs": 4.6566128730773926e-09
+              },
+              "grad_rotations": {
+                "max_abs": 1.7462298274040222e-10
+              }
+            }
+          }
+        ],
+        "host": [
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 0.5541,
+            "step_ms": 2.9787,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 5.820766091346741e-10
+              },
+              "grad_means2D": {
+                "max_abs": 5.238689482212067e-10
+              },
+              "grad_colors_precomp": {
+                "max_abs": 2.9103830456733704e-11
+              },
+              "grad_opacities": {
+                "max_abs": 5.820766091346741e-11
+              },
+              "grad_scales": {
+                "max_abs": 9.313225746154785e-10
+              },
+              "grad_rotations": {
+                "max_abs": 7.275957614183426e-12
+              }
+            }
+          },
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "warp_radix",
+            "bin_ms": 0.6422,
+            "step_ms": 2.8117,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 9.313225746154785e-10
+              },
+              "grad_means2D": {
+                "max_abs": 9.313225746154785e-10
+              },
+              "grad_colors_precomp": {
+                "max_abs": 2.9103830456733704e-11
+              },
+              "grad_opacities": {
+                "max_abs": 5.820766091346741e-11
+              },
+              "grad_scales": {
+                "max_abs": 4.656612873077393e-10
+              },
+              "grad_rotations": {
+                "max_abs": 7.275957614183426e-12
+              }
+            }
+          },
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "torch",
+            "bin_ms": 0.9206,
+            "step_ms": 3.2656,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 6.984919309616089e-10
+              },
+              "grad_means2D": {
+                "max_abs": 6.984919309616089e-10
+              },
+              "grad_colors_precomp": {
+                "max_abs": 2.9103830456733704e-11
+              },
+              "grad_opacities": {
+                "max_abs": 5.820766091346741e-11
+              },
+              "grad_scales": {
+                "max_abs": 1.3969838619232178e-09
+              },
+              "grad_rotations": {
+                "max_abs": 7.275957614183426e-12
+              }
+            }
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 1.0516,
+            "step_ms": 6.7307,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 9.74978320300579e-10
+              },
+              "grad_means2D": {
+                "max_abs": 9.74978320300579e-10
+              },
+              "grad_colors_precomp": {
+                "max_abs": 2.3283064365386963e-10
+              },
+              "grad_opacities": {
+                "max_abs": 1.1641532182693481e-10
+              },
+              "grad_scales": {
+                "max_abs": 1.3969838619232178e-09
+              },
+              "grad_rotations": {
+                "max_abs": 5.820766091346741e-11
+              }
+            }
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "warp_radix",
+            "bin_ms": 1.7336,
+            "step_ms": 7.2341,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 9.313225746154785e-10
+              },
+              "grad_means2D": {
+                "max_abs": 9.313225746154785e-10
+              },
+              "grad_colors_precomp": {
+                "max_abs": 1.1641532182693481e-10
+              },
+              "grad_opacities": {
+                "max_abs": 2.3283064365386963e-10
+              },
+              "grad_scales": {
+                "max_abs": 1.862645149230957e-09
+              },
+              "grad_rotations": {
+                "max_abs": 8.731149137020111e-11
+              }
+            }
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "torch",
+            "bin_ms": 2.0713,
+            "step_ms": 7.4462,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 9.89530235528946e-10
+              },
+              "grad_means2D": {
+                "max_abs": 9.89530235528946e-10
+              },
+              "grad_colors_precomp": {
+                "max_abs": 1.1641532182693481e-10
+              },
+              "grad_opacities": {
+                "max_abs": 2.3283064365386963e-10
+              },
+              "grad_scales": {
+                "max_abs": 1.3969838619232178e-09
+              },
+              "grad_rotations": {
+                "max_abs": 3.637978807091713e-11
+              }
+            }
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 4.5949,
+            "step_ms": 20.8568,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 3.14321368932724e-09
+              },
+              "grad_means2D": {
+                "max_abs": 3.14321368932724e-09
+              },
+              "grad_colors_precomp": {
+                "max_abs": 8.149072527885437e-10
+              },
+              "grad_opacities": {
+                "max_abs": 5.820766091346741e-10
+              },
+              "grad_scales": {
+                "max_abs": 5.122274160385132e-09
+              },
+              "grad_rotations": {
+                "max_abs": 1.8917489796876907e-10
+              }
+            }
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_radix",
+            "bin_ms": 10.0589,
+            "step_ms": 27.0006,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 2.6775524020195007e-09
+              },
+              "grad_means2D": {
+                "max_abs": 2.6775524020195007e-09
+              },
+              "grad_colors_precomp": {
+                "max_abs": 6.402842700481415e-10
+              },
+              "grad_opacities": {
+                "max_abs": 5.820766091346741e-10
+              },
+              "grad_scales": {
+                "max_abs": 5.587935447692871e-09
+              },
+              "grad_rotations": {
+                "max_abs": 1.7462298274040222e-10
+              }
+            }
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "torch",
+            "bin_ms": 11.9238,
+            "step_ms": 28.2751,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 3.841705620288849e-09
+              },
+              "grad_means2D": {
+                "max_abs": 3.841705620288849e-09
+              },
+              "grad_colors_precomp": {
+                "max_abs": 8.149072527885437e-10
+              },
+              "grad_opacities": {
+                "max_abs": 5.820766091346741e-10
+              },
+              "grad_scales": {
+                "max_abs": 4.6566128730773926e-09
+              },
+              "grad_rotations": {
+                "max_abs": 1.7462298274040222e-10
+              }
+            }
+          }
+        ],
+        "native": [
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 1.7839,
+            "step_ms": 3.9544,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 6.984919309616089e-10
+              },
+              "grad_means2D": {
+                "max_abs": 6.984919309616089e-10
+              },
+              "grad_colors_precomp": {
+                "max_abs": 2.9103830456733704e-11
+              },
+              "grad_opacities": {
+                "max_abs": 5.820766091346741e-11
+              },
+              "grad_scales": {
+                "max_abs": 9.313225746154785e-10
+              },
+              "grad_rotations": {
+                "max_abs": 7.275957614183426e-12
+              }
+            }
+          },
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "warp_radix",
+            "bin_ms": 1.596,
+            "step_ms": 3.8483,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 6.984919309616089e-10
+              },
+              "grad_means2D": {
+                "max_abs": 6.984919309616089e-10
+              },
+              "grad_colors_precomp": {
+                "max_abs": 2.9103830456733704e-11
+              },
+              "grad_opacities": {
+                "max_abs": 5.820766091346741e-11
+              },
+              "grad_scales": {
+                "max_abs": 1.3969838619232178e-09
+              },
+              "grad_rotations": {
+                "max_abs": 7.275957614183426e-12
+              }
+            }
+          },
+          {
+            "points": 512,
+            "side": 64,
+            "pairs": 909,
+            "mode": "torch",
+            "bin_ms": 1.8183,
+            "step_ms": 4.0995,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 4.656612873077393e-10
+              },
+              "grad_means2D": {
+                "max_abs": 4.656612873077393e-10
+              },
+              "grad_colors_precomp": {
+                "max_abs": 2.9103830456733704e-11
+              },
+              "grad_opacities": {
+                "max_abs": 5.820766091346741e-11
+              },
+              "grad_scales": {
+                "max_abs": 4.656612873077393e-10
+              },
+              "grad_rotations": {
+                "max_abs": 7.275957614183426e-12
+              }
+            }
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 1.9776,
+            "step_ms": 7.4157,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 1.3969838619232178e-09
+              },
+              "grad_means2D": {
+                "max_abs": 1.3969838619232178e-09
+              },
+              "grad_colors_precomp": {
+                "max_abs": 2.3283064365386963e-10
+              },
+              "grad_opacities": {
+                "max_abs": 2.3283064365386963e-10
+              },
+              "grad_scales": {
+                "max_abs": 1.862645149230957e-09
+              },
+              "grad_rotations": {
+                "max_abs": 1.1641532182693481e-10
+              }
+            }
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "warp_radix",
+            "bin_ms": 3.93,
+            "step_ms": 10.8199,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 1.3969838619232178e-09
+              },
+              "grad_means2D": {
+                "max_abs": 1.3969838619232178e-09
+              },
+              "grad_colors_precomp": {
+                "max_abs": 1.1641532182693481e-10
+              },
+              "grad_opacities": {
+                "max_abs": 2.3283064365386963e-10
+              },
+              "grad_scales": {
+                "max_abs": 1.862645149230957e-09
+              },
+              "grad_rotations": {
+                "max_abs": 5.820766091346741e-11
+              }
+            }
+          },
+          {
+            "points": 4096,
+            "side": 128,
+            "pairs": 13150,
+            "mode": "torch",
+            "bin_ms": 2.8403,
+            "step_ms": 10.1015,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 6.984919309616089e-10
+              },
+              "grad_means2D": {
+                "max_abs": 6.984919309616089e-10
+              },
+              "grad_colors_precomp": {
+                "max_abs": 1.7462298274040222e-10
+              },
+              "grad_opacities": {
+                "max_abs": 2.3283064365386963e-10
+              },
+              "grad_scales": {
+                "max_abs": 1.3969838619232178e-09
+              },
+              "grad_rotations": {
+                "max_abs": 2.9103830456733704e-11
+              }
+            }
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_depth_stable_tile",
+            "bin_ms": 4.1264,
+            "step_ms": 20.5119,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 3.026798367500305e-09
+              },
+              "grad_means2D": {
+                "max_abs": 3.026798367500305e-09
+              },
+              "grad_colors_precomp": {
+                "max_abs": 6.984919309616089e-10
+              },
+              "grad_opacities": {
+                "max_abs": 5.238689482212067e-10
+              },
+              "grad_scales": {
+                "max_abs": 5.587935447692871e-09
+              },
+              "grad_rotations": {
+                "max_abs": 1.7462298274040222e-10
+              }
+            }
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "warp_radix",
+            "bin_ms": 3.3445,
+            "step_ms": 19.5504,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 3.055902197957039e-09
+              },
+              "grad_means2D": {
+                "max_abs": 3.055902197957039e-09
+              },
+              "grad_colors_precomp": {
+                "max_abs": 5.820766091346741e-10
+              },
+              "grad_opacities": {
+                "max_abs": 6.984919309616089e-10
+              },
+              "grad_scales": {
+                "max_abs": 5.587935447692871e-09
+              },
+              "grad_rotations": {
+                "max_abs": 2.0372681319713593e-10
+              }
+            }
+          },
+          {
+            "points": 16384,
+            "side": 256,
+            "pairs": 109082,
+            "mode": "torch",
+            "bin_ms": 3.1235,
+            "step_ms": 19.0517,
+            "errors": {
+              "color": {
+                "max_abs": 0.0
+              },
+              "radii": {
+                "mismatches": 0
+              },
+              "depth": {
+                "max_abs": 0.0
+              },
+              "alpha": {
+                "max_abs": 0.0
+              },
+              "proj_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D": {
+                "max_abs": 0.0
+              },
+              "conic_2D_inv": {
+                "max_abs": 0.0
+              },
+              "ranges": {
+                "mismatches": 0
+              },
+              "point_ids": {
+                "mismatches": 0
+              },
+              "grad_means3D": {
+                "max_abs": 3.3178366720676422e-09
+              },
+              "grad_means2D": {
+                "max_abs": 3.3178366720676422e-09
+              },
+              "grad_colors_precomp": {
+                "max_abs": 8.149072527885437e-10
+              },
+              "grad_opacities": {
+                "max_abs": 5.238689482212067e-10
+              },
+              "grad_scales": {
+                "max_abs": 4.190951585769653e-09
+              },
+              "grad_rotations": {
+                "max_abs": 2.3283064365386963e-10
+              }
+            }
+          }
+        ]
+      },
+      "final_repeats": {
+        "auto": 15,
+        "host": 1,
+        "native": 1
+      },
+      "public_vs_warp_cuda": {
+        "warp-cuda": {
+          "cases": [
+            "standard",
+            "radius_boundary",
+            "standard_sh_cov_torch",
+            "standard_sh_cov_warp_radix",
+            "generated",
+            "mip",
+            "flow",
+            "surfel",
+            "ssim_same",
+            "ssim_valid",
+            "knn_default",
+            "knn_morton"
+          ],
+          "integer_mismatches": 0,
+          "max_forward_abs_3dgs": 0.0,
+          "max_input_gradient_relative_l2_3dgs": 0.0,
+          "boundary": {
+            "color": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "radii": {
+              "mismatches": 0
+            }
+          }
+        },
+        "warp-cpu": {
+          "cases": [
+            "standard",
+            "radius_boundary",
+            "standard_sh_cov_torch",
+            "standard_sh_cov_warp_radix",
+            "generated",
+            "mip",
+            "flow",
+            "surfel",
+            "ssim_same",
+            "ssim_valid",
+            "knn_default",
+            "knn_morton"
+          ],
+          "integer_mismatches": 0,
+          "max_forward_abs_3dgs": 1.9073486328125e-06,
+          "max_input_gradient_relative_l2_3dgs": 4.968466283920235e-07,
+          "boundary": {
+            "color": {
+              "max_abs": 5.960464477539063e-08,
+              "relative_l2": 2.9977330639810037e-09
+            },
+            "radii": {
+              "mismatches": 0
+            }
+          }
+        },
+        "forge-cuda": {
+          "cases": [
+            "standard",
+            "radius_boundary",
+            "standard_sh_cov_torch",
+            "standard_sh_cov_warp_radix",
+            "generated",
+            "mip",
+            "flow",
+            "surfel",
+            "ssim_same",
+            "ssim_valid",
+            "knn_default",
+            "knn_morton"
+          ],
+          "integer_mismatches": 0,
+          "max_forward_abs_3dgs": 3.814697265625e-06,
+          "max_input_gradient_relative_l2_3dgs": 8.138342514182392e-07,
+          "boundary": {
+            "color": {
+              "max_abs": 5.960464477539063e-08,
+              "relative_l2": 1.9078011000957084e-09
+            },
+            "radii": {
+              "mismatches": 0
+            }
+          }
+        },
+        "forge-cpu": {
+          "cases": [
+            "standard",
+            "radius_boundary",
+            "standard_sh_cov_torch",
+            "standard_sh_cov_warp_radix",
+            "generated",
+            "mip",
+            "flow",
+            "surfel",
+            "ssim_same",
+            "ssim_valid",
+            "knn_default",
+            "knn_morton"
+          ],
+          "integer_mismatches": 0,
+          "max_forward_abs_3dgs": 1.9073486328125e-06,
+          "max_input_gradient_relative_l2_3dgs": 5.631060259388041e-07,
+          "boundary": {
+            "color": {
+              "max_abs": 5.960464477539063e-08,
+              "relative_l2": 2.9977330639810037e-09
+            },
+            "radii": {
+              "mismatches": 0
+            }
+          }
+        },
+        "forge-vulkan": {
+          "cases": [
+            "standard",
+            "radius_boundary",
+            "standard_sh_cov_torch",
+            "standard_sh_cov_warp_radix",
+            "generated",
+            "mip",
+            "flow",
+            "surfel",
+            "ssim_same",
+            "ssim_valid",
+            "knn_default",
+            "knn_morton"
+          ],
+          "integer_mismatches": 0,
+          "max_forward_abs_3dgs": 1.9073486328125e-06,
+          "max_input_gradient_relative_l2_3dgs": 5.660622357808401e-07,
+          "boundary": {
+            "color": {
+              "max_abs": 5.960464477539063e-08,
+              "relative_l2": 2.101335563439921e-09
+            },
+            "radii": {
+              "mismatches": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "cpu_ordered_11_repeats": {
+    "old": [
+      {
+        "points": 512,
+        "side": 64,
+        "pairs": 909,
+        "mode": "warp_depth_stable_tile",
+        "bin_ms": 0.8424,
+        "step_ms": 4.1783
+      },
+      {
+        "points": 4096,
+        "side": 128,
+        "pairs": 13150,
+        "mode": "warp_depth_stable_tile",
+        "bin_ms": 1.5224,
+        "step_ms": 11.7154
+      },
+      {
+        "points": 16384,
+        "side": 256,
+        "pairs": 109082,
+        "mode": "warp_depth_stable_tile",
+        "bin_ms": 4.8547,
+        "step_ms": 33.2317
+      }
+    ],
+    "new": [
+      {
+        "points": 512,
+        "side": 64,
+        "pairs": 909,
+        "mode": "warp_depth_stable_tile",
+        "bin_ms": 0.4485,
+        "step_ms": 3.5793
+      },
+      {
+        "points": 4096,
+        "side": 128,
+        "pairs": 13150,
+        "mode": "warp_depth_stable_tile",
+        "bin_ms": 0.8136,
+        "step_ms": 10.7658
+      },
+      {
+        "points": 16384,
+        "side": 256,
+        "pairs": 109082,
+        "mode": "warp_depth_stable_tile",
+        "bin_ms": 2.7869,
+        "step_ms": 32.1347
+      }
+    ]
+  },
+  "projection_boundary": {
+    "input": {
+      "index": 9823,
+      "mean": [
+        0.06111663579940796,
+        -0.3168080151081085,
+        2.6775312423706055
+      ],
+      "scale": [
+        0.061915863305330276,
+        0.06371598690748215,
+        0.09091848880052567
+      ],
+      "double_radius": 14.00000635187495,
+      "result": 15
+    },
+    "before_radii_amd_nvidia": [
+      14,
+      15
+    ],
+    "after_radii_amd_nvidia": [
+      15,
+      15
+    ],
+    "pair_counts_49152_before": [
+      553021,
+      553023
+    ],
+    "isolated_rgb_max_abs_vs_warp_cuda": {
+      "0": 0.007833123207092285,
+      "1": 1.1920928955078125e-07,
+      "fixed-0": 5.960464477539063e-08,
+      "fixed-1": 1.1920928955078125e-07
+    },
+    "pair_counts_49152_after": [
+      553023,
+      553023
+    ],
+    "after_cross_device_mismatches": {
+      "radii": 0,
+      "rect": 0,
+      "counts": 0
+    }
+  }
+}

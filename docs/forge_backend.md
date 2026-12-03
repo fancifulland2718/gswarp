@@ -25,7 +25,7 @@ python benchmarks/dsl_microbench.py --dsl forge --repeats 20 --profile-gpu --out
 
 ## 实现和支持范围
 
-- **Standard 3DGS**。Forge kernels 处理可见性、投影、协方差变换、RGB 或 0–3 阶 SH、16×16 tile 展开、区间构建、颜色／深度／alpha 合成及手写反向。支持预计算协方差、尺度／四元数、屏幕坐标梯度代理和现有投影／conic 辅助输出。Torch 在输入设备上计算前缀和并读取配对数以分配变长缓冲。常规路径用 Torch 稳定排序，大型 Vulkan 有序 tile 列表可用 Forge 原生稳定排序。相同深度保留输入次序。
+- **Standard 3DGS**。Forge kernels 处理可见性、投影、协方差变换、RGB 或 0–3 阶 SH、16×16 tile 展开、区间构建、颜色／深度／alpha 合成及手写反向。支持预计算协方差、尺度／四元数、屏幕坐标梯度代理和现有投影／conic 辅助输出。Torch 在输入设备上计算前缀和并读取配对数以分配变长缓冲。Forge Vulkan 根据键宽、配对数和运行时能力选择设备 radix 或主机排序。两种路径均保留等深度的输入次序。[当前排序策略与硬件验证](vulkan_primitives.md)
 - **SSIM**。11-tap 可分离卷积支持 `same` 和 `valid`。训练模式保存当前图的导数，只向第一幅图像返回梯度。推理模式仅计算分数。
 - **KNN**。按跨度最大的坐标轴稳定排序，每个点双向扫描，利用轴向距离下界剪枝，输出三个最近邻的平均平方距离。重合点按不同点处理。大量相同坐标仍可导致二次复杂度。
 - **资源与流**。Torch 拥有公开输入、输出和 Autograd 保存的张量。CPU/CUDA 的连续张量借用原存储，非连续输入在输入设备转为连续布局。CUDA kernel 在 legacy default stream 执行，调用方使用其他流时，通过事件双向排序并用 `record_stream` 保护存储。Vulkan 经 external ndarray 暂存与回写，大型原生排序使用设备驻留的临时键值数组。每张 Autograd 图保存前向的执行目标和所需张量，支持多个活图和 `retain_graph=True`。
