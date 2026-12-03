@@ -59,8 +59,14 @@ def emit_rows(
 ):
     for j in range(rect.shape[0]):
         if ti.static(publish):
+            total = ends[rect.shape[0] - 1]
             if j == rect.shape[0] - 1:
-                ti.device_extent_publish(extent, keys.shape[0], ti.cast(ends[j], ti.i32))
+                # Check the 64-bit total before narrowing. All rows must skip
+                # emission on overflow, including those before the last row.
+                n = ti.cast(total, ti.i32) if 0 <= total <= keys.shape[0] else -1
+                ti.device_extent_publish(extent, keys.shape[0], n)
+            if total < 0 or total > keys.shape[0]:
+                continue
         i = j
         if ti.static(ordered):
             i = order[j]
@@ -167,6 +173,23 @@ def export_ranges(
     for k in range(sorted_ids.shape[0]):
         sorted_ids[k] = ti.cast(ids[k], ti.i32)
         mark_range(k, sorted_ids.shape[0], keys, packed, ranges_out)
+
+
+@ti.kernel
+def copy_counts_to_i64(counts: indices, ends: longs):
+    for i in ends:
+        ends[i] = ti.cast(counts[i], ti.i64)
+
+
+@ti.kernel
+def export_prefix_ranges(
+    keys: longs, ids: array(ti.u32, ndim=1), extent: indices, ends: longs,
+    ranges_out: array(ti.math.ivec2, ndim=1), sorted_ids: indices, total: longs,
+):
+    total[0] = ends[ends.shape[0] - 1]
+    for k in range(ti.device_extent_count(extent)):
+        sorted_ids[k] = ti.cast(ids[k], ti.i32)
+        mark_range(k, ti.device_extent_count(extent), keys, True, ranges_out)
 
 
 def use_native_tile_sort(count, *, packed):

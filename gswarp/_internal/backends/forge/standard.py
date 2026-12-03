@@ -22,7 +22,7 @@ from . import appearance, geometry, tiles
 from .runtime import execution_context, launch, select_execution_arch  # noqa: F401
 from .tile_workspace import current_tile_sort_workspace
 from .vulkan_buffers import (
-    DeviceOutputs, ResidentBins, ResidentRenderResult, VulkanRasterCheckpoint,
+    DeviceCountBins, DeviceOutputs, ResidentBins, ResidentRenderResult, VulkanRasterCheckpoint,
     io_mode, publish, use_device_outputs,
 )
 
@@ -39,12 +39,37 @@ class Projected:
     conic_2d: torch.Tensor
     conic_2d_inv: torch.Tensor
     depth: torch.Tensor
-    rect: torch.Tensor
-    counts: torch.Tensor | None
+    _rect: torch.Tensor
+    _counts: torch.Tensor | None
     opacity: torch.Tensor
     coverage_mode: int
     raw_rgb: torch.Tensor | None = None
     features: torch.Tensor | None = None
+    tile_checkpoint: VulkanRasterCheckpoint | None = None
+
+    @property
+    def rect(self):
+        if self.tile_checkpoint is not None:
+            self.tile_checkpoint.materialize((self._rect,))
+        return self._rect
+
+    @rect.setter
+    def rect(self, value):
+        if self.tile_checkpoint is not None:
+            self.tile_checkpoint.discard(self._rect)
+        self._rect = value
+
+    @property
+    def counts(self):
+        if self.tile_checkpoint is not None and self._counts is not None:
+            self.tile_checkpoint.materialize((self._counts,))
+        return self._counts
+
+    @counts.setter
+    def counts(self, value):
+        if self.tile_checkpoint is not None and self._counts is not None:
+            self.tile_checkpoint.discard(self._counts)
+        self._counts = value
 
 
 @dataclass
@@ -145,7 +170,10 @@ def preprocess_stage(inputs, *, candidates=None, variance=0.0):
             "covariance",
             *candidates,
         )
-    publish(
+    workspace = current_tile_sort_workspace()
+    keep_counts = (workspace is not None and workspace.provider == "device_prefix"
+                   and get_active_binning_sort_mode() in ("warp_radix", "auto"))
+    p.tile_checkpoint = publish(
         geometry.project,
         m,
         cov,
@@ -170,12 +198,13 @@ def preprocess_stage(inputs, *, candidates=None, variance=0.0):
         p.conic_2d_inv,
         p.depth,
         p.radii,
-        p.rect,
-        p.counts if count_tiles else p.radii,
+        p._rect,
+        p._counts if count_tiles else p.radii,
         outputs=(
             (("cov",) if from_scales else ()) + ("xy", "inverse", "footprint", "z", "radii", "rect")
             + (("counts",) if count_tiles else ())
         ),
+        retain=("rect", "counts") if keep_counts else (),
     )
     return p
 
@@ -207,6 +236,17 @@ def _build_binning_state(p, height, width):
         visible = ((bounds[:, 2] > bounds[:, 0]) & (bounds[:, 3] > bounds[:, 1])).nonzero().flatten()
         order = p.depth.view(torch.int32)[visible].argsort(stable=True)
         return GlobalDepthOrder(bounds, visible[order].int())
+    workspace = current_tile_sort_workspace()
+    if workspace is not None and workspace.provider == "device_prefix" and sort in ("warp_radix", "auto"):
+        checkpoint = VulkanRasterCheckpoint.for_device(p.radii.device)
+        if checkpoint is not None and len(p.radii):
+            return workspace.sort_device_counts(
+                p, nx, ny, checkpoint, lambda: _build_known_size_bins(p, nx, ny, sort)
+            )
+    return _build_known_size_bins(p, nx, ny, sort)
+
+
+def _build_known_size_bins(p, nx, ny, sort):
     ordered = sort == "warp_depth_stable_tile"
     counts, order = p.counts, p.radii
     if ordered and counts.device.type == "cpu":
@@ -275,7 +315,10 @@ def render_stage(inputs, p, bins, features, aux=()):
     color, depth, alpha = m.new_empty((3, h, w)), m.new_empty((1, h, w)), m.new_empty((1, h, w))
     last = m.new_empty((h, w), dtype=torch.int32)
     transmittance = torch.empty_like(alpha)
-    if bins.num_rendered:
+    bounded = isinstance(bins, DeviceCountBins)
+    if bounded and bins.replacement is not None:
+        return render_stage(inputs, p, bins.replacement, features, aux)
+    if bounded or bins.num_rendered:
         if isinstance(bins, GlobalDepthOrder):
             render, _ = tiles.pixel_kernels(p.coverage_mode)
             ranges, ids = bins.bounds, bins.point_list
@@ -309,9 +352,19 @@ def render_stage(inputs, p, bins, features, aux=()):
             if isinstance(bins, ResidentBins):
                 checkpoint.parent = bins.checkpoint
             checkpoint.launch(render, args, outputs)
-            checkpoint.materialize((color, depth, alpha))
+            observed = (color, depth, alpha, bins.total) if bounded else (color, depth, alpha)
+            checkpoint.materialize(observed)
+            if bounded:
+                replacement = bins.resolve(observed=True)
+                if replacement is not None:
+                    checkpoint.close()
+                    return render_stage(inputs, p, replacement, features, aux)
             checkpoint.raster_args = ranges, ids, last, transmittance
             return ResidentRenderResult(color, depth, alpha, aux, checkpoint)
+        if bounded:
+            replacement = bins.resolve()
+            if replacement is not None:
+                return render_stage(inputs, p, replacement, features, aux)
         if isinstance(bins, ResidentBins):
             bins.checkpoint.materialize(bins.kernel_args)
         publish(render, *args, outputs=outputs)

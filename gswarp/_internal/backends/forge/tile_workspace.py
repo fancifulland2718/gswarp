@@ -3,6 +3,8 @@
 from contextlib import ExitStack, contextmanager
 from contextvars import ContextVar
 
+import torch
+
 from . import tiles
 from .runtime import _lock, active_arch, launch, ti
 
@@ -29,6 +31,8 @@ class _TileSortWorkspace:
         self.compiler_path = compiler_path
         self.program = None
         self.plans = {}
+        self.scan = None
+        self.ends = None
         self.owners = ExitStack()
         self.closed = False
 
@@ -43,13 +47,45 @@ class _TileSortWorkspace:
             plan = ti.hardware.sort.VulkanParallelSortPlan(
                 keys, ids, compiler_path=self.compiler_path, fuse_prefix=True
             )
-        elif self.provider == "prefix":
+        elif self.provider in ("prefix", "device_prefix"):
             extent = ti.DeviceExtent(self.capacity)
             plan = ti.algorithms.prepare_sort(keys, ids, count=extent)
         else:
             plan = ti.algorithms.PreparedSortPlan(keys, ids)
         self.owners.enter_context(plan)
         return keys, ids, extent, plan
+
+    def sort_device_counts(self, p, nx, ny, checkpoint, retry):
+        from .vulkan_buffers import DeviceCountBins
+
+        program = ti.lang.impl.get_runtime().prog
+        if self.closed or (self.program is not None and self.program is not program):
+            raise RuntimeError("Open a new tile sort workspace after closing or resetting Forge")
+        self.program = program
+        if True not in self.plans:
+            self.plans[True] = self._prepare(True)
+        keys, values, extent, plan = self.plans[True]
+        n = len(p.radii)
+        if self.scan is None or self.scan.sorting_length != n:
+            self.scan = ti.algorithms.PrefixSumExecutor(n)
+            self.ends = ti.ndarray(ti.i64, n)
+        ends = self.ends
+        source = p.tile_checkpoint
+        if source is None or source.program is not program:
+            source = checkpoint
+        source.launch(tiles.copy_counts_to_i64, (p._counts, ends), ())
+        self.scan.run(ends)
+        emit_args = (p._rect, ends, p.depth, p.proj_2d, p.conic_2d, p.opacity,
+                     p.coverage_mode, nx, p.radii, False, True, keys, values, extent.state)
+        source.launch(tiles.emit_prefix, emit_args, ())
+        plan.run()
+        ids = p.radii.new_empty(self.capacity)
+        ranges = p.radii.new_empty((nx * ny, 2))
+        total = p.radii.new_empty(1, dtype=torch.int64)
+        checkpoint.launch(tiles.export_prefix_ranges,
+                          (keys, values, extent.state, ends, ranges, ids, total),
+                          ("ranges_out", "sorted_ids", "total"), zero=("ranges_out",))
+        return DeviceCountBins(nx, ny, ids, ranges, total, checkpoint, retry)
 
     def sort(self, emit_args, ids, ranges, packed, checkpoint=None):
         if self.closed:
@@ -85,6 +121,8 @@ class _TileSortWorkspace:
                 self.closed = True
                 self.owners.close()
                 self.plans.clear()
+                self.scan = None
+                self.ends = None
                 self.program = None
 
 
@@ -94,13 +132,15 @@ def tile_sort_workspace(capacity, *, provider="native", compiler_path=None):
 
     capacity bounds the number of point/tile pairs per plan. Larger views use
     the ordinary binning path. Native and prefix plans accept both key widths.
+    device_prefix keeps projected counts on the GPU for packed keys with
+    resident Vulkan outputs. Other configurations use the prefix plan.
     FidelityFX accepts the 32-bit warp_depth_stable_tile mode on Vulkan and
     requires an explicit SPIR-V-capable DXC. Exit before resetting Forge.
     """
     if type(capacity) is not int or not 0 < capacity <= 2**31 - 1:
         raise ValueError("capacity must be a positive int32 number of tile pairs")
-    if provider not in ("native", "prefix", "fidelityfx"):
-        raise ValueError("provider must be native, prefix or fidelityfx")
+    if provider not in ("native", "prefix", "device_prefix", "fidelityfx"):
+        raise ValueError("provider must be native, prefix, device_prefix or fidelityfx")
     if (provider == "fidelityfx") != (compiler_path is not None):
         raise ValueError("Only the fidelityfx provider requires compiler_path")
     workspace = _TileSortWorkspace(capacity, provider, compiler_path)

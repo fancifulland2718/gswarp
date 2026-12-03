@@ -63,8 +63,9 @@ class DeviceOutputs:
 
     def readback(self, tensors):
         arrays, hosts = [], []
+        storage = self.bindings()
         for t in tensors:
-            entry = self.storage.get(t.data_ptr())
+            entry = storage.get(t.data_ptr())
             if entry is not None:
                 arrays.append(entry[1])
                 hosts.append(t.detach().numpy())
@@ -76,6 +77,11 @@ class DeviceOutputs:
 
     def __exit__(self, *_):
         self.close()
+
+    def discard(self, tensor):
+        entry = self.storage.pop(tensor.data_ptr(), None)
+        if entry is not None:
+            self.program.delete_ndarray(entry[1])
 
     def close(self):
         for _, array in self.storage.values():
@@ -119,9 +125,7 @@ class VulkanRasterCheckpoint(DeviceOutputs):
             raise RuntimeError("Vulkan device lost while the raster checkpoint was live")
         self.readback(tensors)
         for t in tensors:
-            entry = self.storage.pop(t.data_ptr(), None)
-            if entry is not None:
-                self.program.delete_ndarray(entry[1])
+            self.discard(t)
 
     def _invalidate_runtime(self):
         # Forge calls this before finalizing the Program. A delayed backward can
@@ -155,6 +159,51 @@ class ResidentBins:
         return self.kernel_args[1]
 
 
+class DeviceCountBins(ResidentBins):
+    """Per-view outputs. The exact count joins the first host observation."""
+
+    def __init__(self, nx, ny, ids, ranges, total, checkpoint, retry):
+        self.grid_x, self.grid_y = nx, ny
+        self.kernel_args = ranges, ids
+        self.total = total
+        self.checkpoint = checkpoint
+        self._count = None
+        self._retry = retry
+        self.replacement = None
+
+    def resolve(self, *, observed=False):
+        if self._count is None:
+            if observed:
+                self.checkpoint.discard(self.total)
+            else:
+                self.checkpoint.materialize((self.total,))
+            count = int(self.total[0])
+            if count > 2**31 - 1:
+                raise OverflowError("tile pair count exceeds int32 indexing")
+            if count > self.kernel_args[1].numel():
+                self.replacement = self._retry()
+            self._count = count
+            self._retry = None
+        return self.replacement
+
+    @property
+    def num_rendered(self):
+        self.resolve()
+        return self._count
+
+    @property
+    def point_list(self):
+        replacement = self.resolve()
+        if replacement is not None:
+            return replacement.point_list
+        return super().point_list[:self._count]
+
+    @property
+    def ranges(self):
+        replacement = self.resolve()
+        return replacement.ranges if replacement is not None else super().ranges
+
+
 class ResidentRenderResult(RenderStageResult):
     def __init__(self, color, depth, alpha, aux, checkpoint):
         self.color, self.depth, self.alpha, self.aux = color, depth, alpha, aux
@@ -179,11 +228,17 @@ def output_indices(kernel, names):
     return tuple(indices[name] for name in names)
 
 
-def publish(kernel, *args, outputs, zero=()):
+def publish(kernel, *args, outputs, zero=(), retain=()):
     tensors = [args[i] for i in output_indices(kernel, outputs)]
     if not use_device_outputs(tensors[0].device):
         launch(kernel, *args)
         return
+    if retain:
+        checkpoint = VulkanRasterCheckpoint.for_device(tensors[0].device)
+        if checkpoint is not None:
+            checkpoint.launch(kernel, args, outputs, zero)
+            checkpoint.materialize([t for name, t in zip(outputs, tensors) if name not in retain])
+            return checkpoint
     with DeviceOutputs() as batch:
         batch.launch(kernel, args, outputs, zero)
         batch.readback(tensors)
