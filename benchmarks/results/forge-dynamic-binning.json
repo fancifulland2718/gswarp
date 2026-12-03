@@ -1,0 +1,5688 @@
+{
+  "gswarp_implementation": "488735f",
+  "forge_frontend": "0.7.1 build 2 b9dafb2a",
+  "host_cpu": "AMD Ryzen 9 9950X",
+  "scene": {
+    "points": 8192,
+    "side": 192,
+    "scale_modifiers": [
+      0.5,
+      2.0,
+      1.0,
+      4.0
+    ],
+    "equal_depth_stride": 8,
+    "seed_argument": 64
+  },
+  "method": "Fresh process per device, mode and ordered provider list. Each wall sample replays four views and fences, then divides by four. Aggregates are medians of process medians. CUDA runs 3/4 use nine samples, runs 5/6 use 31. Other devices use nine. Profiling is separate.",
+  "parity": "Against ordinary Forge on the same device and scene. Integers exact. Floating outputs and six gradients checked elementwise at atol 2e-6 and rtol 2e-5.",
+  "cases": [
+    {
+      "device_tag": "cuda",
+      "sort_key": "packed",
+      "runs": [
+        {
+          "order": [
+            "ordinary",
+            "native",
+            "prefix"
+          ],
+          "providers": {
+            "ordinary": {
+              "first_bin_ms": 0.8786,
+              "binning": {
+                "median_ms": 0.402825,
+                "ms_per_frame": [
+                  0.4956,
+                  0.4636,
+                  0.389025,
+                  0.457575,
+                  0.3874,
+                  0.383,
+                  0.412625,
+                  0.402825,
+                  0.3781
+                ]
+              },
+              "step": {
+                "median_ms": 2.17045,
+                "ms_per_frame": [
+                  2.11015,
+                  2.092575,
+                  2.073175,
+                  2.17045,
+                  2.262225,
+                  2.188975,
+                  2.403225,
+                  2.1586,
+                  2.262
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 6.984919309616089e-09,
+                "grad_means2D": 6.984919309616089e-09,
+                "grad_colors_precomp": 2.561137080192566e-09,
+                "grad_opacities": 2.3283064365386963e-09,
+                "grad_scales": 4.470348358154297e-08,
+                "grad_rotations": 1.0477378964424133e-09
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 1,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "final_forge_memory": {
+                "live_resources": 1,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              }
+            },
+            "native": {
+              "first_bin_ms": 169.9346,
+              "binning": {
+                "median_ms": 0.661125,
+                "ms_per_frame": [
+                  0.7271,
+                  0.661125,
+                  0.64905,
+                  0.6931,
+                  0.629825,
+                  0.63905,
+                  0.623925,
+                  0.66705,
+                  0.705225
+                ]
+              },
+              "step": {
+                "median_ms": 2.230125,
+                "ms_per_frame": [
+                  2.1435,
+                  1.9884,
+                  2.03785,
+                  1.8892,
+                  2.3281,
+                  2.230125,
+                  2.33345,
+                  2.55685,
+                  2.2785
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 7.916241884231567e-09,
+                "grad_means2D": 7.916241884231567e-09,
+                "grad_colors_precomp": 1.862645149230957e-09,
+                "grad_opacities": 2.0954757928848267e-09,
+                "grad_scales": 2.60770320892334e-08,
+                "grad_rotations": 8.149072527885437e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 3,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "final_forge_memory": {
+                "live_resources": 3,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "plan": {
+                "kind": "stable_radix_sort",
+                "count": 92610,
+                "workspace_bytes_last_observed": 3712000,
+                "physical_plan_id": "prepared-native-sort-v1:725f40f589e3618a384f437ac0965a29aa772e7ae40617ce54d1109a7d76237e"
+              }
+            },
+            "prefix": {
+              "first_bin_ms": 170.2454,
+              "binning": {
+                "median_ms": 0.51945,
+                "ms_per_frame": [
+                  0.62785,
+                  0.525275,
+                  0.495275,
+                  0.49465,
+                  0.50475,
+                  0.5311,
+                  0.51945,
+                  0.5318,
+                  0.498275
+                ]
+              },
+              "step": {
+                "median_ms": 2.006275,
+                "ms_per_frame": [
+                  2.23945,
+                  2.0086,
+                  2.089625,
+                  1.9985,
+                  2.12985,
+                  2.006275,
+                  1.8655,
+                  1.973775,
+                  1.8516
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 5.587935447692871e-09,
+                "grad_means2D": 5.587935447692871e-09,
+                "grad_colors_precomp": 2.0954757928848267e-09,
+                "grad_opacities": 2.0954757928848267e-09,
+                "grad_scales": 2.9802322387695312e-08,
+                "grad_rotations": 3.4924596548080444e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "final_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "plan": {
+                "kind": "stable_prefix_merge_sort",
+                "count": "device",
+                "capacity": 92610,
+                "workspace_bytes": 1852208,
+                "physical_plan_id": "prepared-prefix-sort-v1:ffa906832e1500db8f9b458a9c538fdb50055fe3892c520b7756266e309f5f3b"
+              }
+            }
+          }
+        },
+        {
+          "order": [
+            "prefix",
+            "native",
+            "ordinary"
+          ],
+          "providers": {
+            "prefix": {
+              "first_bin_ms": 202.9333,
+              "binning": {
+                "median_ms": 0.385425,
+                "ms_per_frame": [
+                  0.385425,
+                  0.33295,
+                  0.333,
+                  0.332975,
+                  0.327025,
+                  0.532675,
+                  0.64345,
+                  0.6181,
+                  0.510975
+                ]
+              },
+              "step": {
+                "median_ms": 1.990675,
+                "ms_per_frame": [
+                  2.3397,
+                  2.2195,
+                  1.8243,
+                  1.914,
+                  1.990675,
+                  2.016975,
+                  1.866675,
+                  1.886125,
+                  2.077625
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 6.752088665962219e-09,
+                "grad_means2D": 6.781192496418953e-09,
+                "grad_colors_precomp": 2.0954757928848267e-09,
+                "grad_opacities": 1.862645149230957e-09,
+                "grad_scales": 3.3527612686157227e-08,
+                "grad_rotations": 9.313225746154785e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 9,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "final_forge_memory": {
+                "live_resources": 9,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "plan": {
+                "kind": "stable_prefix_merge_sort",
+                "count": "device",
+                "capacity": 92610,
+                "workspace_bytes": 1852208,
+                "physical_plan_id": "prepared-prefix-sort-v1:ffa906832e1500db8f9b458a9c538fdb50055fe3892c520b7756266e309f5f3b"
+              }
+            },
+            "native": {
+              "first_bin_ms": 148.3259,
+              "binning": {
+                "median_ms": 1.222725,
+                "ms_per_frame": [
+                  1.041075,
+                  1.1803,
+                  1.27,
+                  1.20175,
+                  1.2586,
+                  1.239375,
+                  1.272875,
+                  1.222725,
+                  1.192275
+                ]
+              },
+              "step": {
+                "median_ms": 2.595325,
+                "ms_per_frame": [
+                  2.961775,
+                  2.595325,
+                  2.8098,
+                  2.463125,
+                  2.553875,
+                  2.734225,
+                  2.7846,
+                  2.47365,
+                  2.33385
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 5.3551048040390015e-09,
+                "grad_means2D": 5.4424162954092026e-09,
+                "grad_colors_precomp": 2.561137080192566e-09,
+                "grad_opacities": 3.026798367500305e-09,
+                "grad_scales": 2.9802322387695312e-08,
+                "grad_rotations": 4.0745362639427185e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "final_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "plan": {
+                "kind": "stable_radix_sort",
+                "count": 92610,
+                "workspace_bytes_last_observed": 3712000,
+                "physical_plan_id": "prepared-native-sort-v1:725f40f589e3618a384f437ac0965a29aa772e7ae40617ce54d1109a7d76237e"
+              }
+            },
+            "ordinary": {
+              "first_bin_ms": 0.5101,
+              "binning": {
+                "median_ms": 0.854625,
+                "ms_per_frame": [
+                  0.888675,
+                  0.815175,
+                  0.87505,
+                  0.762475,
+                  0.79795,
+                  0.89045,
+                  0.914825,
+                  0.854625,
+                  0.7608
+                ]
+              },
+              "step": {
+                "median_ms": 2.082175,
+                "ms_per_frame": [
+                  2.450625,
+                  2.53825,
+                  2.274825,
+                  2.15695,
+                  1.7431,
+                  1.782225,
+                  2.0242,
+                  2.082175,
+                  1.973475
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 1.4901161193847656e-08,
+                "grad_means2D": 1.4901161193847656e-08,
+                "grad_colors_precomp": 2.561137080192566e-09,
+                "grad_opacities": 1.862645149230957e-09,
+                "grad_scales": 3.3527612686157227e-08,
+                "grad_rotations": 4.656612873077393e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "final_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              }
+            }
+          }
+        },
+        {
+          "order": [
+            "ordinary",
+            "native",
+            "prefix"
+          ],
+          "providers": {
+            "ordinary": {
+              "first_bin_ms": 0.9663,
+              "binning": {
+                "median_ms": 0.385025,
+                "ms_per_frame": [
+                  0.482675,
+                  0.41195,
+                  0.382275,
+                  0.38255,
+                  0.35925,
+                  0.421425,
+                  0.417975,
+                  0.39605,
+                  0.37805,
+                  0.419425,
+                  0.385025,
+                  0.3878,
+                  0.3843,
+                  0.404875,
+                  0.373675,
+                  0.40815,
+                  0.3759,
+                  0.352975,
+                  0.368925,
+                  0.688125,
+                  0.37775,
+                  0.395425,
+                  0.414825,
+                  0.36805,
+                  0.3615,
+                  0.38675,
+                  0.36765,
+                  0.3808,
+                  0.362875,
+                  0.3873,
+                  0.385625
+                ]
+              },
+              "step": {
+                "median_ms": 2.127275,
+                "ms_per_frame": [
+                  2.028225,
+                  1.86435,
+                  1.828375,
+                  1.9799,
+                  2.160175,
+                  2.086225,
+                  2.137975,
+                  2.204225,
+                  2.150725,
+                  2.227525,
+                  2.0737,
+                  1.892875,
+                  2.0888,
+                  2.088925,
+                  2.106,
+                  1.9237,
+                  2.217575,
+                  2.3113,
+                  2.127275,
+                  2.31625,
+                  2.25165,
+                  2.23625,
+                  2.208675,
+                  2.149175,
+                  1.869175,
+                  1.883075,
+                  2.5123,
+                  2.241125,
+                  2.026825,
+                  2.469475,
+                  1.656
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 9.313225746154785e-09,
+                "grad_means2D": 8.381903171539307e-09,
+                "grad_colors_precomp": 1.862645149230957e-09,
+                "grad_opacities": 1.1641532182693481e-09,
+                "grad_scales": 3.3527612686157227e-08,
+                "grad_rotations": 1.1350493878126144e-09
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 1,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "final_forge_memory": {
+                "live_resources": 1,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              }
+            },
+            "native": {
+              "first_bin_ms": 176.3764,
+              "binning": {
+                "median_ms": 1.119375,
+                "ms_per_frame": [
+                  1.44745,
+                  1.19755,
+                  1.252025,
+                  1.306725,
+                  1.1689,
+                  1.17555,
+                  1.302925,
+                  1.22015,
+                  1.141625,
+                  1.1536,
+                  1.119375,
+                  1.127925,
+                  1.107125,
+                  1.1579,
+                  1.082425,
+                  1.0859,
+                  1.2048,
+                  1.022825,
+                  1.033275,
+                  1.040625,
+                  1.1292,
+                  1.1104,
+                  1.07285,
+                  1.042375,
+                  1.203025,
+                  1.09945,
+                  1.0744,
+                  1.062625,
+                  1.0412,
+                  1.09595,
+                  1.04265
+                ]
+              },
+              "step": {
+                "median_ms": 2.4783,
+                "ms_per_frame": [
+                  2.379775,
+                  2.334075,
+                  2.168925,
+                  2.5338,
+                  2.623875,
+                  2.837825,
+                  2.51785,
+                  2.2104,
+                  2.55515,
+                  2.57885,
+                  2.672825,
+                  2.4757,
+                  2.490525,
+                  2.338875,
+                  2.5821,
+                  2.68115,
+                  2.770975,
+                  2.24785,
+                  2.584025,
+                  2.864525,
+                  2.269375,
+                  2.53855,
+                  2.1633,
+                  2.173375,
+                  2.4783,
+                  2.38595,
+                  2.6012,
+                  2.4751,
+                  1.924975,
+                  2.236675,
+                  2.36835
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 8.381903171539307e-09,
+                "grad_means2D": 8.381903171539307e-09,
+                "grad_colors_precomp": 1.5133991837501526e-09,
+                "grad_opacities": 2.561137080192566e-09,
+                "grad_scales": 3.725290298461914e-08,
+                "grad_rotations": 5.238689482212067e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 3,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "final_forge_memory": {
+                "live_resources": 3,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "plan": {
+                "kind": "stable_radix_sort",
+                "count": 92610,
+                "workspace_bytes_last_observed": 3712000,
+                "physical_plan_id": "prepared-native-sort-v1:725f40f589e3618a384f437ac0965a29aa772e7ae40617ce54d1109a7d76237e"
+              }
+            },
+            "prefix": {
+              "first_bin_ms": 168.7496,
+              "binning": {
+                "median_ms": 0.3254,
+                "ms_per_frame": [
+                  0.33995,
+                  0.320975,
+                  0.3318,
+                  0.325625,
+                  0.3221,
+                  0.329375,
+                  0.34325,
+                  0.32135,
+                  0.36895,
+                  0.365075,
+                  0.34015,
+                  0.3254,
+                  0.3319,
+                  0.320325,
+                  0.327475,
+                  0.342125,
+                  0.34095,
+                  0.31925,
+                  0.320925,
+                  0.341875,
+                  0.3157,
+                  0.3105,
+                  0.314725,
+                  0.3139,
+                  0.321975,
+                  0.3187,
+                  0.322075,
+                  0.329175,
+                  0.319225,
+                  0.33795,
+                  0.3218
+                ]
+              },
+              "step": {
+                "median_ms": 1.88755,
+                "ms_per_frame": [
+                  1.9592,
+                  2.0527,
+                  2.1011,
+                  2.009875,
+                  1.82015,
+                  1.96875,
+                  1.847525,
+                  1.970625,
+                  1.68115,
+                  1.915975,
+                  1.962825,
+                  1.778425,
+                  1.894975,
+                  1.85755,
+                  2.069575,
+                  2.041325,
+                  1.8683,
+                  1.630075,
+                  2.064675,
+                  1.764025,
+                  1.9972,
+                  1.670625,
+                  1.913175,
+                  1.88755,
+                  1.835875,
+                  1.83515,
+                  1.73725,
+                  1.6807,
+                  1.6069,
+                  1.704675,
+                  1.963825
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 7.0285750553011894e-09,
+                "grad_means2D": 7.0285750553011894e-09,
+                "grad_colors_precomp": 2.7939677238464355e-09,
+                "grad_opacities": 1.6298145055770874e-09,
+                "grad_scales": 4.0978193283081055e-08,
+                "grad_rotations": 5.820766091346741e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "final_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "plan": {
+                "kind": "stable_prefix_merge_sort",
+                "count": "device",
+                "capacity": 92610,
+                "workspace_bytes": 1852208,
+                "physical_plan_id": "prepared-prefix-sort-v1:ffa906832e1500db8f9b458a9c538fdb50055fe3892c520b7756266e309f5f3b"
+              }
+            }
+          }
+        },
+        {
+          "order": [
+            "prefix",
+            "native",
+            "ordinary"
+          ],
+          "providers": {
+            "prefix": {
+              "first_bin_ms": 192.9292,
+              "binning": {
+                "median_ms": 0.32745,
+                "ms_per_frame": [
+                  0.36025,
+                  0.341275,
+                  0.32745,
+                  0.3612,
+                  0.3218,
+                  0.31245,
+                  0.316725,
+                  0.32785,
+                  0.304325,
+                  0.33105,
+                  0.311825,
+                  0.34785,
+                  0.3053,
+                  0.3057,
+                  0.35645,
+                  0.352,
+                  0.332025,
+                  0.323275,
+                  0.331025,
+                  0.328375,
+                  0.31405,
+                  0.326825,
+                  0.315025,
+                  0.33375,
+                  0.3203,
+                  0.321,
+                  0.317825,
+                  0.353125,
+                  0.34615,
+                  0.3176,
+                  0.328875
+                ]
+              },
+              "step": {
+                "median_ms": 1.948625,
+                "ms_per_frame": [
+                  2.112125,
+                  1.944775,
+                  1.948625,
+                  1.87665,
+                  1.9189,
+                  2.007425,
+                  2.042225,
+                  1.845875,
+                  1.944775,
+                  1.897975,
+                  1.913825,
+                  1.679325,
+                  1.9585,
+                  2.051175,
+                  1.99145,
+                  1.831225,
+                  2.041375,
+                  1.954425,
+                  1.97895,
+                  2.042925,
+                  2.01935,
+                  1.990025,
+                  1.871725,
+                  1.896025,
+                  1.88715,
+                  1.82125,
+                  1.959275,
+                  1.998025,
+                  1.981475,
+                  1.90465,
+                  1.9234
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 5.122274160385132e-09,
+                "grad_means2D": 5.122274160385132e-09,
+                "grad_colors_precomp": 2.3283064365386963e-09,
+                "grad_opacities": 2.0954757928848267e-09,
+                "grad_scales": 4.842877388000488e-08,
+                "grad_rotations": 8.149072527885437e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 9,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "final_forge_memory": {
+                "live_resources": 9,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "plan": {
+                "kind": "stable_prefix_merge_sort",
+                "count": "device",
+                "capacity": 92610,
+                "workspace_bytes": 1852208,
+                "physical_plan_id": "prepared-prefix-sort-v1:ffa906832e1500db8f9b458a9c538fdb50055fe3892c520b7756266e309f5f3b"
+              }
+            },
+            "native": {
+              "first_bin_ms": 137.338,
+              "binning": {
+                "median_ms": 0.658475,
+                "ms_per_frame": [
+                  0.711775,
+                  0.70315,
+                  0.6724,
+                  0.71575,
+                  0.6539,
+                  0.69595,
+                  0.630275,
+                  0.6201,
+                  0.630625,
+                  0.7083,
+                  0.66645,
+                  0.628275,
+                  0.649325,
+                  0.63,
+                  0.64625,
+                  0.6981,
+                  0.642825,
+                  0.6455,
+                  0.65885,
+                  0.679325,
+                  0.631525,
+                  0.681675,
+                  0.679675,
+                  0.64,
+                  0.64115,
+                  0.61135,
+                  0.681225,
+                  0.661475,
+                  0.67115,
+                  0.65535,
+                  0.658475
+                ]
+              },
+              "step": {
+                "median_ms": 2.241675,
+                "ms_per_frame": [
+                  2.2471,
+                  2.094725,
+                  2.272025,
+                  2.33485,
+                  2.504025,
+                  2.28975,
+                  1.968325,
+                  2.093,
+                  2.354325,
+                  2.297775,
+                  2.213975,
+                  1.77955,
+                  2.3295,
+                  2.117,
+                  2.1972,
+                  2.26895,
+                  2.5001,
+                  2.2275,
+                  2.321225,
+                  2.36515,
+                  2.153575,
+                  2.289025,
+                  1.8008,
+                  1.83555,
+                  2.251475,
+                  2.1978,
+                  2.206225,
+                  2.241675,
+                  2.189875,
+                  2.279225,
+                  2.182875
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 5.587935447692871e-09,
+                "grad_means2D": 5.587935447692871e-09,
+                "grad_colors_precomp": 3.259629011154175e-09,
+                "grad_opacities": 1.862645149230957e-09,
+                "grad_scales": 3.3527612686157227e-08,
+                "grad_rotations": 5.820766091346741e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "final_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "plan": {
+                "kind": "stable_radix_sort",
+                "count": 92610,
+                "workspace_bytes_last_observed": 3712000,
+                "physical_plan_id": "prepared-native-sort-v1:725f40f589e3618a384f437ac0965a29aa772e7ae40617ce54d1109a7d76237e"
+              }
+            },
+            "ordinary": {
+              "first_bin_ms": 0.5423,
+              "binning": {
+                "median_ms": 0.377175,
+                "ms_per_frame": [
+                  0.474825,
+                  0.386875,
+                  0.379925,
+                  0.377175,
+                  0.387225,
+                  0.366775,
+                  0.360775,
+                  0.352825,
+                  0.366775,
+                  0.374925,
+                  0.3582,
+                  0.374875,
+                  0.3839,
+                  0.40965,
+                  0.3852,
+                  0.3621,
+                  0.39565,
+                  0.36925,
+                  0.3678,
+                  0.379325,
+                  0.416525,
+                  0.4142,
+                  0.3849,
+                  0.4181,
+                  0.3997,
+                  0.3695,
+                  0.35375,
+                  0.375525,
+                  0.38515,
+                  0.37095,
+                  0.358025
+                ]
+              },
+              "step": {
+                "median_ms": 1.99205,
+                "ms_per_frame": [
+                  2.02185,
+                  1.7667,
+                  2.45385,
+                  2.23995,
+                  2.297,
+                  2.051575,
+                  2.011375,
+                  1.858325,
+                  1.790575,
+                  1.786025,
+                  1.915675,
+                  1.82025,
+                  1.966475,
+                  2.010475,
+                  2.189825,
+                  1.957175,
+                  2.0248,
+                  1.970475,
+                  2.196675,
+                  2.22665,
+                  1.8407,
+                  2.039075,
+                  1.7512,
+                  1.930525,
+                  1.776,
+                  2.3995,
+                  2.154775,
+                  2.0153,
+                  1.853275,
+                  1.834725,
+                  1.99205
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 8.381903171539307e-09,
+                "grad_means2D": 8.381903171539307e-09,
+                "grad_colors_precomp": 1.862645149230957e-09,
+                "grad_opacities": 1.6298145055770874e-09,
+                "grad_scales": 2.9802322387695312e-08,
+                "grad_rotations": 7.8580342233181e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "final_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              }
+            }
+          }
+        }
+      ],
+      "arch": "cuda",
+      "sort": "warp_radix",
+      "points": 8192,
+      "side": 192,
+      "counts": [
+        14424,
+        39780,
+        20945,
+        92610
+      ],
+      "capacity": 92610,
+      "torch": "2.11.0+cu130",
+      "python": "3.14.3",
+      "torch_threads": 4,
+      "forge": "0.7.1",
+      "device": "NVIDIA GeForce RTX 5090",
+      "median_of_process_medians_ms": {
+        "ordinary": {
+          "binning": 0.39392499999999997,
+          "step": 2.104725
+        },
+        "native": {
+          "binning": 0.89025,
+          "step": 2.3599875
+        },
+        "prefix": {
+          "binning": 0.3564375,
+          "step": 1.9696500000000001
+        }
+      }
+    },
+    {
+      "device_tag": "cuda",
+      "sort_key": "ordered",
+      "runs": [
+        {
+          "order": [
+            "ordinary",
+            "native",
+            "prefix"
+          ],
+          "providers": {
+            "ordinary": {
+              "first_bin_ms": 0.7663,
+              "binning": {
+                "median_ms": 0.51325,
+                "ms_per_frame": [
+                  0.62215,
+                  0.515325,
+                  0.51915,
+                  0.5189,
+                  0.4949,
+                  0.493525,
+                  0.512775,
+                  0.51325,
+                  0.4866
+                ]
+              },
+              "step": {
+                "median_ms": 1.94115,
+                "ms_per_frame": [
+                  1.87015,
+                  2.5412,
+                  1.99645,
+                  1.94115,
+                  1.9,
+                  2.034525,
+                  1.80805,
+                  1.899025,
+                  1.984125
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 8.003553375601768e-09,
+                "grad_means2D": 8.010829333215952e-09,
+                "grad_colors_precomp": 2.3283064365386963e-09,
+                "grad_opacities": 1.6298145055770874e-09,
+                "grad_scales": 5.960464477539063e-08,
+                "grad_rotations": 1.1641532182693481e-09
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 1,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "final_forge_memory": {
+                "live_resources": 1,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              }
+            },
+            "native": {
+              "first_bin_ms": 167.8181,
+              "binning": {
+                "median_ms": 0.65465,
+                "ms_per_frame": [
+                  0.747675,
+                  0.698725,
+                  0.652975,
+                  0.611375,
+                  0.60835,
+                  0.598025,
+                  0.681325,
+                  0.65465,
+                  0.7018
+                ]
+              },
+              "step": {
+                "median_ms": 2.003625,
+                "ms_per_frame": [
+                  2.229275,
+                  2.035575,
+                  2.096725,
+                  1.949875,
+                  2.041775,
+                  2.003625,
+                  1.951125,
+                  1.92695,
+                  1.957675
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 9.42964106798172e-09,
+                "grad_means2D": 9.42964106798172e-09,
+                "grad_colors_precomp": 2.7939677238464355e-09,
+                "grad_opacities": 2.561137080192566e-09,
+                "grad_scales": 3.3527612686157227e-08,
+                "grad_rotations": 7.566995918750763e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 3,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "final_forge_memory": {
+                "live_resources": 3,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "plan": {
+                "kind": "stable_radix_sort",
+                "count": 92610,
+                "workspace_bytes_last_observed": 2600704,
+                "physical_plan_id": "prepared-native-sort-v1:faa72b45f44d9c2c5dd18b0b8bf4aa3e272ec507dd80f932347ccfd9a4ebfcfb"
+              }
+            },
+            "prefix": {
+              "first_bin_ms": 146.2166,
+              "binning": {
+                "median_ms": 0.508025,
+                "ms_per_frame": [
+                  0.56575,
+                  0.5676,
+                  0.549175,
+                  0.54285,
+                  0.508025,
+                  0.495325,
+                  0.440525,
+                  0.467075,
+                  0.48445
+                ]
+              },
+              "step": {
+                "median_ms": 2.195225,
+                "ms_per_frame": [
+                  2.304725,
+                  2.25535,
+                  2.210275,
+                  1.9098,
+                  1.908825,
+                  1.861075,
+                  1.9934,
+                  2.195225,
+                  2.343575
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 8.381903171539307e-09,
+                "grad_means2D": 8.381903171539307e-09,
+                "grad_colors_precomp": 2.3283064365386963e-09,
+                "grad_opacities": 1.6298145055770874e-09,
+                "grad_scales": 3.3527612686157227e-08,
+                "grad_rotations": 1.0186340659856796e-09
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "final_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "plan": {
+                "kind": "stable_prefix_merge_sort",
+                "count": "device",
+                "capacity": 92610,
+                "workspace_bytes": 1481768,
+                "physical_plan_id": "prepared-prefix-sort-v1:dcec10506d607d2c8e5bad4b8b028969dd4c627c4edf8632b1768399eab62680"
+              }
+            }
+          }
+        },
+        {
+          "order": [
+            "prefix",
+            "native",
+            "ordinary"
+          ],
+          "providers": {
+            "prefix": {
+              "first_bin_ms": 165.8968,
+              "binning": {
+                "median_ms": 0.614575,
+                "ms_per_frame": [
+                  0.653175,
+                  0.616575,
+                  0.591725,
+                  0.574975,
+                  0.625325,
+                  0.58,
+                  0.614575,
+                  0.587625,
+                  0.6267
+                ]
+              },
+              "step": {
+                "median_ms": 2.256775,
+                "ms_per_frame": [
+                  2.5708,
+                  2.85555,
+                  2.256775,
+                  2.241075,
+                  2.189725,
+                  2.567025,
+                  2.2887,
+                  2.13345,
+                  2.243725
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 5.1004462875425816e-09,
+                "grad_means2D": 5.093170329928398e-09,
+                "grad_colors_precomp": 2.3283064365386963e-09,
+                "grad_opacities": 1.862645149230957e-09,
+                "grad_scales": 2.2351741790771484e-08,
+                "grad_rotations": 4.656612873077393e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 9,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "final_forge_memory": {
+                "live_resources": 9,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "plan": {
+                "kind": "stable_prefix_merge_sort",
+                "count": "device",
+                "capacity": 92610,
+                "workspace_bytes": 1481768,
+                "physical_plan_id": "prepared-prefix-sort-v1:dcec10506d607d2c8e5bad4b8b028969dd4c627c4edf8632b1768399eab62680"
+              }
+            },
+            "native": {
+              "first_bin_ms": 180.4562,
+              "binning": {
+                "median_ms": 0.909125,
+                "ms_per_frame": [
+                  1.0528,
+                  0.909125,
+                  0.79055,
+                  0.838825,
+                  0.9179,
+                  0.960625,
+                  0.910025,
+                  0.87395,
+                  0.86065
+                ]
+              },
+              "step": {
+                "median_ms": 2.718225,
+                "ms_per_frame": [
+                  3.1201,
+                  3.23715,
+                  2.7672,
+                  2.482875,
+                  2.4785,
+                  2.547025,
+                  2.511275,
+                  2.718225,
+                  3.223475
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 9.313225746154785e-09,
+                "grad_means2D": 9.313225746154785e-09,
+                "grad_colors_precomp": 2.561137080192566e-09,
+                "grad_opacities": 2.3283064365386963e-09,
+                "grad_scales": 4.470348358154297e-08,
+                "grad_rotations": 6.984919309616089e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 10,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "final_forge_memory": {
+                "live_resources": 10,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "plan": {
+                "kind": "stable_radix_sort",
+                "count": 92610,
+                "workspace_bytes_last_observed": 2600704,
+                "physical_plan_id": "prepared-native-sort-v1:faa72b45f44d9c2c5dd18b0b8bf4aa3e272ec507dd80f932347ccfd9a4ebfcfb"
+              }
+            },
+            "ordinary": {
+              "first_bin_ms": 0.9823,
+              "binning": {
+                "median_ms": 1.543025,
+                "ms_per_frame": [
+                  1.60855,
+                  1.4051,
+                  1.543025,
+                  1.73815,
+                  1.47145,
+                  1.48245,
+                  1.58075,
+                  1.50935,
+                  1.5954
+                ]
+              },
+              "step": {
+                "median_ms": 2.6278,
+                "ms_per_frame": [
+                  3.474225,
+                  2.349975,
+                  2.643925,
+                  3.243125,
+                  3.100675,
+                  2.271075,
+                  2.486275,
+                  2.6278,
+                  2.3513
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 6.51925802230835e-09,
+                "grad_means2D": 6.51925802230835e-09,
+                "grad_colors_precomp": 2.0954757928848267e-09,
+                "grad_opacities": 1.6298145055770874e-09,
+                "grad_scales": 3.3527612686157227e-08,
+                "grad_rotations": 6.984919309616089e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 10,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "final_forge_memory": {
+                "live_resources": 10,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              }
+            }
+          }
+        },
+        {
+          "order": [
+            "ordinary",
+            "native",
+            "prefix"
+          ],
+          "providers": {
+            "ordinary": {
+              "first_bin_ms": 1.1277,
+              "binning": {
+                "median_ms": 1.012775,
+                "ms_per_frame": [
+                  1.2071,
+                  0.9915,
+                  0.986225,
+                  0.89525,
+                  1.030675,
+                  0.972175,
+                  1.012775,
+                  1.05985,
+                  0.9056,
+                  1.135675,
+                  0.9608,
+                  1.116925,
+                  1.1275,
+                  0.943025,
+                  1.09265,
+                  1.02975,
+                  1.1858,
+                  1.041875,
+                  0.96405,
+                  1.013375,
+                  1.0584,
+                  0.9186,
+                  1.069725,
+                  0.886175,
+                  1.050775,
+                  1.057075,
+                  0.8916,
+                  0.95955,
+                  0.75005,
+                  0.59605,
+                  0.658875
+                ]
+              },
+              "step": {
+                "median_ms": 2.2135,
+                "ms_per_frame": [
+                  2.8743,
+                  3.145375,
+                  3.0715,
+                  3.02195,
+                  3.46635,
+                  2.880525,
+                  2.2776,
+                  2.2577,
+                  2.2135,
+                  2.24475,
+                  1.879925,
+                  2.26645,
+                  2.245625,
+                  2.5742,
+                  2.456475,
+                  2.37635,
+                  1.9579,
+                  2.03255,
+                  2.52625,
+                  2.017825,
+                  1.824025,
+                  1.988925,
+                  1.901825,
+                  1.783175,
+                  1.873125,
+                  1.95965,
+                  1.802525,
+                  2.015,
+                  1.8504,
+                  1.8525,
+                  1.827625
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 9.313225746154785e-09,
+                "grad_means2D": 9.313225746154785e-09,
+                "grad_colors_precomp": 3.259629011154175e-09,
+                "grad_opacities": 1.862645149230957e-09,
+                "grad_scales": 4.470348358154297e-08,
+                "grad_rotations": 1.0477378964424133e-09
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 1,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "final_forge_memory": {
+                "live_resources": 1,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              }
+            },
+            "native": {
+              "first_bin_ms": 167.853,
+              "binning": {
+                "median_ms": 1.297825,
+                "ms_per_frame": [
+                  1.423575,
+                  1.299675,
+                  1.353975,
+                  1.345625,
+                  1.252625,
+                  1.2539,
+                  1.410175,
+                  1.251125,
+                  1.2555,
+                  1.433475,
+                  1.401925,
+                  1.242225,
+                  1.3118,
+                  1.3086,
+                  1.297825,
+                  1.3839,
+                  1.347975,
+                  1.304725,
+                  1.288575,
+                  1.3916,
+                  1.277775,
+                  1.57275,
+                  1.2713,
+                  1.24545,
+                  1.200125,
+                  1.286075,
+                  1.2276,
+                  1.2662,
+                  1.3538,
+                  1.254425,
+                  1.230825
+                ]
+              },
+              "step": {
+                "median_ms": 2.29455,
+                "ms_per_frame": [
+                  3.17555,
+                  2.567575,
+                  2.567825,
+                  2.4349,
+                  2.446475,
+                  2.6056,
+                  2.336425,
+                  2.169475,
+                  2.50895,
+                  2.695225,
+                  2.784175,
+                  2.51555,
+                  1.8842,
+                  2.101725,
+                  2.29455,
+                  2.172775,
+                  2.155825,
+                  2.309175,
+                  2.10995,
+                  2.299525,
+                  2.284125,
+                  2.104125,
+                  2.173975,
+                  2.217625,
+                  2.357525,
+                  2.435575,
+                  1.89675,
+                  2.155275,
+                  1.96105,
+                  2.005575,
+                  1.966325
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 8.381903171539307e-09,
+                "grad_means2D": 8.381903171539307e-09,
+                "grad_colors_precomp": 4.6566128730773926e-09,
+                "grad_opacities": 1.862645149230957e-09,
+                "grad_scales": 3.3527612686157227e-08,
+                "grad_rotations": 6.693881005048752e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 3,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "final_forge_memory": {
+                "live_resources": 3,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "plan": {
+                "kind": "stable_radix_sort",
+                "count": 92610,
+                "workspace_bytes_last_observed": 2600704,
+                "physical_plan_id": "prepared-native-sort-v1:faa72b45f44d9c2c5dd18b0b8bf4aa3e272ec507dd80f932347ccfd9a4ebfcfb"
+              }
+            },
+            "prefix": {
+              "first_bin_ms": 142.5788,
+              "binning": {
+                "median_ms": 1.01225,
+                "ms_per_frame": [
+                  1.150175,
+                  1.03435,
+                  0.9216,
+                  0.9602,
+                  0.9464,
+                  0.997925,
+                  0.900425,
+                  0.924375,
+                  0.888525,
+                  1.0931,
+                  1.056175,
+                  0.91955,
+                  1.01115,
+                  1.01255,
+                  0.989525,
+                  1.07905,
+                  0.96195,
+                  1.104975,
+                  1.02925,
+                  1.112475,
+                  1.007175,
+                  1.139925,
+                  1.380975,
+                  1.01225,
+                  0.916325,
+                  1.019075,
+                  1.09385,
+                  0.903775,
+                  0.949575,
+                  1.082275,
+                  1.0312
+                ]
+              },
+              "step": {
+                "median_ms": 2.280325,
+                "ms_per_frame": [
+                  2.31325,
+                  2.405,
+                  2.150175,
+                  2.08215,
+                  2.5614,
+                  2.068875,
+                  2.067525,
+                  2.062375,
+                  2.4964,
+                  2.12925,
+                  2.334525,
+                  1.9411,
+                  2.405425,
+                  2.11,
+                  2.169075,
+                  2.682025,
+                  2.6846,
+                  2.523675,
+                  2.795675,
+                  2.84845,
+                  2.90655,
+                  2.11305,
+                  2.03485,
+                  2.53105,
+                  2.2504,
+                  2.1661,
+                  2.27275,
+                  2.280325,
+                  2.124675,
+                  2.38385,
+                  2.3602
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 1.0710209608078003e-08,
+                "grad_means2D": 1.0710209608078003e-08,
+                "grad_colors_precomp": 4.6566128730773926e-09,
+                "grad_opacities": 1.6298145055770874e-09,
+                "grad_scales": 3.3527612686157227e-08,
+                "grad_rotations": 5.529727786779404e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "final_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "plan": {
+                "kind": "stable_prefix_merge_sort",
+                "count": "device",
+                "capacity": 92610,
+                "workspace_bytes": 1481768,
+                "physical_plan_id": "prepared-prefix-sort-v1:dcec10506d607d2c8e5bad4b8b028969dd4c627c4edf8632b1768399eab62680"
+              }
+            }
+          }
+        },
+        {
+          "order": [
+            "prefix",
+            "native",
+            "ordinary"
+          ],
+          "providers": {
+            "prefix": {
+              "first_bin_ms": 157.8968,
+              "binning": {
+                "median_ms": 0.528575,
+                "ms_per_frame": [
+                  0.74415,
+                  0.5739,
+                  0.518175,
+                  0.547425,
+                  0.53605,
+                  0.504275,
+                  0.528575,
+                  0.519475,
+                  0.5136,
+                  0.535675,
+                  0.530525,
+                  0.68855,
+                  0.553025,
+                  0.519375,
+                  0.512875,
+                  0.547775,
+                  0.51245,
+                  0.65235,
+                  0.56155,
+                  0.53295,
+                  0.48265,
+                  0.48605,
+                  0.4944,
+                  0.470775,
+                  0.548775,
+                  0.522975,
+                  0.4752,
+                  0.4921,
+                  0.481375,
+                  0.547,
+                  0.540775
+                ]
+              },
+              "step": {
+                "median_ms": 1.977,
+                "ms_per_frame": [
+                  2.074825,
+                  1.9711,
+                  2.1274,
+                  2.1209,
+                  2.20725,
+                  1.99015,
+                  1.8069,
+                  1.802575,
+                  2.2138,
+                  2.004525,
+                  1.857725,
+                  1.8845,
+                  1.89055,
+                  1.977,
+                  1.870775,
+                  1.863975,
+                  2.015425,
+                  2.33105,
+                  2.341825,
+                  1.833125,
+                  2.2019,
+                  2.437825,
+                  2.5851,
+                  2.390375,
+                  1.870775,
+                  1.901325,
+                  1.910975,
+                  1.8025,
+                  1.926775,
+                  1.770425,
+                  2.004325
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 8.614733815193176e-09,
+                "grad_means2D": 8.614733815193176e-09,
+                "grad_colors_precomp": 3.725290298461914e-09,
+                "grad_opacities": 3.259629011154175e-09,
+                "grad_scales": 2.9802322387695312e-08,
+                "grad_rotations": 5.238689482212067e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 9,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "final_forge_memory": {
+                "live_resources": 9,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "plan": {
+                "kind": "stable_prefix_merge_sort",
+                "count": "device",
+                "capacity": 92610,
+                "workspace_bytes": 1481768,
+                "physical_plan_id": "prepared-prefix-sort-v1:dcec10506d607d2c8e5bad4b8b028969dd4c627c4edf8632b1768399eab62680"
+              }
+            },
+            "native": {
+              "first_bin_ms": 138.9379,
+              "binning": {
+                "median_ms": 0.629475,
+                "ms_per_frame": [
+                  0.706475,
+                  0.661275,
+                  0.63995,
+                  0.6922,
+                  0.626375,
+                  0.625075,
+                  0.598925,
+                  0.637675,
+                  0.6357,
+                  0.622075,
+                  0.629475,
+                  0.6201,
+                  0.632625,
+                  0.614725,
+                  0.672075,
+                  0.568575,
+                  0.588475,
+                  0.649275,
+                  0.62945,
+                  0.628825,
+                  0.5897,
+                  0.652,
+                  0.66995,
+                  0.68115,
+                  0.667075,
+                  0.66365,
+                  0.593325,
+                  0.5976,
+                  0.613975,
+                  0.62465,
+                  0.6335
+                ]
+              },
+              "step": {
+                "median_ms": 2.10035,
+                "ms_per_frame": [
+                  2.251275,
+                  2.075575,
+                  1.9741,
+                  1.8968,
+                  2.124325,
+                  1.958425,
+                  2.02065,
+                  2.022125,
+                  2.10035,
+                  1.944025,
+                  3.15695,
+                  3.282575,
+                  2.8812,
+                  2.4248,
+                  2.6762,
+                  2.061675,
+                  2.105925,
+                  1.8788,
+                  2.030725,
+                  1.965175,
+                  2.287275,
+                  2.0419,
+                  2.477825,
+                  2.51215,
+                  2.118475,
+                  2.14515,
+                  2.51125,
+                  2.41725,
+                  1.979425,
+                  1.96965,
+                  2.0227
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 6.51925802230835e-09,
+                "grad_means2D": 6.51925802230835e-09,
+                "grad_colors_precomp": 2.561137080192566e-09,
+                "grad_opacities": 2.0954757928848267e-09,
+                "grad_scales": 4.0978193283081055e-08,
+                "grad_rotations": 1.1641532182693481e-09
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 10,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "final_forge_memory": {
+                "live_resources": 10,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "plan": {
+                "kind": "stable_radix_sort",
+                "count": 92610,
+                "workspace_bytes_last_observed": 2600704,
+                "physical_plan_id": "prepared-native-sort-v1:faa72b45f44d9c2c5dd18b0b8bf4aa3e272ec507dd80f932347ccfd9a4ebfcfb"
+              }
+            },
+            "ordinary": {
+              "first_bin_ms": 0.7111,
+              "binning": {
+                "median_ms": 0.500475,
+                "ms_per_frame": [
+                  0.658525,
+                  0.4939,
+                  0.49785,
+                  0.48945,
+                  0.579925,
+                  0.5104,
+                  0.506425,
+                  0.501725,
+                  0.4915,
+                  0.521475,
+                  0.5157,
+                  0.583175,
+                  0.4918,
+                  0.481,
+                  0.499025,
+                  0.4683,
+                  0.517025,
+                  0.493025,
+                  0.470275,
+                  0.5399,
+                  0.519525,
+                  0.5053,
+                  0.47825,
+                  0.50255,
+                  0.5023,
+                  0.497825,
+                  0.500475,
+                  0.498925,
+                  0.466525,
+                  0.4991,
+                  0.5039
+                ]
+              },
+              "step": {
+                "median_ms": 1.886025,
+                "ms_per_frame": [
+                  2.00305,
+                  2.58595,
+                  2.18,
+                  1.755675,
+                  1.80335,
+                  1.9148,
+                  1.846225,
+                  1.886025,
+                  2.072025,
+                  1.8596,
+                  1.842,
+                  1.91505,
+                  1.8878,
+                  1.935875,
+                  1.878925,
+                  1.8125,
+                  1.81285,
+                  1.899625,
+                  1.8203,
+                  1.962025,
+                  2.127175,
+                  1.955175,
+                  1.7882,
+                  2.137025,
+                  2.56605,
+                  2.3114,
+                  1.873825,
+                  1.8679,
+                  1.86215,
+                  1.838475,
+                  1.8338
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 4.6566128730773926e-09,
+                "grad_means2D": 4.6566128730773926e-09,
+                "grad_colors_precomp": 2.0954757928848267e-09,
+                "grad_opacities": 2.0954757928848267e-09,
+                "grad_scales": 3.3527612686157227e-08,
+                "grad_rotations": 8.149072527885437e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 10,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              },
+              "final_forge_memory": {
+                "live_resources": 10,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 168173696,
+                "device_raw_bytes": 168173696
+              }
+            }
+          }
+        }
+      ],
+      "arch": "cuda",
+      "sort": "warp_depth_stable_tile",
+      "points": 8192,
+      "side": 192,
+      "counts": [
+        14424,
+        39780,
+        20945,
+        92610
+      ],
+      "capacity": 92610,
+      "torch": "2.11.0+cu130",
+      "python": "3.14.3",
+      "torch_threads": 4,
+      "forge": "0.7.1",
+      "device": "NVIDIA GeForce RTX 5090",
+      "median_of_process_medians_ms": {
+        "ordinary": {
+          "binning": 0.7630125,
+          "step": 2.077325
+        },
+        "native": {
+          "binning": 0.7818875,
+          "step": 2.19745
+        },
+        "prefix": {
+          "binning": 0.5715749999999999,
+          "step": 2.226
+        }
+      }
+    },
+    {
+      "device_tag": "nv",
+      "sort_key": "packed",
+      "runs": [
+        {
+          "order": [
+            "ordinary",
+            "native",
+            "prefix"
+          ],
+          "providers": {
+            "ordinary": {
+              "first_bin_ms": 2.2931,
+              "binning": {
+                "median_ms": 2.8939,
+                "ms_per_frame": [
+                  3.050975,
+                  2.8296,
+                  2.826525,
+                  2.8939,
+                  2.827625,
+                  3.0326,
+                  2.9173,
+                  2.9624,
+                  2.8823
+                ]
+              },
+              "step": {
+                "median_ms": 13.456275,
+                "ms_per_frame": [
+                  12.879225,
+                  12.793675,
+                  12.86375,
+                  14.167725,
+                  13.657875,
+                  13.2424,
+                  13.456275,
+                  14.658375,
+                  13.468225
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 3.6088749766349792e-09,
+                "grad_means2D": 3.6088749766349792e-09,
+                "grad_colors_precomp": 1.862645149230957e-09,
+                "grad_opacities": 9.313225746154785e-10,
+                "grad_scales": 4.0978193283081055e-08,
+                "grad_rotations": 4.656612873077393e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 3,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "final_forge_memory": {
+                "live_resources": 3,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              }
+            },
+            "native": {
+              "first_bin_ms": 106.2112,
+              "binning": {
+                "median_ms": 1.331125,
+                "ms_per_frame": [
+                  1.351875,
+                  1.41735,
+                  1.331125,
+                  1.260625,
+                  1.322525,
+                  1.47025,
+                  1.247175,
+                  1.150775,
+                  1.4996
+                ]
+              },
+              "step": {
+                "median_ms": 10.725225,
+                "ms_per_frame": [
+                  11.0014,
+                  11.441,
+                  10.576575,
+                  10.516625,
+                  10.6863,
+                  10.50835,
+                  10.934875,
+                  10.725225,
+                  10.82795
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 2.7939677238464355e-09,
+                "grad_means2D": 2.7939677238464355e-09,
+                "grad_colors_precomp": 1.6298145055770874e-09,
+                "grad_opacities": 1.6298145055770874e-09,
+                "grad_scales": 4.842877388000488e-08,
+                "grad_rotations": 3.4924596548080444e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 5,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "final_forge_memory": {
+                "live_resources": 5,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "plan": {
+                "kind": "stable_radix_sort",
+                "count": 92610,
+                "workspace_bytes_last_observed": 2641208,
+                "physical_plan_id": "prepared-native-sort-v1:1ddb1f21ceceb9667013cbc76fe0cd2536f0a9b762b3de6b051825220e3ec3f7"
+              }
+            },
+            "prefix": {
+              "first_bin_ms": 165.9178,
+              "binning": {
+                "median_ms": 1.16565,
+                "ms_per_frame": [
+                  1.2777,
+                  1.16565,
+                  1.1063,
+                  1.2749,
+                  1.137375,
+                  1.16305,
+                  1.39185,
+                  1.216025,
+                  1.059875
+                ]
+              },
+              "step": {
+                "median_ms": 10.92775,
+                "ms_per_frame": [
+                  10.816875,
+                  10.92775,
+                  10.885825,
+                  10.976,
+                  10.7664,
+                  11.341275,
+                  10.91355,
+                  11.498,
+                  11.148475
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 6.577465683221817e-09,
+                "grad_means2D": 6.606569513678551e-09,
+                "grad_colors_precomp": 2.0954757928848267e-09,
+                "grad_opacities": 1.3969838619232178e-09,
+                "grad_scales": 2.60770320892334e-08,
+                "grad_rotations": 5.529727786779404e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 13,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "final_forge_memory": {
+                "live_resources": 13,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "plan": {
+                "kind": "stable_prefix_merge_sort",
+                "count": "device",
+                "capacity": 92610,
+                "workspace_bytes": 1852208,
+                "physical_plan_id": "prepared-prefix-sort-v1:523b006ee060329b0b9834a4f902acaaf11b2de279fd1245a27a60c3f0ee6563"
+              }
+            }
+          }
+        },
+        {
+          "order": [
+            "prefix",
+            "native",
+            "ordinary"
+          ],
+          "providers": {
+            "prefix": {
+              "first_bin_ms": 203.5177,
+              "binning": {
+                "median_ms": 1.211925,
+                "ms_per_frame": [
+                  1.42,
+                  1.419425,
+                  1.211475,
+                  1.120875,
+                  1.367575,
+                  1.113425,
+                  1.205075,
+                  1.211925,
+                  1.24925
+                ]
+              },
+              "step": {
+                "median_ms": 11.50965,
+                "ms_per_frame": [
+                  11.50965,
+                  11.371575,
+                  10.831825,
+                  10.984575,
+                  11.792525,
+                  11.851525,
+                  12.113525,
+                  11.93195,
+                  11.490525
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 8.265487849712372e-09,
+                "grad_means2D": 8.265487849712372e-09,
+                "grad_colors_precomp": 1.862645149230957e-09,
+                "grad_opacities": 2.561137080192566e-09,
+                "grad_scales": 3.725290298461914e-08,
+                "grad_rotations": 4.656612873077393e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "final_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "plan": {
+                "kind": "stable_prefix_merge_sort",
+                "count": "device",
+                "capacity": 92610,
+                "workspace_bytes": 1852208,
+                "physical_plan_id": "prepared-prefix-sort-v1:523b006ee060329b0b9834a4f902acaaf11b2de279fd1245a27a60c3f0ee6563"
+              }
+            },
+            "native": {
+              "first_bin_ms": 93.4785,
+              "binning": {
+                "median_ms": 1.3612,
+                "ms_per_frame": [
+                  2.018775,
+                  1.489225,
+                  1.283175,
+                  1.38135,
+                  1.3612,
+                  1.35125,
+                  1.49555,
+                  1.31395,
+                  1.2138
+                ]
+              },
+              "step": {
+                "median_ms": 11.200425,
+                "ms_per_frame": [
+                  12.14555,
+                  11.542225,
+                  11.08175,
+                  11.200425,
+                  11.130475,
+                  11.3135,
+                  11.41045,
+                  11.04945,
+                  10.740425
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 4.6566128730773926e-09,
+                "grad_means2D": 4.6566128730773926e-09,
+                "grad_colors_precomp": 1.862645149230957e-09,
+                "grad_opacities": 1.3969838619232178e-09,
+                "grad_scales": 2.2351741790771484e-08,
+                "grad_rotations": 2.6193447411060333e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 13,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "final_forge_memory": {
+                "live_resources": 13,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "plan": {
+                "kind": "stable_radix_sort",
+                "count": 92610,
+                "workspace_bytes_last_observed": 2641208,
+                "physical_plan_id": "prepared-native-sort-v1:1ddb1f21ceceb9667013cbc76fe0cd2536f0a9b762b3de6b051825220e3ec3f7"
+              }
+            },
+            "ordinary": {
+              "first_bin_ms": 2.3041,
+              "binning": {
+                "median_ms": 2.795675,
+                "ms_per_frame": [
+                  3.282125,
+                  3.024275,
+                  2.795675,
+                  2.79595,
+                  2.781125,
+                  2.7575,
+                  2.884725,
+                  2.76975,
+                  2.7503
+                ]
+              },
+              "step": {
+                "median_ms": 12.76105,
+                "ms_per_frame": [
+                  12.966,
+                  12.74075,
+                  12.609425,
+                  12.536825,
+                  12.76105,
+                  13.212925,
+                  12.995675,
+                  13.426375,
+                  12.5257
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 7.2177499532699585e-09,
+                "grad_means2D": 7.2177499532699585e-09,
+                "grad_colors_precomp": 1.6298145055770874e-09,
+                "grad_opacities": 1.862645149230957e-09,
+                "grad_scales": 2.9802322387695312e-08,
+                "grad_rotations": 2.546585164964199e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 13,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "final_forge_memory": {
+                "live_resources": 13,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              }
+            }
+          }
+        }
+      ],
+      "arch": "vulkan",
+      "sort": "warp_radix",
+      "points": 8192,
+      "side": 192,
+      "counts": [
+        14424,
+        39780,
+        20945,
+        92610
+      ],
+      "capacity": 92610,
+      "torch": "2.11.0+cu130",
+      "python": "3.14.3",
+      "torch_threads": 4,
+      "forge": "0.7.1",
+      "device": {
+        "api_version": 4211029,
+        "device_id": 11141,
+        "device_name": "NVIDIA GeForce RTX 5090",
+        "device_uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+        "driver_uuid": "8690f1c80a3f54999bf6ea2aee515602",
+        "driver_version": 2559967232,
+        "max_shared_memory_bytes": 49152,
+        "max_workgroup_invocations": 1024,
+        "max_workgroup_size_x": 1024,
+        "pipeline_cache_uuid": "51a3388a126ea8d9ef670dc3bf805afd",
+        "subgroup_operations": 2047,
+        "subgroup_size": 32,
+        "subgroup_stages": 16383,
+        "vendor_id": 4318
+      },
+      "passive_fidelityfx_status": {
+        "operation_id": "sort.radix.fidelityfx",
+        "available": false,
+        "backend": "vulkan",
+        "selected_provider": null,
+        "route": "implementation_defined",
+        "reason": "operation_requirements_not_evaluated"
+      },
+      "median_of_process_medians_ms": {
+        "ordinary": {
+          "binning": 2.8447875,
+          "step": 13.1086625
+        },
+        "native": {
+          "binning": 1.3461625,
+          "step": 10.962824999999999
+        },
+        "prefix": {
+          "binning": 1.1887875,
+          "step": 11.2187
+        }
+      }
+    },
+    {
+      "device_tag": "nv",
+      "sort_key": "ordered",
+      "runs": [
+        {
+          "order": [
+            "ordinary",
+            "native",
+            "prefix",
+            "fidelityfx"
+          ],
+          "providers": {
+            "ordinary": {
+              "first_bin_ms": 2.247,
+              "binning": {
+                "median_ms": 2.01585,
+                "ms_per_frame": [
+                  2.0116,
+                  2.01255,
+                  2.044025,
+                  2.086225,
+                  2.33005,
+                  2.08465,
+                  2.01585,
+                  1.993725,
+                  1.99975
+                ]
+              },
+              "step": {
+                "median_ms": 11.60665,
+                "ms_per_frame": [
+                  11.668075,
+                  11.646425,
+                  11.9412,
+                  11.569875,
+                  11.597175,
+                  11.411675,
+                  11.61735,
+                  11.60665,
+                  11.46495
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 1.0477378964424133e-08,
+                "grad_means2D": 1.0477378964424133e-08,
+                "grad_colors_precomp": 1.3969838619232178e-09,
+                "grad_opacities": 1.862645149230957e-09,
+                "grad_scales": 1.862645149230957e-08,
+                "grad_rotations": 3.665263648144901e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 1,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "final_forge_memory": {
+                "live_resources": 1,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              }
+            },
+            "native": {
+              "first_bin_ms": 197.6456,
+              "binning": {
+                "median_ms": 1.50835,
+                "ms_per_frame": [
+                  1.73835,
+                  1.445675,
+                  1.501775,
+                  1.519225,
+                  1.50835,
+                  1.514625,
+                  1.490225,
+                  1.485975,
+                  1.554425
+                ]
+              },
+              "step": {
+                "median_ms": 11.28785,
+                "ms_per_frame": [
+                  11.042525,
+                  11.28785,
+                  11.040775,
+                  10.931725,
+                  11.9072,
+                  11.33395,
+                  11.365725,
+                  11.385075,
+                  11.231775
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 1.210719347000122e-08,
+                "grad_means2D": 1.210719347000122e-08,
+                "grad_colors_precomp": 2.0954757928848267e-09,
+                "grad_opacities": 1.862645149230957e-09,
+                "grad_scales": 3.3527612686157227e-08,
+                "grad_rotations": 4.656612873077393e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 3,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "final_forge_memory": {
+                "live_resources": 3,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "plan": {
+                "kind": "stable_radix_sort",
+                "count": 92610,
+                "workspace_bytes_last_observed": 1529888,
+                "physical_plan_id": "prepared-native-sort-v1:d3ccfe096cf2438f5479b5a8f3247d669ca76374f2a411ad79a60f1d7475da9c"
+              }
+            },
+            "prefix": {
+              "first_bin_ms": 160.4787,
+              "binning": {
+                "median_ms": 1.474525,
+                "ms_per_frame": [
+                  1.58395,
+                  1.462025,
+                  1.404575,
+                  1.530075,
+                  1.485975,
+                  1.569675,
+                  1.474525,
+                  1.37725,
+                  1.3863
+                ]
+              },
+              "step": {
+                "median_ms": 11.01565,
+                "ms_per_frame": [
+                  11.2204,
+                  11.1529,
+                  11.01565,
+                  10.989825,
+                  11.182525,
+                  11.2683,
+                  10.936375,
+                  10.795575,
+                  10.7018
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 7.450580596923828e-09,
+                "grad_means2D": 7.450580596923828e-09,
+                "grad_colors_precomp": 2.561137080192566e-09,
+                "grad_opacities": 1.6298145055770874e-09,
+                "grad_scales": 2.7939677238464355e-08,
+                "grad_rotations": 4.656612873077393e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "final_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "plan": {
+                "kind": "stable_prefix_merge_sort",
+                "count": "device",
+                "capacity": 92610,
+                "workspace_bytes": 1481768,
+                "physical_plan_id": "prepared-prefix-sort-v1:53703c8bb90f6c6f01664a80331bff9c7a1f69f91363fa7013f7403f38369edb"
+              }
+            },
+            "fidelityfx": {
+              "first_bin_ms": 201.0474,
+              "binning": {
+                "median_ms": 1.514525,
+                "ms_per_frame": [
+                  1.684175,
+                  2.325075,
+                  1.5223,
+                  1.663925,
+                  1.46615,
+                  1.500075,
+                  1.514525,
+                  1.413625,
+                  1.3645
+                ]
+              },
+              "step": {
+                "median_ms": 11.00175,
+                "ms_per_frame": [
+                  11.0827,
+                  11.08135,
+                  11.0475,
+                  10.956175,
+                  10.755775,
+                  11.00175,
+                  11.0676,
+                  10.949675,
+                  10.953525
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 8.032657206058502e-09,
+                "grad_means2D": 8.032657206058502e-09,
+                "grad_colors_precomp": 1.6298145055770874e-09,
+                "grad_opacities": 2.0954757928848267e-09,
+                "grad_scales": 3.3527612686157227e-08,
+                "grad_rotations": 4.656612873077393e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 12,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "final_forge_memory": {
+                "live_resources": 12,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "plan": {
+                "workspace_bytes": 764048,
+                "prefix_strategy": "separate_histogram_fused_prefix",
+                "physical_plan_id": "6e1f6d26700a396edcc3c75917cc8d134b820e3dbbad5645a519c04cef8c3fd8",
+                "target": "vulkan1.1/cs_6_0"
+              }
+            }
+          }
+        },
+        {
+          "order": [
+            "fidelityfx",
+            "prefix",
+            "native",
+            "ordinary"
+          ],
+          "providers": {
+            "fidelityfx": {
+              "first_bin_ms": 326.8024,
+              "binning": {
+                "median_ms": 1.5228,
+                "ms_per_frame": [
+                  1.600325,
+                  1.600525,
+                  1.4196,
+                  1.590725,
+                  1.46185,
+                  1.4846,
+                  1.61365,
+                  1.4044,
+                  1.5228
+                ]
+              },
+              "step": {
+                "median_ms": 11.3376,
+                "ms_per_frame": [
+                  11.3237,
+                  11.4854,
+                  11.5,
+                  11.635625,
+                  11.3376,
+                  11.2329,
+                  11.08925,
+                  11.32455,
+                  11.629075
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 3.4924596548080444e-09,
+                "grad_means2D": 3.4924596548080444e-09,
+                "grad_colors_precomp": 1.6298145055770874e-09,
+                "grad_opacities": 1.3969838619232178e-09,
+                "grad_scales": 2.9802322387695312e-08,
+                "grad_rotations": 3.7834979593753815e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 3,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "final_forge_memory": {
+                "live_resources": 3,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "plan": {
+                "workspace_bytes": 764048,
+                "prefix_strategy": "separate_histogram_fused_prefix",
+                "physical_plan_id": "6e1f6d26700a396edcc3c75917cc8d134b820e3dbbad5645a519c04cef8c3fd8",
+                "target": "vulkan1.1/cs_6_0"
+              }
+            },
+            "prefix": {
+              "first_bin_ms": 165.6902,
+              "binning": {
+                "median_ms": 1.530175,
+                "ms_per_frame": [
+                  1.795525,
+                  1.720725,
+                  1.6238,
+                  1.50245,
+                  1.498075,
+                  1.573825,
+                  1.47685,
+                  1.530175,
+                  1.488825
+                ]
+              },
+              "step": {
+                "median_ms": 11.45575,
+                "ms_per_frame": [
+                  11.30865,
+                  11.074275,
+                  12.470375,
+                  10.996925,
+                  11.53105,
+                  11.806575,
+                  11.467775,
+                  11.450275,
+                  11.45575
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 6.024492904543877e-09,
+                "grad_means2D": 6.05359673500061e-09,
+                "grad_colors_precomp": 2.3283064365386963e-09,
+                "grad_opacities": 3.026798367500305e-09,
+                "grad_scales": 3.725290298461914e-08,
+                "grad_rotations": 4.3655745685100555e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "final_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "plan": {
+                "kind": "stable_prefix_merge_sort",
+                "count": "device",
+                "capacity": 92610,
+                "workspace_bytes": 1481768,
+                "physical_plan_id": "prepared-prefix-sort-v1:53703c8bb90f6c6f01664a80331bff9c7a1f69f91363fa7013f7403f38369edb"
+              }
+            },
+            "native": {
+              "first_bin_ms": 96.1243,
+              "binning": {
+                "median_ms": 1.462725,
+                "ms_per_frame": [
+                  1.463875,
+                  1.454625,
+                  1.477225,
+                  1.456625,
+                  1.635575,
+                  1.4231,
+                  1.39055,
+                  1.54135,
+                  1.462725
+                ]
+              },
+              "step": {
+                "median_ms": 11.260275,
+                "ms_per_frame": [
+                  11.09775,
+                  10.994775,
+                  11.662125,
+                  11.530975,
+                  11.260275,
+                  11.1433,
+                  11.844125,
+                  11.098625,
+                  11.2703
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 3.725290298461914e-09,
+                "grad_means2D": 3.725290298461914e-09,
+                "grad_colors_precomp": 1.1641532182693481e-09,
+                "grad_opacities": 1.3969838619232178e-09,
+                "grad_scales": 2.60770320892334e-08,
+                "grad_rotations": 4.94765117764473e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 12,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "final_forge_memory": {
+                "live_resources": 12,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "plan": {
+                "kind": "stable_radix_sort",
+                "count": 92610,
+                "workspace_bytes_last_observed": 1529888,
+                "physical_plan_id": "prepared-native-sort-v1:d3ccfe096cf2438f5479b5a8f3247d669ca76374f2a411ad79a60f1d7475da9c"
+              }
+            },
+            "ordinary": {
+              "first_bin_ms": 1.8891,
+              "binning": {
+                "median_ms": 2.0712,
+                "ms_per_frame": [
+                  2.127925,
+                  2.534675,
+                  2.011775,
+                  2.0712,
+                  2.0732,
+                  2.414475,
+                  2.002225,
+                  2.058875,
+                  2.028575
+                ]
+              },
+              "step": {
+                "median_ms": 12.21035,
+                "ms_per_frame": [
+                  11.645825,
+                  11.9582,
+                  12.0503,
+                  12.399125,
+                  13.152075,
+                  12.21035,
+                  12.423775,
+                  12.5012,
+                  11.828725
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 3.4924596548080444e-09,
+                "grad_means2D": 3.4924596548080444e-09,
+                "grad_colors_precomp": 1.6298145055770874e-09,
+                "grad_opacities": 3.026798367500305e-09,
+                "grad_scales": 1.862645149230957e-08,
+                "grad_rotations": 3.4924596548080444e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 10,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "final_forge_memory": {
+                "live_resources": 10,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              }
+            }
+          }
+        }
+      ],
+      "arch": "vulkan",
+      "sort": "warp_depth_stable_tile",
+      "points": 8192,
+      "side": 192,
+      "counts": [
+        14424,
+        39780,
+        20945,
+        92610
+      ],
+      "capacity": 92610,
+      "torch": "2.11.0+cu130",
+      "python": "3.14.3",
+      "torch_threads": 4,
+      "forge": "0.7.1",
+      "device": {
+        "api_version": 4211029,
+        "device_id": 11141,
+        "device_name": "NVIDIA GeForce RTX 5090",
+        "device_uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+        "driver_uuid": "8690f1c80a3f54999bf6ea2aee515602",
+        "driver_version": 2559967232,
+        "max_shared_memory_bytes": 49152,
+        "max_workgroup_invocations": 1024,
+        "max_workgroup_size_x": 1024,
+        "pipeline_cache_uuid": "51a3388a126ea8d9ef670dc3bf805afd",
+        "subgroup_operations": 2047,
+        "subgroup_size": 32,
+        "subgroup_stages": 16383,
+        "vendor_id": 4318
+      },
+      "passive_fidelityfx_status": {
+        "operation_id": "sort.radix.fidelityfx",
+        "available": false,
+        "backend": "vulkan",
+        "selected_provider": null,
+        "route": "implementation_defined",
+        "reason": "operation_requirements_not_evaluated"
+      },
+      "median_of_process_medians_ms": {
+        "ordinary": {
+          "binning": 2.043525,
+          "step": 11.9085
+        },
+        "native": {
+          "binning": 1.4855375,
+          "step": 11.2740625
+        },
+        "prefix": {
+          "binning": 1.50235,
+          "step": 11.235700000000001
+        },
+        "fidelityfx": {
+          "binning": 1.5186625,
+          "step": 11.169675
+        }
+      }
+    },
+    {
+      "device_tag": "amd",
+      "sort_key": "packed",
+      "runs": [
+        {
+          "order": [
+            "ordinary",
+            "native",
+            "prefix"
+          ],
+          "providers": {
+            "ordinary": {
+              "first_bin_ms": 3.2439,
+              "binning": {
+                "median_ms": 3.6043,
+                "ms_per_frame": [
+                  4.77755,
+                  7.357425,
+                  3.571225,
+                  3.872375,
+                  3.69125,
+                  2.562725,
+                  3.41665,
+                  3.6043,
+                  3.169875
+                ]
+              },
+              "step": {
+                "median_ms": 105.37245,
+                "ms_per_frame": [
+                  99.233475,
+                  105.37245,
+                  111.8239,
+                  109.502275,
+                  106.651075,
+                  99.197475,
+                  107.16935,
+                  90.846725,
+                  89.192225
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 4.889443516731262e-09,
+                "grad_means2D": 4.889443516731262e-09,
+                "grad_colors_precomp": 2.7939677238464355e-09,
+                "grad_opacities": 1.1641532182693481e-09,
+                "grad_scales": 2.2351741790771484e-08,
+                "grad_rotations": 5.820766091346741e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 3,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "final_forge_memory": {
+                "live_resources": 3,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              }
+            },
+            "native": {
+              "first_bin_ms": 69.5397,
+              "binning": {
+                "median_ms": 3.76835,
+                "ms_per_frame": [
+                  5.381725,
+                  3.2804,
+                  3.736875,
+                  4.150625,
+                  3.76835,
+                  11.328275,
+                  4.376875,
+                  3.70445,
+                  2.974075
+                ]
+              },
+              "step": {
+                "median_ms": 99.237025,
+                "ms_per_frame": [
+                  83.054025,
+                  115.276175,
+                  112.216975,
+                  108.04475,
+                  89.787875,
+                  105.6113,
+                  94.43115,
+                  99.237025,
+                  97.522275
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 4.190951585769653e-09,
+                "grad_means2D": 4.190951585769653e-09,
+                "grad_colors_precomp": 2.7939677238464355e-09,
+                "grad_opacities": 1.6298145055770874e-09,
+                "grad_scales": 4.470348358154297e-08,
+                "grad_rotations": 8.149072527885437e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 5,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "final_forge_memory": {
+                "live_resources": 5,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "plan": {
+                "kind": "stable_radix_sort",
+                "count": 92610,
+                "workspace_bytes_last_observed": 2641208,
+                "physical_plan_id": "prepared-native-sort-v1:1ddb1f21ceceb9667013cbc76fe0cd2536f0a9b762b3de6b051825220e3ec3f7"
+              }
+            },
+            "prefix": {
+              "first_bin_ms": 112.5331,
+              "binning": {
+                "median_ms": 3.447575,
+                "ms_per_frame": [
+                  3.454275,
+                  3.2385,
+                  3.513225,
+                  6.542175,
+                  2.735225,
+                  3.447575,
+                  2.9922,
+                  2.546025,
+                  3.738225
+                ]
+              },
+              "step": {
+                "median_ms": 104.85635,
+                "ms_per_frame": [
+                  104.985725,
+                  111.132375,
+                  122.230575,
+                  95.8618,
+                  111.61345,
+                  104.85635,
+                  90.06965,
+                  97.6061,
+                  100.47425
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 4.6566128730773926e-09,
+                "grad_means2D": 4.6566128730773926e-09,
+                "grad_colors_precomp": 1.1641532182693481e-09,
+                "grad_opacities": 1.862645149230957e-09,
+                "grad_scales": 3.725290298461914e-08,
+                "grad_rotations": 1.1932570487260818e-09
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 13,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "final_forge_memory": {
+                "live_resources": 13,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "plan": {
+                "kind": "stable_prefix_merge_sort",
+                "count": "device",
+                "capacity": 92610,
+                "workspace_bytes": 1852208,
+                "physical_plan_id": "prepared-prefix-sort-v1:523b006ee060329b0b9834a4f902acaaf11b2de279fd1245a27a60c3f0ee6563"
+              }
+            }
+          }
+        },
+        {
+          "order": [
+            "prefix",
+            "native",
+            "ordinary"
+          ],
+          "providers": {
+            "prefix": {
+              "first_bin_ms": 107.8981,
+              "binning": {
+                "median_ms": 4.557125,
+                "ms_per_frame": [
+                  9.116775,
+                  4.282525,
+                  3.537925,
+                  4.2797,
+                  4.557125,
+                  6.0029,
+                  6.32365,
+                  7.42355,
+                  4.03025
+                ]
+              },
+              "step": {
+                "median_ms": 101.60605,
+                "ms_per_frame": [
+                  124.7299,
+                  114.006575,
+                  89.745175,
+                  102.71105,
+                  101.60605,
+                  100.0022,
+                  97.288325,
+                  91.03365,
+                  101.62305
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 3.725290298461914e-09,
+                "grad_means2D": 3.725290298461914e-09,
+                "grad_colors_precomp": 1.3969838619232178e-09,
+                "grad_opacities": 1.3969838619232178e-09,
+                "grad_scales": 1.862645149230957e-08,
+                "grad_rotations": 6.693881005048752e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "final_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "plan": {
+                "kind": "stable_prefix_merge_sort",
+                "count": "device",
+                "capacity": 92610,
+                "workspace_bytes": 1852208,
+                "physical_plan_id": "prepared-prefix-sort-v1:523b006ee060329b0b9834a4f902acaaf11b2de279fd1245a27a60c3f0ee6563"
+              }
+            },
+            "native": {
+              "first_bin_ms": 61.7711,
+              "binning": {
+                "median_ms": 4.883875,
+                "ms_per_frame": [
+                  7.027525,
+                  5.359125,
+                  5.521825,
+                  2.750075,
+                  3.2612,
+                  4.488225,
+                  4.499525,
+                  4.883875,
+                  7.084875
+                ]
+              },
+              "step": {
+                "median_ms": 107.2476,
+                "ms_per_frame": [
+                  112.66605,
+                  96.88085,
+                  116.34475,
+                  131.404775,
+                  123.0586,
+                  87.512925,
+                  104.59165,
+                  107.2476,
+                  87.209875
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 5.122274160385132e-09,
+                "grad_means2D": 5.122274160385132e-09,
+                "grad_colors_precomp": 2.7939677238464355e-09,
+                "grad_opacities": 1.1641532182693481e-09,
+                "grad_scales": 3.3527612686157227e-08,
+                "grad_rotations": 8.440110832452774e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 13,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "final_forge_memory": {
+                "live_resources": 13,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "plan": {
+                "kind": "stable_radix_sort",
+                "count": 92610,
+                "workspace_bytes_last_observed": 2641208,
+                "physical_plan_id": "prepared-native-sort-v1:1ddb1f21ceceb9667013cbc76fe0cd2536f0a9b762b3de6b051825220e3ec3f7"
+              }
+            },
+            "ordinary": {
+              "first_bin_ms": 1.6785,
+              "binning": {
+                "median_ms": 3.287675,
+                "ms_per_frame": [
+                  6.1246,
+                  4.7824,
+                  3.179125,
+                  3.287675,
+                  3.0562,
+                  3.41575,
+                  2.6266,
+                  2.852275,
+                  3.45315
+                ]
+              },
+              "step": {
+                "median_ms": 100.35065,
+                "ms_per_frame": [
+                  100.35065,
+                  128.737075,
+                  120.304775,
+                  109.90505,
+                  96.301625,
+                  84.2935,
+                  98.87745,
+                  93.5699,
+                  101.1723
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 5.238689482212067e-09,
+                "grad_means2D": 5.238689482212067e-09,
+                "grad_colors_precomp": 1.1641532182693481e-09,
+                "grad_opacities": 1.6298145055770874e-09,
+                "grad_scales": 2.60770320892334e-08,
+                "grad_rotations": 3.4924596548080444e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 13,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "final_forge_memory": {
+                "live_resources": 13,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              }
+            }
+          }
+        }
+      ],
+      "arch": "vulkan",
+      "sort": "warp_radix",
+      "points": 8192,
+      "side": 192,
+      "counts": [
+        14424,
+        39780,
+        20945,
+        92610
+      ],
+      "capacity": 92610,
+      "torch": "2.11.0+cu130",
+      "python": "3.14.3",
+      "torch_threads": 4,
+      "forge": "0.7.1",
+      "device": {
+        "api_version": 4211003,
+        "device_id": 5056,
+        "device_name": "AMD Radeon(TM) Graphics",
+        "device_uuid": "00000000730000000000000000000000",
+        "driver_uuid": "414d442d57494e2d4452560000000000",
+        "driver_version": 8388961,
+        "max_shared_memory_bytes": 32768,
+        "max_workgroup_invocations": 1024,
+        "max_workgroup_size_x": 1024,
+        "pipeline_cache_uuid": "c741d2680f4e550884d3b327bcd0fd9b",
+        "subgroup_operations": 1791,
+        "subgroup_size": 64,
+        "subgroup_stages": 16383,
+        "vendor_id": 4098
+      },
+      "passive_fidelityfx_status": {
+        "operation_id": "sort.radix.fidelityfx",
+        "available": false,
+        "backend": "vulkan",
+        "selected_provider": null,
+        "route": "implementation_defined",
+        "reason": "operation_requirements_not_evaluated"
+      },
+      "median_of_process_medians_ms": {
+        "ordinary": {
+          "binning": 3.4459875,
+          "step": 102.86155
+        },
+        "native": {
+          "binning": 4.3261125,
+          "step": 103.2423125
+        },
+        "prefix": {
+          "binning": 4.00235,
+          "step": 103.2312
+        }
+      }
+    },
+    {
+      "device_tag": "amd",
+      "sort_key": "ordered",
+      "runs": [
+        {
+          "order": [
+            "ordinary",
+            "native",
+            "prefix",
+            "fidelityfx"
+          ],
+          "providers": {
+            "ordinary": {
+              "first_bin_ms": 2.2592,
+              "binning": {
+                "median_ms": 1.7292,
+                "ms_per_frame": [
+                  1.7292,
+                  1.879825,
+                  1.402375,
+                  1.826,
+                  1.443625,
+                  1.59965,
+                  1.933375,
+                  1.40905,
+                  1.867025
+                ]
+              },
+              "step": {
+                "median_ms": 102.4983,
+                "ms_per_frame": [
+                  106.797,
+                  102.4983,
+                  85.554225,
+                  99.744675,
+                  101.647275,
+                  98.913025,
+                  102.505375,
+                  106.525525,
+                  116.165875
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 3.725290298461914e-09,
+                "grad_means2D": 3.725290298461914e-09,
+                "grad_colors_precomp": 1.862645149230957e-09,
+                "grad_opacities": 1.3969838619232178e-09,
+                "grad_scales": 1.4901161193847656e-08,
+                "grad_rotations": 3.4924596548080444e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 1,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "final_forge_memory": {
+                "live_resources": 1,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              }
+            },
+            "native": {
+              "first_bin_ms": 106.9043,
+              "binning": {
+                "median_ms": 1.77905,
+                "ms_per_frame": [
+                  1.983125,
+                  1.77905,
+                  1.9126,
+                  1.66165,
+                  1.864,
+                  1.731825,
+                  1.78635,
+                  1.7199,
+                  1.695625
+                ]
+              },
+              "step": {
+                "median_ms": 97.423975,
+                "ms_per_frame": [
+                  97.423975,
+                  96.362925,
+                  103.347475,
+                  92.012425,
+                  89.205625,
+                  95.1343,
+                  113.4451,
+                  107.863475,
+                  107.0439
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 5.427864380180836e-09,
+                "grad_means2D": 5.420588422566652e-09,
+                "grad_colors_precomp": 2.3283064365386963e-09,
+                "grad_opacities": 1.1641532182693481e-09,
+                "grad_scales": 1.862645149230957e-08,
+                "grad_rotations": 8.149072527885437e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 3,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "final_forge_memory": {
+                "live_resources": 3,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "plan": {
+                "kind": "stable_radix_sort",
+                "count": 92610,
+                "workspace_bytes_last_observed": 1529888,
+                "physical_plan_id": "prepared-native-sort-v1:d3ccfe096cf2438f5479b5a8f3247d669ca76374f2a411ad79a60f1d7475da9c"
+              }
+            },
+            "prefix": {
+              "first_bin_ms": 100.5866,
+              "binning": {
+                "median_ms": 3.36925,
+                "ms_per_frame": [
+                  3.36925,
+                  3.35055,
+                  3.282375,
+                  3.061875,
+                  2.645525,
+                  4.6554,
+                  4.192975,
+                  3.445025,
+                  3.5155
+                ]
+              },
+              "step": {
+                "median_ms": 104.2681,
+                "ms_per_frame": [
+                  98.667175,
+                  100.156925,
+                  93.3357,
+                  91.598025,
+                  108.44005,
+                  113.3097,
+                  115.201475,
+                  108.452925,
+                  104.2681
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 3.725290298461914e-09,
+                "grad_means2D": 3.725290298461914e-09,
+                "grad_colors_precomp": 4.190951585769653e-09,
+                "grad_opacities": 1.3969838619232178e-09,
+                "grad_scales": 4.842877388000488e-08,
+                "grad_rotations": 4.656612873077393e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "final_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "plan": {
+                "kind": "stable_prefix_merge_sort",
+                "count": "device",
+                "capacity": 92610,
+                "workspace_bytes": 1481768,
+                "physical_plan_id": "prepared-prefix-sort-v1:53703c8bb90f6c6f01664a80331bff9c7a1f69f91363fa7013f7403f38369edb"
+              }
+            },
+            "fidelityfx": {
+              "first_bin_ms": 156.2396,
+              "binning": {
+                "median_ms": 3.0713,
+                "ms_per_frame": [
+                  3.0713,
+                  2.94045,
+                  2.791875,
+                  2.701325,
+                  4.814325,
+                  6.820175,
+                  3.905,
+                  3.108125,
+                  2.745425
+                ]
+              },
+              "step": {
+                "median_ms": 107.623925,
+                "ms_per_frame": [
+                  90.756975,
+                  107.938525,
+                  104.521475,
+                  84.9956,
+                  107.623925,
+                  111.866625,
+                  120.6419,
+                  97.172025,
+                  108.1182
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 5.704350769519806e-09,
+                "grad_means2D": 5.820766091346741e-09,
+                "grad_colors_precomp": 1.862645149230957e-09,
+                "grad_opacities": 1.3969838619232178e-09,
+                "grad_scales": 4.842877388000488e-08,
+                "grad_rotations": 8.149072527885437e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 12,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "final_forge_memory": {
+                "live_resources": 12,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "plan": {
+                "workspace_bytes": 764048,
+                "prefix_strategy": "separate_histogram_fused_prefix",
+                "physical_plan_id": "36c2016cf52cea447d669640c09533955044e12575ea529ac62a3bfbc784d4f5",
+                "target": "vulkan1.1/cs_6_0"
+              }
+            }
+          }
+        },
+        {
+          "order": [
+            "fidelityfx",
+            "prefix",
+            "native",
+            "ordinary"
+          ],
+          "providers": {
+            "fidelityfx": {
+              "first_bin_ms": 202.6222,
+              "binning": {
+                "median_ms": 2.851625,
+                "ms_per_frame": [
+                  2.832725,
+                  3.297725,
+                  2.825225,
+                  2.775475,
+                  7.4679,
+                  4.251525,
+                  2.851625,
+                  2.57555,
+                  3.23135
+                ]
+              },
+              "step": {
+                "median_ms": 100.8353,
+                "ms_per_frame": [
+                  100.8353,
+                  104.791925,
+                  104.088925,
+                  104.144525,
+                  109.46305,
+                  97.849925,
+                  86.021525,
+                  96.6958,
+                  92.70185
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 7.683411240577698e-09,
+                "grad_means2D": 7.683411240577698e-09,
+                "grad_colors_precomp": 2.3283064365386963e-09,
+                "grad_opacities": 2.0954757928848267e-09,
+                "grad_scales": 4.0978193283081055e-08,
+                "grad_rotations": 4.0745362639427185e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 3,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "final_forge_memory": {
+                "live_resources": 3,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "plan": {
+                "workspace_bytes": 764048,
+                "prefix_strategy": "separate_histogram_fused_prefix",
+                "physical_plan_id": "36c2016cf52cea447d669640c09533955044e12575ea529ac62a3bfbc784d4f5",
+                "target": "vulkan1.1/cs_6_0"
+              }
+            },
+            "prefix": {
+              "first_bin_ms": 95.4539,
+              "binning": {
+                "median_ms": 2.5241,
+                "ms_per_frame": [
+                  3.118675,
+                  2.5241,
+                  2.287875,
+                  4.577175,
+                  4.8529,
+                  2.426925,
+                  3.185525,
+                  2.286275,
+                  2.2826
+                ]
+              },
+              "step": {
+                "median_ms": 104.774425,
+                "ms_per_frame": [
+                  80.731025,
+                  106.856975,
+                  100.22765,
+                  108.1854,
+                  112.8974,
+                  104.774425,
+                  109.54285,
+                  97.33675,
+                  80.33725
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 7.683411240577698e-09,
+                "grad_means2D": 7.683411240577698e-09,
+                "grad_colors_precomp": 2.7939677238464355e-09,
+                "grad_opacities": 1.6298145055770874e-09,
+                "grad_scales": 3.3527612686157227e-08,
+                "grad_rotations": 8.149072527885437e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "final_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "plan": {
+                "kind": "stable_prefix_merge_sort",
+                "count": "device",
+                "capacity": 92610,
+                "workspace_bytes": 1481768,
+                "physical_plan_id": "prepared-prefix-sort-v1:53703c8bb90f6c6f01664a80331bff9c7a1f69f91363fa7013f7403f38369edb"
+              }
+            },
+            "native": {
+              "first_bin_ms": 37.9575,
+              "binning": {
+                "median_ms": 1.785025,
+                "ms_per_frame": [
+                  2.168625,
+                  1.8356,
+                  1.729625,
+                  1.9457,
+                  1.700575,
+                  1.7367,
+                  1.75345,
+                  2.07885,
+                  1.785025
+                ]
+              },
+              "step": {
+                "median_ms": 105.6868,
+                "ms_per_frame": [
+                  96.583725,
+                  107.24415,
+                  84.944975,
+                  94.024375,
+                  97.586725,
+                  115.713375,
+                  121.673975,
+                  105.6868,
+                  107.904275
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 6.6356733441352844e-09,
+                "grad_means2D": 6.6356733441352844e-09,
+                "grad_colors_precomp": 2.3283064365386963e-09,
+                "grad_opacities": 1.6298145055770874e-09,
+                "grad_scales": 2.0489096641540527e-08,
+                "grad_rotations": 4.656612873077393e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 12,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "final_forge_memory": {
+                "live_resources": 12,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "plan": {
+                "kind": "stable_radix_sort",
+                "count": 92610,
+                "workspace_bytes_last_observed": 1529888,
+                "physical_plan_id": "prepared-native-sort-v1:d3ccfe096cf2438f5479b5a8f3247d669ca76374f2a411ad79a60f1d7475da9c"
+              }
+            },
+            "ordinary": {
+              "first_bin_ms": 1.6244,
+              "binning": {
+                "median_ms": 1.681825,
+                "ms_per_frame": [
+                  1.931625,
+                  1.562975,
+                  1.681825,
+                  1.4636,
+                  1.79545,
+                  1.7173,
+                  1.52725,
+                  1.77375,
+                  1.59125
+                ]
+              },
+              "step": {
+                "median_ms": 99.761625,
+                "ms_per_frame": [
+                  99.3286,
+                  113.32425,
+                  120.45575,
+                  109.728625,
+                  82.665725,
+                  99.761625,
+                  107.248075,
+                  90.102375,
+                  86.836675
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 6.984919309616089e-09,
+                "grad_means2D": 6.984919309616089e-09,
+                "grad_colors_precomp": 1.862645149230957e-09,
+                "grad_opacities": 1.3969838619232178e-09,
+                "grad_scales": 3.3527612686157227e-08,
+                "grad_rotations": 4.0745362639427185e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 10,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              },
+              "final_forge_memory": {
+                "live_resources": 10,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": null,
+                "device_raw_bytes": null
+              }
+            }
+          }
+        }
+      ],
+      "arch": "vulkan",
+      "sort": "warp_depth_stable_tile",
+      "points": 8192,
+      "side": 192,
+      "counts": [
+        14424,
+        39780,
+        20945,
+        92610
+      ],
+      "capacity": 92610,
+      "torch": "2.11.0+cu130",
+      "python": "3.14.3",
+      "torch_threads": 4,
+      "forge": "0.7.1",
+      "device": {
+        "api_version": 4211003,
+        "device_id": 5056,
+        "device_name": "AMD Radeon(TM) Graphics",
+        "device_uuid": "00000000730000000000000000000000",
+        "driver_uuid": "414d442d57494e2d4452560000000000",
+        "driver_version": 8388961,
+        "max_shared_memory_bytes": 32768,
+        "max_workgroup_invocations": 1024,
+        "max_workgroup_size_x": 1024,
+        "pipeline_cache_uuid": "c741d2680f4e550884d3b327bcd0fd9b",
+        "subgroup_operations": 1791,
+        "subgroup_size": 64,
+        "subgroup_stages": 16383,
+        "vendor_id": 4098
+      },
+      "passive_fidelityfx_status": {
+        "operation_id": "sort.radix.fidelityfx",
+        "available": false,
+        "backend": "vulkan",
+        "selected_provider": null,
+        "route": "implementation_defined",
+        "reason": "operation_requirements_not_evaluated"
+      },
+      "median_of_process_medians_ms": {
+        "ordinary": {
+          "binning": 1.7055125,
+          "step": 101.1299625
+        },
+        "native": {
+          "binning": 1.7820375,
+          "step": 101.5553875
+        },
+        "prefix": {
+          "binning": 2.946675,
+          "step": 104.5212625
+        },
+        "fidelityfx": {
+          "binning": 2.9614624999999997,
+          "step": 104.2296125
+        }
+      }
+    },
+    {
+      "device_tag": "cpu",
+      "sort_key": "packed",
+      "runs": [
+        {
+          "order": [
+            "ordinary",
+            "native",
+            "prefix"
+          ],
+          "providers": {
+            "ordinary": {
+              "first_bin_ms": 1.2835,
+              "binning": {
+                "median_ms": 2.44275,
+                "ms_per_frame": [
+                  2.38685,
+                  2.29535,
+                  2.44275,
+                  2.3358,
+                  2.472625,
+                  2.3326,
+                  2.5172,
+                  2.48725,
+                  2.486625
+                ]
+              },
+              "step": {
+                "median_ms": 19.94185,
+                "ms_per_frame": [
+                  20.143925,
+                  19.803025,
+                  19.94185,
+                  20.488075,
+                  19.732,
+                  19.9366,
+                  20.4901,
+                  20.5474,
+                  19.8714
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 9.313225746154785e-09,
+                "grad_means2D": 9.313225746154785e-09,
+                "grad_colors_precomp": 2.7939677238464355e-09,
+                "grad_opacities": 1.862645149230957e-09,
+                "grad_scales": 5.4016709327697754e-08,
+                "grad_rotations": 1.3969838619232178e-09
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 1,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 0,
+                "device_raw_bytes": 0
+              },
+              "final_forge_memory": {
+                "live_resources": 1,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 0,
+                "device_raw_bytes": 0
+              }
+            },
+            "native": {
+              "first_bin_ms": 69.5439,
+              "binning": {
+                "median_ms": 2.837525,
+                "ms_per_frame": [
+                  3.04375,
+                  2.837525,
+                  2.8437,
+                  2.78325,
+                  2.74265,
+                  2.7752,
+                  2.8108,
+                  2.919975,
+                  2.9876
+                ]
+              },
+              "step": {
+                "median_ms": 20.8767,
+                "ms_per_frame": [
+                  21.364975,
+                  21.605825,
+                  21.088125,
+                  20.8767,
+                  20.341925,
+                  20.445975,
+                  21.186425,
+                  20.2697,
+                  20.010425
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 1.1175870895385742e-08,
+                "grad_means2D": 1.1175870895385742e-08,
+                "grad_colors_precomp": 2.3283064365386963e-09,
+                "grad_opacities": 2.3283064365386963e-09,
+                "grad_scales": 4.842877388000488e-08,
+                "grad_rotations": 5.238689482212067e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 3,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 0,
+                "device_raw_bytes": 0
+              },
+              "final_forge_memory": {
+                "live_resources": 3,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 0,
+                "device_raw_bytes": 0
+              },
+              "plan": {
+                "kind": "stable_sort",
+                "count": 92610,
+                "workspace_bytes_last_observed": 1481760,
+                "physical_plan_id": "prepared-native-sort-v1:a29b2d9a7eb7af49948ca7393ed11b6d4059dd173d0d64454a999a2b2fc339e2"
+              }
+            },
+            "prefix": {
+              "first_bin_ms": 130.3192,
+              "binning": {
+                "median_ms": 5.5328,
+                "ms_per_frame": [
+                  5.5328,
+                  5.721325,
+                  5.42745,
+                  5.613925,
+                  5.505825,
+                  5.350675,
+                  5.371125,
+                  5.6286,
+                  5.633025
+                ]
+              },
+              "step": {
+                "median_ms": 24.197075,
+                "ms_per_frame": [
+                  23.8752,
+                  30.2309,
+                  24.197075,
+                  25.6831,
+                  24.3047,
+                  23.363925,
+                  25.095075,
+                  24.1258,
+                  22.607575
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 7.450580596923828e-09,
+                "grad_means2D": 7.450580596923828e-09,
+                "grad_colors_precomp": 1.862645149230957e-09,
+                "grad_opacities": 2.3283064365386963e-09,
+                "grad_scales": 4.0978193283081055e-08,
+                "grad_rotations": 9.313225746154785e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 0,
+                "device_raw_bytes": 0
+              },
+              "final_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 0,
+                "device_raw_bytes": 0
+              },
+              "plan": {
+                "kind": "stable_prefix_merge_sort",
+                "count": "device",
+                "capacity": 92610,
+                "workspace_bytes": 1852208,
+                "physical_plan_id": "prepared-prefix-sort-v1:4de27643603b35d261f030da145b9c0f69ca0e091d943625da9409ec94609429"
+              }
+            }
+          }
+        },
+        {
+          "order": [
+            "prefix",
+            "native",
+            "ordinary"
+          ],
+          "providers": {
+            "prefix": {
+              "first_bin_ms": 129.1609,
+              "binning": {
+                "median_ms": 5.160925,
+                "ms_per_frame": [
+                  5.010275,
+                  5.21795,
+                  5.3731,
+                  5.142325,
+                  5.160925,
+                  5.180625,
+                  5.51675,
+                  5.0752,
+                  5.0021
+                ]
+              },
+              "step": {
+                "median_ms": 22.874925,
+                "ms_per_frame": [
+                  23.104775,
+                  22.834625,
+                  23.0185,
+                  22.837325,
+                  22.56725,
+                  22.536875,
+                  23.05235,
+                  23.306925,
+                  22.874925
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 9.313225746154785e-09,
+                "grad_means2D": 9.313225746154785e-09,
+                "grad_colors_precomp": 2.7939677238464355e-09,
+                "grad_opacities": 2.0954757928848267e-09,
+                "grad_scales": 4.563480615615845e-08,
+                "grad_rotations": 1.1641532182693481e-09
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 9,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 0,
+                "device_raw_bytes": 0
+              },
+              "final_forge_memory": {
+                "live_resources": 9,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 0,
+                "device_raw_bytes": 0
+              },
+              "plan": {
+                "kind": "stable_prefix_merge_sort",
+                "count": "device",
+                "capacity": 92610,
+                "workspace_bytes": 1852208,
+                "physical_plan_id": "prepared-prefix-sort-v1:4de27643603b35d261f030da145b9c0f69ca0e091d943625da9409ec94609429"
+              }
+            },
+            "native": {
+              "first_bin_ms": 55.9393,
+              "binning": {
+                "median_ms": 2.79975,
+                "ms_per_frame": [
+                  2.80765,
+                  2.937975,
+                  3.086225,
+                  2.79975,
+                  2.903925,
+                  2.732225,
+                  2.693025,
+                  2.6427,
+                  2.679775
+                ]
+              },
+              "step": {
+                "median_ms": 20.2251,
+                "ms_per_frame": [
+                  21.073575,
+                  20.42845,
+                  20.178125,
+                  20.15005,
+                  19.71815,
+                  19.8901,
+                  20.357825,
+                  20.4055,
+                  20.2251
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 2.0489096641540527e-08,
+                "grad_means2D": 2.0489096641540527e-08,
+                "grad_colors_precomp": 2.7939677238464355e-09,
+                "grad_opacities": 4.889443516731262e-09,
+                "grad_scales": 4.6566128730773926e-08,
+                "grad_rotations": 1.280568540096283e-09
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 0,
+                "device_raw_bytes": 0
+              },
+              "final_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 0,
+                "device_raw_bytes": 0
+              },
+              "plan": {
+                "kind": "stable_sort",
+                "count": 92610,
+                "workspace_bytes_last_observed": 1481760,
+                "physical_plan_id": "prepared-native-sort-v1:a29b2d9a7eb7af49948ca7393ed11b6d4059dd173d0d64454a999a2b2fc339e2"
+              }
+            },
+            "ordinary": {
+              "first_bin_ms": 1.214,
+              "binning": {
+                "median_ms": 2.315475,
+                "ms_per_frame": [
+                  2.471825,
+                  2.315475,
+                  2.30955,
+                  2.28225,
+                  2.4414,
+                  2.289525,
+                  2.33485,
+                  2.3572,
+                  2.2464
+                ]
+              },
+              "step": {
+                "median_ms": 20.700375,
+                "ms_per_frame": [
+                  20.933225,
+                  20.700375,
+                  21.2038,
+                  20.309025,
+                  20.66495,
+                  20.6023,
+                  21.035275,
+                  20.917675,
+                  20.645325
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 3.725290298461914e-09,
+                "grad_means2D": 3.725290298461914e-09,
+                "grad_colors_precomp": 3.259629011154175e-09,
+                "grad_opacities": 3.259629011154175e-09,
+                "grad_scales": 5.21540641784668e-08,
+                "grad_rotations": 1.3387762010097504e-09
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 0,
+                "device_raw_bytes": 0
+              },
+              "final_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 0,
+                "device_raw_bytes": 0
+              }
+            }
+          }
+        }
+      ],
+      "arch": "cpu",
+      "sort": "warp_radix",
+      "points": 8192,
+      "side": 192,
+      "counts": [
+        14424,
+        39780,
+        20945,
+        92610
+      ],
+      "capacity": 92610,
+      "torch": "2.11.0+cu130",
+      "python": "3.14.3",
+      "torch_threads": 4,
+      "forge": "0.7.1",
+      "median_of_process_medians_ms": {
+        "ordinary": {
+          "binning": 2.3791125,
+          "step": 20.321112499999998
+        },
+        "native": {
+          "binning": 2.8186375,
+          "step": 20.5509
+        },
+        "prefix": {
+          "binning": 5.3468625,
+          "step": 23.536
+        }
+      }
+    },
+    {
+      "device_tag": "cpu",
+      "sort_key": "ordered",
+      "runs": [
+        {
+          "order": [
+            "ordinary",
+            "native",
+            "prefix"
+          ],
+          "providers": {
+            "ordinary": {
+              "first_bin_ms": 1.4443,
+              "binning": {
+                "median_ms": 1.2734,
+                "ms_per_frame": [
+                  1.358625,
+                  1.332975,
+                  1.375525,
+                  1.2734,
+                  1.284125,
+                  1.256125,
+                  1.211925,
+                  1.2324,
+                  1.237325
+                ]
+              },
+              "step": {
+                "median_ms": 19.57245,
+                "ms_per_frame": [
+                  18.74645,
+                  18.49965,
+                  20.156775,
+                  19.64955,
+                  19.538525,
+                  20.060375,
+                  18.936775,
+                  19.57245,
+                  20.835825
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 7.450580596923828e-09,
+                "grad_means2D": 7.450580596923828e-09,
+                "grad_colors_precomp": 4.190951585769653e-09,
+                "grad_opacities": 3.259629011154175e-09,
+                "grad_scales": 4.0978193283081055e-08,
+                "grad_rotations": 1.1641532182693481e-09
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 1,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 0,
+                "device_raw_bytes": 0
+              },
+              "final_forge_memory": {
+                "live_resources": 1,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 0,
+                "device_raw_bytes": 0
+              }
+            },
+            "native": {
+              "first_bin_ms": 78.3319,
+              "binning": {
+                "median_ms": 2.8201,
+                "ms_per_frame": [
+                  2.67215,
+                  2.9934,
+                  2.714675,
+                  2.471325,
+                  3.046075,
+                  3.165125,
+                  2.7351,
+                  2.8201,
+                  2.899775
+                ]
+              },
+              "step": {
+                "median_ms": 22.18365,
+                "ms_per_frame": [
+                  22.7009,
+                  21.693575,
+                  23.028575,
+                  23.3804,
+                  22.18365,
+                  20.873,
+                  21.10935,
+                  22.333275,
+                  21.205775
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 9.313225746154785e-09,
+                "grad_means2D": 9.313225746154785e-09,
+                "grad_colors_precomp": 2.0954757928848267e-09,
+                "grad_opacities": 3.259629011154175e-09,
+                "grad_scales": 4.842877388000488e-08,
+                "grad_rotations": 1.7462298274040222e-09
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 3,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 0,
+                "device_raw_bytes": 0
+              },
+              "final_forge_memory": {
+                "live_resources": 3,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 0,
+                "device_raw_bytes": 0
+              },
+              "plan": {
+                "kind": "stable_sort",
+                "count": 92610,
+                "workspace_bytes_last_observed": 740880,
+                "physical_plan_id": "prepared-native-sort-v1:9e28ee5607ffdec4797a810d403a33f98b11c655dbdc3414368e565c35c5a26d"
+              }
+            },
+            "prefix": {
+              "first_bin_ms": 112.6505,
+              "binning": {
+                "median_ms": 5.41475,
+                "ms_per_frame": [
+                  5.492375,
+                  5.333675,
+                  5.55755,
+                  5.436725,
+                  5.41475,
+                  5.4051,
+                  5.3388,
+                  5.366125,
+                  5.729075
+                ]
+              },
+              "step": {
+                "median_ms": 24.1991,
+                "ms_per_frame": [
+                  23.1505,
+                  26.7528,
+                  27.4022,
+                  23.491025,
+                  24.1991,
+                  24.24135,
+                  24.516475,
+                  23.314025,
+                  23.31575
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 1.7695128917694092e-08,
+                "grad_means2D": 1.6763806343078613e-08,
+                "grad_colors_precomp": 3.725290298461914e-09,
+                "grad_opacities": 4.190951585769653e-09,
+                "grad_scales": 1.043081283569336e-07,
+                "grad_rotations": 1.3969838619232178e-09
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 0,
+                "device_raw_bytes": 0
+              },
+              "final_forge_memory": {
+                "live_resources": 11,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 0,
+                "device_raw_bytes": 0
+              },
+              "plan": {
+                "kind": "stable_prefix_merge_sort",
+                "count": "device",
+                "capacity": 92610,
+                "workspace_bytes": 1481768,
+                "physical_plan_id": "prepared-prefix-sort-v1:5fd2205f7af8cf09d7750709627fabc9814ae93624a24cd135d770d14f9e875d"
+              }
+            }
+          }
+        },
+        {
+          "order": [
+            "prefix",
+            "native",
+            "ordinary"
+          ],
+          "providers": {
+            "prefix": {
+              "first_bin_ms": 108.492,
+              "binning": {
+                "median_ms": 5.192875,
+                "ms_per_frame": [
+                  5.244175,
+                  4.952325,
+                  4.986525,
+                  5.039125,
+                  5.06115,
+                  5.35425,
+                  5.193525,
+                  5.192875,
+                  5.496575
+                ]
+              },
+              "step": {
+                "median_ms": 23.490375,
+                "ms_per_frame": [
+                  23.76295,
+                  23.39115,
+                  23.490375,
+                  22.172,
+                  22.354025,
+                  22.2142,
+                  24.871,
+                  25.48315,
+                  24.546575
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 6.984919309616089e-09,
+                "grad_means2D": 6.51925802230835e-09,
+                "grad_colors_precomp": 2.3283064365386963e-09,
+                "grad_opacities": 3.958120942115784e-09,
+                "grad_scales": 5.21540641784668e-08,
+                "grad_rotations": 9.604264050722122e-10
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 9,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 0,
+                "device_raw_bytes": 0
+              },
+              "final_forge_memory": {
+                "live_resources": 9,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 0,
+                "device_raw_bytes": 0
+              },
+              "plan": {
+                "kind": "stable_prefix_merge_sort",
+                "count": "device",
+                "capacity": 92610,
+                "workspace_bytes": 1481768,
+                "physical_plan_id": "prepared-prefix-sort-v1:5fd2205f7af8cf09d7750709627fabc9814ae93624a24cd135d770d14f9e875d"
+              }
+            },
+            "native": {
+              "first_bin_ms": 52.0121,
+              "binning": {
+                "median_ms": 2.364225,
+                "ms_per_frame": [
+                  2.40995,
+                  2.520825,
+                  2.275675,
+                  2.32855,
+                  2.3573,
+                  2.509575,
+                  2.3593,
+                  2.364225,
+                  2.518
+                ]
+              },
+              "step": {
+                "median_ms": 20.419075,
+                "ms_per_frame": [
+                  21.750525,
+                  21.06845,
+                  20.58845,
+                  20.419075,
+                  20.88275,
+                  20.3778,
+                  20.40505,
+                  20.136525,
+                  19.92195
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 3.725290298461914e-09,
+                "grad_means2D": 3.725290298461914e-09,
+                "grad_colors_precomp": 2.3283064365386963e-09,
+                "grad_opacities": 3.725290298461914e-09,
+                "grad_scales": 3.3527612686157227e-08,
+                "grad_rotations": 1.3387762010097504e-09
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 10,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 0,
+                "device_raw_bytes": 0
+              },
+              "final_forge_memory": {
+                "live_resources": 10,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 0,
+                "device_raw_bytes": 0
+              },
+              "plan": {
+                "kind": "stable_sort",
+                "count": 92610,
+                "workspace_bytes_last_observed": 740880,
+                "physical_plan_id": "prepared-native-sort-v1:9e28ee5607ffdec4797a810d403a33f98b11c655dbdc3414368e565c35c5a26d"
+              }
+            },
+            "ordinary": {
+              "first_bin_ms": 1.3028,
+              "binning": {
+                "median_ms": 1.258675,
+                "ms_per_frame": [
+                  1.20245,
+                  1.416525,
+                  1.233825,
+                  1.289875,
+                  1.292825,
+                  1.205475,
+                  1.2484,
+                  1.393375,
+                  1.258675
+                ]
+              },
+              "step": {
+                "median_ms": 18.9739,
+                "ms_per_frame": [
+                  18.36,
+                  18.70095,
+                  18.9513,
+                  19.163625,
+                  18.9739,
+                  19.54335,
+                  19.210125,
+                  18.837325,
+                  19.3815
+                ]
+              },
+              "max_abs": {
+                "color": 0,
+                "depth": 0,
+                "alpha": 0,
+                "proj_2D": 0,
+                "conic_2D": 0,
+                "conic_2D_inv": 0,
+                "grad_means3D": 8.381903171539307e-09,
+                "grad_means2D": 8.381903171539307e-09,
+                "grad_colors_precomp": 1.862645149230957e-09,
+                "grad_opacities": 1.862645149230957e-09,
+                "grad_scales": 5.960464477539063e-08,
+                "grad_rotations": 1.280568540096283e-09
+              },
+              "integer_fields_exact": true,
+              "warm_forge_memory": {
+                "live_resources": 10,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 0,
+                "device_raw_bytes": 0
+              },
+              "final_forge_memory": {
+                "live_resources": 10,
+                "retiring_resources": 0,
+                "device_requested_live_bytes": 0,
+                "device_raw_bytes": 0
+              }
+            }
+          }
+        }
+      ],
+      "arch": "cpu",
+      "sort": "warp_depth_stable_tile",
+      "points": 8192,
+      "side": 192,
+      "counts": [
+        14424,
+        39780,
+        20945,
+        92610
+      ],
+      "capacity": 92610,
+      "torch": "2.11.0+cu130",
+      "python": "3.14.3",
+      "torch_threads": 4,
+      "forge": "0.7.1",
+      "median_of_process_medians_ms": {
+        "ordinary": {
+          "binning": 1.2660375,
+          "step": 19.273175000000002
+        },
+        "native": {
+          "binning": 2.5921624999999997,
+          "step": 21.3013625
+        },
+        "prefix": {
+          "binning": 5.303812499999999,
+          "step": 23.8447375
+        }
+      }
+    }
+  ],
+  "cuda_profile": {
+    "device": "RTX 5090",
+    "mode": "warp_radix",
+    "nsys_version": "2026.1.2",
+    "graph_trace": "node",
+    "nvtx": {
+      "gswarp.binning.ordinary": {
+        "frames": 12,
+        "kernel_count": 204,
+        "sum_kernel_ms": 0.641093,
+        "range_ms": 12.680526,
+        "kernels": [
+          {
+            "name": "DeviceRadixSortOnesweepKernel",
+            "launches": 96,
+            "total_us": 487.3
+          },
+          {
+            "name": "emit_c456_0_kernel_0_range_for",
+            "launches": 12,
+            "total_us": 36.16
+          },
+          {
+            "name": "DeviceRadixSortHistogramKernel",
+            "launches": 12,
+            "total_us": 27.36
+          },
+          {
+            "name": "ranges_c456_1_kernel_0_range_for",
+            "launches": 12,
+            "total_us": 22.176
+          },
+          {
+            "name": "unrolled_elementwise_kernel",
+            "launches": 12,
+            "total_us": 20.001
+          },
+          {
+            "name": "DeviceScanKernel",
+            "launches": 12,
+            "total_us": 17.824
+          },
+          {
+            "name": "fill_reverse_indices_kernel",
+            "launches": 12,
+            "total_us": 9.856
+          },
+          {
+            "name": "DeviceRadixSortExclusiveSumKernel",
+            "launches": 12,
+            "total_us": 8.864
+          },
+          {
+            "name": "vectorized_elementwise_kernel",
+            "launches": 12,
+            "total_us": 6.24
+          },
+          {
+            "name": "DeviceScanInitKernel",
+            "launches": 12,
+            "total_us": 5.312
+          }
+        ]
+      },
+      "gswarp.binning.prefix": {
+        "frames": 12,
+        "kernel_count": 600,
+        "sum_kernel_ms": 1.393069,
+        "range_ms": 9.166324,
+        "kernels": [
+          {
+            "name": "_merge_c330_1_kernel_1_range_for",
+            "launches": 204,
+            "total_us": 900.233
+          },
+          {
+            "name": "_merge_c330_1_kernel_0_serial",
+            "launches": 204,
+            "total_us": 107.489
+          },
+          {
+            "name": "_publish_c334_0_kernel_1_range_for",
+            "launches": 12,
+            "total_us": 52.32
+          },
+          {
+            "name": "_initialize_c328_0_kernel_1_range_for",
+            "launches": 12,
+            "total_us": 49.793
+          },
+          {
+            "name": "_gather_c332_1_kernel_1_range_for",
+            "launches": 12,
+            "total_us": 49.76
+          },
+          {
+            "name": "_gather_c332_0_kernel_1_range_for",
+            "launches": 12,
+            "total_us": 49.728
+          },
+          {
+            "name": "_publish_c334_1_kernel_1_range_for",
+            "launches": 12,
+            "total_us": 49.632
+          },
+          {
+            "name": "emit_prefix_c458_0_kernel_0_range_for",
+            "launches": 12,
+            "total_us": 35.969
+          },
+          {
+            "name": "unrolled_elementwise_kernel",
+            "launches": 12,
+            "total_us": 18.784
+          },
+          {
+            "name": "DeviceScanKernel",
+            "launches": 12,
+            "total_us": 17.28
+          },
+          {
+            "name": "export_ranges_c458_1_kernel_0_range_for",
+            "launches": 12,
+            "total_us": 16.416
+          },
+          {
+            "name": "_initialize_c328_0_kernel_0_serial",
+            "launches": 12,
+            "total_us": 9.44
+          },
+          {
+            "name": "_publish_c334_0_kernel_0_serial",
+            "launches": 12,
+            "total_us": 6.304
+          },
+          {
+            "name": "_publish_c334_1_kernel_0_serial",
+            "launches": 12,
+            "total_us": 6.273
+          },
+          {
+            "name": "_gather_c332_1_kernel_0_serial",
+            "launches": 12,
+            "total_us": 6.208
+          },
+          {
+            "name": "_gather_c332_0_kernel_0_serial",
+            "launches": 12,
+            "total_us": 6.176
+          },
+          {
+            "name": "vectorized_elementwise_kernel",
+            "launches": 12,
+            "total_us": 6.144
+          },
+          {
+            "name": "DeviceScanInitKernel",
+            "launches": 12,
+            "total_us": 5.12
+          }
+        ]
+      }
+    },
+    "ncu_version": "2026.1.0",
+    "ncu_first_frame_emit": {
+      "ordinary": {
+        "block_size": 128,
+        "grid_size": 64,
+        "registers_per_thread": 47,
+        "duration_us": 5.7
+      },
+      "prefix": {
+        "block_size": 128,
+        "grid_size": 64,
+        "registers_per_thread": 47,
+        "duration_us": 5.92
+      }
+    }
+  },
+  "native_cuda_oracle": {
+    "prefix-warp_radix-81": {
+      "color": {
+        "max_abs": 2.205371856689453e-06,
+        "ref_max_abs": 0.7921934127807617,
+        "relative_l2": 5.23144845549197e-07,
+        "cosine": 0.9999999999998634
+      },
+      "radii": {
+        "mismatches": 0
+      },
+      "gradients": {
+        "means3D": {
+          "max_abs": 0.0002574920654296875,
+          "ref_max_abs": 39.25600814819336,
+          "relative_l2": 2.4776722509055993e-06,
+          "cosine": 0.999999999997019
+        },
+        "means2D": {
+          "max_abs": 0.0002574920654296875,
+          "ref_max_abs": 39.25424575805664,
+          "relative_l2": 2.4791504852829376e-06,
+          "cosine": 0.9999999999970155
+        },
+        "colors_precomp": {
+          "max_abs": 3.814697265625e-06,
+          "ref_max_abs": 1.5144436359405518,
+          "relative_l2": 1.408862647459616e-06,
+          "cosine": 0.9999999999990136
+        },
+        "opacities": {
+          "max_abs": 5.245208740234375e-06,
+          "ref_max_abs": 3.350512981414795,
+          "relative_l2": 1.1684513933388675e-06,
+          "cosine": 0.9999999999993174
+        },
+        "scales": {
+          "max_abs": 2.7745962142944336e-05,
+          "ref_max_abs": 15.721200942993164,
+          "relative_l2": 1.621550603337034e-06,
+          "cosine": 0.9999999999986932
+        },
+        "rotations": {
+          "max_abs": 4.045665264129639e-06,
+          "ref_max_abs": 1.0187793970108032,
+          "relative_l2": 2.045572556705822e-06,
+          "cosine": 0.9999999999979078
+        }
+      }
+    },
+    "prefix-warp_radix-47": {
+      "color": {
+        "max_abs": 1.5497207641601562e-06,
+        "ref_max_abs": 0.779915988445282,
+        "relative_l2": 4.063774345221982e-07,
+        "cosine": 0.9999999999999174
+      },
+      "radii": {
+        "mismatches": 0
+      },
+      "gradients": {
+        "means3D": {
+          "max_abs": 0.00014925003051757812,
+          "ref_max_abs": 37.03971481323242,
+          "relative_l2": 2.6647035914220817e-06,
+          "cosine": 0.9999999999964719
+        },
+        "means2D": {
+          "max_abs": 0.00014925003051757812,
+          "ref_max_abs": 37.01264953613281,
+          "relative_l2": 2.664755400106439e-06,
+          "cosine": 0.9999999999964719
+        },
+        "colors_precomp": {
+          "max_abs": 4.583271220326424e-06,
+          "ref_max_abs": 1.2760932445526123,
+          "relative_l2": 1.4471686990816848e-06,
+          "cosine": 0.9999999999989578
+        },
+        "opacities": {
+          "max_abs": 1.0989606380462646e-05,
+          "ref_max_abs": 2.75342059135437,
+          "relative_l2": 1.8212681701748701e-06,
+          "cosine": 0.9999999999983419
+        },
+        "scales": {
+          "max_abs": 1.33514404296875e-05,
+          "ref_max_abs": 9.972375869750977,
+          "relative_l2": 1.0506290308741488e-06,
+          "cosine": 0.9999999999994538
+        },
+        "rotations": {
+          "max_abs": 1.2069940567016602e-06,
+          "ref_max_abs": 1.9117629528045654,
+          "relative_l2": 7.812576701161943e-07,
+          "cosine": 0.9999999999997156
+        }
+      }
+    },
+    "prefix-warp_depth_stable_tile-81": {
+      "color": {
+        "max_abs": 2.205371856689453e-06,
+        "ref_max_abs": 0.7921934127807617,
+        "relative_l2": 5.23144845549197e-07,
+        "cosine": 0.9999999999998634
+      },
+      "radii": {
+        "mismatches": 0
+      },
+      "gradients": {
+        "means3D": {
+          "max_abs": 0.0002574920654296875,
+          "ref_max_abs": 39.25600051879883,
+          "relative_l2": 2.4782534823139694e-06,
+          "cosine": 0.9999999999970086
+        },
+        "means2D": {
+          "max_abs": 0.0002574920654296875,
+          "ref_max_abs": 39.25423812866211,
+          "relative_l2": 2.4797932270151607e-06,
+          "cosine": 0.9999999999970052
+        },
+        "colors_precomp": {
+          "max_abs": 3.814697265625e-06,
+          "ref_max_abs": 1.5144436359405518,
+          "relative_l2": 1.4124474486055612e-06,
+          "cosine": 0.9999999999990095
+        },
+        "opacities": {
+          "max_abs": 5.245208740234375e-06,
+          "ref_max_abs": 3.350512981414795,
+          "relative_l2": 1.166709959348177e-06,
+          "cosine": 0.9999999999993198
+        },
+        "scales": {
+          "max_abs": 2.8192996978759766e-05,
+          "ref_max_abs": 15.721200942993164,
+          "relative_l2": 1.611699516614545e-06,
+          "cosine": 0.9999999999987054
+        },
+        "rotations": {
+          "max_abs": 4.26173210144043e-06,
+          "ref_max_abs": 1.0187793970108032,
+          "relative_l2": 2.1051158937475793e-06,
+          "cosine": 0.9999999999977844
+        }
+      }
+    },
+    "prefix-warp_depth_stable_tile-47": {
+      "color": {
+        "max_abs": 1.5497207641601562e-06,
+        "ref_max_abs": 0.779915988445282,
+        "relative_l2": 4.063774345221982e-07,
+        "cosine": 0.9999999999999174
+      },
+      "radii": {
+        "mismatches": 0
+      },
+      "gradients": {
+        "means3D": {
+          "max_abs": 0.00015163421630859375,
+          "ref_max_abs": 37.03971481323242,
+          "relative_l2": 2.677249587650397e-06,
+          "cosine": 0.9999999999964385
+        },
+        "means2D": {
+          "max_abs": 0.00015163421630859375,
+          "ref_max_abs": 37.01264953613281,
+          "relative_l2": 2.677301495947882e-06,
+          "cosine": 0.9999999999964384
+        },
+        "colors_precomp": {
+          "max_abs": 4.624947905540466e-06,
+          "ref_max_abs": 1.2760932445526123,
+          "relative_l2": 1.461486648291253e-06,
+          "cosine": 0.9999999999989373
+        },
+        "opacities": {
+          "max_abs": 1.0982155799865723e-05,
+          "ref_max_abs": 2.75342059135437,
+          "relative_l2": 1.8196001810438185e-06,
+          "cosine": 0.9999999999983447
+        },
+        "scales": {
+          "max_abs": 1.430511474609375e-05,
+          "ref_max_abs": 9.972375869750977,
+          "relative_l2": 1.0401084899848416e-06,
+          "cosine": 0.9999999999994647
+        },
+        "rotations": {
+          "max_abs": 1.1995434761047363e-06,
+          "ref_max_abs": 1.9117629528045654,
+          "relative_l2": 7.795589356624333e-07,
+          "cosine": 0.9999999999997152
+        }
+      }
+    },
+    "native-warp_radix-81": {
+      "color": {
+        "max_abs": 2.205371856689453e-06,
+        "ref_max_abs": 0.7921934127807617,
+        "relative_l2": 5.23144845549197e-07,
+        "cosine": 0.9999999999998634
+      },
+      "radii": {
+        "mismatches": 0
+      },
+      "gradients": {
+        "means3D": {
+          "max_abs": 0.0002574920654296875,
+          "ref_max_abs": 39.25600814819336,
+          "relative_l2": 2.4789676185180068e-06,
+          "cosine": 0.9999999999970053
+        },
+        "means2D": {
+          "max_abs": 0.0002574920654296875,
+          "ref_max_abs": 39.25424575805664,
+          "relative_l2": 2.4804058152408822e-06,
+          "cosine": 0.999999999997002
+        },
+        "colors_precomp": {
+          "max_abs": 3.814697265625e-06,
+          "ref_max_abs": 1.5144436359405518,
+          "relative_l2": 1.4116703705724916e-06,
+          "cosine": 0.9999999999990107
+        },
+        "opacities": {
+          "max_abs": 5.245208740234375e-06,
+          "ref_max_abs": 3.350512981414795,
+          "relative_l2": 1.1568219653310142e-06,
+          "cosine": 0.999999999999331
+        },
+        "scales": {
+          "max_abs": 2.7626752853393555e-05,
+          "ref_max_abs": 15.721200942993164,
+          "relative_l2": 1.6039857678043384e-06,
+          "cosine": 0.999999999998723
+        },
+        "rotations": {
+          "max_abs": 4.038214683532715e-06,
+          "ref_max_abs": 1.0187793970108032,
+          "relative_l2": 2.0302518441111808e-06,
+          "cosine": 0.9999999999979394
+        }
+      }
+    },
+    "native-warp_radix-47": {
+      "color": {
+        "max_abs": 1.5497207641601562e-06,
+        "ref_max_abs": 0.779915988445282,
+        "relative_l2": 4.063774345221982e-07,
+        "cosine": 0.9999999999999174
+      },
+      "radii": {
+        "mismatches": 0
+      },
+      "gradients": {
+        "means3D": {
+          "max_abs": 0.00015115737915039062,
+          "ref_max_abs": 37.03971481323242,
+          "relative_l2": 2.6805095079744825e-06,
+          "cosine": 0.9999999999964355
+        },
+        "means2D": {
+          "max_abs": 0.00015115737915039062,
+          "ref_max_abs": 37.01264953613281,
+          "relative_l2": 2.680562143622459e-06,
+          "cosine": 0.9999999999964354
+        },
+        "colors_precomp": {
+          "max_abs": 4.606321454048157e-06,
+          "ref_max_abs": 1.2760932445526123,
+          "relative_l2": 1.45456921149114e-06,
+          "cosine": 0.9999999999989473
+        },
+        "opacities": {
+          "max_abs": 1.0974705219268799e-05,
+          "ref_max_abs": 2.75342059135437,
+          "relative_l2": 1.8190056095997101e-06,
+          "cosine": 0.9999999999983458
+        },
+        "scales": {
+          "max_abs": 1.33514404296875e-05,
+          "ref_max_abs": 9.972375869750977,
+          "relative_l2": 1.0271469049574219e-06,
+          "cosine": 0.9999999999994766
+        },
+        "rotations": {
+          "max_abs": 1.1995434761047363e-06,
+          "ref_max_abs": 1.9117629528045654,
+          "relative_l2": 7.59541733813528e-07,
+          "cosine": 0.9999999999997256
+        }
+      }
+    },
+    "native-warp_depth_stable_tile-81": {
+      "color": {
+        "max_abs": 2.205371856689453e-06,
+        "ref_max_abs": 0.7921934127807617,
+        "relative_l2": 5.23144845549197e-07,
+        "cosine": 0.9999999999998634
+      },
+      "radii": {
+        "mismatches": 0
+      },
+      "gradients": {
+        "means3D": {
+          "max_abs": 0.0002536773681640625,
+          "ref_max_abs": 39.25600051879883,
+          "relative_l2": 2.460701788287248e-06,
+          "cosine": 0.999999999997056
+        },
+        "means2D": {
+          "max_abs": 0.0002536773681640625,
+          "ref_max_abs": 39.25423812866211,
+          "relative_l2": 2.462246708061081e-06,
+          "cosine": 0.9999999999970526
+        },
+        "colors_precomp": {
+          "max_abs": 3.814697265625e-06,
+          "ref_max_abs": 1.5144436359405518,
+          "relative_l2": 1.4115095893873517e-06,
+          "cosine": 0.9999999999990109
+        },
+        "opacities": {
+          "max_abs": 5.424022674560547e-06,
+          "ref_max_abs": 3.350512981414795,
+          "relative_l2": 1.1750967003348138e-06,
+          "cosine": 0.9999999999993097
+        },
+        "scales": {
+          "max_abs": 2.822279930114746e-05,
+          "ref_max_abs": 15.721200942993164,
+          "relative_l2": 1.6240492272143917e-06,
+          "cosine": 0.9999999999986873
+        },
+        "rotations": {
+          "max_abs": 4.284083843231201e-06,
+          "ref_max_abs": 1.0187793970108032,
+          "relative_l2": 2.1156226022381236e-06,
+          "cosine": 0.9999999999977621
+        }
+      }
+    },
+    "native-warp_depth_stable_tile-47": {
+      "color": {
+        "max_abs": 1.5497207641601562e-06,
+        "ref_max_abs": 0.779915988445282,
+        "relative_l2": 4.063774345221982e-07,
+        "cosine": 0.9999999999999174
+      },
+      "radii": {
+        "mismatches": 0
+      },
+      "gradients": {
+        "means3D": {
+          "max_abs": 0.0001506805419921875,
+          "ref_max_abs": 37.03971481323242,
+          "relative_l2": 2.676675748938766e-06,
+          "cosine": 0.999999999996445
+        },
+        "means2D": {
+          "max_abs": 0.0001506805419921875,
+          "ref_max_abs": 37.01264953613281,
+          "relative_l2": 2.6767277437573496e-06,
+          "cosine": 0.9999999999964446
+        },
+        "colors_precomp": {
+          "max_abs": 4.569068551063538e-06,
+          "ref_max_abs": 1.2760932445526123,
+          "relative_l2": 1.4569161099119263e-06,
+          "cosine": 0.999999999998943
+        },
+        "opacities": {
+          "max_abs": 1.0982155799865723e-05,
+          "ref_max_abs": 2.75342059135437,
+          "relative_l2": 1.8190949387918423e-06,
+          "cosine": 0.9999999999983455
+        },
+        "scales": {
+          "max_abs": 1.239776611328125e-05,
+          "ref_max_abs": 9.972375869750977,
+          "relative_l2": 1.0164854867853037e-06,
+          "cosine": 0.9999999999994871
+        },
+        "rotations": {
+          "max_abs": 1.1995434761047363e-06,
+          "ref_max_abs": 1.9117629528045654,
+          "relative_l2": 7.718519562700563e-07,
+          "cosine": 0.9999999999997219
+        }
+      }
+    }
+  }
+}

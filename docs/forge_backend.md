@@ -4,6 +4,8 @@
 
 ## 安装和复现
 
+连续视图可以用 Forge 工作区复用 tile 排序计划。[动态负载、硬件排序与四种设备实测](forge_dynamic_binning.md)
+
 本轮使用 Windows、CPython 3.14.3、PyTorch 2.11.0+cu130、Warp 1.12.1、RTX 5090 和驱动 610.88。数值基线为本地 `main` 的 `7213e77`，选择 stable Warp。Forge 0.7.1 build 2 的前端标识为 `b9dafb2a`，LLVM 20.1.7，同一版本的原生 DLL 和 Python 绑定必须配套。使用发行页的 Windows cp314 前端及 py3 原生 runtime wheel。[Forge 0.7.1 发行包](https://github.com/fancifulland2718/taichi-forge/releases/tag/forge-v0.7.1)
 
 在分支工作树和已有 CUDA Torch 的 Python 3.14 环境中运行以下命令。示例假定两个发行 wheel 位于 `wheels` 目录。选项 `.[forge]` 声明额外依赖，源码使用 `import taichi_forge`。
