@@ -21,6 +21,7 @@ from gswarp._internal.api.runtime_context import runtime_overrides
 from gswarp._internal.backends.forge import standard
 from gswarp._internal.backends.forge.runtime import ti
 from gswarp._internal.backends.forge.tile_workspace import current_tile_sort_workspace
+from gswarp._internal.backends.select import clear_method_plan_cache
 from gswarp._internal.coverage import BASELINE_3DGS_COVERAGE
 from gswarp.forge import tile_sort_workspace
 
@@ -60,19 +61,40 @@ def memory(program):
     return {k: stats[k] for k in fields if k in stats}
 
 
+def compare_snapshot(outputs, reference):
+    errors = {}
+    for name, actual in outputs.items():
+        expected = reference[name]
+        if actual.shape != expected.shape:
+            errors[name] = {"shape": list(actual.shape), "reference_shape": list(expected.shape)}
+        elif actual.is_floating_point():
+            delta = actual.double() - expected.double()
+            errors[name] = {"max_abs": float(delta.abs().max()),
+                            "relative_l2": float(delta.norm() / expected.double().norm().clamp_min(1e-15))}
+        else:
+            errors[name] = {"mismatches": int((actual != expected).sum())}
+    return errors
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--arch", choices=("cpu", "cuda", "vulkan"), required=True)
     parser.add_argument("--sort", choices=("warp_depth_stable_tile", "warp_radix"),
                         default="warp_depth_stable_tile")
     parser.add_argument("--providers", nargs="+", default=["ordinary", "native", "prefix"],
-                        choices=("ordinary", "native", "prefix", "fidelityfx"))
+                        choices=("ordinary", "native", "prefix", "device_prefix", "fidelityfx"))
     parser.add_argument("--compiler", type=Path)
     parser.add_argument("--points", type=int, default=8192)
     parser.add_argument("--side", type=int, default=192)
     parser.add_argument("--repeats", type=int, default=9)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--snapshot", type=Path, help="Save this provider's four correctness views")
+    parser.add_argument("--reference", type=Path, help="Compare against a saved provider's views")
     args = parser.parse_args()
+    if (args.snapshot or args.reference) and len(args.providers) != 1:
+        parser.error("specify one provider for a cross-device snapshot")
+    snapshots = []
+    reference = torch.load(args.reference, map_location="cpu", weights_only=True) if args.reference else None
     if min(args.points, args.side, args.repeats) <= 0:
         parser.error("points, side and repeats must be positive")
     if "fidelityfx" in args.providers and (
@@ -101,9 +123,12 @@ def main():
         return bins
 
     with patch.object(standard, "_build_binning_state", capture):
+        clear_method_plan_cache()
         for frame in frames:
             outputs = step(data, frame)
             expected[-1].update({k: v.detach() for k, v in outputs.items()})
+    # The method plan retains its bound stage. Drop the capture before timing.
+    clear_method_plan_cache()
     counts = [len(x["ids"]) for x in expected]
     capacity = max(counts)
     program = ti.lang.impl.get_runtime().prog
@@ -137,6 +162,8 @@ def main():
             for i, frame in enumerate(frames):
                 bins = bin_frame(i)
                 actual = {"ids": bins.point_list, "ranges": bins.ranges, **step(data, frame)}
+                if args.snapshot or args.reference:
+                    snapshots.append({k: v.detach().cpu().clone() for k, v in actual.items()})
                 for key, target in expected[i].items():
                     value = actual[key].detach()
                     if value.is_floating_point():
@@ -173,6 +200,11 @@ def main():
             result["providers"][provider] = report
         print(provider, "bin", round(bin_times["median_ms"], 3),
               "step", round(step_times["median_ms"], 3), flush=True)
+    if args.snapshot:
+        torch.save(snapshots, args.snapshot)
+    if reference is not None:
+        result["reference_errors"] = [compare_snapshot(a, b) for a, b in zip(snapshots, reference, strict=True)]
+    assert len(projected) == len(frames), "a cached correctness stage ran in the measured path"
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
 
 

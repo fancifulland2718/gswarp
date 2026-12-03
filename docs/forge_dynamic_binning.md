@@ -16,16 +16,21 @@ with tile_sort_workspace(100_000, provider="fidelityfx", compiler_path=dxc_path)
 | provider | 存储与执行 | 已验证设备 |
 | --- | --- | --- |
 | `prefix` | 发射 kernel 从前缀和的最后一项取得配对总数，写入 `DeviceExtent`。Forge 的 `prepare_sort(..., count=extent)` 在设备读取长度，稳定归并有效键与点 ID。支持 32 位 tile 键与 64 位打包键。 | CPU、CUDA、Vulkan |
+| `device_prefix` | Vulkan 驻留模式配合 `warp_radix` 或 `auto` 时，投影矩形及每点计数保留在设备端，设备扫描产生偏移和有效配对数，排序、tile 区间和光栅化直接消费设备结果。其他配置沿用 `prefix`。 | RTX 5090 Vulkan |
 | `native`（工作区默认值） | 保持固定数组绑定，用最大键填充当前帧的空尾部，复用 `PreparedSortPlan` 排序整个容量。 | CPU、CUDA、Vulkan |
 | `fidelityfx` | 复用 `ti.hardware.sort.VulkanParallelSortPlan` 的融合前缀计划。固定容量、无符号 32 位键及 payload，使用相同的尾部填充。 | RTX 5090 Vulkan、Radeon 核显 Vulkan |
 
-作用域内按需创建计划，每种实际使用的键宽至多一个。零配对跳过排序，超出容量的帧沿用原有分桶路径。FidelityFX 遇到 64 位打包键也沿用原有路径。每次调用都分配自己确切长度的 Torch 点列表和区间，所以多个前向可以共存并按任意顺序反向。导出与最后一个 tile 的区间终点均以当前帧的长度为准。作用域退出时完成在途工作并释放持有的计划和数组，可以随后调用 `ti.reset()`。现有 Torch 输出协议仍读取一次配对总数，以分配确切长度的结果。
+作用域内按需创建计划，每种实际使用的键宽至多一个。已知配对数的路径对空帧跳过排序，对超容量帧使用原有分桶路径，并为每个前向分配确切长度的点列表。FidelityFX 遇到 64 位打包键也沿用原有路径。作用域退出时完成在途工作并释放计划。多个前向可以按任意顺序反向。
+
+`device_prefix` 给每个活视图分配容量大小的点列表，工作区复用扫描与排序临时数组。每个视图另有 8 字节的精确配对数，在正常前向中与颜色、深度、alpha 一批交回 CPU。单独读取点列表或区间会提前触发观察。空前缀生成空区间，超容量时发射 kernel 跳过全部配对写入，第一次观察时按精确长度重算，超出 int32 索引范围会报错。直接读取投影矩形或每点计数后，后续分桶可见对这些 Torch 张量的修改。
 
 在这两个 Vulkan 设备上，Forge 被动状态查询 `hardware.status("sort.radix.fidelityfx")` 均返回 `operation_requirements_not_evaluated`。显式创建并执行计划后，两台设备都通过了重复键的稳定性及输出对照。发行包在建计划时通过指定的 DXC 编译 SPIR-V；设备的 subgroup 宽度和操作集合已记录在结果文件中。两台设备的 subgroup 宽度分别为 32 与 64。[AMD Parallel Sort](https://gpuopen.com/manuals/fidelityfx_sdk/techniques/parallel-sort/) · [Khronos Vulkan Subgroups](https://docs.vulkan.org/guide/latest/subgroups.html)
 
 ## 四个视图的整步与分桶耗时
 
 下表记录 `3f07dbe` 阶段的工作区实验。相同四个视图在加入 Vulkan 设备梯度缓冲与 subgroup 归并后的数据见[硬件分流与 CUDA/Vulkan 差距](forge_raster_hardware.md)。
+
+旧基准首次解析的方法计划缓存了用于核对排序结果的回调，历史整步数据包含额外主机观察。新基准在正确性检查后清除方法计划缓存，并检查计时段内未再调用该回调。两种口径分别保留。[修正口径的同卡实验](forge_vulkan_checkpoint.md#多缓冲交接与设备端配对数)
 
 Windows、Python 3.14.3、Forge 0.7.1 build 2、Torch 2.11.0+cu130。固定 8,192 个点和 192×192 图像，每八个点取相同深度。依次改变 Gaussian 尺度，生成 14,424、39,780、20,945、92,610 个配对。工作区容量为 92,610。分桶计时使用同一份预投影输入，整步计时独立执行公开前向和颜色、深度损失的反向。每个样本运行完整的四帧序列，结束时同步。单位为 ms/帧，每格依次列出 **分桶 / 整步**。
 

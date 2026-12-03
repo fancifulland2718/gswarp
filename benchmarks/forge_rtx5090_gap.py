@@ -75,7 +75,8 @@ def binding_ledger(call, arch):
         return original_submit(kernel, args, device, native_bindings)
 
     def readback(batch, tensors):
-        sizes = [t.nbytes for t in tensors if t.data_ptr() in batch.storage]
+        bindings = batch.bindings()
+        sizes = [t.nbytes for t in tensors if t.data_ptr() in bindings]
         if sizes:
             downloads.append(sizes)
         return original_read(batch, tensors)
