@@ -1,6 +1,7 @@
 """Regression checks for reused pair storage and live autograd graphs."""
 
 import importlib.util
+import shutil
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -22,8 +23,11 @@ class TileWorkspaceTests(unittest.TestCase):
         name = {ti.cuda: "cuda", ti.vulkan: "vulkan", ti.cpu: "cpu"}[arch]
         device = torch.device("cuda:0" if arch == ti.cuda else "cpu")
         with execution_context(device, execution_arch=name):
-            for provider in ("native", "prefix"):
-                with tile_sort_workspace(6, provider=provider):
+            providers = [("native", None), ("prefix", None)]
+            if arch == ti.vulkan and (dxc := shutil.which("dxc")):
+                providers.append(("fidelityfx", dxc))
+            for provider, compiler in providers:
+                with tile_sort_workspace(6, provider=provider, compiler_path=compiler):
                     workspace = current_tile_sort_workspace()
                     with self.assertRaisesRegex(RuntimeError, "unwind"):
                         with tile_sort_workspace(1):
@@ -51,7 +55,8 @@ class TileWorkspaceTests(unittest.TestCase):
                                     bounds.append([start, len(expected)] if len(expected) > start else [0, 0])
                                 self.assertEqual(bins.point_list.tolist(), expected)
                                 self.assertEqual(bins.ranges.tolist(), bounds)
-                    self.assertEqual(set(workspace.plans), {True, False})
+                    layouts = {False} if provider == "fidelityfx" else {True, False}
+                    self.assertEqual(set(workspace.plans), layouts)
                 self.assertTrue(workspace.closed)
                 self.assertFalse(workspace.plans)
 
@@ -81,3 +86,25 @@ class TileWorkspaceTests(unittest.TestCase):
                     actual = torch.autograd.grad(out[0].mean(), parameters((a, b)[j]))
                     for value, target in zip(actual, grads[j]):
                         torch.testing.assert_close(value, target, rtol=3e-5, atol=2e-6)
+
+    @unittest.skipUnless(
+        torch.cuda.is_available() and importlib.util.find_spec("diff_gaussian_rasterization"),
+        "requires the native CUDA rasterizer",
+    )
+    def test_native_cuda_oracle(self):
+        from benchmarks.dsl_accuracy import native_raster, scene, settings
+        from gswarp.forge import tile_sort_workspace
+
+        for provider in ("native", "prefix"):
+            with tile_sort_workspace(4096, provider=provider):
+                for mode in ("warp_radix", "warp_depth_stable_tile"):
+                    for points in (81, 47):
+                        config = settings()._replace(scale_modifier=1.0, binning_sort_mode=mode)
+                        errors = native_raster(scene(count=points), config)
+                        self.assertEqual(errors["radii"]["mismatches"], 0)
+                        self.assertLess(errors["color"]["max_abs"], 2e-5)
+                        for gradient in errors["gradients"].values():
+                            if gradient["relative_l2"] is not None:
+                                self.assertLess(gradient["relative_l2"], 1e-5)
+                            else:
+                                self.assertLess(gradient["max_abs"], 1e-5)
