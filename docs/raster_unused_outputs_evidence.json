@@ -1,0 +1,2529 @@
+{
+  "baseline_commit": "d9b57da",
+  "implementation_commit": "0738933",
+  "graphdeco": [
+    "54c035f",
+    "9c5c202"
+  ],
+  "python": "3.11.15",
+  "timings": {
+    "warp112": {
+      "torch": "2.7.0+cu126",
+      "warp": "1.12.0",
+      "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "steps": 24,
+      "stages": 8,
+      "warmups": 6,
+      "cases": [
+        {
+          "points": 65536,
+          "max_abs_grad_diff": {
+            "means3D": 2.9103830456733704e-11,
+            "means2D": 2.9103830456733704e-11,
+            "sh": 4.547473508864641e-12,
+            "opacities": 2.2737367544323206e-12,
+            "scales": 1.8189894035458565e-11,
+            "rotations": 1.8189894035458565e-12
+          },
+          "native_sha256": "c58628546b560ca774d335fdc7792def03fba88a7cbef3c70a5a33672a5d9f47",
+          "rows": [
+            {
+              "n": 65536,
+              "pairs": 128935,
+              "block": 0,
+              "engine": "old",
+              "photometric_ms": 10.784879166673514,
+              "raster_bwd_host_ms": 1.2870000000475557,
+              "raster_bwd_event_ms": 4.205967903137207,
+              "extra_torch_peak_bytes": 27586560.0,
+              "clocks_mhz": [
+                [
+                  555,
+                  6001
+                ],
+                [
+                  555,
+                  6001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 128935,
+              "block": 0,
+              "engine": "new",
+              "photometric_ms": 7.118075000031847,
+              "raster_bwd_host_ms": 1.0365500002080807,
+              "raster_bwd_event_ms": 3.7990399599075317,
+              "extra_torch_peak_bytes": 20242432.0,
+              "clocks_mhz": [
+                [
+                  555,
+                  6001
+                ],
+                [
+                  2520,
+                  7001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 182729,
+              "block": 0,
+              "engine": "cuda",
+              "photometric_ms": 12.950108333294944,
+              "raster_bwd_host_ms": 0.4556499998216168,
+              "raster_bwd_event_ms": 9.720832347869873,
+              "extra_torch_peak_bytes": 24223744.0,
+              "clocks_mhz": [
+                [
+                  2520,
+                  7001
+                ],
+                [
+                  2445,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 128935,
+              "block": 1,
+              "engine": "old",
+              "photometric_ms": 8.27857500000088,
+              "raster_bwd_host_ms": 1.2252999995325808,
+              "raster_bwd_event_ms": 4.331007957458496,
+              "extra_torch_peak_bytes": 27586560.0,
+              "clocks_mhz": [
+                [
+                  2445,
+                  8001
+                ],
+                [
+                  2430,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 182729,
+              "block": 1,
+              "engine": "cuda",
+              "photometric_ms": 12.78124166666809,
+              "raster_bwd_host_ms": 0.49479999961477006,
+              "raster_bwd_event_ms": 8.387503623962402,
+              "extra_torch_peak_bytes": 24223744.0,
+              "clocks_mhz": [
+                [
+                  2430,
+                  8001
+                ],
+                [
+                  2430,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 128935,
+              "block": 1,
+              "engine": "new",
+              "photometric_ms": 7.646658333366456,
+              "raster_bwd_host_ms": 0.9731000000101631,
+              "raster_bwd_event_ms": 3.8220800161361694,
+              "extra_torch_peak_bytes": 20242432.0,
+              "clocks_mhz": [
+                [
+                  2505,
+                  8001
+                ],
+                [
+                  2505,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 128935,
+              "block": 2,
+              "engine": "new",
+              "photometric_ms": 7.454637499980284,
+              "raster_bwd_host_ms": 0.9341499999209191,
+              "raster_bwd_event_ms": 3.768191933631897,
+              "extra_torch_peak_bytes": 20242432.0,
+              "clocks_mhz": [
+                [
+                  2505,
+                  8001
+                ],
+                [
+                  2175,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 128935,
+              "block": 2,
+              "engine": "old",
+              "photometric_ms": 7.496016666664218,
+              "raster_bwd_host_ms": 1.0073000003103516,
+              "raster_bwd_event_ms": 4.06220805644989,
+              "extra_torch_peak_bytes": 27586560.0,
+              "clocks_mhz": [
+                [
+                  2175,
+                  8001
+                ],
+                [
+                  2175,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 182729,
+              "block": 2,
+              "engine": "cuda",
+              "photometric_ms": 12.039949999992436,
+              "raster_bwd_host_ms": 0.4927500003759633,
+              "raster_bwd_event_ms": 8.296703815460205,
+              "extra_torch_peak_bytes": 24223744.0,
+              "clocks_mhz": [
+                [
+                  2175,
+                  8001
+                ],
+                [
+                  2385,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 128935,
+              "block": 3,
+              "engine": "new",
+              "photometric_ms": 7.719350000040019,
+              "raster_bwd_host_ms": 0.9858999992502504,
+              "raster_bwd_event_ms": 3.86246395111084,
+              "extra_torch_peak_bytes": 20242432.0,
+              "clocks_mhz": [
+                [
+                  2385,
+                  8001
+                ],
+                [
+                  2205,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 182729,
+              "block": 3,
+              "engine": "cuda",
+              "photometric_ms": 12.822137500052122,
+              "raster_bwd_host_ms": 0.5281999992803321,
+              "raster_bwd_event_ms": 12.267007827758789,
+              "extra_torch_peak_bytes": 24223744.0,
+              "clocks_mhz": [
+                [
+                  2205,
+                  8001
+                ],
+                [
+                  2445,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 128935,
+              "block": 3,
+              "engine": "old",
+              "photometric_ms": 8.063687499998196,
+              "raster_bwd_host_ms": 1.32945000041218,
+              "raster_bwd_event_ms": 4.235263824462891,
+              "extra_torch_peak_bytes": 27586560.0,
+              "clocks_mhz": [
+                [
+                  2445,
+                  8001
+                ],
+                [
+                  2445,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 182729,
+              "block": 4,
+              "engine": "cuda",
+              "photometric_ms": 12.021941666641093,
+              "raster_bwd_host_ms": 0.5843999997523497,
+              "raster_bwd_event_ms": 12.36736011505127,
+              "extra_torch_peak_bytes": 24223744.0,
+              "clocks_mhz": [
+                [
+                  2445,
+                  8001
+                ],
+                [
+                  2385,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 128935,
+              "block": 4,
+              "engine": "old",
+              "photometric_ms": 8.244258333358326,
+              "raster_bwd_host_ms": 1.0972000000037951,
+              "raster_bwd_event_ms": 4.171135902404785,
+              "extra_torch_peak_bytes": 27586560.0,
+              "clocks_mhz": [
+                [
+                  2385,
+                  8001
+                ],
+                [
+                  2265,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 128935,
+              "block": 4,
+              "engine": "new",
+              "photometric_ms": 8.034554166670205,
+              "raster_bwd_host_ms": 0.9858499997790204,
+              "raster_bwd_event_ms": 3.7948639392852783,
+              "extra_torch_peak_bytes": 20242432.0,
+              "clocks_mhz": [
+                [
+                  2265,
+                  8001
+                ],
+                [
+                  2265,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 182729,
+              "block": 5,
+              "engine": "cuda",
+              "photometric_ms": 12.623374999975567,
+              "raster_bwd_host_ms": 0.543100000868435,
+              "raster_bwd_event_ms": 9.665472030639648,
+              "extra_torch_peak_bytes": 24223744.0,
+              "clocks_mhz": [
+                [
+                  2490,
+                  8001
+                ],
+                [
+                  2490,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 128935,
+              "block": 5,
+              "engine": "new",
+              "photometric_ms": 8.10950833329116,
+              "raster_bwd_host_ms": 1.1061499999414082,
+              "raster_bwd_event_ms": 4.408320069313049,
+              "extra_torch_peak_bytes": 20242432.0,
+              "clocks_mhz": [
+                [
+                  2490,
+                  8001
+                ],
+                [
+                  2265,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 128935,
+              "block": 5,
+              "engine": "old",
+              "photometric_ms": 8.251487499971214,
+              "raster_bwd_host_ms": 1.3424000007944414,
+              "raster_bwd_event_ms": 4.226047992706299,
+              "extra_torch_peak_bytes": 27586560.0,
+              "clocks_mhz": [
+                [
+                  2265,
+                  8001
+                ],
+                [
+                  2295,
+                  8001
+                ]
+              ]
+            }
+          ],
+          "controls": [],
+          "visible": 7964
+        },
+        {
+          "points": 300000,
+          "max_abs_grad_diff": {
+            "means3D": 4.3655745685100555e-11,
+            "means2D": 4.3655745685100555e-11,
+            "sh": 3.637978807091713e-12,
+            "opacities": 1.3642420526593924e-12,
+            "scales": 1.8189894035458565e-11,
+            "rotations": 6.821210263296962e-13
+          },
+          "native_sha256": "c58628546b560ca774d335fdc7792def03fba88a7cbef3c70a5a33672a5d9f47",
+          "rows": [
+            {
+              "n": 300000,
+              "pairs": 595028,
+              "block": 0,
+              "engine": "old",
+              "photometric_ms": 11.110500000010385,
+              "raster_bwd_host_ms": 1.1934499998460524,
+              "raster_bwd_event_ms": 5.940223932266235,
+              "extra_torch_peak_bytes": 105841152.0,
+              "clocks_mhz": [
+                [
+                  2295,
+                  8001
+                ],
+                [
+                  2325,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 595028,
+              "block": 0,
+              "engine": "new",
+              "photometric_ms": 10.551195833310581,
+              "raster_bwd_host_ms": 1.12749999971129,
+              "raster_bwd_event_ms": 5.985791921615601,
+              "extra_torch_peak_bytes": 92402176.0,
+              "clocks_mhz": [
+                [
+                  2325,
+                  8001
+                ],
+                [
+                  2325,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 843002,
+              "block": 0,
+              "engine": "cuda",
+              "photometric_ms": 16.773454166695956,
+              "raster_bwd_host_ms": 0.4593499998009065,
+              "raster_bwd_event_ms": 13.5480318069458,
+              "extra_torch_peak_bytes": 95970304.0,
+              "clocks_mhz": [
+                [
+                  2295,
+                  8001
+                ],
+                [
+                  2415,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 595028,
+              "block": 1,
+              "engine": "old",
+              "photometric_ms": 11.268425000025672,
+              "raster_bwd_host_ms": 1.1706000004778616,
+              "raster_bwd_event_ms": 6.0906081199646,
+              "extra_torch_peak_bytes": 105841152.0,
+              "clocks_mhz": [
+                [
+                  2415,
+                  8001
+                ],
+                [
+                  2415,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 843002,
+              "block": 1,
+              "engine": "cuda",
+              "photometric_ms": 17.452149999977944,
+              "raster_bwd_host_ms": 0.4455999996935134,
+              "raster_bwd_event_ms": 15.907840251922607,
+              "extra_torch_peak_bytes": 95970304.0,
+              "clocks_mhz": [
+                [
+                  2415,
+                  8001
+                ],
+                [
+                  2355,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 595028,
+              "block": 1,
+              "engine": "new",
+              "photometric_ms": 11.04357083333222,
+              "raster_bwd_host_ms": 0.9413999996468192,
+              "raster_bwd_event_ms": 5.6488001346588135,
+              "extra_torch_peak_bytes": 92402176.0,
+              "clocks_mhz": [
+                [
+                  2355,
+                  8001
+                ],
+                [
+                  2190,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 595028,
+              "block": 2,
+              "engine": "new",
+              "photometric_ms": 10.312554166678941,
+              "raster_bwd_host_ms": 0.9122500005105394,
+              "raster_bwd_event_ms": 5.423519849777222,
+              "extra_torch_peak_bytes": 92402176.0,
+              "clocks_mhz": [
+                [
+                  2190,
+                  8001
+                ],
+                [
+                  2190,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 595028,
+              "block": 2,
+              "engine": "old",
+              "photometric_ms": 10.986091666685146,
+              "raster_bwd_host_ms": 0.9699000011096359,
+              "raster_bwd_event_ms": 7.0910398960113525,
+              "extra_torch_peak_bytes": 105841152.0,
+              "clocks_mhz": [
+                [
+                  2460,
+                  8001
+                ],
+                [
+                  2460,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 843002,
+              "block": 2,
+              "engine": "cuda",
+              "photometric_ms": 15.998850000035722,
+              "raster_bwd_host_ms": 0.42734999988169875,
+              "raster_bwd_event_ms": 12.422143936157227,
+              "extra_torch_peak_bytes": 95970304.0,
+              "clocks_mhz": [
+                [
+                  2400,
+                  8001
+                ],
+                [
+                  2490,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 595028,
+              "block": 3,
+              "engine": "new",
+              "photometric_ms": 10.207695833363081,
+              "raster_bwd_host_ms": 0.9078999992198078,
+              "raster_bwd_event_ms": 5.826560020446777,
+              "extra_torch_peak_bytes": 92402176.0,
+              "clocks_mhz": [
+                [
+                  2490,
+                  8001
+                ],
+                [
+                  2490,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 843002,
+              "block": 3,
+              "engine": "cuda",
+              "photometric_ms": 16.000320833351605,
+              "raster_bwd_host_ms": 0.4410999999890919,
+              "raster_bwd_event_ms": 13.397503852844238,
+              "extra_torch_peak_bytes": 95970304.0,
+              "clocks_mhz": [
+                [
+                  2445,
+                  8001
+                ],
+                [
+                  2490,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 595028,
+              "block": 3,
+              "engine": "old",
+              "photometric_ms": 10.598024999959913,
+              "raster_bwd_host_ms": 0.9844999995038961,
+              "raster_bwd_event_ms": 5.829632043838501,
+              "extra_torch_peak_bytes": 105841152.0,
+              "clocks_mhz": [
+                [
+                  2490,
+                  8001
+                ],
+                [
+                  2490,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 843002,
+              "block": 4,
+              "engine": "cuda",
+              "photometric_ms": 15.977262499973222,
+              "raster_bwd_host_ms": 0.5529500003831345,
+              "raster_bwd_event_ms": 13.015935897827148,
+              "extra_torch_peak_bytes": 95970304.0,
+              "clocks_mhz": [
+                [
+                  2475,
+                  8001
+                ],
+                [
+                  2505,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 595028,
+              "block": 4,
+              "engine": "old",
+              "photometric_ms": 11.17919583331665,
+              "raster_bwd_host_ms": 1.0356000002502697,
+              "raster_bwd_event_ms": 6.566895961761475,
+              "extra_torch_peak_bytes": 105841152.0,
+              "clocks_mhz": [
+                [
+                  2505,
+                  8001
+                ],
+                [
+                  2505,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 595028,
+              "block": 4,
+              "engine": "new",
+              "photometric_ms": 10.321841666685335,
+              "raster_bwd_host_ms": 0.9298499999204068,
+              "raster_bwd_event_ms": 5.241343975067139,
+              "extra_torch_peak_bytes": 92402176.0,
+              "clocks_mhz": [
+                [
+                  2505,
+                  8001
+                ],
+                [
+                  2355,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 843002,
+              "block": 5,
+              "engine": "cuda",
+              "photometric_ms": 17.05046250003761,
+              "raster_bwd_host_ms": 0.42859999939537374,
+              "raster_bwd_event_ms": 11.881839752197266,
+              "extra_torch_peak_bytes": 95970304.0,
+              "clocks_mhz": [
+                [
+                  2355,
+                  8001
+                ],
+                [
+                  2460,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 595028,
+              "block": 5,
+              "engine": "new",
+              "photometric_ms": 10.21304583332494,
+              "raster_bwd_host_ms": 0.9209500003635185,
+              "raster_bwd_event_ms": 5.976016044616699,
+              "extra_torch_peak_bytes": 92402176.0,
+              "clocks_mhz": [
+                [
+                  2460,
+                  8001
+                ],
+                [
+                  2460,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 595028,
+              "block": 5,
+              "engine": "old",
+              "photometric_ms": 10.300370833344155,
+              "raster_bwd_host_ms": 1.114900000175112,
+              "raster_bwd_event_ms": 5.846512079238892,
+              "extra_torch_peak_bytes": 105841152.0,
+              "clocks_mhz": [
+                [
+                  2460,
+                  8001
+                ],
+                [
+                  2370,
+                  8001
+                ]
+              ]
+            }
+          ],
+          "controls": [],
+          "visible": 36842
+        }
+      ]
+    },
+    "warp120": {
+      "torch": "2.7.0+cu126",
+      "warp": "1.20.0",
+      "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "steps": 32,
+      "stages": 10,
+      "warmups": 8,
+      "cases": [
+        {
+          "points": 65536,
+          "max_abs_grad_diff": {
+            "means3D": 2.546585164964199e-11,
+            "means2D": 2.546585164964199e-11,
+            "sh": 2.7284841053187847e-12,
+            "opacities": 1.8189894035458565e-12,
+            "scales": 2.9103830456733704e-11,
+            "rotations": 9.094947017729282e-13
+          },
+          "native_sha256": "c58628546b560ca774d335fdc7792def03fba88a7cbef3c70a5a33672a5d9f47",
+          "rows": [
+            {
+              "n": 65536,
+              "pairs": 128935,
+              "block": 0,
+              "engine": "old",
+              "photometric_ms": 8.406703124990145,
+              "raster_bwd_host_ms": 0.8768500010774005,
+              "raster_bwd_event_ms": 4.331519842147827,
+              "extra_torch_peak_bytes": 27586560.0,
+              "clocks_mhz": [
+                [
+                  2010,
+                  7001
+                ],
+                [
+                  2010,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 128935,
+              "block": 0,
+              "engine": "new",
+              "photometric_ms": 7.0723124999858555,
+              "raster_bwd_host_ms": 0.7754999996905099,
+              "raster_bwd_event_ms": 3.617792010307312,
+              "extra_torch_peak_bytes": 20893696.0,
+              "clocks_mhz": [
+                [
+                  2010,
+                  8001
+                ],
+                [
+                  2370,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 182729,
+              "block": 0,
+              "engine": "cuda",
+              "photometric_ms": 11.335365624972837,
+              "raster_bwd_host_ms": 0.426500000685337,
+              "raster_bwd_event_ms": 8.41921615600586,
+              "extra_torch_peak_bytes": 23236096.0,
+              "clocks_mhz": [
+                [
+                  2370,
+                  8001
+                ],
+                [
+                  2490,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 128935,
+              "block": 1,
+              "engine": "old",
+              "photometric_ms": 7.408899999973073,
+              "raster_bwd_host_ms": 0.8406499991906458,
+              "raster_bwd_event_ms": 3.926527976989746,
+              "extra_torch_peak_bytes": 27586560.0,
+              "clocks_mhz": [
+                [
+                  2490,
+                  8001
+                ],
+                [
+                  2370,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 182729,
+              "block": 1,
+              "engine": "cuda",
+              "photometric_ms": 11.617946874991958,
+              "raster_bwd_host_ms": 0.4041499996674247,
+              "raster_bwd_event_ms": 9.768511772155762,
+              "extra_torch_peak_bytes": 23236096.0,
+              "clocks_mhz": [
+                [
+                  2370,
+                  8001
+                ],
+                [
+                  2490,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 128935,
+              "block": 1,
+              "engine": "new",
+              "photometric_ms": 7.6811625000345884,
+              "raster_bwd_host_ms": 0.8041999999477412,
+              "raster_bwd_event_ms": 3.647487998008728,
+              "extra_torch_peak_bytes": 20893696.0,
+              "clocks_mhz": [
+                [
+                  2490,
+                  8001
+                ],
+                [
+                  2325,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 128935,
+              "block": 2,
+              "engine": "new",
+              "photometric_ms": 7.312931249998655,
+              "raster_bwd_host_ms": 0.7812499998181011,
+              "raster_bwd_event_ms": 3.5153919458389282,
+              "extra_torch_peak_bytes": 20893696.0,
+              "clocks_mhz": [
+                [
+                  2325,
+                  8001
+                ],
+                [
+                  2325,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 128935,
+              "block": 2,
+              "engine": "old",
+              "photometric_ms": 7.353550000004816,
+              "raster_bwd_host_ms": 0.8675999997649342,
+              "raster_bwd_event_ms": 3.8707199096679688,
+              "extra_torch_peak_bytes": 27586560.0,
+              "clocks_mhz": [
+                [
+                  2325,
+                  8001
+                ],
+                [
+                  2400,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 182729,
+              "block": 2,
+              "engine": "cuda",
+              "photometric_ms": 11.490556250009831,
+              "raster_bwd_host_ms": 0.4212500007270137,
+              "raster_bwd_event_ms": 7.975759983062744,
+              "extra_torch_peak_bytes": 23236096.0,
+              "clocks_mhz": [
+                [
+                  2400,
+                  8001
+                ],
+                [
+                  2475,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 128935,
+              "block": 3,
+              "engine": "new",
+              "photometric_ms": 6.8681812500130945,
+              "raster_bwd_host_ms": 0.8637500013719546,
+              "raster_bwd_event_ms": 3.4073599576950073,
+              "extra_torch_peak_bytes": 20893696.0,
+              "clocks_mhz": [
+                [
+                  2475,
+                  8001
+                ],
+                [
+                  2460,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 182729,
+              "block": 3,
+              "engine": "cuda",
+              "photometric_ms": 11.298459374984304,
+              "raster_bwd_host_ms": 0.41479999981675064,
+              "raster_bwd_event_ms": 7.915424108505249,
+              "extra_torch_peak_bytes": 23236096.0,
+              "clocks_mhz": [
+                [
+                  2460,
+                  8001
+                ],
+                [
+                  2520,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 128935,
+              "block": 3,
+              "engine": "old",
+              "photometric_ms": 7.1377187499592765,
+              "raster_bwd_host_ms": 0.904600000467326,
+              "raster_bwd_event_ms": 3.8281919956207275,
+              "extra_torch_peak_bytes": 27586560.0,
+              "clocks_mhz": [
+                [
+                  2520,
+                  8001
+                ],
+                [
+                  2475,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 182729,
+              "block": 4,
+              "engine": "cuda",
+              "photometric_ms": 11.258871874986198,
+              "raster_bwd_host_ms": 0.4288499994800077,
+              "raster_bwd_event_ms": 7.94215989112854,
+              "extra_torch_peak_bytes": 23236096.0,
+              "clocks_mhz": [
+                [
+                  2475,
+                  8001
+                ],
+                [
+                  2520,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 128935,
+              "block": 4,
+              "engine": "old",
+              "photometric_ms": 7.583428125030878,
+              "raster_bwd_host_ms": 0.8856499998728395,
+              "raster_bwd_event_ms": 4.040704011917114,
+              "extra_torch_peak_bytes": 27586560.0,
+              "clocks_mhz": [
+                [
+                  2520,
+                  8001
+                ],
+                [
+                  2520,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 128935,
+              "block": 4,
+              "engine": "new",
+              "photometric_ms": 7.404253125002924,
+              "raster_bwd_host_ms": 0.7847500000934815,
+              "raster_bwd_event_ms": 3.408336043357849,
+              "extra_torch_peak_bytes": 20893696.0,
+              "clocks_mhz": [
+                [
+                  2520,
+                  8001
+                ],
+                [
+                  2520,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 182729,
+              "block": 5,
+              "engine": "cuda",
+              "photometric_ms": 11.25115000002097,
+              "raster_bwd_host_ms": 0.4164500005572336,
+              "raster_bwd_event_ms": 8.145408153533936,
+              "extra_torch_peak_bytes": 23236096.0,
+              "clocks_mhz": [
+                [
+                  2520,
+                  8001
+                ],
+                [
+                  2520,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 128935,
+              "block": 5,
+              "engine": "new",
+              "photometric_ms": 6.878384374999769,
+              "raster_bwd_host_ms": 0.8178999996744096,
+              "raster_bwd_event_ms": 3.4164960384368896,
+              "extra_torch_peak_bytes": 20893696.0,
+              "clocks_mhz": [
+                [
+                  2520,
+                  8001
+                ],
+                [
+                  2505,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 65536,
+              "pairs": 128935,
+              "block": 5,
+              "engine": "old",
+              "photometric_ms": 7.331893750006202,
+              "raster_bwd_host_ms": 0.8619999998700223,
+              "raster_bwd_event_ms": 3.800063967704773,
+              "extra_torch_peak_bytes": 27586560.0,
+              "clocks_mhz": [
+                [
+                  2505,
+                  8001
+                ],
+                [
+                  2475,
+                  8001
+                ]
+              ]
+            }
+          ],
+          "controls": [],
+          "visible": 7964
+        },
+        {
+          "points": 300000,
+          "max_abs_grad_diff": {
+            "means3D": 2.9103830456733704e-11,
+            "means2D": 2.9103830456733704e-11,
+            "sh": 2.7284841053187847e-12,
+            "opacities": 1.5916157281026244e-12,
+            "scales": 2.1827872842550278e-11,
+            "rotations": 1.3642420526593924e-12
+          },
+          "native_sha256": "c58628546b560ca774d335fdc7792def03fba88a7cbef3c70a5a33672a5d9f47",
+          "rows": [
+            {
+              "n": 300000,
+              "pairs": 595028,
+              "block": 0,
+              "engine": "old",
+              "photometric_ms": 10.356671875001666,
+              "raster_bwd_host_ms": 0.9080000008907518,
+              "raster_bwd_event_ms": 5.908992052078247,
+              "extra_torch_peak_bytes": 104722944.0,
+              "clocks_mhz": [
+                [
+                  2475,
+                  8001
+                ],
+                [
+                  2490,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 595028,
+              "block": 0,
+              "engine": "new",
+              "photometric_ms": 10.521484375033197,
+              "raster_bwd_host_ms": 0.85289999969973,
+              "raster_bwd_event_ms": 5.284879922866821,
+              "extra_torch_peak_bytes": 92402176.0,
+              "clocks_mhz": [
+                [
+                  2490,
+                  8001
+                ],
+                [
+                  2490,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 843002,
+              "block": 0,
+              "engine": "cuda",
+              "photometric_ms": 16.332009374991685,
+              "raster_bwd_host_ms": 0.4320500011090189,
+              "raster_bwd_event_ms": 13.088255882263184,
+              "extra_torch_peak_bytes": 96769536.0,
+              "clocks_mhz": [
+                [
+                  2490,
+                  8001
+                ],
+                [
+                  2520,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 595028,
+              "block": 1,
+              "engine": "old",
+              "photometric_ms": 10.60762499997736,
+              "raster_bwd_host_ms": 1.0791000004246598,
+              "raster_bwd_event_ms": 6.8520801067352295,
+              "extra_torch_peak_bytes": 104722944.0,
+              "clocks_mhz": [
+                [
+                  2520,
+                  8001
+                ],
+                [
+                  2520,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 843002,
+              "block": 1,
+              "engine": "cuda",
+              "photometric_ms": 16.373825000016495,
+              "raster_bwd_host_ms": 0.4846500005442067,
+              "raster_bwd_event_ms": 13.55622386932373,
+              "extra_torch_peak_bytes": 96769536.0,
+              "clocks_mhz": [
+                [
+                  2520,
+                  8001
+                ],
+                [
+                  2520,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 595028,
+              "block": 1,
+              "engine": "new",
+              "photometric_ms": 9.691837499985922,
+              "raster_bwd_host_ms": 0.7783000000927132,
+              "raster_bwd_event_ms": 5.200383901596069,
+              "extra_torch_peak_bytes": 92402176.0,
+              "clocks_mhz": [
+                [
+                  2520,
+                  8001
+                ],
+                [
+                  2475,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 595028,
+              "block": 2,
+              "engine": "new",
+              "photometric_ms": 10.064309374968161,
+              "raster_bwd_host_ms": 0.7961000001159846,
+              "raster_bwd_event_ms": 5.899263858795166,
+              "extra_torch_peak_bytes": 92402176.0,
+              "clocks_mhz": [
+                [
+                  2475,
+                  8001
+                ],
+                [
+                  2460,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 595028,
+              "block": 2,
+              "engine": "old",
+              "photometric_ms": 10.545812499969998,
+              "raster_bwd_host_ms": 0.9454999999434222,
+              "raster_bwd_event_ms": 7.37177586555481,
+              "extra_torch_peak_bytes": 104722944.0,
+              "clocks_mhz": [
+                [
+                  2460,
+                  8001
+                ],
+                [
+                  2520,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 843002,
+              "block": 2,
+              "engine": "cuda",
+              "photometric_ms": 16.957865625045088,
+              "raster_bwd_host_ms": 0.49820000094769057,
+              "raster_bwd_event_ms": 13.728655815124512,
+              "extra_torch_peak_bytes": 96769536.0,
+              "clocks_mhz": [
+                [
+                  2520,
+                  8001
+                ],
+                [
+                  2520,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 595028,
+              "block": 3,
+              "engine": "new",
+              "photometric_ms": 10.391881250029655,
+              "raster_bwd_host_ms": 0.9290499992857804,
+              "raster_bwd_event_ms": 5.395968198776245,
+              "extra_torch_peak_bytes": 92402176.0,
+              "clocks_mhz": [
+                [
+                  2520,
+                  8001
+                ],
+                [
+                  2370,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 843002,
+              "block": 3,
+              "engine": "cuda",
+              "photometric_ms": 18.539959375004855,
+              "raster_bwd_host_ms": 0.5357000000003609,
+              "raster_bwd_event_ms": 13.929471969604492,
+              "extra_torch_peak_bytes": 96769536.0,
+              "clocks_mhz": [
+                [
+                  2370,
+                  8001
+                ],
+                [
+                  2430,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 595028,
+              "block": 3,
+              "engine": "old",
+              "photometric_ms": 11.153637500001423,
+              "raster_bwd_host_ms": 1.1457500004325993,
+              "raster_bwd_event_ms": 5.970367908477783,
+              "extra_torch_peak_bytes": 104722944.0,
+              "clocks_mhz": [
+                [
+                  2430,
+                  8001
+                ],
+                [
+                  2295,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 843002,
+              "block": 4,
+              "engine": "cuda",
+              "photometric_ms": 16.45769375005557,
+              "raster_bwd_host_ms": 0.4836999996769009,
+              "raster_bwd_event_ms": 13.150720119476318,
+              "extra_torch_peak_bytes": 96769536.0,
+              "clocks_mhz": [
+                [
+                  2295,
+                  8001
+                ],
+                [
+                  2385,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 595028,
+              "block": 4,
+              "engine": "old",
+              "photometric_ms": 11.361371874954784,
+              "raster_bwd_host_ms": 1.0603000000628526,
+              "raster_bwd_event_ms": 5.996543884277344,
+              "extra_torch_peak_bytes": 104722944.0,
+              "clocks_mhz": [
+                [
+                  2460,
+                  8001
+                ],
+                [
+                  2475,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 595028,
+              "block": 4,
+              "engine": "new",
+              "photometric_ms": 10.523937500011016,
+              "raster_bwd_host_ms": 0.8506000003762892,
+              "raster_bwd_event_ms": 5.3246400356292725,
+              "extra_torch_peak_bytes": 92402176.0,
+              "clocks_mhz": [
+                [
+                  2475,
+                  8001
+                ],
+                [
+                  2415,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 843002,
+              "block": 5,
+              "engine": "cuda",
+              "photometric_ms": 16.736684374961897,
+              "raster_bwd_host_ms": 0.5141999999977998,
+              "raster_bwd_event_ms": 13.521615982055664,
+              "extra_torch_peak_bytes": 96769536.0,
+              "clocks_mhz": [
+                [
+                  2415,
+                  8001
+                ],
+                [
+                  2430,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 595028,
+              "block": 5,
+              "engine": "new",
+              "photometric_ms": 11.30929375000278,
+              "raster_bwd_host_ms": 1.0608499997033505,
+              "raster_bwd_event_ms": 6.963456153869629,
+              "extra_torch_peak_bytes": 92402176.0,
+              "clocks_mhz": [
+                [
+                  2430,
+                  8001
+                ],
+                [
+                  2280,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 595028,
+              "block": 5,
+              "engine": "old",
+              "photometric_ms": 11.33305000001883,
+              "raster_bwd_host_ms": 1.0802500000863802,
+              "raster_bwd_event_ms": 6.02726411819458,
+              "extra_torch_peak_bytes": 104722944.0,
+              "clocks_mhz": [
+                [
+                  2265,
+                  8001
+                ],
+                [
+                  2265,
+                  8001
+                ]
+              ]
+            }
+          ],
+          "controls": [
+            {
+              "loss": "rgb",
+              "engine": "old",
+              "block": 0,
+              "host_ms": 1.0675999992599827,
+              "event_ms": 5.708208084106445
+            },
+            {
+              "loss": "rgb",
+              "engine": "new",
+              "block": 0,
+              "host_ms": 0.9557500006849295,
+              "event_ms": 5.24288010597229
+            },
+            {
+              "loss": "rgb",
+              "engine": "materialized",
+              "block": 0,
+              "host_ms": 1.069400000233145,
+              "event_ms": 7.656447887420654
+            },
+            {
+              "loss": "rgb",
+              "engine": "old",
+              "block": 1,
+              "host_ms": 1.1493499996504397,
+              "event_ms": 5.801424026489258
+            },
+            {
+              "loss": "rgb",
+              "engine": "materialized",
+              "block": 1,
+              "host_ms": 1.0898500004259404,
+              "event_ms": 6.644736051559448
+            },
+            {
+              "loss": "rgb",
+              "engine": "new",
+              "block": 1,
+              "host_ms": 0.9988000001612818,
+              "event_ms": 5.670399904251099
+            },
+            {
+              "loss": "rgb",
+              "engine": "new",
+              "block": 2,
+              "host_ms": 0.9367000002384884,
+              "event_ms": 5.2135679721832275
+            },
+            {
+              "loss": "rgb",
+              "engine": "old",
+              "block": 2,
+              "host_ms": 1.1888499993801815,
+              "event_ms": 5.821792125701904
+            },
+            {
+              "loss": "rgb",
+              "engine": "materialized",
+              "block": 2,
+              "host_ms": 1.0707000001275446,
+              "event_ms": 5.926447868347168
+            },
+            {
+              "loss": "rgb",
+              "engine": "new",
+              "block": 3,
+              "host_ms": 0.9095000004890608,
+              "event_ms": 5.11742377281189
+            },
+            {
+              "loss": "rgb",
+              "engine": "materialized",
+              "block": 3,
+              "host_ms": 1.0723500008680276,
+              "event_ms": 6.519295930862427
+            },
+            {
+              "loss": "rgb",
+              "engine": "old",
+              "block": 3,
+              "host_ms": 1.0785499998746673,
+              "event_ms": 5.734351873397827
+            },
+            {
+              "loss": "rgb",
+              "engine": "materialized",
+              "block": 4,
+              "host_ms": 0.9560999997120234,
+              "event_ms": 5.973984003067017
+            },
+            {
+              "loss": "rgb",
+              "engine": "old",
+              "block": 4,
+              "host_ms": 0.9444500001336564,
+              "event_ms": 6.602144002914429
+            },
+            {
+              "loss": "rgb",
+              "engine": "new",
+              "block": 4,
+              "host_ms": 0.8328000003530178,
+              "event_ms": 5.270400047302246
+            },
+            {
+              "loss": "rgb",
+              "engine": "materialized",
+              "block": 5,
+              "host_ms": 1.000700000076904,
+              "event_ms": 6.2325758934021
+            },
+            {
+              "loss": "rgb",
+              "engine": "new",
+              "block": 5,
+              "host_ms": 0.8797500004220637,
+              "event_ms": 5.237792015075684
+            },
+            {
+              "loss": "rgb",
+              "engine": "old",
+              "block": 5,
+              "host_ms": 0.9499500001766137,
+              "event_ms": 6.026240110397339
+            },
+            {
+              "loss": "metadata",
+              "engine": "old",
+              "block": 0,
+              "host_ms": 0.973399999566027,
+              "event_ms": 6.470111846923828
+            },
+            {
+              "loss": "metadata",
+              "engine": "new",
+              "block": 0,
+              "host_ms": 0.7063499997457257,
+              "event_ms": 0.8795679807662964
+            },
+            {
+              "loss": "metadata",
+              "engine": "materialized",
+              "block": 0,
+              "host_ms": 0.9731500003908877,
+              "event_ms": 6.189567804336548
+            },
+            {
+              "loss": "metadata",
+              "engine": "old",
+              "block": 1,
+              "host_ms": 1.0700999991968274,
+              "event_ms": 5.856143951416016
+            },
+            {
+              "loss": "metadata",
+              "engine": "materialized",
+              "block": 1,
+              "host_ms": 1.0013000000981265,
+              "event_ms": 5.704607963562012
+            },
+            {
+              "loss": "metadata",
+              "engine": "new",
+              "block": 1,
+              "host_ms": 0.8178999996744096,
+              "event_ms": 1.0782399773597717
+            },
+            {
+              "loss": "metadata",
+              "engine": "new",
+              "block": 2,
+              "host_ms": 0.7524499997089151,
+              "event_ms": 0.8913760185241699
+            },
+            {
+              "loss": "metadata",
+              "engine": "old",
+              "block": 2,
+              "host_ms": 1.1556499994185288,
+              "event_ms": 5.8089919090271
+            },
+            {
+              "loss": "metadata",
+              "engine": "materialized",
+              "block": 2,
+              "host_ms": 1.0946000002149958,
+              "event_ms": 5.868031978607178
+            },
+            {
+              "loss": "metadata",
+              "engine": "new",
+              "block": 3,
+              "host_ms": 0.7852499993532547,
+              "event_ms": 0.9405440092086792
+            },
+            {
+              "loss": "metadata",
+              "engine": "materialized",
+              "block": 3,
+              "host_ms": 1.0787499995785765,
+              "event_ms": 6.109040021896362
+            },
+            {
+              "loss": "metadata",
+              "engine": "old",
+              "block": 3,
+              "host_ms": 1.0652999990270473,
+              "event_ms": 7.5841758251190186
+            },
+            {
+              "loss": "metadata",
+              "engine": "materialized",
+              "block": 4,
+              "host_ms": 1.1975499992331606,
+              "event_ms": 7.673344135284424
+            },
+            {
+              "loss": "metadata",
+              "engine": "old",
+              "block": 4,
+              "host_ms": 1.0859999993044767,
+              "event_ms": 6.294015884399414
+            },
+            {
+              "loss": "metadata",
+              "engine": "new",
+              "block": 4,
+              "host_ms": 0.8094499989965698,
+              "event_ms": 1.0090879797935486
+            },
+            {
+              "loss": "metadata",
+              "engine": "materialized",
+              "block": 5,
+              "host_ms": 1.0975499999403837,
+              "event_ms": 5.8260321617126465
+            },
+            {
+              "loss": "metadata",
+              "engine": "new",
+              "block": 5,
+              "host_ms": 0.8336499995493796,
+              "event_ms": 0.9251840114593506
+            },
+            {
+              "loss": "metadata",
+              "engine": "old",
+              "block": 5,
+              "host_ms": 1.0511000009501004,
+              "event_ms": 5.7220001220703125
+            },
+            {
+              "loss": "all",
+              "engine": "old",
+              "block": 0,
+              "host_ms": 1.0931999995591468,
+              "event_ms": 5.820303916931152
+            },
+            {
+              "loss": "all",
+              "engine": "new",
+              "block": 0,
+              "host_ms": 0.9898500002236688,
+              "event_ms": 5.721088171005249
+            },
+            {
+              "loss": "all",
+              "engine": "materialized",
+              "block": 0,
+              "host_ms": 1.038400000652473,
+              "event_ms": 5.662575960159302
+            },
+            {
+              "loss": "all",
+              "engine": "old",
+              "block": 1,
+              "host_ms": 1.0969999993903912,
+              "event_ms": 6.007807970046997
+            },
+            {
+              "loss": "all",
+              "engine": "materialized",
+              "block": 1,
+              "host_ms": 1.070850000360224,
+              "event_ms": 6.587295770645142
+            },
+            {
+              "loss": "all",
+              "engine": "new",
+              "block": 1,
+              "host_ms": 1.0351500004617264,
+              "event_ms": 5.761008024215698
+            },
+            {
+              "loss": "all",
+              "engine": "new",
+              "block": 2,
+              "host_ms": 1.0232500007987255,
+              "event_ms": 6.100415945053101
+            },
+            {
+              "loss": "all",
+              "engine": "old",
+              "block": 2,
+              "host_ms": 1.0203999991063029,
+              "event_ms": 6.088191986083984
+            },
+            {
+              "loss": "all",
+              "engine": "materialized",
+              "block": 2,
+              "host_ms": 1.0646499995345948,
+              "event_ms": 6.346752166748047
+            },
+            {
+              "loss": "all",
+              "engine": "new",
+              "block": 3,
+              "host_ms": 1.0257499989165808,
+              "event_ms": 5.87007999420166
+            },
+            {
+              "loss": "all",
+              "engine": "materialized",
+              "block": 3,
+              "host_ms": 1.0846500008483417,
+              "event_ms": 5.684223890304565
+            },
+            {
+              "loss": "all",
+              "engine": "old",
+              "block": 3,
+              "host_ms": 1.113700000132667,
+              "event_ms": 6.106096029281616
+            },
+            {
+              "loss": "all",
+              "engine": "materialized",
+              "block": 4,
+              "host_ms": 1.0515500007386436,
+              "event_ms": 5.740895986557007
+            },
+            {
+              "loss": "all",
+              "engine": "old",
+              "block": 4,
+              "host_ms": 1.014799999211391,
+              "event_ms": 5.717504024505615
+            },
+            {
+              "loss": "all",
+              "engine": "new",
+              "block": 4,
+              "host_ms": 1.1580999989746488,
+              "event_ms": 5.9801599979400635
+            },
+            {
+              "loss": "all",
+              "engine": "materialized",
+              "block": 5,
+              "host_ms": 1.0007999999288586,
+              "event_ms": 7.158639907836914
+            },
+            {
+              "loss": "all",
+              "engine": "new",
+              "block": 5,
+              "host_ms": 0.9061500004463596,
+              "event_ms": 5.9504640102386475
+            },
+            {
+              "loss": "all",
+              "engine": "old",
+              "block": 5,
+              "host_ms": 0.9415499998794985,
+              "event_ms": 5.879296064376831
+            }
+          ],
+          "visible": 36842
+        }
+      ]
+    },
+    "warp120_all_visible": {
+      "torch": "2.7.0+cu126",
+      "warp": "1.20.0",
+      "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "steps": 14,
+      "stages": 6,
+      "warmups": 4,
+      "all_visible": true,
+      "cases": [
+        {
+          "points": 300000,
+          "visible": 300000,
+          "max_abs_grad_diff": {
+            "means3D": 2.546585164964199e-11,
+            "means2D": 2.546585164964199e-11,
+            "sh": 3.637978807091713e-12,
+            "opacities": 1.3642420526593924e-12,
+            "scales": 1.864464138634503e-11,
+            "rotations": 1.3642420526593924e-12
+          },
+          "native_sha256": "c58628546b560ca774d335fdc7792def03fba88a7cbef3c70a5a33672a5d9f47",
+          "rows": [
+            {
+              "n": 300000,
+              "pairs": 4846789,
+              "block": 0,
+              "engine": "old",
+              "photometric_ms": 19.441321428660427,
+              "raster_bwd_host_ms": 1.065049999851908,
+              "raster_bwd_event_ms": 12.167183876037598,
+              "extra_torch_peak_bytes": 105939968.0,
+              "clocks_mhz": [
+                [
+                  2010,
+                  8001
+                ],
+                [
+                  2220,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 4846789,
+              "block": 0,
+              "engine": "new",
+              "photometric_ms": 17.903685714242915,
+              "raster_bwd_host_ms": 1.018349999867496,
+              "raster_bwd_event_ms": 9.591296195983887,
+              "extra_torch_peak_bytes": 92984832.0,
+              "clocks_mhz": [
+                [
+                  2220,
+                  8001
+                ],
+                [
+                  2340,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 6867274,
+              "block": 0,
+              "engine": "cuda",
+              "photometric_ms": 33.373178571439766,
+              "raster_bwd_host_ms": 0.5650499997500447,
+              "raster_bwd_event_ms": 19.03500747680664,
+              "extra_torch_peak_bytes": 97885184.0,
+              "clocks_mhz": [
+                [
+                  2340,
+                  8001
+                ],
+                [
+                  2250,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 4846789,
+              "block": 1,
+              "engine": "old",
+              "photometric_ms": 18.685964285655896,
+              "raster_bwd_host_ms": 1.088549999622046,
+              "raster_bwd_event_ms": 10.856959819793701,
+              "extra_torch_peak_bytes": 105106944.0,
+              "clocks_mhz": [
+                [
+                  2250,
+                  8001
+                ],
+                [
+                  2370,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 6867274,
+              "block": 1,
+              "engine": "cuda",
+              "photometric_ms": 31.504414285596535,
+              "raster_bwd_host_ms": 0.48920000062935287,
+              "raster_bwd_event_ms": 20.00281524658203,
+              "extra_torch_peak_bytes": 97885184.0,
+              "clocks_mhz": [
+                [
+                  2370,
+                  8001
+                ],
+                [
+                  2490,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 4846789,
+              "block": 1,
+              "engine": "new",
+              "photometric_ms": 17.742178571357467,
+              "raster_bwd_host_ms": 0.9521500005575945,
+              "raster_bwd_event_ms": 11.354016304016113,
+              "extra_torch_peak_bytes": 92984832.0,
+              "clocks_mhz": [
+                [
+                  2490,
+                  8001
+                ],
+                [
+                  2520,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 4846789,
+              "block": 2,
+              "engine": "new",
+              "photometric_ms": 18.464442857163835,
+              "raster_bwd_host_ms": 0.9742499996718834,
+              "raster_bwd_event_ms": 10.326560020446777,
+              "extra_torch_peak_bytes": 92984832.0,
+              "clocks_mhz": [
+                [
+                  2520,
+                  8001
+                ],
+                [
+                  2520,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 4846789,
+              "block": 2,
+              "engine": "old",
+              "photometric_ms": 19.40554285712486,
+              "raster_bwd_host_ms": 0.9649499997976818,
+              "raster_bwd_event_ms": 11.642224311828613,
+              "extra_torch_peak_bytes": 105106944.0,
+              "clocks_mhz": [
+                [
+                  2370,
+                  8001
+                ],
+                [
+                  2370,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 6867274,
+              "block": 2,
+              "engine": "cuda",
+              "photometric_ms": 31.339878571478557,
+              "raster_bwd_host_ms": 0.5912000005992013,
+              "raster_bwd_event_ms": 19.392399787902832,
+              "extra_torch_peak_bytes": 97885184.0,
+              "clocks_mhz": [
+                [
+                  2445,
+                  8001
+                ],
+                [
+                  2445,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 4846789,
+              "block": 3,
+              "engine": "new",
+              "photometric_ms": 17.303607142951346,
+              "raster_bwd_host_ms": 1.1383999999452499,
+              "raster_bwd_event_ms": 9.605631828308105,
+              "extra_torch_peak_bytes": 92984832.0,
+              "clocks_mhz": [
+                [
+                  2445,
+                  8001
+                ],
+                [
+                  2520,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 6867274,
+              "block": 3,
+              "engine": "cuda",
+              "photometric_ms": 30.18023571426706,
+              "raster_bwd_host_ms": 0.5530500002350891,
+              "raster_bwd_event_ms": 20.004591941833496,
+              "extra_torch_peak_bytes": 97885184.0,
+              "clocks_mhz": [
+                [
+                  2520,
+                  8001
+                ],
+                [
+                  2460,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 4846789,
+              "block": 3,
+              "engine": "old",
+              "photometric_ms": 18.443471428586886,
+              "raster_bwd_host_ms": 1.0892000000239932,
+              "raster_bwd_event_ms": 11.942800045013428,
+              "extra_torch_peak_bytes": 105106944.0,
+              "clocks_mhz": [
+                [
+                  2460,
+                  8001
+                ],
+                [
+                  2475,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 6867274,
+              "block": 4,
+              "engine": "cuda",
+              "photometric_ms": 36.30337142853283,
+              "raster_bwd_host_ms": 0.5515999991985154,
+              "raster_bwd_event_ms": 22.731167793273926,
+              "extra_torch_peak_bytes": 97885184.0,
+              "clocks_mhz": [
+                [
+                  2475,
+                  8001
+                ],
+                [
+                  2520,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 4846789,
+              "block": 4,
+              "engine": "old",
+              "photometric_ms": 19.94529285717103,
+              "raster_bwd_host_ms": 1.2223500007166876,
+              "raster_bwd_event_ms": 13.204991817474365,
+              "extra_torch_peak_bytes": 105106944.0,
+              "clocks_mhz": [
+                [
+                  2520,
+                  8001
+                ],
+                [
+                  2460,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 4846789,
+              "block": 4,
+              "engine": "new",
+              "photometric_ms": 17.45188571437341,
+              "raster_bwd_host_ms": 1.0348000005251379,
+              "raster_bwd_event_ms": 9.963071823120117,
+              "extra_torch_peak_bytes": 92984832.0,
+              "clocks_mhz": [
+                [
+                  2460,
+                  8001
+                ],
+                [
+                  2520,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 6867274,
+              "block": 5,
+              "engine": "cuda",
+              "photometric_ms": 30.318107142842823,
+              "raster_bwd_host_ms": 0.5738499994549784,
+              "raster_bwd_event_ms": 21.962239265441895,
+              "extra_torch_peak_bytes": 97885184.0,
+              "clocks_mhz": [
+                [
+                  2520,
+                  8001
+                ],
+                [
+                  2385,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 4846789,
+              "block": 5,
+              "engine": "new",
+              "photometric_ms": 17.12415714285141,
+              "raster_bwd_host_ms": 1.2009000001853565,
+              "raster_bwd_event_ms": 10.779024124145508,
+              "extra_torch_peak_bytes": 92984832.0,
+              "clocks_mhz": [
+                [
+                  2385,
+                  8001
+                ],
+                [
+                  2460,
+                  8001
+                ]
+              ]
+            },
+            {
+              "n": 300000,
+              "pairs": 4846789,
+              "block": 5,
+              "engine": "old",
+              "photometric_ms": 17.392007142916555,
+              "raster_bwd_host_ms": 1.2418999995134072,
+              "raster_bwd_event_ms": 9.977759838104248,
+              "extra_torch_peak_bytes": 105106944.0,
+              "clocks_mhz": [
+                [
+                  2460,
+                  8001
+                ],
+                [
+                  2490,
+                  8001
+                ]
+              ]
+            }
+          ],
+          "controls": []
+        }
+      ]
+    }
+  },
+  "photometric_checks": {
+    "warp112": [
+      {
+        "points": 65536,
+        "visible": 7964,
+        "loss": 0.4529469609260559,
+        "max_abs_grad_diff": {
+          "means3D": 4.3655745685100555e-11,
+          "means2D": 4.3655745685100555e-11,
+          "sh": 7.275957614183426e-12,
+          "opacities": 2.2737367544323206e-12,
+          "scales": 1.4551915228366852e-11,
+          "rotations": 2.7284841053187847e-12
+        },
+        "photometric": {
+          "means3D": {
+            "max_abs": 2.3283064365386963e-10,
+            "relative_l1": 9.776876197520323e-08
+          },
+          "means2D": {
+            "max_abs": 2.3283064365386963e-10,
+            "relative_l1": 9.807173029230398e-08
+          },
+          "sh": {
+            "max_abs": 1.4551915228366852e-11,
+            "relative_l1": 1.20900196520779e-07
+          },
+          "opacities": {
+            "max_abs": 7.275957614183426e-12,
+            "relative_l1": 9.017485780304924e-08
+          },
+          "scales": {
+            "max_abs": 2.3283064365386963e-10,
+            "relative_l1": 8.468196455169164e-08
+          },
+          "rotations": {
+            "max_abs": 7.275957614183426e-12,
+            "relative_l1": 1.3254394559680804e-07
+          }
+        }
+      },
+      {
+        "points": 300000,
+        "visible": 36842,
+        "loss": 0.4501456022262573,
+        "max_abs_grad_diff": {
+          "means3D": 2.9103830456733704e-11,
+          "means2D": 2.9103830456733704e-11,
+          "sh": 2.2737367544323206e-12,
+          "opacities": 2.2737367544323206e-12,
+          "scales": 1.4551915228366852e-11,
+          "rotations": 1.0231815394945443e-12
+        },
+        "photometric": {
+          "means3D": {
+            "max_abs": 1.7462298274040222e-10,
+            "relative_l1": 9.929684097187419e-08
+          },
+          "means2D": {
+            "max_abs": 1.7462298274040222e-10,
+            "relative_l1": 1.0051192589344282e-07
+          },
+          "sh": {
+            "max_abs": 1.0913936421275139e-11,
+            "relative_l1": 1.196351462340317e-07
+          },
+          "opacities": {
+            "max_abs": 7.275957614183426e-12,
+            "relative_l1": 9.024228120324551e-08
+          },
+          "scales": {
+            "max_abs": 1.7462298274040222e-10,
+            "relative_l1": 8.16886540633277e-08
+          },
+          "rotations": {
+            "max_abs": 5.4569682106375694e-12,
+            "relative_l1": 1.297709957270854e-07
+          }
+        }
+      }
+    ],
+    "warp120": [
+      {
+        "points": 65536,
+        "visible": 7964,
+        "loss": 0.4529469609260559,
+        "max_abs_grad_diff": {
+          "means3D": 2.9103830456733704e-11,
+          "means2D": 2.9103830456733704e-11,
+          "sh": 6.366462912410498e-12,
+          "opacities": 1.5916157281026244e-12,
+          "scales": 3.637978807091713e-11,
+          "rotations": 1.1368683772161603e-12
+        },
+        "photometric": {
+          "means3D": {
+            "max_abs": 1.7462298274040222e-10,
+            "relative_l1": 1.0084405488441917e-07
+          },
+          "means2D": {
+            "max_abs": 1.7462298274040222e-10,
+            "relative_l1": 1.0209772227653957e-07
+          },
+          "sh": {
+            "max_abs": 2.546585164964199e-11,
+            "relative_l1": 1.2492979806211224e-07
+          },
+          "opacities": {
+            "max_abs": 1.4551915228366852e-11,
+            "relative_l1": 9.426118907640557e-08
+          },
+          "scales": {
+            "max_abs": 1.7462298274040222e-10,
+            "relative_l1": 8.151494057528907e-08
+          },
+          "rotations": {
+            "max_abs": 1.0913936421275139e-11,
+            "relative_l1": 1.331155345951629e-07
+          }
+        }
+      },
+      {
+        "points": 300000,
+        "visible": 36842,
+        "loss": 0.4501456022262573,
+        "max_abs_grad_diff": {
+          "means3D": 2.9103830456733704e-11,
+          "means2D": 2.9103830456733704e-11,
+          "sh": 3.637978807091713e-12,
+          "opacities": 1.3642420526593924e-12,
+          "scales": 2.1827872842550278e-11,
+          "rotations": 9.094947017729282e-13
+        },
+        "photometric": {
+          "means3D": {
+            "max_abs": 1.7462298274040222e-10,
+            "relative_l1": 1.0519087112470515e-07
+          },
+          "means2D": {
+            "max_abs": 1.7462298274040222e-10,
+            "relative_l1": 1.0543607942281596e-07
+          },
+          "sh": {
+            "max_abs": 2.1827872842550278e-11,
+            "relative_l1": 1.2199777188470762e-07
+          },
+          "opacities": {
+            "max_abs": 1.4551915228366852e-11,
+            "relative_l1": 1.0007388340227408e-07
+          },
+          "scales": {
+            "max_abs": 8.731149137020111e-11,
+            "relative_l1": 7.977007498993771e-08
+          },
+          "rotations": {
+            "max_abs": 3.637978807091713e-12,
+            "relative_l1": 1.2362306733848527e-07
+          }
+        }
+      }
+    ],
+    "warp120_all_visible": [
+      {
+        "points": 300000,
+        "visible": 300000,
+        "loss": 0.4470996856689453,
+        "max_abs_grad_diff": {
+          "means3D": 3.2741809263825417e-11,
+          "means2D": 4.3655745685100555e-11,
+          "sh": 3.183231456205249e-12,
+          "opacities": 1.8758328224066645e-12,
+          "scales": 1.8189894035458565e-11,
+          "rotations": 9.094947017729282e-13
+        },
+        "photometric": {
+          "means3D": {
+            "max_abs": 7.275957614183426e-11,
+            "relative_l1": 1.0347791601361678e-07
+          },
+          "means2D": {
+            "max_abs": 7.275957614183426e-11,
+            "relative_l1": 1.0432424346618063e-07
+          },
+          "sh": {
+            "max_abs": 1.0913936421275139e-11,
+            "relative_l1": 1.255594526128334e-07
+          },
+          "opacities": {
+            "max_abs": 7.275957614183426e-12,
+            "relative_l1": 1.0258349192326932e-07
+          },
+          "scales": {
+            "max_abs": 7.275957614183426e-11,
+            "relative_l1": 8.32015771834449e-08
+          },
+          "rotations": {
+            "max_abs": 3.637978807091713e-12,
+            "relative_l1": 1.2710471253285505e-07
+          }
+        }
+      }
+    ]
+  },
+  "regression_suites": {
+    "112": {
+      "discovered": 85,
+      "skipped": 3
+    },
+    "181": {
+      "discovered": 85,
+      "skipped": 3
+    },
+    "120": {
+      "discovered": 85,
+      "skipped": 1
+    },
+    "120cu12": {
+      "discovered": 85,
+      "skipped": 1
+    }
+  },
+  "sanitizer": {
+    "warp": "1.20.0",
+    "tool": "memcheck",
+    "track_stream_ordered_races": "all",
+    "tests": 4,
+    "errors": 0
+  }
+}
