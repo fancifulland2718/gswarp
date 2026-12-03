@@ -75,6 +75,25 @@ class FusedSSIMCUDAContractTests(unittest.TestCase):
 
         torch.testing.assert_close(cached, reference)
 
+    def test_backward_uses_images_restored_by_saved_tensor_hooks(self) -> None:
+        generator = torch.Generator(device=DEVICE).manual_seed(722)
+        for padding in ("same", "valid"):
+            with self.subTest(padding=padding):
+                image, target = (
+                    torch.rand((1, 3, 31, 35), device=DEVICE, generator=generator)
+                    for _ in range(2)
+                )
+                image.requires_grad_()
+                expected, = torch.autograd.grad(fused_ssim(image, target, padding), image)
+                with torch.autograd.graph.save_on_cpu():
+                    loss = fused_ssim(image, target, padding)
+                # The saved CPU copies still hold the original forward inputs.
+                with torch.no_grad():
+                    image.fill_(0.25)
+                    target.fill_(0.75)
+                actual, = torch.autograd.grad(loss, image)
+                torch.testing.assert_close(actual, expected, rtol=1e-5, atol=1e-7)
+
     def test_manual_kernels_use_non_autograd_interop(self) -> None:
         generator = torch.Generator(device=DEVICE).manual_seed(9)
         image = torch.rand(
