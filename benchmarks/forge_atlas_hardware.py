@@ -206,6 +206,27 @@ def sample_grid(a, grid):
     return F.grid_sample(image, grid, padding_mode="border", align_corners=False)[0, :, 0].T
 
 
+def train_pixel_reference(host, uv, target, updates):
+    """Torch reference for the exact pixel-coordinate objective on rectangular grids."""
+    height, width, _ = host.shape
+    x, y = uv.floor().long().unbind(1)
+    fx, fy = (uv - uv.floor()).unbind(1)
+    indices, weights = [], []
+    for dx, dy in ((0, 0), (0, 1), (1, 0), (1, 1)):
+        indices.append((y + dy).clamp_max(height - 1) * width + (x + dx).clamp_max(width - 1))
+        weights.append((fx if dx else 1 - fx) * (fy if dy else 1 - fy))
+    index = torch.stack(indices, dim=1)
+    weight = torch.stack(weights, dim=1).unsqueeze(-1)
+    model = torch.nn.Parameter(host.cuda())
+    optimizer = torch.optim.Adam([model], lr=0.02)
+    for _ in range(updates):
+        optimizer.zero_grad(set_to_none=True)
+        value = (model.view(-1, 4)[index] * weight).sum(dim=1)
+        (value - target).square().mean().backward()
+        optimizer.step()
+    return model.detach()
+
+
 def timestamp_graphs(graphs, repeats, seed):
     rng = random.Random(seed)
     durations = {name: [] for name in graphs}
@@ -413,6 +434,10 @@ def main():
             steps[name] = (step, torch.cuda.synchronize if name == "cuda" else interop_fence)
             models[name] = sample, source
         training = measure(steps, args.repeats, args.order_seed, args.profile)
+        exact_grid = all(size & (size - 1) == 0 for size in (w, h))
+        pixel_reference = None
+        if not exact_grid and any(name != "cuda" for name in selected):
+            pixel_reference = train_pixel_reference(host, uv, target, 5 + args.repeats)
         for name, (sample, source) in models.items():
             row = result["routes"][name]
             row["training"] = training[name]
@@ -426,11 +451,16 @@ def main():
                 row["trained_model_rmse"] = difference.square().mean().sqrt().item()
                 # CUDA grid_sample round-trips coordinates through [-1, 1].
                 # Non-power-of-two extents can move a sample by several ULPs.
-                normalized_exact = all(size & (size - 1) == 0 for size in (w, h))
                 if row["trained_model_rmse"] > 2e-5:
                     raise AssertionError(f"{name}: trained atlas RMS difference exceeds 2e-5")
-                torch.testing.assert_close(source.detach(), baseline, atol=2e-4 if normalized_exact else 6e-4, rtol=2e-5,
-                                           msg=lambda detail: f"{name} trained atlas: {detail}")
+                torch.testing.assert_close(torch.tensor(row["mse_after"]), torch.tensor(result["routes"]["cuda"]["mse_after"]),
+                                           atol=1e-6, rtol=1e-5)
+                if exact_grid:
+                    torch.testing.assert_close(source.detach(), baseline, atol=2e-4, rtol=2e-5)
+            if pixel_reference is not None and name != "cuda":
+                row["pixel_reference_trained_max_abs"] = (source.detach() - pixel_reference).abs().max().item()
+                torch.testing.assert_close(source.detach(), pixel_reference, atol=2e-4, rtol=2e-5,
+                                           msg=lambda detail: f"{name} trained pixel-space atlas: {detail}")
             # Alternate signs to catch stale forward or backward results on reuse.
             for sign in (1, -1, 1, -1):
                 value = sample(source * sign)
