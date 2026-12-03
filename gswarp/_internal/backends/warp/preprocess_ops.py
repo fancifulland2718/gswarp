@@ -353,8 +353,6 @@ def preprocess_gaussians(
         points_xy_image = torch.empty((point_count, 2), dtype=torch.float32, device=device)
         tiles_touched = torch.empty((point_count,), dtype=torch.int32, device=device)
         conic_opacity = torch.empty((point_count, 4), dtype=torch.float32, device=device)
-        rgb = torch.zeros((point_count, NUM_CHANNELS), dtype=torch.float32, device=device)
-        clamped = torch.zeros((point_count, NUM_CHANNELS), dtype=torch.bool, device=device)
         if opacities is None:
             opacities = torch.zeros((point_count, 1), dtype=torch.float32, device=device)
         else:
@@ -366,7 +364,7 @@ def preprocess_gaussians(
         if has_scale_rotation:
           # E1: fused project + cov3d + cov2d 鈥?visibility, cov3d, and all
           # preprocess outputs produced in a single kernel launch.
-          visible_mask = torch.empty((point_count,), dtype=torch.int32, device=device)
+          visible_mask = torch.empty((point_count,), dtype=torch.bool, device=device)
           if point_count > 0:
               _e1_inp = [
                   torch_launch_array(_prep(means3D), dtype=wp.vec3),
@@ -388,7 +386,7 @@ def preprocess_gaussians(
               ]
               _e1_out = [
                   torch_launch_array(cov3d_all.reshape(-1), dtype=wp.float32),
-                  torch_launch_array(visible_mask, dtype=wp.int32),
+                  torch_launch_array(visible_mask, dtype=wp.bool),
                   torch_launch_array(depths, dtype=wp.float32),
                   torch_launch_array(radii, dtype=wp.int32),
                   torch_launch_array(proj_2d, dtype=wp.vec2),
@@ -463,8 +461,8 @@ def preprocess_gaussians(
                 conic_2d_inv=conic_2d_inv,
                 points_xy_image=points_xy_image,
                 tiles_touched=tiles_touched,
-                rgb=rgb,
-                clamped=clamped,
+                rgb=means3D.new_empty((0, NUM_CHANNELS), dtype=torch.float32),
+                clamped=means3D.new_empty((0, NUM_CHANNELS), dtype=torch.bool),
                 conic_opacity=conic_opacity,
                 cov3d_all=cov3d_all.to(dtype=torch.float32),
                 backward_interop=backward_interop,
@@ -547,6 +545,7 @@ def preprocess_gaussians(
 
         if colors_precomp is not None and colors_precomp.numel() != 0:
             rgb = colors_precomp.reshape(point_count, NUM_CHANNELS).to(dtype=torch.float32)
+            clamped = torch.zeros_like(rgb, dtype=torch.bool, memory_format=torch.contiguous_format)
         elif shs is not None and shs.numel() != 0:
             if campos is None:
                 raise ValueError("campos is required when computing colors from SH coefficients")
@@ -563,6 +562,9 @@ def preprocess_gaussians(
                 backward_interop.means3d = sh_backward_interop.means3d
                 backward_interop.campos = sh_backward_interop.campos
                 backward_interop.clamped = sh_backward_interop.clamped
+        else:
+            rgb = torch.zeros((point_count, NUM_CHANNELS), dtype=torch.float32, device=device)
+            clamped = torch.zeros((point_count, NUM_CHANNELS), dtype=torch.bool, device=device)
 
         return PreprocessOutputs(
             visible=visible,

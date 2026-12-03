@@ -47,8 +47,9 @@ if wp is not None:
         if has_sh != 0:
             acc = acc + grad_sh_means[i]
         grad_means3D[i] = acc
-        rp = render_grad_points[i]
-        grad_means2D[i] = wp.vec3(rp[0], rp[1], 0.0)
+        if grad_means2D.shape[0] != 0:
+            rp = render_grad_points[i]
+            grad_means2D[i] = wp.vec3(rp[0], rp[1], 0.0)
 
     @wp.kernel
     def _fused_backward_preprocess_accumulate_warp_kernel(
@@ -292,8 +293,9 @@ if wp is not None:
         if has_sh != 0:
             acc = acc + grad_sh_means[tid]
         grad_means3D[tid] = acc
-        rp = render_grad_points[tid]
-        grad_means2D[tid] = wp.vec3(rp[0], rp[1], 0.0)
+        if grad_means2D.shape[0] != 0:
+            rp = render_grad_points[tid]
+            grad_means2D[tid] = wp.vec3(rp[0], rp[1], 0.0)
 
     @lru_cache(maxsize=None)
     def _sh_adjoint_kernel(write_position, write_coefficients):

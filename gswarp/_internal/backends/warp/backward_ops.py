@@ -637,9 +637,11 @@ def _rasterize_gaussians_backward_python(*args: Any, forward_state=None, input_g
                           and _scales.numel() != 0
                           and _rotations.numel() != 0)
 
+        # The geometry kernels still consume pixel-space derivatives for xyz.
+        # Only materialize their separate Nx3 screen output for a trainable input.
+        grad_means2D = means3D.new_empty((point_count if need_screen else 0, 3), dtype=torch.float32)
         if _use_fused_cov:
                 grad_means3D = torch.empty(means3D.shape, dtype=means3D.dtype, device=device)
-                grad_means2D = torch.empty((point_count, 3), dtype=torch.float32, device=device)
                 grad_scales = torch.empty(_scales.shape, dtype=_scales.dtype, device=device)
                 grad_rotations = torch.empty(_rotations.shape, dtype=_rotations.dtype, device=device)
                 # L3: when has_sh=False the kernel never reads grad_sh_means 鈥?reuse means3D to avoid zero alloc
@@ -775,7 +777,6 @@ def _rasterize_gaussians_backward_python(*args: Any, forward_state=None, input_g
 
                 # C3: Fused accumulation 鈥?replaces 2 torch.zeros + 3 torch.add + 1 slice-assign
                 grad_means3D = torch.empty(means3D.shape, dtype=means3D.dtype, device=device)
-                grad_means2D = torch.empty((point_count, 3), dtype=torch.float32, device=device)
                 _sh_grad_input = _grad_mean_sh if _has_sh else _grad_projected
                 # C4: cache launch objects; tensor wrappers remain call-scoped.
                 _acc_inp = [
@@ -815,7 +816,8 @@ def _rasterize_gaussians_backward_python(*args: Any, forward_state=None, input_g
                     grad_scales = torch.zeros_like(_scales)
                     grad_rotations = torch.zeros_like(_rotations)
 
-        return grad_means2D, grad_colors, grad_opacities, grad_means3D, grad_cov3D, grad_sh, grad_scales, grad_rotations
+        return (grad_means2D if need_screen else None, grad_colors, grad_opacities, grad_means3D,
+                grad_cov3D, grad_sh, grad_scales, grad_rotations)
 
 
 def rasterize_gaussians_backward(*args: Any):

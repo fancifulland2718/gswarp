@@ -99,7 +99,7 @@ if wp is not None:
         coverage_mode: wp.int32,
         # outputs
         out_cov3d_flat: wp.array(dtype=wp.float32),
-        visible_mask_out: wp.array(dtype=wp.int32),
+        visible_mask_out: wp.array(dtype=wp.bool),
         depths: wp.array(dtype=wp.float32),
         radii: wp.array(dtype=wp.int32),
         proj_2d: wp.array(dtype=wp.vec2),
@@ -133,9 +133,9 @@ if wp is not None:
         # ---- projection & visibility (from _project_visible_points) ----
         p_view_z = view_flat[2] * p[0] + view_flat[6] * p[1] + view_flat[10] * p[2] + view_flat[14]
         if p_view_z <= 0.2:
-            visible_mask_out[idx] = int(0)
+            visible_mask_out[idx] = False
             return
-        visible_mask_out[idx] = int(1)
+        visible_mask_out[idx] = True
 
         # full homogeneous projection
         hom_x = proj_flat[0] * p[0] + proj_flat[4] * p[1] + proj_flat[8] * p[2] + proj_flat[12]
