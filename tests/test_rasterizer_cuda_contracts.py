@@ -131,6 +131,39 @@ def _inputs(means3d: torch.Tensor, *, scales: torch.Tensor | None = None, covari
 
 @unittest.skipUnless(CUDA_AVAILABLE, "CUDA is required for Warp rasterizer tests")
 class RasterizerCUDAContractTests(unittest.TestCase):
+    def test_missing_output_gradients_match_explicit_zeros(self):
+        self.addCleanup(set_compute_depth, get_compute_depth())
+        set_compute_depth(True)
+        bg = torch.tensor([0.1, 0.3, 0.2], device=DEVICE)
+        base = _settings(bg, image_size=19)
+        mip = MipGaussianRasterizationSettings(**base._asdict(), filter_variance=0.25)
+        methods = [(rasterize_standard, base, "stable"), (rasterize_mip, mip, "stable")]
+        if "bounded_radix" in detect_warp_features().capabilities:
+            methods.append((rasterize_standard, base._replace(backward_mode="deterministic"), "advanced"))
+        stream = torch.cuda.Stream()
+        stream.wait_stream(torch.cuda.current_stream())
+        with torch.cuda.stream(stream):
+            for render, settings, backend in methods:
+                with patch.dict(os.environ, GSWARP_WARP_BACKEND=backend):
+                    data = _inputs(torch.tensor([[0.1, 0.2, 2.0], [-0.2, 0.1, 2.4]], device=DEVICE))
+                    leaves = tuple(v.requires_grad_() for v in data.values() if v.numel())
+                    for active in ((0,), (1,), (2,), (3,), (4,), (5,), (1, 2, 3)):
+                        with self.subTest(method=render.__module__, backend=backend, active=active):
+                            def gradients(explicit):
+                                rgb, _, meta = render(**data, raster_settings=settings)
+                                outputs = (rgb, *meta)
+                                ids = range(len(outputs)) if explicit else active
+                                selected = tuple(outputs[i] for i in ids)
+                                upstream = tuple(
+                                    torch.full_like(outputs[i], (i + 1) / 10 if i in active else 0)
+                                    for i in ids
+                                )
+                                return torch.autograd.grad(selected, leaves, upstream)
+
+                            for actual, expected in zip(gradients(False), gradients(True)):
+                                torch.testing.assert_close(actual, expected, rtol=2e-5, atol=2e-6)
+        stream.synchronize()
+
     def test_saved_tensor_offload_restores_raster_inputs_and_outputs(self):
         bg = torch.tensor([0.2, 0.1, 0.3], device=DEVICE)
         standard = _settings(bg)

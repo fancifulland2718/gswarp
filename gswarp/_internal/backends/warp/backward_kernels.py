@@ -554,6 +554,7 @@ if wp is not None:
         grid_x: wp.int32,
         num_tiles: wp.int32,
         compute_depth: wp.int32,
+        has_alpha_grad: wp.int32,
         per_reference: wp.int32,
         grad_points_xy: wp.array(dtype=wp.vec2),
         grad_depths: wp.array(dtype=wp.float32),
@@ -615,7 +616,8 @@ if wp is not None:
             )
             if compute_depth != 0:
                 dL_dpixel_depth = grad_depth_flat[pixel_id]
-            dL_dalpha = grad_alpha_flat[pixel_id]
+            if has_alpha_grad != 0:
+                dL_dalpha = grad_alpha_flat[pixel_id]
             bg = wp.vec3(background[0], background[1], background[2])
             bg_dot = wp.dot(bg, dL_dpixel)
 
@@ -670,8 +672,9 @@ if wp is not None:
                             dL_dopa = dL_dopa + (depth_value - accum_depth_rec) * dL_dpixel_depth
                             my_grad_depth = dchannel_dcolor * dL_dpixel_depth
 
-                        accum_alpha_rec = last_alpha + (1.0 - last_alpha) * accum_alpha_rec
-                        dL_dopa = dL_dopa + (1.0 - accum_alpha_rec) * dL_dalpha
+                        if has_alpha_grad != 0:
+                            accum_alpha_rec = last_alpha + (1.0 - last_alpha) * accum_alpha_rec
+                            dL_dopa = dL_dopa + (1.0 - accum_alpha_rec) * dL_dalpha
                         dL_dopa = dL_dopa * T
                         last_alpha = alpha
                         dL_dopa = dL_dopa + (-T_final / one_minus_alpha) * bg_dot

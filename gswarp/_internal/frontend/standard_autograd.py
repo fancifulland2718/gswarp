@@ -52,6 +52,8 @@ class _WarpRasterizeGaussians(torch.autograd.Function):
             raster_settings, means3D, colors_precomp, opacities, scales, rotations, cov3Ds_precomp, sh
         )
         result, execution_options = common.run_typed_forward(plan, raster_settings, args)
+        if getattr(plan.stages.backward, "accepts_missing_grads", False):
+            ctx.set_materialize_grads(False)
 
         ctx.plan = plan
         ctx.raster_settings = raster_settings
