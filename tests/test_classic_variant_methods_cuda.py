@@ -15,7 +15,9 @@ from gswarp.methods.twodgs import (
     TwoDGaussianRasterizationSettings,
     rasterize_surfels,
 )
-from gswarp.rasterizer import GaussianRasterizationSettings, rasterize_gaussians
+from gswarp.rasterizer import (
+    GaussianRasterizationSettings, get_compute_depth, rasterize_gaussians, set_compute_depth,
+)
 
 
 CUDA_AVAILABLE = torch.cuda.is_available()
@@ -116,6 +118,23 @@ def _loss(outputs):
 
 @unittest.skipUnless(CUDA_AVAILABLE, "CUDA is required")
 class ClassicMethodCudaTests(unittest.TestCase):
+    def test_retained_mip_graph_replays_original_filter_and_options(self):
+        self.addCleanup(set_compute_depth, get_compute_depth())
+        set_compute_depth(True)
+        inputs = _inputs()
+        leaves = tuple(value for value in inputs.values() if value.requires_grad)
+        settings = _settings(mip_filter=1.0)
+        output = rasterize_mip(**inputs, raster_settings=settings)
+        loss = _loss(output)
+        first = torch.autograd.grad(loss, leaves, retain_graph=True)
+        # Exercise a different filter and workspace before reusing the first graph.
+        set_compute_depth(False)
+        other = _loss(rasterize_mip(**inputs, raster_settings=_settings(mip_filter=0.0)))
+        torch.autograd.grad(other, leaves)
+        second = torch.autograd.grad(loss, leaves)
+        for actual, expected in zip(second, first):
+            torch.testing.assert_close(actual, expected, atol=5e-7, rtol=3e-5)
+
     def test_generated_adapter_preserves_upstream_gradient(self) -> None:
         inputs = _inputs()
         displacement = torch.nn.Parameter(torch.full_like(inputs["means3D"], 0.01))

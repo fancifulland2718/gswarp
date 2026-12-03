@@ -33,29 +33,6 @@ def rasterize_gaussians(
     )
 
 
-def _forward_args(raster_settings, means3D, colors_precomp, opacities, scales, rotations, cov3Ds_precomp, sh):
-    return (
-        raster_settings.bg,
-        means3D,
-        colors_precomp,
-        opacities,
-        scales,
-        rotations,
-        raster_settings.scale_modifier,
-        cov3Ds_precomp,
-        raster_settings.viewmatrix,
-        raster_settings.projmatrix,
-        raster_settings.tanfovx,
-        raster_settings.tanfovy,
-        raster_settings.image_height,
-        raster_settings.image_width,
-        sh,
-        raster_settings.sh_degree,
-        raster_settings.campos,
-        raster_settings.prefiltered,
-    )
-
-
 class _WarpRasterizeGaussians(torch.autograd.Function):
     @staticmethod
     def forward(
@@ -71,7 +48,7 @@ class _WarpRasterizeGaussians(torch.autograd.Function):
         cov3Ds_precomp,
         raster_settings,
     ):
-        args = _forward_args(
+        args = common.raster_forward_args(
             raster_settings, means3D, colors_precomp, opacities, scales, rotations, cov3Ds_precomp, sh
         )
         result, execution_options = common.run_typed_forward(plan, raster_settings, args)
@@ -157,7 +134,7 @@ class _WarpRasterizeGaussians(torch.autograd.Function):
             # A retained graph releases typed intermediates after its first backward.
             # Replay the original stages: the raw compatibility path can round its
             # separately computed covariance differently from fused preprocessing.
-            replay_args = _forward_args(
+            replay_args = common.raster_forward_args(
                 raster_settings, means3D, colors_precomp, opacities, scales, rotations, cov3Ds_precomp, sh
             )
             result, _ = common.run_typed_forward(

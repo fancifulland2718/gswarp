@@ -17,6 +17,29 @@ def backend_for(method):
     return plan_for(method).backend
 
 
+def raster_forward_args(raster_settings, means3D, colors_precomp, opacities, scales, rotations, cov3Ds_precomp, sh):
+    return (
+        raster_settings.bg,
+        means3D,
+        colors_precomp,
+        opacities,
+        scales,
+        rotations,
+        raster_settings.scale_modifier,
+        cov3Ds_precomp,
+        raster_settings.viewmatrix,
+        raster_settings.projmatrix,
+        raster_settings.tanfovx,
+        raster_settings.tanfovy,
+        raster_settings.image_height,
+        raster_settings.image_width,
+        sh,
+        raster_settings.sh_degree,
+        raster_settings.campos,
+        raster_settings.prefiltered,
+    )
+
+
 def run_typed_forward(plan, raster_settings, args, *, options=None):
     if options is None:
         options = resolve_execution_options(
@@ -79,6 +102,7 @@ __all__ = [
     "mark_visible",
     "plan_for",
     "raster_autograd_outputs",
+    "raster_forward_args",
     "run_typed_backward",
     "run_typed_forward",
 ]

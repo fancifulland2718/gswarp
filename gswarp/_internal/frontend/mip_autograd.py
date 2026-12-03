@@ -48,27 +48,9 @@ class _MipWarpRasterizeGaussians(torch.autograd.Function):
         cov3Ds_precomp,
         raster_settings,
     ):
-        args = (
-            raster_settings.bg,
-            means3D,
-            colors_precomp,
-            opacities,
-            scales,
-            rotations,
-            raster_settings.scale_modifier,
-            cov3Ds_precomp,
-            raster_settings.viewmatrix,
-            raster_settings.projmatrix,
-            raster_settings.tanfovx,
-            raster_settings.tanfovy,
-            raster_settings.image_height,
-            raster_settings.image_width,
-            sh,
-            raster_settings.sh_degree,
-            raster_settings.campos,
-            raster_settings.prefiltered,
-            raster_settings.filter_variance,
-        )
+        args = common.raster_forward_args(
+            raster_settings, means3D, colors_precomp, opacities, scales, rotations, cov3Ds_precomp, sh
+        ) + (raster_settings.filter_variance,)
         result, execution_options = common.run_typed_forward(plan, raster_settings, args)
         ctx.plan = plan
         ctx.raster_settings = raster_settings
@@ -141,13 +123,26 @@ class _MipWarpRasterizeGaussians(torch.autograd.Function):
             empty_buffer,
             alpha,
         )
+        state = ctx.forward_state
+        if state is None and means3D.shape[0]:
+            # A retained graph has released its typed state. The raw fallback
+            # rebuilds unfiltered geometry; replay this graph's Mip plan instead.
+            replay_args = common.raster_forward_args(
+                raster_settings, means3D, colors_precomp, opacities, scales, rotations, cov3Ds_precomp, sh
+            ) + (raster_settings.filter_variance,)
+            result, _ = common.run_typed_forward(
+                ctx.plan, raster_settings, replay_args, options=ctx.execution_options
+            )
+            state = result.state
+            del result
+
         try:
             grads = common.run_typed_backward(
                 ctx.plan,
                 raster_settings,
                 args,
                 ctx.execution_options,
-                ctx.forward_state,
+                state,
             )
         finally:
             ctx.forward_state = None
