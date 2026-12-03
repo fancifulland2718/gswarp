@@ -85,7 +85,7 @@ def launch(kernel, *args):
         caller.wait_stream(default)
 
 
-def _submit_borrowed(kernel, args, device=_cuda):
+def _submit_borrowed(kernel, args, device=_cuda, native_bindings=None):
     """Bind borrowed Torch buffers and Forge-owned ndarrays in the same launch.
 
     The eager managed DLPack route retires owners on Program synchronization.
@@ -125,6 +125,9 @@ def _submit_borrowed(kernel, args, device=_cuda):
     context = compiled.make_launch_context()
     for i, slot, ndim in arrays:
         arg = args[i]
+        if native_bindings and i in native_bindings:
+            context.set_arg_ndarray(slot, native_bindings[i])
+            continue
         if not isinstance(arg, torch.Tensor):
             context.set_arg_ndarray(slot, arg.arr)
             continue

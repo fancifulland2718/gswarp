@@ -21,6 +21,7 @@ from ..warp.runtime import (  # noqa: F401
 from . import appearance, geometry, tiles
 from .runtime import execution_context, launch, select_execution_arch  # noqa: F401
 from .tile_workspace import current_tile_sort_workspace
+from .vulkan_buffers import DeviceOutputs, publish, use_device_outputs
 
 BACKEND_CAPABILITIES = frozenset(
     {"typed_forward", "typed_backward", "mark_visible", "generated_3dgs"}
@@ -127,7 +128,7 @@ def preprocess_stage(inputs, *, candidates=None, variance=0.0):
             "covariance",
             *candidates,
         )
-    launch(
+    publish(
         geometry.project,
         m,
         cov,
@@ -153,6 +154,7 @@ def preprocess_stage(inputs, *, candidates=None, variance=0.0):
         p.radii,
         p.rect,
         p.counts,
+        outputs=(("cov",) if from_scales else ()) + ("xy", "inverse", "footprint", "z", "radii", "rect", "counts"),
     )
     return p
 
@@ -240,7 +242,7 @@ def render_stage(inputs, p, bins, features, aux=()):
     transmittance = torch.empty_like(alpha)
     if bins.num_rendered:
         render, _ = tiles.raster_kernels()
-        launch(
+        publish(
             render,
             bins.ranges,
             bins.point_list,
@@ -261,6 +263,7 @@ def render_stage(inputs, p, bins, features, aux=()):
             aux[0].reshape(-1) if aux and aux[0].numel() else bins.point_list,
             aux[1].reshape(-1) if aux and aux[0].numel() else p.depth,
             aux[2].reshape(-1) if aux and aux[0].numel() else p.depth,
+            outputs=("color", "depth", "alpha", "last", "transmittance"),
         )
     else:
         color.copy_(inputs.background.reshape(3, 1, 1))
@@ -339,10 +342,10 @@ def rasterize_gaussians_backward_typed(
     center, conic, depth_grad = scratch.split((2 * n, 3 * n, n))
     center_grad, conic_grad = center.view(n, 2), conic.view(n, 3)
     gsh = zeros(sh)
+    commands = []
     if p.point_list.numel():
         _, backward = tiles.raster_kernels()
-        launch(
-            backward,
+        args = (
             p.ranges,
             p.point_list,
             p.proj_2d,
@@ -363,9 +366,10 @@ def rasterize_gaussians_backward_typed(
             rgb_grad,
             depth_grad,
         )
+        accumulators = ("g_xy", "g_conic", "g_opacity", "g_rgb", "g_z")
+        commands.append((backward, args, accumulators, accumulators))
     h, w = alpha.shape[1:]
-    launch(
-        geometry.project_backward,
+    args = (
         means,
         p.cov,
         view,
@@ -387,11 +391,12 @@ def rasterize_gaussians_backward_typed(
         gmean,
         gcov,
     )
+    commands.append((geometry.project_backward, args, ("proxy", "g_mean", "g_cov"), ()))
     if scales.numel():
-        launch(geometry.covariance_backward, scales, rotations, modifier, gcov, gs, gr)
+        args = (scales, rotations, modifier, gcov, gs, gr)
+        commands.append((geometry.covariance_backward, args, ("gs", "gq"), ()))
     if sh.numel():
-        launch(
-            appearance.backward,
+        args = (
             means,
             camera,
             sh.reshape(n, -1, 3),
@@ -401,7 +406,8 @@ def rasterize_gaussians_backward_typed(
             gsh.reshape(n, -1, 3),
             gmean,
         )
-    return (
+        commands.append((appearance.backward, args, ("g_sh",), ("g_sh",)))
+    results = (
         proxy,
         rgb_grad if colors.numel() else zeros(colors),
         gopacity,
@@ -411,6 +417,15 @@ def rasterize_gaussians_backward_typed(
         gs,
         gr,
     )
+    if use_device_outputs(means.device):
+        with DeviceOutputs() as batch:
+            for command in commands:
+                batch.launch(*command)
+            batch.readback(results)
+    else:
+        for kernel, args, _, _ in commands:
+            launch(kernel, *args)
+    return results
 
 
 def get_backward_mode():
@@ -483,7 +498,18 @@ def get_runtime_auto_tuning_config():
 
 
 def get_runtime_tuning_report(device=None):
-    return {"backend": "forge", **get_default_parameter_info()}
+    from .runtime import ti
+
+    report = {"backend": "forge", **get_default_parameter_info()}
+    program = ti.lang.impl.get_runtime().prog
+    if program is not None:
+        arch = program.config().arch
+        report.update(active_arch=arch.name, raster=tiles.raster_route())
+        if arch == ti.vulkan:
+            report["hardware"] = tiles.vulkan_raster_caps()
+            report["sort_min_pairs"] = tiles.native_sort_thresholds(report["hardware"])
+            report["output_storage"] = "device" if use_device_outputs(torch.device("cpu")) else "external"
+    return report
 
 
 def initialize_runtime_tuning(device=None, verbose=True):

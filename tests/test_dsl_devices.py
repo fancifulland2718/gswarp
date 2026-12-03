@@ -14,10 +14,30 @@ import torch
 
 class DeviceTests(unittest.TestCase):
     @unittest.skipUnless(importlib.util.find_spec("taichi_forge"), "Forge is optional")
+    def test_raster_uses_compute_subgroup_and_float_atomic_capabilities(self):
+        from gswarp._internal.backends.forge import tiles
+
+        caps = dict(subgroup_basic=True, subgroup_arithmetic=True, workgroup_limit=256, native_f32_atomic_add=False)
+        self.assertEqual(tiles.select_raster("auto", tiles.ti.vulkan, caps), "subgroup")
+        self.assertEqual(tiles.select_raster("pixel", tiles.ti.vulkan, caps), "pixel")
+        caps["native_f32_atomic_add"] = True
+        self.assertEqual(tiles.select_raster("auto", tiles.ti.vulkan, caps), "pixel")
+        self.assertEqual(tiles.select_raster("subgroup", tiles.ti.vulkan, caps), "subgroup")
+        for field, value in (("subgroup_basic", False), ("subgroup_arithmetic", False), ("workgroup_limit", 128)):
+            limited = dict(caps, native_f32_atomic_add=False) | {field: value}
+            self.assertEqual(tiles.select_raster("auto", tiles.ti.vulkan, limited), "pixel")
+            with self.assertRaisesRegex(ValueError, "requires Vulkan compute"):
+                tiles.select_raster("subgroup", tiles.ti.vulkan, limited)
+        self.assertEqual(tiles.select_raster("auto", tiles.ti.cuda), "warp32")
+        self.assertEqual(tiles.select_raster("auto", tiles.ti.cpu), "pixel")
+
+    @unittest.skipUnless(importlib.util.find_spec("taichi_forge"), "Forge is optional")
     def test_vulkan_sort_requires_provider_and_uses_key_width_threshold(self):
         from gswarp._internal.backends.forge import tiles
 
-        with patch.object(tiles.ti.lang.impl, "get_runtime") as runtime:
+        with patch.object(tiles.ti.lang.impl, "get_runtime") as runtime, patch.object(
+            tiles, "vulkan_raster_caps", return_value={"vendor_id": 0, "device_id": 0}
+        ):
             prog = runtime.return_value.prog
             prog.config.return_value.arch = tiles.ti.vulkan
             prog.vulkan_radix_sort_available.return_value = True
@@ -28,6 +48,10 @@ class DeviceTests(unittest.TestCase):
                 ):
                     self.assertFalse(tiles.use_native_tile_sort(start - 1, packed=packed))
                     self.assertTrue(tiles.use_native_tile_sort(start, packed=packed))
+                with patch.object(tiles, "vulkan_raster_caps", return_value=dict(vendor_id=0x10DE, device_id=0x2B85)):
+                    for packed, start in ((True, 32768), (False, 98304)):
+                        self.assertFalse(tiles.use_native_tile_sort(start - 1, packed=packed))
+                        self.assertTrue(tiles.use_native_tile_sort(start, packed=packed))
                 prog.vulkan_radix_sort_available.return_value = False
                 self.assertFalse(tiles.use_native_tile_sort(1_000_000, packed=True))
             with (

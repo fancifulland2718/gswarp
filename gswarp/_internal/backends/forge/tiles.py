@@ -1,6 +1,8 @@
 """Gaussian-to-tile expansion and per-pixel front-to-back compositing."""
 
+import json
 import os
+from functools import lru_cache
 
 import numpy as np
 import torch
@@ -175,7 +177,10 @@ def use_native_tile_sort(count, *, packed):
     if mode == "host":
         return False
     if mode == "auto":
-        threshold = NATIVE_PACKED_MIN_PAIRS if packed else NATIVE_ORDERED_MIN_PAIRS
+        if count < 32768:
+            return False
+        thresholds = native_sort_thresholds(vulkan_raster_caps())
+        threshold = thresholds["packed" if packed else "ordered"]
         return count >= threshold and program.vulkan_radix_sort_available()
     if mode != "native":
         raise ValueError("GSWARP_FORGE_VULKAN_SORT must be auto, host or native")
@@ -189,14 +194,14 @@ def native_tile_sort(emit_args, ids, ranges, *, packed):
     # needs just the final two arrays on the caller's device.
     keys = ti.ndarray(ti.i64 if packed else ti.i32, len(ids))
     values = ti.ndarray(ti.i32, len(ids))
-    external = tuple(
-        arg.detach().contiguous().numpy() if isinstance(arg, torch.Tensor) else arg
-        for arg in emit_args
-    )
-    emit(*external, packed, keys, values)
+    from .runtime import launch
+    from .vulkan_buffers import publish
+
+    launch(emit, *emit_args, packed, keys, values)
     with ti.algorithms.PreparedSortPlan(keys, values) as plan:
         plan.run()
-        export_ranges(keys, values, packed, ranges.numpy(), ids.numpy())
+        publish(export_ranges, keys, values, packed, ranges, ids,
+                outputs=("ranges_out", "sorted_ids"), zero=("ranges_out",))
 
 
 def host_ordered_ids(keys, ids, ranges):
@@ -250,6 +255,15 @@ def record_flow(
 
 
 @ti.func
+def adjoint_terms(a, g, before, d_alpha, grad_rgb, grad_z, delta, q, w, h, opacity):
+    d_power = opacity * g * d_alpha
+    dx, dy = delta
+    center = -0.5 * d_power * vec2(w * (q.x * dx + q.y * dy), h * (q.y * dx + q.z * dy))
+    conic = -0.5 * d_power * vec3(dx * dx, dx * dy, dy * dy)
+    return center, conic, g * d_alpha, before * a * grad_rgb, before * a * grad_z
+
+
+@ti.func
 def accumulate_adjoint(
     i,
     a,
@@ -269,13 +283,14 @@ def accumulate_adjoint(
     g_rgb: ti.template(),
     g_z: ti.template(),
 ):
-    g_rgb[i] += before * a * grad_rgb
-    g_z[i] += before * a * grad_z
-    g_opacity[i] += g * d_alpha
-    d_power = opacity[i] * g * d_alpha
-    dx, dy = delta
-    g_xy[i] += -0.5 * d_power * vec2(w * (q.x * dx + q.y * dy), h * (q.y * dx + q.z * dy))
-    g_conic[i] += -0.5 * d_power * vec3(dx * dx, dx * dy, dy * dy)
+    center, conic, op, rgb, z = adjoint_terms(
+        a, g, before, d_alpha, grad_rgb, grad_z, delta, q, w, h, opacity[i]
+    )
+    g_xy[i] += center
+    g_conic[i] += conic
+    g_opacity[i] += op
+    g_rgb[i] += rgb
+    g_z[i] += z
 
 
 @ti.kernel
@@ -400,12 +415,66 @@ def backward(
                 )
 
 
-def raster_kernels():
-    """Select a traversal once per stage. The pixel implementation runs on all three targets."""
+@lru_cache(maxsize=1)
+def _vulkan_raster_caps(generation):
+    program = ti.lang.impl.get_runtime().prog
+    device = json.loads(program._vulkan_runtime_diagnostics()["device_json"])
+    caps = program.get_device_caps()
+    return {
+        "device": device["device_name"],
+        "vendor_id": device["vendor_id"],
+        "device_id": device["device_id"],
+        "uuid": device["device_uuid"],
+        "subgroup_size": device["subgroup_size"],
+        "workgroup_limit": min(device["max_workgroup_invocations"], device["max_workgroup_size_x"]),
+        "subgroup_basic": bool(caps.get("spirv_has_subgroup_basic")),
+        "subgroup_arithmetic": bool(caps.get("spirv_has_subgroup_arithmetic")),
+        "native_f32_atomic_add": bool(caps.get("spirv_has_atomic_float_add")),
+    }
+
+
+def vulkan_raster_caps():
+    return dict(_vulkan_raster_caps(ti.lang.impl.runtime_generation()))
+
+
+def native_sort_thresholds(caps):
+    # RTX 5090 crossover from paired host/native runs; keep the general cutoffs elsewhere.
+    if (caps["vendor_id"], caps["device_id"]) == (0x10DE, 0x2B85):
+        return {"packed": 32768, "ordered": 98304}
+    return {"packed": NATIVE_PACKED_MIN_PAIRS, "ordered": NATIVE_ORDERED_MIN_PAIRS}
+
+
+def select_raster(mode, arch, caps=None):
+    if mode not in ("auto", "pixel", "subgroup"):
+        raise ValueError("GSWARP_FORGE_RASTER must be auto, pixel or subgroup")
+    if mode == "pixel":
+        return "pixel"
+    capable = (arch == ti.vulkan and caps is not None and caps["subgroup_basic"]
+               and caps["subgroup_arithmetic"] and caps["workgroup_limit"] >= 256)
+    if mode == "subgroup":
+        if not capable:
+            raise ValueError("subgroup raster requires Vulkan compute subgroup arithmetic and 256 threads per block")
+        return "subgroup"
+    if arch == ti.cuda:
+        return "warp32"
+    if capable and not caps["native_f32_atomic_add"]:
+        return "subgroup"
+    return "pixel"
+
+
+def raster_route():
+    arch = active_arch()
     mode = os.environ.get("GSWARP_FORGE_RASTER", "auto")
-    if mode not in ("auto", "pixel"):
-        raise ValueError("GSWARP_FORGE_RASTER must be auto or pixel")
-    if mode == "auto" and active_arch() == ti.cuda:
+    caps = _vulkan_raster_caps(ti.lang.impl.runtime_generation()) if arch == ti.vulkan else None
+    return select_raster(mode, arch, caps)
+
+
+def raster_kernels():
+    route = raster_route()
+    if route == "subgroup":
+        from . import tiles_subgroup
+        return render, tiles_subgroup.backward
+    if route == "warp32":
         from . import tiles_warp32
 
         return tiles_warp32.render, tiles_warp32.backward
