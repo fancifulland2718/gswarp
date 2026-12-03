@@ -175,6 +175,8 @@ class RasterizerCUDAContractTests(unittest.TestCase):
         )
 
     def test_accutile_count_and_emit_match_at_numeric_boundaries(self) -> None:
+        # Torch fills and scans the same buffers between these raw launches.
+        stream = wp.stream_from_torch(torch.cuda.current_stream(DEVICE))
         below_16 = torch.nextafter(
             torch.tensor(16.0, dtype=torch.float32),
             torch.tensor(float("-inf"), dtype=torch.float32),
@@ -258,6 +260,7 @@ class RasterizerCUDAContractTests(unittest.TestCase):
             ],
             outputs=[wp.from_torch(counts, dtype=wp.int32)],
             device=str(DEVICE),
+            stream=stream,
         )
         offsets = torch.cumsum(counts, dim=0, dtype=torch.int32)
         total = int(offsets[-1].item())
@@ -290,6 +293,7 @@ class RasterizerCUDAContractTests(unittest.TestCase):
                 wp.from_torch(point_list, dtype=wp.int32),
             ],
             device=str(DEVICE),
+            stream=stream,
         )
 
         packed = torch.full(
@@ -321,8 +325,8 @@ class RasterizerCUDAContractTests(unittest.TestCase):
                 wp.from_torch(packed_points, dtype=wp.int32),
             ],
             device=str(DEVICE),
+            stream=stream,
         )
-        torch.cuda.synchronize(DEVICE)
 
         self.assertTrue(torch.all(tile_ids >= 0).item())
         self.assertTrue(torch.all(tile_ids < grid_x * grid_y).item())
