@@ -1,0 +1,1285 @@
+{
+  "device": "RTX 5090",
+  "uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+  "driver": "610.88",
+  "python": "3.14.3",
+  "torch": "2.11.0+cu130",
+  "warp": "1.12.1",
+  "forge": "252fc5e375b8333481caccc0e89bbe426f2e3bd1",
+  "spd": "FidelityFX SPD v2.0 7c796c6d9fa6a9439e3610478148cfd742d97daf",
+  "training": {
+    "dataset": "NeRF Synthetic",
+    "train_views": 100,
+    "test_views": 200,
+    "train_width": 192,
+    "native_width": 800,
+    "training_mask_width": 800,
+    "batch": 4,
+    "loss": "mean multi-view RGB L1 on white",
+    "optimizer": "Adam",
+    "topology": "fixed position, scale, quaternion, RGB and opacity; no densification",
+    "half_extent": 0.09,
+    "step_statistic": "single-process median, excluding first five; each full update ends at device completion",
+    "native_evaluation": "same Warp CUDA renderer; each metric is averaged over test views; edge is +/-2 pixel morphological band, SSIM is 11x11 Gaussian, valid windows, data range 1"
+  },
+  "scenes": {
+    "chair": {
+      "runs": {
+        "budget-64-320": {
+          "backend": "forge-vulkan-cuda",
+          "seed": 64,
+          "candidates": 32768,
+          "seed_cap": 8192,
+          "selection": "silhouette",
+          "points": 8192,
+          "selection_details": {
+            "ids_sha256": "ca16f21a3d389f45f8f862148851233cd4823e49a1eea70cff0227b9389f359e",
+            "kept": 8192,
+            "admitted_before_cap": 16361,
+            "candidates": 32768,
+            "provider": "vulkan-spd"
+          },
+          "steps": 320,
+          "initialization_ms": 772.897900082171,
+          "step_p50_ms": 7.526,
+          "step_p95_ms": 8.45551,
+          "sum_updates_s": 2.9154463,
+          "load_to_saved_s": 8.142087899846956,
+          "first_train_l1": 0.12724655866622925,
+          "last_train_l1": 0.010005364194512367,
+          "heldout_before": {
+            "psnr": 13.115472793579102,
+            "ssim": 0.5974122881889343,
+            "foreground_psnr": 12.35357666015625,
+            "mae": 0.1337602436542511
+          },
+          "heldout_after": {
+            "psnr": 28.380477905273438,
+            "ssim": 0.9359337687492371,
+            "foreground_psnr": 21.839784622192383,
+            "mae": 0.01301785372197628
+          },
+          "native_heldout": {
+            "psnr": 25.401060104370117,
+            "ssim": 0.8808372616767883,
+            "foreground_psnr": 18.646146774291992,
+            "mae": 0.017997823655605316,
+            "silhouette_edge_psnr": 18.001340866088867
+          }
+        },
+        "budget-64-all": {
+          "backend": "forge-vulkan-cuda",
+          "seed": 64,
+          "candidates": 32768,
+          "seed_cap": 8192,
+          "selection": "all",
+          "points": 8192,
+          "selection_details": {
+            "ids_sha256": "d7c2866f911c21d6ef9dd404b53dd7516860ff6b088a5135b3b71c81442c0c9e",
+            "kept": 8192,
+            "admitted_before_cap": 32768,
+            "candidates": 32768,
+            "provider": null
+          },
+          "steps": 512,
+          "initialization_ms": 0.5932000931352377,
+          "step_p50_ms": 7.1022,
+          "step_p95_ms": 9.93395,
+          "sum_updates_s": 4.1700068,
+          "load_to_saved_s": 8.849952099844813,
+          "first_train_l1": 0.22251152992248535,
+          "last_train_l1": 0.011016622185707092,
+          "heldout_before": {
+            "psnr": 11.009300231933594,
+            "ssim": 0.47962111234664917,
+            "foreground_psnr": 12.65170669555664,
+            "mae": 0.2237076610326767
+          },
+          "heldout_after": {
+            "psnr": 28.371597290039062,
+            "ssim": 0.9349158406257629,
+            "foreground_psnr": 21.76245880126953,
+            "mae": 0.013356728479266167
+          },
+          "native_heldout": {
+            "psnr": 25.205459594726562,
+            "ssim": 0.8791056871414185,
+            "foreground_psnr": 18.405004501342773,
+            "mae": 0.018505822867155075,
+            "silhouette_edge_psnr": 17.848560333251953
+          }
+        },
+        "budget-64-silhouette": {
+          "backend": "forge-vulkan-cuda",
+          "seed": 64,
+          "candidates": 32768,
+          "seed_cap": 8192,
+          "selection": "silhouette",
+          "points": 8192,
+          "selection_details": {
+            "ids_sha256": "ca16f21a3d389f45f8f862148851233cd4823e49a1eea70cff0227b9389f359e",
+            "kept": 8192,
+            "admitted_before_cap": 16361,
+            "candidates": 32768,
+            "provider": "vulkan-spd"
+          },
+          "steps": 512,
+          "initialization_ms": 799.8061999678612,
+          "step_p50_ms": 7.7433,
+          "step_p95_ms": 9.095229999999999,
+          "sum_updates_s": 4.4060057,
+          "load_to_saved_s": 9.832849999889731,
+          "first_train_l1": 0.12724655866622925,
+          "last_train_l1": 0.008930148556828499,
+          "heldout_before": {
+            "psnr": 13.115472793579102,
+            "ssim": 0.5974122881889343,
+            "foreground_psnr": 12.35357666015625,
+            "mae": 0.1337602436542511
+          },
+          "heldout_after": {
+            "psnr": 29.579755783081055,
+            "ssim": 0.9504303932189941,
+            "foreground_psnr": 22.99063491821289,
+            "mae": 0.011095575988292694
+          },
+          "native_heldout": {
+            "psnr": 25.655750274658203,
+            "ssim": 0.8852130174636841,
+            "foreground_psnr": 18.852516174316406,
+            "mae": 0.016865253448486328,
+            "silhouette_edge_psnr": 17.784006118774414
+          }
+        },
+        "budget-91-all": {
+          "backend": "forge-vulkan-cuda",
+          "seed": 91,
+          "candidates": 32768,
+          "seed_cap": 8192,
+          "selection": "all",
+          "points": 8192,
+          "selection_details": {
+            "ids_sha256": "d7c2866f911c21d6ef9dd404b53dd7516860ff6b088a5135b3b71c81442c0c9e",
+            "kept": 8192,
+            "admitted_before_cap": 32768,
+            "candidates": 32768,
+            "provider": null
+          },
+          "steps": 512,
+          "initialization_ms": 0.5666001234203577,
+          "step_p50_ms": 7.0686,
+          "step_p95_ms": 8.630479999999997,
+          "sum_updates_s": 4.0486612,
+          "load_to_saved_s": 8.783804800128564,
+          "first_train_l1": 0.2186739444732666,
+          "last_train_l1": 0.010789113119244576,
+          "heldout_before": {
+            "psnr": 11.089299201965332,
+            "ssim": 0.4832013249397278,
+            "foreground_psnr": 12.649113655090332,
+            "mae": 0.22089903056621552
+          },
+          "heldout_after": {
+            "psnr": 28.530506134033203,
+            "ssim": 0.9366810321807861,
+            "foreground_psnr": 21.927715301513672,
+            "mae": 0.013191359117627144
+          },
+          "native_heldout": {
+            "psnr": 25.26909637451172,
+            "ssim": 0.8797258138656616,
+            "foreground_psnr": 18.469907760620117,
+            "mae": 0.018356624990701675,
+            "silhouette_edge_psnr": 17.822324752807617
+          }
+        },
+        "budget-91-silhouette": {
+          "backend": "forge-vulkan-cuda",
+          "seed": 91,
+          "candidates": 32768,
+          "seed_cap": 8192,
+          "selection": "silhouette",
+          "points": 8192,
+          "selection_details": {
+            "ids_sha256": "340cf9eccaaa4c354ef897edfbfd32afcacda30fa8ea6b1b75e79cd63ed730ee",
+            "kept": 8192,
+            "admitted_before_cap": 16347,
+            "candidates": 32768,
+            "provider": "vulkan-spd"
+          },
+          "steps": 512,
+          "initialization_ms": 827.2752000484616,
+          "step_p50_ms": 7.8384,
+          "step_p95_ms": 10.12032,
+          "sum_updates_s": 4.5461507,
+          "load_to_saved_s": 10.084233699832112,
+          "first_train_l1": 0.12643910944461823,
+          "last_train_l1": 0.008778764866292477,
+          "heldout_before": {
+            "psnr": 13.157915115356445,
+            "ssim": 0.5983396172523499,
+            "foreground_psnr": 12.365339279174805,
+            "mae": 0.13311728835105896
+          },
+          "heldout_after": {
+            "psnr": 29.555931091308594,
+            "ssim": 0.9500531554222107,
+            "foreground_psnr": 22.964645385742188,
+            "mae": 0.011134722270071507
+          },
+          "native_heldout": {
+            "psnr": 25.659231185913086,
+            "ssim": 0.885153591632843,
+            "foreground_psnr": 18.85622787475586,
+            "mae": 0.01687002182006836,
+            "silhouette_edge_psnr": 17.795564651489258
+          }
+        },
+        "cu-hull": {
+          "backend": "forge-cuda",
+          "seed": 64,
+          "candidates": 8192,
+          "seed_cap": null,
+          "selection": "silhouette",
+          "points": 4031,
+          "selection_details": {
+            "ids_sha256": "d59e643020180e06fcb0a8726747541084fd1e456e034a7e83831ced190f9d23",
+            "kept": 4031,
+            "candidates": 8192,
+            "provider": "torch-integral"
+          },
+          "steps": 512,
+          "initialization_ms": 277.88529987446964,
+          "step_p50_ms": 7.3523,
+          "step_p95_ms": 10.31128,
+          "sum_updates_s": 4.3947489,
+          "load_to_saved_s": 9.054378899978474,
+          "first_train_l1": 0.10109113156795502,
+          "last_train_l1": 0.010623523965477943,
+          "heldout_before": {
+            "psnr": 14.905921936035156,
+            "ssim": 0.6130905747413635,
+            "foreground_psnr": 12.823586463928223,
+            "mae": 0.10608016699552536
+          },
+          "heldout_after": {
+            "psnr": 28.280351638793945,
+            "ssim": 0.9342479705810547,
+            "foreground_psnr": 21.670316696166992,
+            "mae": 0.013004222884774208
+          }
+        },
+        "repeat-all": {
+          "backend": "forge-vulkan-cuda",
+          "seed": 64,
+          "candidates": 8192,
+          "seed_cap": null,
+          "selection": "all",
+          "points": 8192,
+          "selection_details": {},
+          "steps": 512,
+          "initialization_ms": 0.12329989112913609,
+          "step_p50_ms": 7.1466,
+          "step_p95_ms": 10.45693,
+          "sum_updates_s": 4.192653999999999,
+          "load_to_saved_s": 8.90095439995639,
+          "first_train_l1": 0.2212289720773697,
+          "last_train_l1": 0.010843322612345219,
+          "heldout_before": {
+            "psnr": 11.04956340789795,
+            "ssim": 0.48233067989349365,
+            "foreground_psnr": 12.659941673278809,
+            "mae": 0.2226085662841797
+          },
+          "heldout_after": {
+            "psnr": 28.406211853027344,
+            "ssim": 0.9347743391990662,
+            "foreground_psnr": 21.800790786743164,
+            "mae": 0.013330217450857162
+          }
+        },
+        "repeat-hull": {
+          "backend": "forge-vulkan-cuda",
+          "seed": 64,
+          "candidates": 8192,
+          "seed_cap": null,
+          "selection": "silhouette",
+          "points": 4031,
+          "selection_details": {
+            "ids_sha256": "d59e643020180e06fcb0a8726747541084fd1e456e034a7e83831ced190f9d23",
+            "kept": 4031,
+            "admitted_before_cap": 4031,
+            "candidates": 8192,
+            "provider": "vulkan-spd"
+          },
+          "steps": 512,
+          "initialization_ms": 518.7435999978334,
+          "step_p50_ms": 6.9211,
+          "step_p95_ms": 8.419189999999999,
+          "sum_updates_s": 3.9985461,
+          "load_to_saved_s": 9.320047999965027,
+          "first_train_l1": 0.10109112411737442,
+          "last_train_l1": 0.01060321182012558,
+          "heldout_before": {
+            "psnr": 14.905921936035156,
+            "ssim": 0.6130905151367188,
+            "foreground_psnr": 12.823586463928223,
+            "mae": 0.10608016699552536
+          },
+          "heldout_after": {
+            "psnr": 28.280622482299805,
+            "ssim": 0.9342042803764343,
+            "foreground_psnr": 21.67060089111328,
+            "mae": 0.013011847622692585
+          }
+        },
+        "same-trainer-integral": {
+          "backend": "forge-vulkan-cuda",
+          "seed": 64,
+          "candidates": 32768,
+          "seed_cap": 8192,
+          "selection": "silhouette",
+          "points": 8192,
+          "selection_details": {
+            "ids_sha256": "ca16f21a3d389f45f8f862148851233cd4823e49a1eea70cff0227b9389f359e",
+            "kept": 8192,
+            "admitted_before_cap": 16361,
+            "candidates": 32768,
+            "provider": "torch-integral"
+          },
+          "steps": 512,
+          "initialization_ms": 527.8322999365628,
+          "step_p50_ms": 7.5743,
+          "step_p95_ms": 8.99518,
+          "sum_updates_s": 4.2890468,
+          "load_to_saved_s": 9.479077799944207,
+          "first_train_l1": 0.12724655866622925,
+          "last_train_l1": 0.008952449075877666,
+          "heldout_before": {
+            "psnr": 13.115472793579102,
+            "ssim": 0.5974122881889343,
+            "foreground_psnr": 12.35357666015625,
+            "mae": 0.1337602436542511
+          },
+          "heldout_after": {
+            "psnr": 29.572154998779297,
+            "ssim": 0.9502015709877014,
+            "foreground_psnr": 22.986230850219727,
+            "mae": 0.011099180206656456
+          }
+        },
+        "vk-all": {
+          "backend": "forge-vulkan-cuda",
+          "seed": 64,
+          "candidates": 8192,
+          "seed_cap": null,
+          "selection": "all",
+          "points": 8192,
+          "selection_details": {},
+          "steps": 512,
+          "initialization_ms": 0.24990015663206577,
+          "step_p50_ms": 7.1913,
+          "step_p95_ms": 8.81905,
+          "sum_updates_s": 4.0937032,
+          "load_to_saved_s": 9.180488799931481,
+          "first_train_l1": 0.2212289720773697,
+          "last_train_l1": 0.01081877388060093,
+          "heldout_before": {
+            "psnr": 11.04956340789795,
+            "ssim": 0.48233067989349365,
+            "foreground_psnr": 12.659941673278809,
+            "mae": 0.2226085662841797
+          },
+          "heldout_after": {
+            "psnr": 28.395000457763672,
+            "ssim": 0.934699535369873,
+            "foreground_psnr": 21.79171371459961,
+            "mae": 0.013341722078621387
+          }
+        },
+        "vk-hull": {
+          "backend": "forge-vulkan-cuda",
+          "seed": 64,
+          "candidates": 8192,
+          "seed_cap": null,
+          "selection": "silhouette",
+          "points": 4031,
+          "selection_details": {
+            "ids_sha256": "d59e643020180e06fcb0a8726747541084fd1e456e034a7e83831ced190f9d23",
+            "kept": 4031,
+            "candidates": 8192,
+            "provider": "vulkan-spd"
+          },
+          "steps": 512,
+          "initialization_ms": 546.3990001007915,
+          "step_p50_ms": 7.022,
+          "step_p95_ms": 8.84329,
+          "sum_updates_s": 4.0647407,
+          "load_to_saved_s": 9.208539900137112,
+          "first_train_l1": 0.10109112411737442,
+          "last_train_l1": 0.010601002722978592,
+          "heldout_before": {
+            "psnr": 14.905921936035156,
+            "ssim": 0.6130905151367188,
+            "foreground_psnr": 12.823586463928223,
+            "mae": 0.10608016699552536
+          },
+          "heldout_after": {
+            "psnr": 28.281639099121094,
+            "ssim": 0.9341802000999451,
+            "foreground_psnr": 21.673145294189453,
+            "mae": 0.013010121881961823
+          },
+          "native_heldout": {
+            "psnr": 25.183494567871094,
+            "ssim": 0.8783317804336548,
+            "foreground_psnr": 18.386882781982422,
+            "mae": 0.01821979321539402,
+            "silhouette_edge_psnr": 17.84926986694336
+          }
+        },
+        "vk-random": {
+          "backend": "forge-vulkan-cuda",
+          "seed": 64,
+          "candidates": 8192,
+          "seed_cap": null,
+          "selection": "matched-random",
+          "points": 4031,
+          "selection_details": {
+            "ids_sha256": "e067f88394d3c39fbc4986e58cb6214d1f4433cbcea318f91f078090a7c88103",
+            "kept": 4031,
+            "candidates": 8192,
+            "provider": "torch-integral"
+          },
+          "steps": 512,
+          "initialization_ms": 297.0743998885155,
+          "step_p50_ms": 7.2263,
+          "step_p95_ms": 9.50094,
+          "sum_updates_s": 4.1689694,
+          "load_to_saved_s": 9.221258000005037,
+          "first_train_l1": 0.16335076093673706,
+          "last_train_l1": 0.012970305979251862,
+          "heldout_before": {
+            "psnr": 13.489219665527344,
+            "ssim": 0.48413822054862976,
+            "foreground_psnr": 12.992083549499512,
+            "mae": 0.16148020327091217
+          },
+          "heldout_after": {
+            "psnr": 27.061811447143555,
+            "ssim": 0.9158854484558105,
+            "foreground_psnr": 20.4482479095459,
+            "mae": 0.015503475442528725
+          },
+          "native_heldout": {
+            "psnr": 24.640233993530273,
+            "ssim": 0.8720322251319885,
+            "foreground_psnr": 17.857458114624023,
+            "mae": 0.020102592185139656,
+            "silhouette_edge_psnr": 17.84477996826172
+          }
+        },
+        "wp-hull": {
+          "backend": "warp-cuda",
+          "seed": 64,
+          "candidates": 8192,
+          "seed_cap": null,
+          "selection": "silhouette",
+          "points": 4031,
+          "selection_details": {
+            "ids_sha256": "d59e643020180e06fcb0a8726747541084fd1e456e034a7e83831ced190f9d23",
+            "kept": 4031,
+            "candidates": 8192,
+            "provider": "torch-integral"
+          },
+          "steps": 512,
+          "initialization_ms": 288.2058001123369,
+          "step_p50_ms": 6.2747,
+          "step_p95_ms": 9.26626,
+          "sum_updates_s": 5.3502498,
+          "load_to_saved_s": 11.320699100149795,
+          "first_train_l1": 0.10109111666679382,
+          "last_train_l1": 0.01059003733098507,
+          "heldout_before": {
+            "psnr": 14.905921936035156,
+            "ssim": 0.6130905747413635,
+            "foreground_psnr": 12.823586463928223,
+            "mae": 0.10608016699552536
+          },
+          "heldout_after": {
+            "psnr": 28.286378860473633,
+            "ssim": 0.9341813921928406,
+            "foreground_psnr": 21.675048828125,
+            "mae": 0.012979311868548393
+          }
+        }
+      },
+      "native_test_sha256": "c656db6e5567db4e477baa260f186b4de6d0960dfdea709f06409effe7166750",
+      "train_sha256": "b352ed6bc8fc4af4b94375d39e2f5e285c972d07fd284b8ff677c035a503f250",
+      "train_size_test_sha256": "136eb2905873bd5f0e77aa514207a2ee0e0e581f32ca2808b7d44687df43994c",
+      "train_alpha_sha256": "ea852c4d7e602dd1cb38236794dd778508e39404dce0c64d277a2a477f5e3229",
+      "native_paired": {
+        "64": {
+          "mean_delta": {
+            "psnr": 0.4502906799316406,
+            "ssim": 0.006107330322265625,
+            "foreground_psnr": 0.4475116729736328,
+            "mae": -0.001640569418668747,
+            "silhouette_edge_psnr": -0.06455421447753906
+          },
+          "views_with_higher_psnr": 200
+        },
+        "91": {
+          "mean_delta": {
+            "psnr": 0.3901348114013672,
+            "ssim": 0.0054277777671813965,
+            "foreground_psnr": 0.3863201141357422,
+            "mae": -0.001486603170633316,
+            "silhouette_edge_psnr": -0.026760101318359375
+          },
+          "views_with_higher_psnr": 200
+        }
+      },
+      "same_checkpoint_four_view_l1_vs_warp_cuda": {
+        "forge-cuda": {
+          "image": {
+            "max_abs": 0.002654045820236206,
+            "mean_abs": 4.924324154368757e-07,
+            "above_1e-4": 355,
+            "values": 442368
+          },
+          "loss_abs": 1.8440186977386475e-07,
+          "gradients": {
+            "position": {
+              "max_abs": 9.849100024439394e-06,
+              "relative_l2": 0.002707094962398319
+            },
+            "color": {
+              "max_abs": 2.7084035991720157e-07,
+              "relative_l2": 0.004254086786596916
+            },
+            "log_scale": {
+              "max_abs": 6.397858669515699e-07,
+              "relative_l2": 0.004727847570918278
+            },
+            "rotation": {
+              "max_abs": 1.6762146515247878e-06,
+              "relative_l2": 0.004654880836235587
+            },
+            "opacity": {
+              "max_abs": 2.3089808109943988e-07,
+              "relative_l2": 0.004212118387915813
+            }
+          },
+          "using_identical_warp_pixel_adjoints": {
+            "position": {
+              "max_abs": 9.101851901505142e-06,
+              "relative_l2": 0.0008993912187635276
+            },
+            "color": {
+              "max_abs": 4.993069069314515e-08,
+              "relative_l2": 0.0007778071238311677
+            },
+            "log_scale": {
+              "max_abs": 6.086337407396059e-07,
+              "relative_l2": 0.0019549765854551195
+            },
+            "rotation": {
+              "max_abs": 1.6665953808114864e-06,
+              "relative_l2": 0.001863594251319733
+            },
+            "opacity": {
+              "max_abs": 1.3943679277872434e-07,
+              "relative_l2": 0.0014180290600926836
+            }
+          }
+        },
+        "forge-vulkan-cuda": {
+          "image": {
+            "max_abs": 0.003233015537261963,
+            "mean_abs": 5.2499318472756485e-08,
+            "above_1e-4": 3,
+            "values": 442368
+          },
+          "loss_abs": 1.955777406692505e-08,
+          "gradients": {
+            "position": {
+              "max_abs": 1.1676929716486484e-06,
+              "relative_l2": 0.00034787535761996504
+            },
+            "color": {
+              "max_abs": 4.206412995699793e-09,
+              "relative_l2": 0.0002192953263829702
+            },
+            "log_scale": {
+              "max_abs": 1.6495414456585422e-07,
+              "relative_l2": 0.0005282536701105058
+            },
+            "rotation": {
+              "max_abs": 9.649238563724793e-08,
+              "relative_l2": 0.0003256848117596159
+            },
+            "opacity": {
+              "max_abs": 1.1923020792892203e-08,
+              "relative_l2": 0.0002231944687427213
+            }
+          },
+          "using_identical_warp_pixel_adjoints": {
+            "position": {
+              "max_abs": 1.1676929716486484e-06,
+              "relative_l2": 0.00034787675596900154
+            },
+            "color": {
+              "max_abs": 4.207322490401566e-09,
+              "relative_l2": 0.0002193016216286612
+            },
+            "log_scale": {
+              "max_abs": 1.6495278032380156e-07,
+              "relative_l2": 0.0005282121016133717
+            },
+            "rotation": {
+              "max_abs": 9.649386356613832e-08,
+              "relative_l2": 0.0003257125756035961
+            },
+            "opacity": {
+              "max_abs": 1.1923020792892203e-08,
+              "relative_l2": 0.0002231934333933314
+            }
+          }
+        }
+      }
+    },
+    "lego": {
+      "runs": {
+        "budget-64-320": {
+          "backend": "forge-vulkan-cuda",
+          "seed": 64,
+          "candidates": 32768,
+          "seed_cap": 8192,
+          "selection": "silhouette",
+          "points": 8192,
+          "selection_details": {
+            "ids_sha256": "72b89bd4edd9918ffca01d13d375e4d738cd77f18678689f7edecaac1cc0ee81",
+            "kept": 8192,
+            "admitted_before_cap": 18522,
+            "candidates": 32768,
+            "provider": "vulkan-spd"
+          },
+          "steps": 320,
+          "initialization_ms": 761.3866000901908,
+          "step_p50_ms": 7.5271,
+          "step_p95_ms": 9.57454,
+          "sum_updates_s": 2.8656704,
+          "load_to_saved_s": 8.618956099962816,
+          "first_train_l1": 0.14475572109222412,
+          "last_train_l1": 0.020973991602659225,
+          "heldout_before": {
+            "psnr": 12.361688613891602,
+            "ssim": 0.4915570914745331,
+            "foreground_psnr": 10.2984037399292,
+            "mae": 0.15987834334373474
+          },
+          "heldout_after": {
+            "psnr": 25.334840774536133,
+            "ssim": 0.8750405311584473,
+            "foreground_psnr": 20.40243911743164,
+            "mae": 0.021522212773561478
+          },
+          "native_heldout": {
+            "psnr": 22.862926483154297,
+            "ssim": 0.8220634460449219,
+            "foreground_psnr": 17.824031829833984,
+            "mae": 0.026948189362883568,
+            "silhouette_edge_psnr": 14.147356986999512
+          }
+        },
+        "budget-64-all": {
+          "backend": "forge-vulkan-cuda",
+          "seed": 64,
+          "candidates": 32768,
+          "seed_cap": 8192,
+          "selection": "all",
+          "points": 8192,
+          "selection_details": {
+            "ids_sha256": "d7c2866f911c21d6ef9dd404b53dd7516860ff6b088a5135b3b71c81442c0c9e",
+            "kept": 8192,
+            "admitted_before_cap": 32768,
+            "candidates": 32768,
+            "provider": null
+          },
+          "steps": 512,
+          "initialization_ms": 0.6146999076008797,
+          "step_p50_ms": 7.1694,
+          "step_p95_ms": 8.5525,
+          "sum_updates_s": 4.0641853,
+          "load_to_saved_s": 9.354355800198391,
+          "first_train_l1": 0.22845447063446045,
+          "last_train_l1": 0.020570673048496246,
+          "heldout_before": {
+            "psnr": 10.908417701721191,
+            "ssim": 0.40392741560935974,
+            "foreground_psnr": 10.192047119140625,
+            "mae": 0.22790323197841644
+          },
+          "heldout_after": {
+            "psnr": 25.4210147857666,
+            "ssim": 0.8771128058433533,
+            "foreground_psnr": 20.469886779785156,
+            "mae": 0.021400809288024902
+          },
+          "native_heldout": {
+            "psnr": 22.779836654663086,
+            "ssim": 0.8212066888809204,
+            "foreground_psnr": 17.71609115600586,
+            "mae": 0.027160871773958206,
+            "silhouette_edge_psnr": 14.060551643371582
+          }
+        },
+        "budget-64-silhouette": {
+          "backend": "forge-vulkan-cuda",
+          "seed": 64,
+          "candidates": 32768,
+          "seed_cap": 8192,
+          "selection": "silhouette",
+          "points": 8192,
+          "selection_details": {
+            "ids_sha256": "72b89bd4edd9918ffca01d13d375e4d738cd77f18678689f7edecaac1cc0ee81",
+            "kept": 8192,
+            "admitted_before_cap": 18522,
+            "candidates": 32768,
+            "provider": "vulkan-spd"
+          },
+          "steps": 512,
+          "initialization_ms": 777.2875998634845,
+          "step_p50_ms": 7.6809,
+          "step_p95_ms": 9.50593,
+          "sum_updates_s": 4.3959631,
+          "load_to_saved_s": 10.629917999962345,
+          "first_train_l1": 0.14475572109222412,
+          "last_train_l1": 0.01838892698287964,
+          "heldout_before": {
+            "psnr": 12.361688613891602,
+            "ssim": 0.4915570914745331,
+            "foreground_psnr": 10.2984037399292,
+            "mae": 0.15987834334373474
+          },
+          "heldout_after": {
+            "psnr": 26.15447998046875,
+            "ssim": 0.894167959690094,
+            "foreground_psnr": 21.177248001098633,
+            "mae": 0.019132327288389206
+          },
+          "native_heldout": {
+            "psnr": 22.967390060424805,
+            "ssim": 0.8283495306968689,
+            "foreground_psnr": 17.861690521240234,
+            "mae": 0.025605132803320885,
+            "silhouette_edge_psnr": 14.062763214111328
+          }
+        },
+        "budget-91-all": {
+          "backend": "forge-vulkan-cuda",
+          "seed": 91,
+          "candidates": 32768,
+          "seed_cap": 8192,
+          "selection": "all",
+          "points": 8192,
+          "selection_details": {
+            "ids_sha256": "d7c2866f911c21d6ef9dd404b53dd7516860ff6b088a5135b3b71c81442c0c9e",
+            "kept": 8192,
+            "admitted_before_cap": 32768,
+            "candidates": 32768,
+            "provider": null
+          },
+          "steps": 512,
+          "initialization_ms": 0.42709987610578537,
+          "step_p50_ms": 6.9871,
+          "step_p95_ms": 7.94422,
+          "sum_updates_s": 3.9493264,
+          "load_to_saved_s": 8.995508100138977,
+          "first_train_l1": 0.2237457036972046,
+          "last_train_l1": 0.02093280293047428,
+          "heldout_before": {
+            "psnr": 10.9660005569458,
+            "ssim": 0.40808865427970886,
+            "foreground_psnr": 10.207868576049805,
+            "mae": 0.2255437970161438
+          },
+          "heldout_after": {
+            "psnr": 25.383544921875,
+            "ssim": 0.8774527907371521,
+            "foreground_psnr": 20.43095588684082,
+            "mae": 0.0214431993663311
+          },
+          "native_heldout": {
+            "psnr": 22.73263168334961,
+            "ssim": 0.8209637999534607,
+            "foreground_psnr": 17.667774200439453,
+            "mae": 0.027214866131544113,
+            "silhouette_edge_psnr": 14.007246971130371
+          }
+        },
+        "budget-91-silhouette": {
+          "backend": "forge-vulkan-cuda",
+          "seed": 91,
+          "candidates": 32768,
+          "seed_cap": 8192,
+          "selection": "silhouette",
+          "points": 8192,
+          "selection_details": {
+            "ids_sha256": "e051b33ad83610319f19c915c546a2bc1f7aca09381752c7d6545457c513bf05",
+            "kept": 8192,
+            "admitted_before_cap": 18558,
+            "candidates": 32768,
+            "provider": "vulkan-spd"
+          },
+          "steps": 512,
+          "initialization_ms": 842.2294000629336,
+          "step_p50_ms": 8.1225,
+          "step_p95_ms": 11.16773,
+          "sum_updates_s": 4.759815400000001,
+          "load_to_saved_s": 11.097460299963132,
+          "first_train_l1": 0.14358212053775787,
+          "last_train_l1": 0.01854429580271244,
+          "heldout_before": {
+            "psnr": 12.431981086730957,
+            "ssim": 0.49271735548973083,
+            "foreground_psnr": 10.339385986328125,
+            "mae": 0.15849125385284424
+          },
+          "heldout_after": {
+            "psnr": 26.219467163085938,
+            "ssim": 0.8966407179832458,
+            "foreground_psnr": 21.245481491088867,
+            "mae": 0.01905318722128868
+          },
+          "native_heldout": {
+            "psnr": 23.011856079101562,
+            "ssim": 0.8291264176368713,
+            "foreground_psnr": 17.906797409057617,
+            "mae": 0.025510389357805252,
+            "silhouette_edge_psnr": 14.108891487121582
+          }
+        },
+        "cu-hull": {
+          "backend": "forge-cuda",
+          "seed": 64,
+          "candidates": 8192,
+          "seed_cap": null,
+          "selection": "silhouette",
+          "points": 4598,
+          "selection_details": {
+            "ids_sha256": "fd5b1c7da6879de6538b5ede5f490625b3fbbbce96bb55bfb652514c328ec6da",
+            "kept": 4598,
+            "candidates": 8192,
+            "provider": "torch-integral"
+          },
+          "steps": 512,
+          "initialization_ms": 287.32989984564483,
+          "step_p50_ms": 7.0289,
+          "step_p95_ms": 10.051089999999999,
+          "sum_updates_s": 4.2894136,
+          "load_to_saved_s": 9.35225829994306,
+          "first_train_l1": 0.1340114325284958,
+          "last_train_l1": 0.020427247509360313,
+          "heldout_before": {
+            "psnr": 12.919360160827637,
+            "ssim": 0.5064898133277893,
+            "foreground_psnr": 9.697193145751953,
+            "mae": 0.14584995806217194
+          },
+          "heldout_after": {
+            "psnr": 25.359477996826172,
+            "ssim": 0.8771808743476868,
+            "foreground_psnr": 20.407459259033203,
+            "mae": 0.021137339994311333
+          }
+        },
+        "repeat-all": {
+          "backend": "forge-vulkan-cuda",
+          "seed": 64,
+          "candidates": 8192,
+          "seed_cap": null,
+          "selection": "all",
+          "points": 8192,
+          "selection_details": {},
+          "steps": 512,
+          "initialization_ms": 0.11490005999803543,
+          "step_p50_ms": 7.0548,
+          "step_p95_ms": 8.836849999999998,
+          "sum_updates_s": 4.1442597999999995,
+          "load_to_saved_s": 9.269149500178173,
+          "first_train_l1": 0.22696390748023987,
+          "last_train_l1": 0.020755726844072342,
+          "heldout_before": {
+            "psnr": 10.936323165893555,
+            "ssim": 0.4063440263271332,
+            "foreground_psnr": 10.202001571655273,
+            "mae": 0.2270391881465912
+          },
+          "heldout_after": {
+            "psnr": 25.38556480407715,
+            "ssim": 0.8770800232887268,
+            "foreground_psnr": 20.43067169189453,
+            "mae": 0.021479737013578415
+          }
+        },
+        "repeat-hull": {
+          "backend": "forge-vulkan-cuda",
+          "seed": 64,
+          "candidates": 8192,
+          "seed_cap": null,
+          "selection": "silhouette",
+          "points": 4598,
+          "selection_details": {
+            "ids_sha256": "fd5b1c7da6879de6538b5ede5f490625b3fbbbce96bb55bfb652514c328ec6da",
+            "kept": 4598,
+            "admitted_before_cap": 4598,
+            "candidates": 8192,
+            "provider": "vulkan-spd"
+          },
+          "steps": 512,
+          "initialization_ms": 505.05559984594584,
+          "step_p50_ms": 6.9828,
+          "step_p95_ms": 8.762739999999999,
+          "sum_updates_s": 4.058473,
+          "load_to_saved_s": 9.602102800039575,
+          "first_train_l1": 0.1340114325284958,
+          "last_train_l1": 0.020451918244361877,
+          "heldout_before": {
+            "psnr": 12.919360160827637,
+            "ssim": 0.5064898133277893,
+            "foreground_psnr": 9.697193145751953,
+            "mae": 0.14584997296333313
+          },
+          "heldout_after": {
+            "psnr": 25.3596134185791,
+            "ssim": 0.8771981596946716,
+            "foreground_psnr": 20.40679359436035,
+            "mae": 0.021131867542862892
+          }
+        },
+        "same-trainer-integral": {
+          "backend": "forge-vulkan-cuda",
+          "seed": 64,
+          "candidates": 32768,
+          "seed_cap": 8192,
+          "selection": "silhouette",
+          "points": 8192,
+          "selection_details": {
+            "ids_sha256": "72b89bd4edd9918ffca01d13d375e4d738cd77f18678689f7edecaac1cc0ee81",
+            "kept": 8192,
+            "admitted_before_cap": 18522,
+            "candidates": 32768,
+            "provider": "torch-integral"
+          },
+          "steps": 512,
+          "initialization_ms": 516.2414000369608,
+          "step_p50_ms": 7.5738,
+          "step_p95_ms": 9.555019999999999,
+          "sum_updates_s": 4.2847195000000005,
+          "load_to_saved_s": 10.089978599920869,
+          "first_train_l1": 0.14475572109222412,
+          "last_train_l1": 0.018338508903980255,
+          "heldout_before": {
+            "psnr": 12.361688613891602,
+            "ssim": 0.4915570914745331,
+            "foreground_psnr": 10.2984037399292,
+            "mae": 0.15987834334373474
+          },
+          "heldout_after": {
+            "psnr": 26.164758682250977,
+            "ssim": 0.8941923379898071,
+            "foreground_psnr": 21.188735961914062,
+            "mae": 0.019113821908831596
+          }
+        },
+        "vk-all": {
+          "backend": "forge-vulkan-cuda",
+          "seed": 64,
+          "candidates": 8192,
+          "seed_cap": null,
+          "selection": "all",
+          "points": 8192,
+          "selection_details": {},
+          "steps": 512,
+          "initialization_ms": 0.0955001451075077,
+          "step_p50_ms": 7.2863,
+          "step_p95_ms": 8.572,
+          "sum_updates_s": 4.143218,
+          "load_to_saved_s": 9.792150999885052,
+          "first_train_l1": 0.22696390748023987,
+          "last_train_l1": 0.020687079057097435,
+          "heldout_before": {
+            "psnr": 10.936323165893555,
+            "ssim": 0.4063440263271332,
+            "foreground_psnr": 10.202001571655273,
+            "mae": 0.2270391881465912
+          },
+          "heldout_after": {
+            "psnr": 25.414169311523438,
+            "ssim": 0.8776882290840149,
+            "foreground_psnr": 20.461071014404297,
+            "mae": 0.021430477499961853
+          }
+        },
+        "vk-hull": {
+          "backend": "forge-vulkan-cuda",
+          "seed": 64,
+          "candidates": 8192,
+          "seed_cap": null,
+          "selection": "silhouette",
+          "points": 4598,
+          "selection_details": {
+            "ids_sha256": "fd5b1c7da6879de6538b5ede5f490625b3fbbbce96bb55bfb652514c328ec6da",
+            "kept": 4598,
+            "candidates": 8192,
+            "provider": "vulkan-spd"
+          },
+          "steps": 512,
+          "initialization_ms": 532.5358000118285,
+          "step_p50_ms": 7.08,
+          "step_p95_ms": 8.851309999999998,
+          "sum_updates_s": 4.1265369,
+          "load_to_saved_s": 10.121142399962991,
+          "first_train_l1": 0.1340114325284958,
+          "last_train_l1": 0.020461566746234894,
+          "heldout_before": {
+            "psnr": 12.919360160827637,
+            "ssim": 0.5064898133277893,
+            "foreground_psnr": 9.697193145751953,
+            "mae": 0.14584997296333313
+          },
+          "heldout_after": {
+            "psnr": 25.351696014404297,
+            "ssim": 0.8771088123321533,
+            "foreground_psnr": 20.399402618408203,
+            "mae": 0.021151134744286537
+          },
+          "native_heldout": {
+            "psnr": 22.770156860351562,
+            "ssim": 0.8217841982841492,
+            "foreground_psnr": 17.7098445892334,
+            "mae": 0.026902001351118088,
+            "silhouette_edge_psnr": 14.091805458068848
+          }
+        },
+        "vk-random": {
+          "backend": "forge-vulkan-cuda",
+          "seed": 64,
+          "candidates": 8192,
+          "seed_cap": null,
+          "selection": "matched-random",
+          "points": 4598,
+          "selection_details": {
+            "ids_sha256": "1d36d90364f3584ff3453e8ae9f27fa42653feca58fe8d946cc8873d70b5f327",
+            "kept": 4598,
+            "admitted_before_cap": 4598,
+            "candidates": 8192,
+            "provider": "torch-integral"
+          },
+          "steps": 512,
+          "initialization_ms": 274.7551000211388,
+          "step_p50_ms": 7.0583,
+          "step_p95_ms": 8.575249999999999,
+          "sum_updates_s": 3.9949679000000002,
+          "load_to_saved_s": 9.22687379992567,
+          "first_train_l1": 0.20015597343444824,
+          "last_train_l1": 0.02314281277358532,
+          "heldout_before": {
+            "psnr": 11.836254119873047,
+            "ssim": 0.41242730617523193,
+            "foreground_psnr": 9.313745498657227,
+            "mae": 0.19522304832935333
+          },
+          "heldout_after": {
+            "psnr": 24.52587890625,
+            "ssim": 0.8583554029464722,
+            "foreground_psnr": 19.609535217285156,
+            "mae": 0.02370438724756241
+          },
+          "native_heldout": {
+            "psnr": 22.378217697143555,
+            "ssim": 0.8140796422958374,
+            "foreground_psnr": 17.37264633178711,
+            "mae": 0.028973035514354706,
+            "silhouette_edge_psnr": 13.798474311828613
+          }
+        },
+        "wp-hull": {
+          "backend": "warp-cuda",
+          "seed": 64,
+          "candidates": 8192,
+          "seed_cap": null,
+          "selection": "silhouette",
+          "points": 4598,
+          "selection_details": {
+            "ids_sha256": "fd5b1c7da6879de6538b5ede5f490625b3fbbbce96bb55bfb652514c328ec6da",
+            "kept": 4598,
+            "admitted_before_cap": 4598,
+            "candidates": 8192,
+            "provider": "torch-integral"
+          },
+          "steps": 512,
+          "initialization_ms": 288.27939997427166,
+          "step_p50_ms": 5.9791,
+          "step_p95_ms": 9.27474,
+          "sum_updates_s": 5.4086519,
+          "load_to_saved_s": 11.914280400145799,
+          "first_train_l1": 0.1340114325284958,
+          "last_train_l1": 0.020406365394592285,
+          "heldout_before": {
+            "psnr": 12.919360160827637,
+            "ssim": 0.5064898133277893,
+            "foreground_psnr": 9.697193145751953,
+            "mae": 0.14584997296333313
+          },
+          "heldout_after": {
+            "psnr": 25.360361099243164,
+            "ssim": 0.8772064447402954,
+            "foreground_psnr": 20.409622192382812,
+            "mae": 0.02113550901412964
+          }
+        }
+      },
+      "native_test_sha256": "58ec11936d728fdd5a962e2b1a3e5e234ef51dbfe61798c8f165fc9fa6ddce48",
+      "train_sha256": "43959e9b3973a1fda7c5aa31994fc73d90488d543d42e13c8c5bee84c4ecafa0",
+      "train_size_test_sha256": "9e514fcd936989085d441f53f08c256fe210676b766ee75720b5980a9919aa70",
+      "train_alpha_sha256": "b9b6b2540640488c04cc3c99c0ab0db6dd5d4e9b81bd7efaeac59b6f0300457a",
+      "native_paired": {
+        "64": {
+          "mean_delta": {
+            "psnr": 0.18755340576171875,
+            "ssim": 0.007142841815948486,
+            "foreground_psnr": 0.145599365234375,
+            "mae": -0.0015557389706373215,
+            "silhouette_edge_psnr": 0.0022115707397460938
+          },
+          "views_with_higher_psnr": 200
+        },
+        "91": {
+          "mean_delta": {
+            "psnr": 0.2792243957519531,
+            "ssim": 0.008162617683410645,
+            "foreground_psnr": 0.23902320861816406,
+            "mae": -0.001704476773738861,
+            "silhouette_edge_psnr": 0.10164451599121094
+          },
+          "views_with_higher_psnr": 200
+        }
+      },
+      "same_checkpoint_four_view_l1_vs_warp_cuda": {
+        "forge-cuda": {
+          "image": {
+            "max_abs": 0.0007382035255432129,
+            "mean_abs": 7.472561736466121e-08,
+            "above_1e-4": 3,
+            "values": 442368
+          },
+          "loss_abs": 3.725290298461914e-09,
+          "gradients": {
+            "position": {
+              "max_abs": 1.219283149112016e-06,
+              "relative_l2": 0.00016706899196880447
+            },
+            "color": {
+              "max_abs": 6.296431820373982e-09,
+              "relative_l2": 0.00020815145447500036
+            },
+            "log_scale": {
+              "max_abs": 8.47721821628511e-08,
+              "relative_l2": 0.00031772524004502686
+            },
+            "rotation": {
+              "max_abs": 1.7674756236374378e-07,
+              "relative_l2": 0.00013280902003974166
+            },
+            "opacity": {
+              "max_abs": 5.997208063490689e-09,
+              "relative_l2": 0.0001910860860066489
+            }
+          },
+          "using_identical_warp_pixel_adjoints": {
+            "position": {
+              "max_abs": 1.2191885616630316e-06,
+              "relative_l2": 0.00016704674180206288
+            },
+            "color": {
+              "max_abs": 6.2927938415668905e-09,
+              "relative_l2": 0.0002081426651618125
+            },
+            "log_scale": {
+              "max_abs": 8.047936717048287e-08,
+              "relative_l2": 0.0003095309814381797
+            },
+            "rotation": {
+              "max_abs": 1.776206772774458e-07,
+              "relative_l2": 0.00013476502594484278
+            },
+            "opacity": {
+              "max_abs": 5.997435437166132e-09,
+              "relative_l2": 0.00019108890641552566
+            }
+          }
+        },
+        "forge-vulkan-cuda": {
+          "image": {
+            "max_abs": 6.198883056640625e-06,
+            "mean_abs": 4.382080002566605e-08,
+            "above_1e-4": 0,
+            "values": 442368
+          },
+          "loss_abs": 3.725290298461914e-09,
+          "gradients": {
+            "position": {
+              "max_abs": 1.2183445505797863e-06,
+              "relative_l2": 0.00016654179357914972
+            },
+            "color": {
+              "max_abs": 6.28642737865448e-09,
+              "relative_l2": 0.00020722509084861513
+            },
+            "log_scale": {
+              "max_abs": 6.362097337841988e-08,
+              "relative_l2": 0.0002811563500129207
+            },
+            "rotation": {
+              "max_abs": 1.7826096154749393e-07,
+              "relative_l2": 0.0001324204953061703
+            },
+            "opacity": {
+              "max_abs": 6.001073415973224e-09,
+              "relative_l2": 0.0001905020188702779
+            }
+          },
+          "using_identical_warp_pixel_adjoints": {
+            "position": {
+              "max_abs": 1.2183445505797863e-06,
+              "relative_l2": 0.00016653665030713942
+            },
+            "color": {
+              "max_abs": 6.285517883952707e-09,
+              "relative_l2": 0.00020722235416232101
+            },
+            "log_scale": {
+              "max_abs": 8.568895282223821e-08,
+              "relative_l2": 0.00032266259680838584
+            },
+            "rotation": {
+              "max_abs": 1.780572347342968e-07,
+              "relative_l2": 0.00013357308914553208
+            },
+            "opacity": {
+              "max_abs": 6.001073415973224e-09,
+              "relative_l2": 0.00019049560795397652
+            }
+          }
+        }
+      }
+    }
+  },
+  "three_plus_three_vs_six": {
+    "parameters_max_abs": 1.6076955944299698e-06,
+    "selection_ids_sha256": "d5744e0cebd4c7a81cc3fef5f5aed36c31cf22106720b32342c62cc4529770aa"
+  }
+}

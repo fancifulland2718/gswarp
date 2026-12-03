@@ -16,6 +16,8 @@ python examples/fit_multiview.py D:/new_test_gswarp/data/lego runs/lego-wp --bac
 
 ## Vulkan 光栅与 Torch CUDA 训练
 
+训练图像提供透明度通道时，可以在拟合前用轮廓选择初始高斯。两种选点预算、同卡 CUDA 对照和原始分辨率评估见[轮廓初始化实验](forge_silhouette_training.md)。
+
 `forge-vulkan-cuda` 使用 Forge 的可导出显存和外部信号量。已有 Vulkan Program 需要支持成组交接、可共享内存，并与 CUDA 设备具有相同的 UUID。Windows 本机选择 Vulkan 设备的环境变量为 `TI_VISIBLE_DEVICE=1`。运行结果在 `metrics.json` 中记录实际设备身份。[NVIDIA 外部内存与信号量接口](https://docs.nvidia.com/cuda/cuda-programming-guide/04-special-topics/graphics-interop.html)
 
 ```python
