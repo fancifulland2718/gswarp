@@ -4,6 +4,8 @@
 
 ## 实际设备选择
 
+针对同一张 RTX 5090 的后续实验进一步对齐了 CPU 输入输出、共享存储、排序输入及 32-lane 遍历。[RTX 5090 CUDA/Vulkan 差距拆解](forge_gap_rtx5090.md)
+
 | Forge 执行设备 | 运行时硬件信息 | 自动光栅路径 |
 | --- | --- | --- |
 | RTX 5090 CUDA | SM 120，170 个 SM，本机 Forge 编译目标为 `sm_120` | 32 个 lane 协作遍历一个像素，使用 ballot、shuffle |
