@@ -78,7 +78,27 @@ def profile_dispatch(step, order, mode, start):
     return calls
 
 
-def sample(args):
+def measure_preprocess_host(preprocess_module, step, order, mode, start):
+    from unittest.mock import patch
+
+    preprocess = preprocess_module.preprocess_gaussians
+    samples = []
+
+    def timed(*args, **kwargs):
+        t = perf_counter()
+        outputs = preprocess(*args, **kwargs)
+        samples.append(1000 * (perf_counter() - t))
+        return outputs
+
+    torch.cuda.synchronize()
+    with patch.object(preprocess_module, "preprocess_gaussians", timed):
+        for j, i in enumerate(order * 4):
+            step(i, mode, start + j)
+    torch.cuda.synchronize()
+    return samples
+
+
+def sample(args, projection_modes=None):
     sys.path.insert(0, str(args.cuda_package.resolve()))
     sys.path.insert(0, str(args.cuda_ssim.resolve()))
     import diff_gaussian_rasterization as native
@@ -116,6 +136,9 @@ def sample(args):
         point_limit=args.point_limit,
         rows=[],
     )
+    if projection_modes:
+        result["projection_base"] = args.projection_base
+        result["projection_alternative"] = args.projection_alternative
     if args.event_source:
         sys.path.insert(0, str(args.event_source.resolve()))
         spec = importlib.util.spec_from_file_location(
@@ -287,11 +310,18 @@ def sample(args):
                     if lo < 15000
                     else ["no_ids", "no_screen", "late_inputs", "cuda_late"]
                 )
+            if projection_modes:
+                modes = ["gswarp", "projection_base", "aa", "cuda"]
+                if args.projection_alternative:
+                    modes.append("projection_alternative")
             rng.shuffle(modes)
             if block % 2:
                 modes.reverse()
                 order.reverse()
             for mode in modes:
+                if projection_modes:
+                    preprocess_module, functions = projection_modes
+                    preprocess_module.preprocess_gaussians = functions.get(mode, functions["gswarp"])
                 if args.isolate_allocator:
                     # Separate runs of the two trainers normally own separate allocators.
                     torch.cuda.synchronize()
@@ -365,8 +395,9 @@ def sample(args):
                 if "queued_blocks" in result:
                     # The trainer synchronizes at the loss scalar before Adam, then
                     # can submit the next frame while the previous update is pending.
+                    queued_order = order * args.queued_repeats
                     t = perf_counter()
-                    for j, i in enumerate(order):
+                    for j, i in enumerate(queued_order):
                         step(i, mode, iteration + len(order) + j)
                     torch.cuda.synchronize()
                     result["queued_blocks"].append(
@@ -374,8 +405,8 @@ def sample(args):
                             lo=lo,
                             block=block,
                             mode=mode,
-                            steps=len(order),
-                            order=order,
+                            steps=len(queued_order),
+                            order=queued_order,
                             wall_ms=1000 * (perf_counter() - t),
                         )
                     )
@@ -420,11 +451,23 @@ def sample(args):
                     )
                     del model
                 if args.ordinary_steps:
-                    if args.profile_dispatch and block == args.blocks - 1 and mode in ("gswarp", "cuda"):
-                        calls = profile_dispatch(step, order, mode, iteration + 2 * len(order))
+                    if (
+                        args.profile_dispatch
+                        and block == args.blocks - 1
+                        and mode in ("gswarp", "cuda", "projection_base", "projection_alternative")
+                    ):
+                        profile_start = iteration + (1 + args.queued_repeats) * len(order)
+                        calls = profile_dispatch(step, order, mode, profile_start)
                         result.setdefault("dispatch", []).append(
                             dict(lo=lo, mode=mode, steps=len(order), calls=calls)
                         )
+                        if projection_modes and mode != "cuda":
+                            durations = measure_preprocess_host(
+                                preprocess_module, step, order, mode, profile_start + len(order)
+                            )
+                            result.setdefault("preprocess_host_ms", []).append(
+                                dict(lo=lo, mode=mode, samples=durations)
+                            )
                     if mode in ("adam_graph", "device_adam"):
                         del persistent
                         for p in raw:
@@ -446,6 +489,15 @@ if __name__ == "__main__":
     p.add_argument("--blocks", type=int, default=4)
     p.add_argument("--seed", type=int, default=911)
     p.add_argument("--view-offset", type=int, default=0)
+    p.add_argument(
+        "--queued-repeats", type=int, default=1, help="Camera cycles per consecutive wall-clock block."
+    )
+    p.add_argument(
+        "--projection-base", help="Compare the current projection host code with a compatible Git revision."
+    )
+    p.add_argument(
+        "--projection-alternative", help="Include a second compatible Git revision in the same blocks."
+    )
     p.add_argument(
         "--profile-dispatch", action="store_true", help="Profile extra ordinary steps after timing."
     )
@@ -505,11 +557,15 @@ if __name__ == "__main__":
         help="Compare captured and eager Adam in the ordinary full step for fixed topology.",
     )
     args = p.parse_args()
+    if args.queued_repeats < 1 or (args.queued_repeats > 1 and not args.consecutive):
+        p.error("extra camera cycles require --consecutive and a positive repeat count")
+    if args.projection_alternative and not args.projection_base:
+        p.error("--projection-alternative requires --projection-base")
     if args.profile_dispatch and (not args.ordinary_steps or args.event_source):
         p.error("--profile-dispatch requires ordinary steps with fixed topology")
-    if args.compare_density and args.compare_trainer:
-        p.error("select one trainer comparison at a time")
-    if (args.compare_trainer or args.compare_density) and (
+    if sum(map(bool, (args.compare_density, args.compare_trainer, args.projection_base))) > 1:
+        p.error("select one ordinary-step comparison at a time")
+    if (args.compare_trainer or args.compare_density or args.projection_base) and (
         not args.ordinary_steps
         or args.engine
         or args.event_source
@@ -528,4 +584,26 @@ if __name__ == "__main__":
         p.error("--compare-loss-graph requires ordinary steps and owns the list of engines")
     if args.point_limit is not None and args.point_limit < 1:
         p.error("--point-limit must be positive")
-    sample(args)
+    if args.projection_base:
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from small_raster_overhead import archive_module
+        from gswarp._internal.backends.warp import preprocess_ops
+
+        current = preprocess_ops.preprocess_gaussians
+        with TemporaryDirectory() as folder, patch.object(preprocess_ops, "preprocess_gaussians", current):
+            functions = {"gswarp": current}
+            for name, revision in (
+                ("projection_base", args.projection_base),
+                ("projection_alternative", args.projection_alternative),
+            ):
+                if revision:
+                    source_dir = Path(folder) / name
+                    source_dir.mkdir()
+                    mod = archive_module(source_dir, "preprocess_ops", revision)
+                    if not args.isolate_allocator:
+                        mod._C4_LAUNCH_CACHE_FWD_PREPROCESS = {}
+                    functions[name] = mod.preprocess_gaussians
+            sample(args, (preprocess_ops, functions))
+    else:
+        sample(args)

@@ -1,4 +1,4 @@
-"""Compare the ordinary small-cloud raster path with the retained 0ef7f6a implementation."""
+"""Compare the ordinary small-cloud raster path with a retained Git baseline."""
 
 import argparse
 from contextlib import ExitStack
@@ -21,29 +21,32 @@ from warp_versions import rasterizer, torch, wp
 BASE = "0ef7f6a"
 
 
-def archive_module(folder, name):
+def archive_module(folder, name, base=BASE):
     path = f"gswarp/_internal/backends/warp/{name}.py"
     repo = Path(__file__).resolve().parents[1]
     source = subprocess.check_output(
-        ["git", "-c", f"safe.directory={repo.as_posix()}", "show", f"{BASE}:{path}"], cwd=repo
+        ["git", "-c", f"safe.directory={repo.as_posix()}", "show", f"{base}:{path}"], cwd=repo
     )
     return load_module(folder, "small_baseline_" + name, source.decode("utf-8"))
 
 
 def run(args, folder):
-    old_pre = archive_module(folder, "preprocess_ops")
-    old_pre._fused_project_cov3d_cov2d_preprocess_sr_warp_kernel = archive_module(
-        folder, "preprocess_kernels"
-    )._fused_project_cov3d_cov2d_preprocess_sr_warp_kernel
+    old_pre = archive_module(folder, "preprocess_ops", args.base)
     old_pre._C4_LAUNCH_CACHE_FWD_PREPROCESS = {}
-    old_bwd = archive_module(folder, "backward_ops")
-    old_kernels = archive_module(folder, "backward_kernels")
-    old_bwd._fused_backward_preprocess_accumulate_warp_kernel = (
-        old_kernels._fused_backward_preprocess_accumulate_warp_kernel
-    )
-    old_bwd._C4_LAUNCH_CACHE_BWD_FUSED_PREPROCESS = {}
     current = preprocess_ops.preprocess_gaussians
     current_bwd = backward_ops._rasterize_gaussians_backward_python
+    baseline_bwd = current_bwd
+    if not args.projection_only:
+        old_pre._fused_project_cov3d_cov2d_preprocess_sr_warp_kernel = archive_module(
+            folder, "preprocess_kernels", args.base
+        )._fused_project_cov3d_cov2d_preprocess_sr_warp_kernel
+        old_bwd = archive_module(folder, "backward_ops", args.base)
+        old_kernels = archive_module(folder, "backward_kernels", args.base)
+        old_bwd._fused_backward_preprocess_accumulate_warp_kernel = (
+            old_kernels._fused_backward_preprocess_accumulate_warp_kernel
+        )
+        old_bwd._C4_LAUNCH_CACHE_BWD_FUSED_PREPROCESS = {}
+        baseline_bwd = old_bwd._rasterize_gaussians_backward_python
 
     views = load_views(args, offset=args.seed % 13)
     data = inputs_from_ply(
@@ -51,7 +54,8 @@ def run(args, folder):
     )
     leaves = tuple(x for k, x in data.items() if k != "means2D" and x.requires_grad)
     result = dict(
-        base=BASE,
+        base=args.base,
+        projection_only=args.projection_only,
         warp=wp.__version__,
         torch=torch.__version__,
         n=args.point_limit,
@@ -84,7 +88,7 @@ def run(args, folder):
             patch.object(
                 backward_ops,
                 "_rasterize_gaussians_backward_python",
-                old_bwd._rasterize_gaussians_backward_python if mode == "old" else current_bwd,
+                baseline_bwd if mode == "old" else current_bwd,
             )
         )
         return stack
@@ -121,7 +125,7 @@ def run(args, folder):
                         step(i)
                     torch.cuda.synchronize()
                     t = perf_counter()
-                    for i in cameras * 3:
+                    for i in cameras * args.camera_cycles:
                         step(i)
                     torch.cuda.synchronize()
                     result["blocks"].append(
@@ -129,7 +133,7 @@ def run(args, folder):
                             screen=screen,
                             mode=mode,
                             block=block,
-                            steps=3 * len(cameras),
+                            steps=args.camera_cycles * len(cameras),
                             wall_ms=1000 * (perf_counter() - t),
                         )
                     )
@@ -190,12 +194,21 @@ def run(args, folder):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument(
+        "--base", default=BASE, help="Compatible Git revision of the preprocessing and backward modules."
+    )
     for name in ("checkpoint", "data", "output"):
         p.add_argument("--" + name, type=Path, required=True)
     p.add_argument("--point-limit", type=int, choices=(16384, 65536), default=16384)
     p.add_argument("--max-width", type=int, default=320)
     p.add_argument("--views", type=int, default=4)
     p.add_argument("--blocks", type=int, default=12)
+    p.add_argument("--camera-cycles", type=int, default=3)
+    p.add_argument(
+        "--projection-only",
+        action="store_true",
+        help="Share current GPU kernels and backward code across all modes.",
+    )
     p.add_argument("--seed", type=int, default=563)
     with tempfile.TemporaryDirectory() as folder:
         run(p.parse_args(), Path(folder))

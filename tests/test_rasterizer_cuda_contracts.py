@@ -1283,8 +1283,12 @@ class RasterizerCUDAContractTests(unittest.TestCase):
         stream.synchronize()
 
     def test_strided_projection_inputs_survive_command_reuse(self):
+        from gswarp._internal.backends.warp import preprocess_ops
+
         settings = _settings(torch.zeros(3, device=DEVICE), image_size=23)
         streams = [torch.cuda.Stream(device=DEVICE) for _ in range(2)]
+        position_copies = []
+        prepare = preprocess_ops._prep
         for stream in streams:
             stream.wait_stream(torch.cuda.current_stream())
 
@@ -1303,7 +1307,14 @@ class RasterizerCUDAContractTests(unittest.TestCase):
             camera = settings.viewmatrix.clone()
             camera[3, 0] = 0.25 * i
             view = settings._replace(viewmatrix=layout(camera), projmatrix=layout(camera.clone()), sh_degree=i)
-            rgb, _, meta = rasterize_standard(**data, raster_settings=view)
+            def observe_copy(t):
+                prepared = prepare(t)
+                if not t.is_contiguous() and t.data_ptr() == points.data_ptr():
+                    position_copies.append(weakref.ref(prepared))
+                return prepared
+
+            with patch.object(preprocess_ops, "_prep", observe_copy):
+                rgb, _, meta = rasterize_standard(**data, raster_settings=view)
             loss = rgb.square().mean() + 0.002 * meta.proj_2D.sum()
             return loss, (points, data["scales"], data["rotations"])
 
@@ -1321,6 +1332,12 @@ class RasterizerCUDAContractTests(unittest.TestCase):
             torch.cuda.current_stream().wait_stream(streams[i])
             for value, ref in zip(actual, expected[i]):
                 torch.testing.assert_close(value, ref, rtol=2e-5, atol=2e-6)
+        del graphs
+        gc.collect()
+        # SH can consume the projection's contiguous copy. The cached commands
+        # must not keep either graph's temporary tensor after that graph dies.
+        self.assertLessEqual(len(position_copies), 2)
+        self.assertTrue(all(ref() is None for ref in position_copies))
 
     def test_two_stream_forward_backward_matches_isolated_references(self) -> None:
         background = torch.zeros(3, dtype=torch.float32, device=DEVICE)
