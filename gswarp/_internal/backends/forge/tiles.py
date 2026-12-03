@@ -48,23 +48,17 @@ def emit_pair(
     ids[pos] = point
 
 
-@ti.kernel
-def emit(
-    rect: array(ti.math.ivec4, ndim=1),
-    ends: longs,
-    z: scalars,
-    xy: pairs,
-    conic: points,
-    opacity: scalars,
-    mode: ti.i32,
-    nx: ti.i32,
-    order: indices,
-    ordered: ti.template(),
-    packed: ti.template(),
-    keys: array(ndim=1),
-    ids: indices,
+@ti.func
+def emit_rows(
+    rect: ti.template(), ends: ti.template(), z: ti.template(), xy: ti.template(),
+    conic: ti.template(), opacity: ti.template(), mode, nx, order: ti.template(),
+    ordered: ti.template(), packed: ti.template(), keys: ti.template(), ids: ti.template(),
+    publish: ti.template(), extent: ti.template(),
 ):
     for j in range(rect.shape[0]):
+        if ti.static(publish):
+            if j == rect.shape[0] - 1:
+                ti.device_extent_publish(extent, keys.shape[0], ti.cast(ends[j], ti.i32))
         i = j
         if ti.static(ordered):
             i = order[j]
@@ -101,6 +95,27 @@ def emit(
 
 
 @ti.kernel
+def emit(
+    rect: array(ti.math.ivec4, ndim=1), ends: longs, z: scalars, xy: pairs,
+    conic: points, opacity: scalars, mode: ti.i32, nx: ti.i32, order: indices,
+    ordered: ti.template(), packed: ti.template(), keys: array(ndim=1), ids: array(ndim=1),
+):
+    emit_rows(rect, ends, z, xy, conic, opacity, mode, nx, order, ordered, packed,
+              keys, ids, False, ids)
+
+
+@ti.kernel
+def emit_prefix(
+    rect: array(ti.math.ivec4, ndim=1), ends: longs, z: scalars, xy: pairs,
+    conic: points, opacity: scalars, mode: ti.i32, nx: ti.i32, order: indices,
+    ordered: ti.template(), packed: ti.template(), keys: array(ndim=1), ids: array(ndim=1),
+    extent: indices,
+):
+    emit_rows(rect, ends, z, xy, conic, opacity, mode, nx, order, ordered, packed,
+              keys, ids, True, extent)
+
+
+@ti.kernel
 def pack_keys(keys: longs, ids: indices, depths: scalars):
     for i in keys:
         keys[i] = pair_key(keys[i], depths[ids[i]])
@@ -112,14 +127,14 @@ def gather_ids(ids: ti.template(), order: ti.template(), index):
 
 
 @ti.func
-def mark_range(k, sorted_keys: ti.template(), packed: ti.template(), ranges_out: ti.template()):
+def mark_range(k, n, sorted_keys: ti.template(), packed: ti.template(), ranges_out: ti.template()):
     shift = ti.static(32 if packed else 0)
     tile = sorted_keys[k] >> shift
     if k == 0 or sorted_keys[ti.max(k - 1, 0)] >> shift != tile:
         ranges_out[tile][0] = k
     if (
-        k + 1 == sorted_keys.shape[0]
-        or sorted_keys[ti.min(k + 1, sorted_keys.shape[0] - 1)] >> shift != tile
+        k + 1 == n
+        or sorted_keys[ti.min(k + 1, n - 1)] >> shift != tile
     ):
         ranges_out[tile][1] = k + 1
 
@@ -135,20 +150,21 @@ def ranges(
 ):
     for k in range(sorted_keys.shape[0]):
         sorted_ids[k] = gather_ids(ids, permutation, k)
-        mark_range(k, sorted_keys, packed, ranges_out)
+        mark_range(k, sorted_keys.shape[0], sorted_keys, packed, ranges_out)
 
 
 @ti.kernel
 def export_ranges(
     keys: array(ndim=1),
-    ids: indices,
+    ids: array(ndim=1),
     packed: ti.template(),
     ranges_out: array(ti.math.ivec2, ndim=1),
     sorted_ids: indices,
 ):
-    for k in range(ids.shape[0]):
-        sorted_ids[k] = ids[k]
-        mark_range(k, keys, packed, ranges_out)
+    # The destination shape is the active prefix of possibly larger plan storage.
+    for k in range(sorted_ids.shape[0]):
+        sorted_ids[k] = ti.cast(ids[k], ti.i32)
+        mark_range(k, sorted_ids.shape[0], keys, packed, ranges_out)
 
 
 def use_native_tile_sort(count, *, packed):

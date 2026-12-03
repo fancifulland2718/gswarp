@@ -20,6 +20,7 @@ from ..warp.runtime import (  # noqa: F401
 )
 from . import appearance, geometry, tiles
 from .runtime import execution_context, launch, select_execution_arch  # noqa: F401
+from .tile_workspace import current_tile_sort_workspace
 
 BACKEND_CAPABILITIES = frozenset(
     {"typed_forward", "typed_backward", "mark_visible", "generated_3dgs"}
@@ -211,6 +212,9 @@ def _build_binning_state(p, height, width):
             order,
             ordered,
         )
+        workspace = current_tile_sort_workspace()
+        if workspace is not None and workspace.sort(emit_args, ids, ranges, packed=not ordered):
+            return BinningState(nx, ny, ids, ranges, count)
         if ids.device.type == "cpu" and tiles.use_native_tile_sort(count, packed=not ordered):
             tiles.native_tile_sort(emit_args, ids, ranges, packed=not ordered)
             return BinningState(nx, ny, ids, ranges, count)

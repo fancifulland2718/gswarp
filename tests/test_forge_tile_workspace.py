@@ -1,0 +1,83 @@
+"""Regression checks for reused pair storage and live autograd graphs."""
+
+import importlib.util
+import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import torch
+
+
+@unittest.skipUnless(importlib.util.find_spec("taichi_forge"), "requires Forge")
+class TileWorkspaceTests(unittest.TestCase):
+    def test_counts_ties_fallback_and_scope(self):
+        from gswarp._internal.backends.forge import standard
+        from gswarp._internal.backends.forge.runtime import execution_context, ti
+        from gswarp._internal.backends.forge.tile_workspace import current_tile_sort_workspace
+        from gswarp.forge import tile_sort_workspace
+
+        # Other tests also initialize Forge. Use its active device if present.
+        program = ti.lang.impl.get_runtime().prog
+        arch = program.config().arch if program else (ti.cuda if torch.cuda.is_available() else ti.cpu)
+        name = {ti.cuda: "cuda", ti.vulkan: "vulkan", ti.cpu: "cpu"}[arch]
+        device = torch.device("cuda:0" if arch == ti.cuda else "cpu")
+        with execution_context(device, execution_arch=name):
+            for provider in ("native", "prefix"):
+                with tile_sort_workspace(6, provider=provider):
+                    workspace = current_tile_sort_workspace()
+                    with self.assertRaisesRegex(RuntimeError, "unwind"):
+                        with tile_sort_workspace(1):
+                            raise RuntimeError("unwind")
+                    self.assertIs(current_tile_sort_workspace(), workspace)
+                    for mode in ("warp_depth_stable_tile", "warp_radix", "torch"):
+                        with patch.object(standard, "get_active_binning_sort_mode", return_value=mode):
+                            for lengths in ([2, 2, 2], [0, 0, 0], [0, 1, 0], [3, 3, 2], [2, 0, 1]):
+                                p = SimpleNamespace(
+                                    counts=torch.tensor(lengths, dtype=torch.int32, device=device),
+                                    depth=torch.tensor([2., 1., 1.], device=device),
+                                    rect=torch.tensor([[0, 0, n, 1] for n in lengths],
+                                                      dtype=torch.int32, device=device),
+                                    proj_2d=torch.zeros(3, 2, device=device),
+                                    conic_2d=torch.zeros(3, 3, device=device),
+                                    opacity=torch.ones(3, device=device), coverage_mode=0,
+                                    radii=torch.ones(3, dtype=torch.int32, device=device),
+                                )
+                                bins = standard._build_binning_state(p, 16, 48)
+                                expected = []
+                                bounds = []
+                                for tile in range(3):
+                                    start = len(expected)
+                                    expected.extend(i for i in (1, 2, 0) if tile < lengths[i])
+                                    bounds.append([start, len(expected)] if len(expected) > start else [0, 0])
+                                self.assertEqual(bins.point_list.tolist(), expected)
+                                self.assertEqual(bins.ranges.tolist(), bounds)
+                    self.assertEqual(set(workspace.plans), {True, False})
+                self.assertTrue(workspace.closed)
+                self.assertFalse(workspace.plans)
+
+    @unittest.skipUnless(torch.cuda.is_available(), "requires CUDA")
+    def test_delayed_backward_on_producer_stream_matches_warp(self):
+        from test_forge_cuda import dsl, parameters, render, scene, settings
+
+        from gswarp.forge import tile_sort_workspace
+
+        stream = torch.cuda.Stream()
+        with torch.cuda.stream(stream):
+            a, b = scene(count=73), scene(count=47)
+            s = settings()._replace(binning_sort_mode="warp_depth_stable_tile")
+            configs = [s, s._replace(scale_modifier=2.0)]
+            with dsl("warp"):
+                refs = [render(d, cfg) for d, cfg in zip((a, b), configs)]
+                grads = [torch.autograd.grad(out[0].mean(), parameters(d))
+                         for (_, out), d in zip(refs, (a, b))]
+            for provider in ("native", "prefix"):
+                with dsl("forge"), tile_sort_workspace(2048, provider=provider):
+                    outputs = [render(d, cfg) for d, cfg in zip((a, b), configs)]
+                for j in (1, 0):
+                    radii, out = outputs[j]
+                    torch.testing.assert_close(radii, refs[j][0], rtol=0, atol=0)
+                    for actual, target in zip(out, refs[j][1]):
+                        torch.testing.assert_close(actual, target, rtol=2e-5, atol=2e-5)
+                    actual = torch.autograd.grad(out[0].mean(), parameters((a, b)[j]))
+                    for value, target in zip(actual, grads[j]):
+                        torch.testing.assert_close(value, target, rtol=3e-5, atol=2e-6)

@@ -86,7 +86,7 @@ def launch(kernel, *args):
 
 
 def _submit_borrowed(kernel, args, device=_cuda):
-    """Bind Torch allocations through Forge 0.7.1's external ndarray ABI.
+    """Bind borrowed Torch buffers and Forge-owned ndarrays in the same launch.
 
     The eager managed DLPack route retires owners on Program synchronization.
     Our manual, void kernels only borrow dense arrays during this submission.
@@ -114,7 +114,7 @@ def _submit_borrowed(kernel, args, device=_cuda):
     # Logical extents are dynamic. Rank, element axes, dtype and template
     # values determine specialization for our dense manual kernels.
     signature = tuple(args[i] for i in templates) + tuple(
-        (args[i].dtype, args[i].ndim, args[i].shape[ndim:]) for i, _, ndim in arrays
+        (args[i].dtype, len(args[i].shape), args[i].shape[ndim:]) for i, _, ndim in arrays
     )
     compiled = table.get(keys.get(signature))
     if compiled is None:
@@ -125,6 +125,9 @@ def _submit_borrowed(kernel, args, device=_cuda):
     context = compiled.make_launch_context()
     for i, slot, ndim in arrays:
         arg = args[i]
+        if not isinstance(arg, torch.Tensor):
+            context.set_arg_ndarray(slot, arg.arr)
+            continue
         if arg.device != device:
             raise ValueError(f"all Forge NDArray arguments must be on {device}")
         context.set_arg_external_array_with_shape(
