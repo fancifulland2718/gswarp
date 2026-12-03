@@ -51,6 +51,8 @@ Every call snapshots its runtime options and binds Warp to the current PyTorch C
 
 On Warp 1.20+, set `GSWARP_WARP_BACKEND=advanced` for standard or flow 3DGS to sort only the occupied tile-key bits. This is most useful when Gaussians cover many tiles. The default `auto` uses the stable plan. SSIM training has an independent opt-in, `GSWARP_SSIM_REGISTER_CAP=80`, for the two vertical tiled kernels. Set it before importing gswarp. See the [workload comparisons and compatibility notes](docs/warp_optional_paths.md).
 
+For reproducible gradient comparisons on a fixed GPU and software build, select the advanced standard 3DGS backend and set `backward_mode="deterministic"` in `GaussianRasterizationSettings`. It uses additional reference-sized buffers and takes longer than the default backward. [Repeatability and CUDA comparisons](docs/warp_tile_backward.md)
+
 ---
 
 ## Requirements

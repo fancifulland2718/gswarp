@@ -189,17 +189,9 @@ for j in range(batch_count):
     ...
 ```
 
-This is functionally equivalent to CUDA's shared-memory cooperative fetch — global memory reads are amortized across all threads in the tile. However, the Warp Tile API has certain constraints:
-- `wp.tile()` always creates block-level tiles — cannot create warp-level tiles
-- Each `wp.tile()` call implicitly involves `__syncthreads`
-- No direct control over shared memory layout or alignment
+A 256-thread block shares the position, conic, feature and depth for each batch. The Gaussian ID is consumed by the loading thread. Broadcasting it to other pixels was redundant. Removing that tile reduced static barrier sites from 14 to 12 in the measured Warp 1.20 sm_89 forward binary. A single struct payload reduced them further to 6. With fixed inputs, the fastest layout varied by overlap. The implementation keeps the separate fields. Barrier counts depend on the generated kernel, block size and compiler. [SASS counts and timings](warp_tile_backward.md)
 
-The **backward render kernel** uses block_dim=32 (single warp), employing `wp.tile_reduce()` for gradient reduction. In the single-warp configuration, `tile_reduce` compiles to pure warp shuffles (`__shfl_down_sync`), requiring no `__syncthreads` or shared memory — the optimal configuration for backward gradient reduction under the Warp API.
-
-**Impact**:
-- The forward render is now close to CUDA baseline efficiency at all scales — cooperative loading eliminates the previous 256× redundant global memory reads per Gaussian.
-- The backward render is also efficient — warp-level reduction reduces atomic writes by 32×.
-- However, the Warp Tile API is still less flexible than direct `__shared__` memory manipulation — for example, complex double buffering or custom bank-conflict avoidance strategies cannot be implemented.
+The default backward reduces contributions within each 32-thread block and uses vector tile atomics for XY, conic/opacity and RGB. In deterministic mode a whole pixel tile reduces each reference, followed by a fixed-order sum across tiles.
 
 ### 3. Sorting Differences
 
@@ -346,7 +338,7 @@ The common keyword-based 3DGS integration path is supported, but the public cont
 
 ### 2. Manual Backward and Atomic Ordering
 
-Only `backward_mode="manual"` is supported. Gradient accumulation uses atomic operations, so repeated runs can differ slightly in floating-point order, as can the CUDA baseline. The typed forward state and explicit backward implementation are integrated into PyTorch through a custom autograd function.
+The default `manual` backward accumulates into shared Gaussian destinations. Independent blocks may arrive in a different order, as in the CUDA baseline. Standard 3DGS on the advanced Warp 1.20+ backend accepts `backward_mode="deterministic"` in the existing settings. It uses the same derivatives and gives each reference its own partial. A stable sort groups references by Gaussian ID and a single writer sums each group in order. The mode is captured by each autograd graph. Repeatability applies to identical inputs and upstream gradients on the same device and build. [Costs, scope and direct CUDA comparison](warp_tile_backward.md)
 
 ### 3. Fixed Tile Shape and First-Run JIT
 

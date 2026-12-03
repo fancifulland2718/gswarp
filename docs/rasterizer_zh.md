@@ -187,17 +187,9 @@ for j in range(batch_count):
     ...
 ```
 
-这在效果上等价于 CUDA 的共享内存协作获取模式——全局内存读取被分摊到瓦片中的所有线程。但受限于 Warp Tile API 的约束：
-- `wp.tile()` 总是创建 block 级别的 tile，无法创建 warp 级别的 tile
-- 每次 `wp.tile()` 调用会隐式涉及 `__syncthreads`
-- 无法直接控制共享内存的布局或对齐方式
+前向的 256 个线程共享每批粒子的位置、conic、颜色与深度。Gaussian ID 只在加载这些字段时使用，继续向各像素广播 ID 是冗余操作。移除该 tile 后，Warp 1.20 在 sm_89 上生成的前向 kernel 从 14 个静态屏障位置降至 12 个。把字段放入一个 struct 可进一步降至 6 个，固定缓冲区的计时则随覆盖密度变化。当前实现保留分字段加载。屏障数取决于生成代码、块大小与编译版本。[反汇编和计时](warp_tile_backward.md)
 
-**反向渲染 kernel** 使用 block_dim=32（单 warp），采用 `wp.tile_reduce()` 进行梯度归约。在单 warp 配置下，`tile_reduce` 编译为纯 warp shuffle（`__shfl_down_sync`），无需 `__syncthreads` 或共享内存，是 Warp API 下反向梯度归约的最优配置。
-
-**影响**：
-- 前向渲染在所有规模下都已接近 CUDA 基线的效率，协作加载消除了原先每高斯 256× 的冗余全局内存读取。
-- 反向渲染同样高效——warp 级归约将 atomic 写入减少了 32 倍。
-- 但 Warp Tile API 在灵活性上仍不如直接操作 `__shared__` 内存，例如无法实现复杂的 double buffering 或自定义 bank conflict 规避策略。
+默认反向在 32 线程块内归约，XY、conic/opacity 和 RGB 已使用向量 tile 原子累加。可重复模式先由完整像素 tile 为每条引用产生一份贡献，再跨 tile 固定顺序求和。
 
 ### 3. 排序差异
 
@@ -340,7 +332,7 @@ README 分开报告独立训练质量与冻结 checkpoint 的 CUDA/Warp 对比�
 
 ### 2. 手写反向与原子累积顺序
 
-当前仅支持 `backward_mode="manual"`。梯度累积使用原子操作，因此重复运行可能因浮点累积顺序产生微小差异，CUDA 基线也有相同行为。typed forward state 与显式反向通过自定义 PyTorch autograd function 接入。
+默认 `manual` 反向中，多个块向同一粒子累加的先后顺序会变化，CUDA 基线也有同类行为。Warp 1.20+ 的 standard 3DGS advanced 后端可在已有设置中使用 `backward_mode="deterministic"`。它沿用相同的解析导数，为每条引用单独存储贡献，按粒子编号稳定排序后，由单个写入者依次求和。每个 autograd 图独立保存设置。逐位重复性适用于同设备、同软件构建、相同输入及上游梯度。[耗时、显存及 CUDA 对照](warp_tile_backward.md)
 
 ### 3. 固定瓦片形状与首次 JIT
 

@@ -51,6 +51,8 @@ gswarp 是一个基于 **NVIDIA Warp** 的 3D Gaussian Splatting 加速后端，
 
 Warp 1.20+ 下，standard 和 flow 3DGS 可设置 `GSWARP_WARP_BACKEND=advanced`，让 radix sort 只处理 tile 编号占用的位，适合粒子覆盖大量 tile 的输入。默认 `auto` 选择 stable。SSIM 训练另有独立选项 `GSWARP_SSIM_REGISTER_CAP=80`，在导入 gswarp 前设置，仅作用于两个垂直 tiled kernel。[工作负载对照与适用条件](docs/warp_optional_paths.md)
 
+在同一 GPU 和软件版本上做逐位梯度对照时，可用 standard 3DGS 的 advanced 后端，并在 `GaussianRasterizationSettings` 中设置 `backward_mode="deterministic"`。该模式按 tile 引用数分配额外缓冲区，反向耗时也更长。[重复性、显存和原生 CUDA 对照](docs/warp_tile_backward.md)
+
 ---
 
 ## 系统要求

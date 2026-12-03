@@ -8,6 +8,8 @@
 
 **保留 1.12.0 作为常规训练性能基线，将 1.20.0 作为 Python 3.11+ 上的侧流和多设备测试版本。** 在这张 Ada GPU 上，1.20 默认 wheel 的 300K Rasterizer 反向 event 时间下降约 7%，800×800 和 545×980 的完整 SSIM 路径却分别增加约 19% 和 19%。1.20 最有价值的是让 gswarp 能在非阻塞 PyTorch 流上继续用 Warp 原生 scan 和 radix sort。旧版通过已有的 Torch 路径保持正确性。此次未修改包元数据、公共 API 或后端选择架构。
 
+原先记录的反向梯度非确定性已有可选实现。需要逐位梯度对照时，在 standard 3DGS 的 advanced 路径使用 Warp 1.20；常规训练仍采用默认反向。[历史限制复测](warp_tile_backward.md)
+
 ## 流、设备与数值
 
 公开 Rasterizer 调用进入 `execution_context`，取得输入设备的当前 PyTorch 流，把 Warp 提交绑定到该流。默认两阶段排序先按深度排序粒子，再 scan 每粒子的 tile 数，读回总数，复制并按 tile 稳定排序。这个扫描和两次 radix sort 都调用 `wp.utils`。KNN 的 Morton 排序也调用 radix sort。SSIM 的最终均值和 KNN 的包围盒归约由 PyTorch 执行，Rasterizer 的 tile 归约在自己的 kernel 内执行。上游针对 `wp.utils.array_sum` 的修复不能直接解释这些归约的性能。[Warp 1.20 完整变更记录](https://github.com/NVIDIA/warp/blob/v1.20.0/CHANGELOG.md)
