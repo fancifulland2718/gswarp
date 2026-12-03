@@ -179,6 +179,8 @@ def main():
     parser.add_argument("--seed", type=int, default=64)
     parser.add_argument("--pair-capacity", type=int, default=131072)
     parser.add_argument("--resume", type=Path, help="Restore model, Adam moments and camera cursor")
+    parser.add_argument("--resume-lr-factor", type=float,
+                        help="Multiply restored Adam learning rates once at the start of this segment")
     parser.add_argument("--profile-step", type=int, help="Capture this one-based update with Nsight Systems")
     parser.add_argument("--seed-selection", choices=("auto", "all", "silhouette", "matched-random"), default="auto",
                         help="Auto selects silhouettes for an oversampled fixed budget with usable training alpha")
@@ -196,6 +198,9 @@ def main():
         parser.error("profile-step must select an update in this run")
     if args.seed_cap is not None and not 1 <= args.seed_cap <= args.points:
         parser.error("seed-cap must be between one and the number of candidate points")
+    if args.resume_lr_factor is not None and (args.resume is None or not math.isfinite(args.resume_lr_factor)
+                                               or args.resume_lr_factor <= 0):
+        parser.error("resume-lr-factor requires --resume and a positive finite factor")
     shared = args.backend == "forge-vulkan-cuda"
     dsl, arch = args.backend.split("-")[:2]
     os.environ.update(GSWARP_DSL=dsl, GSWARP_FORGE_ARCH=arch)
@@ -306,6 +311,9 @@ def main():
     start = 0
     if saved:
         optimizer.load_state_dict(saved["optimizer"])
+        if args.resume_lr_factor is not None:
+            for group in optimizer.param_groups:
+                group["lr"] *= args.resume_lr_factor
         start = saved["step"]
     args.output.mkdir(exist_ok=False, parents=True)
     samples, history = [], []
@@ -343,6 +351,7 @@ def main():
               "heldout_psnr_before": before["psnr"], "heldout_psnr_after": after["psnr"],
               "heldout_before": before, "heldout_after": after, "selection": selection,
               "gaussians": len(params["position"]), "selection_ms": selection_ms,
+              "learning_rates": {k: group["lr"] for k, group in zip(params, optimizer.param_groups, strict=True)},
               "load_train_eval_save_s": time.perf_counter() - begin,
               "step_ms": samples, "steady_median_ms": statistics.median(steady),
               "train_l1": history}
