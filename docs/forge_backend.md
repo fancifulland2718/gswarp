@@ -4,7 +4,7 @@
 
 ## 安装和复现
 
-连续视图可以用 Forge 工作区复用 tile 排序计划。[动态负载、硬件排序与四种设备实测](forge_dynamic_binning.md)
+连续视图可以用 Forge 工作区复用 tile 排序计划。Vulkan 根据设备原生 FP32 原子加和 compute subgroup 能力选择光栅反向。[变长排序工作区](forge_dynamic_binning.md) · [硬件分流与 CUDA/Vulkan 整步对照](forge_raster_hardware.md)
 
 本轮使用 Windows、CPython 3.14.3、PyTorch 2.11.0+cu130、Warp 1.12.1、RTX 5090 和驱动 610.88。数值基线为本地 `main` 的 `7213e77`，选择 stable Warp。Forge 0.7.1 build 2 的前端标识为 `b9dafb2a`，LLVM 20.1.7，同一版本的原生 DLL 和 Python 绑定必须配套。使用发行页的 Windows cp314 前端及 py3 原生 runtime wheel。[Forge 0.7.1 发行包](https://github.com/fancifulland2718/taichi-forge/releases/tag/forge-v0.7.1)
 
@@ -30,7 +30,7 @@ python benchmarks/dsl_microbench.py --dsl forge --repeats 20 --profile-gpu --out
 - **Standard 3DGS**。Forge kernels 处理可见性、投影、协方差变换、RGB 或 0–3 阶 SH、16×16 tile 展开、区间构建、颜色／深度／alpha 合成及手写反向。支持预计算协方差、尺度／四元数、屏幕坐标梯度代理和现有投影／conic 辅助输出。Torch 在输入设备上计算前缀和并读取配对数以分配变长缓冲。Forge Vulkan 根据键宽、配对数和运行时能力选择设备 radix 或主机排序。两种路径均保留等深度的输入次序。[当前排序策略与硬件验证](vulkan_primitives.md)
 - **SSIM**。11-tap 可分离卷积支持 `same` 和 `valid`。训练模式保存当前图的导数，只向第一幅图像返回梯度。推理模式仅计算分数。
 - **KNN**。按跨度最大的坐标轴稳定排序，每个点双向扫描，利用轴向距离下界剪枝，输出三个最近邻的平均平方距离。重合点按不同点处理。大量相同坐标仍可导致二次复杂度。
-- **资源与流**。Torch 拥有公开输入、输出和 Autograd 保存的张量。CPU/CUDA 的连续张量借用原存储，非连续输入在输入设备转为连续布局。CUDA kernel 在 legacy default stream 执行，调用方使用其他流时，通过事件双向排序并用 `record_stream` 保护存储。Vulkan 经 external ndarray 暂存与回写，大型原生排序使用设备驻留的临时键值数组。每张 Autograd 图保存前向的执行目标和所需张量，支持多个活图和 `retain_graph=True`。
+- **资源与流**。Torch 拥有公开输入、输出和 Autograd 保存的张量。CPU/CUDA 的连续张量借用原存储，非连续输入在输入设备转为连续布局。CUDA kernel 在 legacy default stream 执行，调用方使用其他流时，通过事件双向排序并用 `record_stream` 保护存储。Vulkan 从 CPU 张量传入输入，在设备内传递光栅与投影的中间梯度，批量回读调用方需要的结果。原生排序的临时键值也在设备上。每张 Autograd 图保存前向的执行目标和所需张量，支持多个活图和 `retain_graph=True`。
 - **方法与策略**。Generated 使用已有生成参数适配器并复用标准 3DGS 计算阶段，Mip 在有效投影上添加屏幕空间协方差滤波。Flow 支持逐像素前 K 个成功贡献者、权重、偏移和现有的梯度开关。2DGS 在两种选择下共享基线的 PyTorch surfel 实现，Forge 提供可见性入口。支持三种 tile 覆盖合同与三种排序配置。具体数据布局、分支和验证见[算子对应表](forge_operator_map.md)。
 - **设备**。Forge 支持 CPU、CUDA 和 Vulkan。CPU 和 Vulkan 接收 CPU 张量，CUDA eager 使用 `cuda:0`，可通过 `CUDA_VISIBLE_DEVICES` 选择物理设备。每个进程初始化一个 Forge 架构。当前约束包括预滤波输入 `prefiltered=True` 和 CUDA Graph capture。[选择设备与实测数据](forge_devices.md)
 - **精确 KNN 策略**。默认 `GSWARP_FORGE_KNN=sweep`，也可选择 `morton`，通过十位坐标交织、稳定排序、每 1,024 点的 AABB、种子半径及包围盒下界计算同一个三近邻距离。

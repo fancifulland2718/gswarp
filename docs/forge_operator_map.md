@@ -39,7 +39,7 @@ The source-inventory test checks both sides of every row. The CUDA tests exercis
 | `_fused_backward_preprocess_accumulate_warp_kernel` | `geometry.project_backward`, `geometry.covariance_backward`, `appearance.backward` | Projection, covariance, scale/rotation and SH chain |
 | `_backward_rgb_from_sh_v3_warp_kernel` | `appearance.backward` | Vector-coefficient SH adjoint |
 | `_backward_rgb_from_sh_warp_kernel` | `appearance.backward` | Flat coefficients viewed as RGB triples |
-| `_backward_render_tiles_warp32_kernel` | `tiles.backward`, `tiles_warp32.backward` | Reverse pixel contributions |
+| `_backward_render_tiles_warp32_kernel` | `tiles.backward`, `tiles_warp32.backward`, `tiles_subgroup.backward` | Reverse pixel contributions, with subgroup gradient reduction on eligible Vulkan devices |
 | `_backward_cov2d_warp_kernel` | `geometry.project_backward` | Covariance and its camera-position contribution |
 | `_backward_projected_means_warp_kernel` | `geometry.project_backward` | Projected-center and depth adjoints |
 | `_backward_cov3d_from_scale_rotation_warp_kernel` | `geometry.covariance_backward` | Scale and quaternion adjoints |

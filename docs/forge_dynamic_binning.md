@@ -25,6 +25,8 @@ with tile_sort_workspace(100_000, provider="fidelityfx", compiler_path=dxc_path)
 
 ## 四个视图的整步与分桶耗时
 
+下表记录 `3f07dbe` 阶段的工作区实验。相同四个视图在加入 Vulkan 设备梯度缓冲与 subgroup 归并后的数据见[硬件分流与 CUDA/Vulkan 差距](forge_raster_hardware.md)。
+
 Windows、Python 3.14.3、Forge 0.7.1 build 2、Torch 2.11.0+cu130。固定 8,192 个点和 192×192 图像，每八个点取相同深度。依次改变 Gaussian 尺度，生成 14,424、39,780、20,945、92,610 个配对。工作区容量为 92,610。分桶计时使用同一份预投影输入，整步计时独立执行公开前向和颜色、深度损失的反向。每个样本运行完整的四帧序列，结束时同步。单位为 ms/帧，每格依次列出 **分桶 / 整步**。
 
 | 设备与键型 | 原有路径 | 复用 native | 动态 prefix | FidelityFX |

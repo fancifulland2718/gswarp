@@ -1,0 +1,3833 @@
+{
+  "baseline": "3f07dbe",
+  "implementation": "372f9c8",
+  "environment": {
+    "os": "Windows",
+    "cpu": "AMD Ryzen 9 9950X",
+    "python": "3.14.3",
+    "torch": "2.11.0+cu130",
+    "warp": "1.12.1",
+    "taichi_forge": "0.7.1 (b9dafb2a)",
+    "cpu_threads": 4
+  },
+  "four_view": {
+    "points": 8192,
+    "size": [
+      192,
+      192
+    ],
+    "pairs": [
+      14424,
+      39780,
+      20945,
+      92610
+    ],
+    "sort": "warp_radix",
+    "unit": "ms/frame",
+    "processes": {
+      "nv": {
+        "old1": {
+          "ordinary": {
+            "binning": {
+              "median_ms": 3.159125,
+              "ms_per_frame": [
+                3.2611,
+                3.51855,
+                3.299625,
+                3.369525,
+                3.159125,
+                3.041825,
+                3.045575,
+                2.9444,
+                2.9809
+              ]
+            },
+            "step": {
+              "median_ms": 13.6406,
+              "ms_per_frame": [
+                12.8728,
+                13.847,
+                14.100075,
+                13.6406,
+                14.21415,
+                13.837725,
+                13.17115,
+                13.0329,
+                13.013525
+              ]
+            },
+            "max_abs": {
+              "color": 0,
+              "depth": 0,
+              "alpha": 0,
+              "proj_2D": 0,
+              "conic_2D": 0,
+              "conic_2D_inv": 0,
+              "grad_means3D": 3.259629011154175e-09,
+              "grad_means2D": 3.259629011154175e-09,
+              "grad_colors_precomp": 1.862645149230957e-09,
+              "grad_opacities": 2.0954757928848267e-09,
+              "grad_scales": 3.725290298461914e-08,
+              "grad_rotations": 2.9103830456733704e-10
+            }
+          },
+          "native": {
+            "binning": {
+              "median_ms": 1.2676,
+              "ms_per_frame": [
+                1.3575,
+                1.258575,
+                1.290025,
+                1.2593,
+                1.21455,
+                1.26255,
+                1.3133,
+                1.2676,
+                1.4113
+              ]
+            },
+            "step": {
+              "median_ms": 11.2822,
+              "ms_per_frame": [
+                11.8624,
+                12.40235,
+                11.28815,
+                11.253125,
+                11.5664,
+                11.0562,
+                11.2822,
+                10.72885,
+                11.0971
+              ]
+            },
+            "max_abs": {
+              "color": 0,
+              "depth": 0,
+              "alpha": 0,
+              "proj_2D": 0,
+              "conic_2D": 0,
+              "conic_2D_inv": 0,
+              "grad_means3D": 2.7939677238464355e-09,
+              "grad_means2D": 2.7939677238464355e-09,
+              "grad_colors_precomp": 1.6298145055770874e-09,
+              "grad_opacities": 2.0954757928848267e-09,
+              "grad_scales": 2.9802322387695312e-08,
+              "grad_rotations": 2.6193447411060333e-10
+            }
+          }
+        },
+        "new1": {
+          "ordinary": {
+            "binning": {
+              "median_ms": 2.204,
+              "ms_per_frame": [
+                2.21655,
+                2.27315,
+                2.1172,
+                2.204,
+                2.084125,
+                2.2135,
+                2.153875,
+                2.21035,
+                2.141925
+              ]
+            },
+            "step": {
+              "median_ms": 9.10365,
+              "ms_per_frame": [
+                9.088975,
+                9.38805,
+                9.166125,
+                9.3084,
+                9.2498,
+                8.94295,
+                9.082175,
+                9.10365,
+                9.091875
+              ]
+            },
+            "max_abs": {
+              "color": 0,
+              "depth": 0,
+              "alpha": 0,
+              "proj_2D": 0,
+              "conic_2D": 0,
+              "conic_2D_inv": 0,
+              "grad_means3D": 8.381903171539307e-09,
+              "grad_means2D": 8.381903171539307e-09,
+              "grad_colors_precomp": 3.4924596548080444e-09,
+              "grad_opacities": 2.444721758365631e-09,
+              "grad_scales": 2.60770320892334e-08,
+              "grad_rotations": 3.4924596548080444e-10
+            }
+          },
+          "native": {
+            "binning": {
+              "median_ms": 1.29125,
+              "ms_per_frame": [
+                1.584275,
+                1.294025,
+                1.37635,
+                1.324725,
+                1.27115,
+                1.242425,
+                1.2901,
+                1.29125,
+                1.2412
+              ]
+            },
+            "step": {
+              "median_ms": 8.1702,
+              "ms_per_frame": [
+                8.2046,
+                7.89065,
+                8.24885,
+                8.088,
+                8.3635,
+                7.7431,
+                7.980225,
+                8.891125,
+                8.1702
+              ]
+            },
+            "max_abs": {
+              "color": 0,
+              "depth": 0,
+              "alpha": 0,
+              "proj_2D": 0,
+              "conic_2D": 0,
+              "conic_2D_inv": 0,
+              "grad_means3D": 1.0069925338029861e-08,
+              "grad_means2D": 1.0244548320770264e-08,
+              "grad_colors_precomp": 2.561137080192566e-09,
+              "grad_opacities": 3.4924596548080444e-09,
+              "grad_scales": 4.470348358154297e-08,
+              "grad_rotations": 4.0745362639427185e-10
+            }
+          }
+        },
+        "new2": {
+          "ordinary": {
+            "binning": {
+              "median_ms": 2.13965,
+              "ms_per_frame": [
+                2.198225,
+                2.068025,
+                2.125175,
+                2.13755,
+                2.3647,
+                2.196175,
+                2.182725,
+                2.1134,
+                2.13965
+              ]
+            },
+            "step": {
+              "median_ms": 9.263125,
+              "ms_per_frame": [
+                9.121375,
+                9.257075,
+                9.263125,
+                9.167175,
+                9.39285,
+                9.299375,
+                9.314125,
+                9.391625,
+                9.046525
+              ]
+            },
+            "max_abs": {
+              "color": 0,
+              "depth": 0,
+              "alpha": 0,
+              "proj_2D": 0,
+              "conic_2D": 0,
+              "conic_2D_inv": 0,
+              "grad_means3D": 7.334165275096893e-09,
+              "grad_means2D": 7.334165275096893e-09,
+              "grad_colors_precomp": 2.3283064365386963e-09,
+              "grad_opacities": 2.561137080192566e-09,
+              "grad_scales": 3.3527612686157227e-08,
+              "grad_rotations": 6.984919309616089e-10
+            }
+          },
+          "native": {
+            "binning": {
+              "median_ms": 1.3175,
+              "ms_per_frame": [
+                1.54825,
+                1.3175,
+                1.25715,
+                1.3355,
+                1.35195,
+                1.185325,
+                1.3263,
+                1.29765,
+                1.267075
+              ]
+            },
+            "step": {
+              "median_ms": 8.88385,
+              "ms_per_frame": [
+                8.8667,
+                8.503,
+                8.819525,
+                8.629,
+                9.129175,
+                8.88385,
+                8.967175,
+                9.901825,
+                8.960375
+              ]
+            },
+            "max_abs": {
+              "color": 0,
+              "depth": 0,
+              "alpha": 0,
+              "proj_2D": 0,
+              "conic_2D": 0,
+              "conic_2D_inv": 0,
+              "grad_means3D": 9.371433407068253e-09,
+              "grad_means2D": 9.458744898438454e-09,
+              "grad_colors_precomp": 4.190951585769653e-09,
+              "grad_opacities": 3.4924596548080444e-09,
+              "grad_scales": 2.9802322387695312e-08,
+              "grad_rotations": 9.313225746154785e-10
+            }
+          }
+        },
+        "old2": {
+          "ordinary": {
+            "binning": {
+              "median_ms": 2.984575,
+              "ms_per_frame": [
+                3.075825,
+                2.989225,
+                2.938825,
+                3.0779,
+                2.984575,
+                2.8255,
+                2.99925,
+                2.8804,
+                2.804425
+              ]
+            },
+            "step": {
+              "median_ms": 12.756925,
+              "ms_per_frame": [
+                13.181675,
+                13.49,
+                14.28615,
+                13.221825,
+                12.7459,
+                12.723025,
+                12.7138,
+                12.4528,
+                12.756925
+              ]
+            },
+            "max_abs": {
+              "color": 0,
+              "depth": 0,
+              "alpha": 0,
+              "proj_2D": 0,
+              "conic_2D": 0,
+              "conic_2D_inv": 0,
+              "grad_means3D": 5.471520125865936e-09,
+              "grad_means2D": 5.471520125865936e-09,
+              "grad_colors_precomp": 1.6298145055770874e-09,
+              "grad_opacities": 2.0954757928848267e-09,
+              "grad_scales": 2.9802322387695312e-08,
+              "grad_rotations": 4.3655745685100555e-10
+            }
+          },
+          "native": {
+            "binning": {
+              "median_ms": 1.344075,
+              "ms_per_frame": [
+                1.76335,
+                1.307625,
+                1.51,
+                1.4411,
+                1.344075,
+                1.37405,
+                1.272025,
+                1.2701,
+                1.299175
+              ]
+            },
+            "step": {
+              "median_ms": 11.328225,
+              "ms_per_frame": [
+                11.518225,
+                11.904925,
+                11.3218,
+                11.56805,
+                11.328225,
+                11.195775,
+                11.18185,
+                11.058325,
+                11.385175
+              ]
+            },
+            "max_abs": {
+              "color": 0,
+              "depth": 0,
+              "alpha": 0,
+              "proj_2D": 0,
+              "conic_2D": 0,
+              "conic_2D_inv": 0,
+              "grad_means3D": 2.7939677238464355e-09,
+              "grad_means2D": 2.7939677238464355e-09,
+              "grad_colors_precomp": 2.0954757928848267e-09,
+              "grad_opacities": 1.3969838619232178e-09,
+              "grad_scales": 2.2351741790771484e-08,
+              "grad_rotations": 4.656612873077393e-10
+            }
+          }
+        }
+      },
+      "amd": {
+        "old1": {
+          "ordinary": {
+            "binning": {
+              "median_ms": 2.71155,
+              "ms_per_frame": [
+                2.916825,
+                2.670525,
+                2.59855,
+                2.827775,
+                2.71155,
+                2.746725,
+                2.810775,
+                2.62955,
+                2.42815
+              ]
+            },
+            "step": {
+              "median_ms": 82.54965,
+              "ms_per_frame": [
+                82.54965,
+                81.561975,
+                81.3466,
+                81.04705,
+                83.923975,
+                106.8021,
+                108.359875,
+                86.5932,
+                81.146175
+              ]
+            },
+            "max_abs": {
+              "color": 0,
+              "depth": 0,
+              "alpha": 0,
+              "proj_2D": 0,
+              "conic_2D": 0,
+              "conic_2D_inv": 0,
+              "grad_means3D": 5.9371814131736755e-09,
+              "grad_means2D": 5.9371814131736755e-09,
+              "grad_colors_precomp": 1.862645149230957e-09,
+              "grad_opacities": 1.3969838619232178e-09,
+              "grad_scales": 3.725290298461914e-08,
+              "grad_rotations": 7.8580342233181e-10
+            }
+          },
+          "native": {
+            "binning": {
+              "median_ms": 2.931575,
+              "ms_per_frame": [
+                3.113725,
+                3.30705,
+                2.931575,
+                2.6385,
+                3.21495,
+                3.091675,
+                2.740925,
+                2.763975,
+                2.729475
+              ]
+            },
+            "step": {
+              "median_ms": 81.9687,
+              "ms_per_frame": [
+                81.81375,
+                81.8762,
+                80.314125,
+                81.9687,
+                81.7453,
+                93.989875,
+                87.370375,
+                98.115125,
+                132.3954
+              ]
+            },
+            "max_abs": {
+              "color": 0,
+              "depth": 0,
+              "alpha": 0,
+              "proj_2D": 0,
+              "conic_2D": 0,
+              "conic_2D_inv": 0,
+              "grad_means3D": 5.471520125865936e-09,
+              "grad_means2D": 5.4569682106375694e-09,
+              "grad_colors_precomp": 1.6298145055770874e-09,
+              "grad_opacities": 1.6298145055770874e-09,
+              "grad_scales": 2.9802322387695312e-08,
+              "grad_rotations": 6.693881005048752e-10
+            }
+          }
+        },
+        "new1": {
+          "ordinary": {
+            "binning": {
+              "median_ms": 3.796125,
+              "ms_per_frame": [
+                4.0861,
+                4.07875,
+                3.796125,
+                2.888875,
+                3.433125,
+                3.30465,
+                3.5793,
+                4.690125,
+                4.11645
+              ]
+            },
+            "step": {
+              "median_ms": 21.1383,
+              "ms_per_frame": [
+                27.55515,
+                27.799175,
+                21.1383,
+                23.20675,
+                23.193125,
+                21.1165,
+                18.74145,
+                17.40175,
+                18.00495
+              ]
+            },
+            "max_abs": {
+              "color": 0,
+              "depth": 0,
+              "alpha": 0,
+              "proj_2D": 0,
+              "conic_2D": 0,
+              "conic_2D_inv": 0,
+              "grad_means3D": 1.862645149230957e-09,
+              "grad_means2D": 1.862645149230957e-09,
+              "grad_colors_precomp": 4.656612873077393e-10,
+              "grad_opacities": 4.656612873077393e-10,
+              "grad_scales": 7.450580596923828e-09,
+              "grad_rotations": 1.7462298274040222e-10
+            }
+          },
+          "native": {
+            "binning": {
+              "median_ms": 3.530475,
+              "ms_per_frame": [
+                2.74915,
+                3.530475,
+                2.97615,
+                2.9272,
+                3.0676,
+                3.6235,
+                3.938375,
+                4.056025,
+                4.018925
+              ]
+            },
+            "step": {
+              "median_ms": 20.043725,
+              "ms_per_frame": [
+                20.043725,
+                18.5759,
+                23.197175,
+                19.54455,
+                19.335225,
+                23.8109,
+                22.592525,
+                19.683625,
+                22.61645
+              ]
+            },
+            "max_abs": {
+              "color": 0,
+              "depth": 0,
+              "alpha": 0,
+              "proj_2D": 0,
+              "conic_2D": 0,
+              "conic_2D_inv": 0,
+              "grad_means3D": 1.5788828022778034e-09,
+              "grad_means2D": 1.5788828022778034e-09,
+              "grad_colors_precomp": 4.656612873077393e-10,
+              "grad_opacities": 2.3283064365386963e-10,
+              "grad_scales": 7.450580596923828e-09,
+              "grad_rotations": 1.7462298274040222e-10
+            }
+          }
+        },
+        "new2": {
+          "ordinary": {
+            "binning": {
+              "median_ms": 3.944275,
+              "ms_per_frame": [
+                3.14955,
+                3.55935,
+                3.993575,
+                3.64225,
+                3.769675,
+                5.0351,
+                4.6925,
+                3.944275,
+                5.09995
+              ]
+            },
+            "step": {
+              "median_ms": 34.46295,
+              "ms_per_frame": [
+                36.9656,
+                35.368525,
+                35.529775,
+                34.46295,
+                37.781375,
+                33.418625,
+                20.04555,
+                19.629425,
+                21.2767
+              ]
+            },
+            "max_abs": {
+              "color": 0,
+              "depth": 0,
+              "alpha": 0,
+              "proj_2D": 0,
+              "conic_2D": 0,
+              "conic_2D_inv": 0,
+              "grad_means3D": 1.1641532182693481e-09,
+              "grad_means2D": 1.1641532182693481e-09,
+              "grad_colors_precomp": 9.313225746154785e-10,
+              "grad_opacities": 2.3283064365386963e-10,
+              "grad_scales": 1.1175870895385742e-08,
+              "grad_rotations": 1.4551915228366852e-10
+            }
+          },
+          "native": {
+            "binning": {
+              "median_ms": 3.2027,
+              "ms_per_frame": [
+                2.891325,
+                3.355175,
+                3.4561,
+                3.732725,
+                2.949825,
+                2.826625,
+                3.3205,
+                3.2027,
+                3.017825
+              ]
+            },
+            "step": {
+              "median_ms": 21.65385,
+              "ms_per_frame": [
+                18.466475,
+                22.012825,
+                25.88055,
+                21.0932,
+                20.344525,
+                23.5983,
+                19.793725,
+                21.65385,
+                22.2325
+              ]
+            },
+            "max_abs": {
+              "color": 0,
+              "depth": 0,
+              "alpha": 0,
+              "proj_2D": 0,
+              "conic_2D": 0,
+              "conic_2D_inv": 0,
+              "grad_means3D": 1.862645149230957e-09,
+              "grad_means2D": 1.862645149230957e-09,
+              "grad_colors_precomp": 9.313225746154785e-10,
+              "grad_opacities": 4.656612873077393e-10,
+              "grad_scales": 1.1175870895385742e-08,
+              "grad_rotations": 1.1641532182693481e-10
+            }
+          }
+        },
+        "old2": {
+          "ordinary": {
+            "binning": {
+              "median_ms": 3.23295,
+              "ms_per_frame": [
+                3.4383,
+                3.57305,
+                3.490225,
+                3.089275,
+                3.2748,
+                3.23295,
+                2.7047,
+                2.744225,
+                2.723675
+              ]
+            },
+            "step": {
+              "median_ms": 104.7145,
+              "ms_per_frame": [
+                82.036425,
+                91.189575,
+                125.593,
+                135.1709,
+                92.8842,
+                104.7145,
+                106.6675,
+                109.45535,
+                87.278225
+              ]
+            },
+            "max_abs": {
+              "color": 0,
+              "depth": 0,
+              "alpha": 0,
+              "proj_2D": 0,
+              "conic_2D": 0,
+              "conic_2D_inv": 0,
+              "grad_means3D": 6.51925802230835e-09,
+              "grad_means2D": 6.51925802230835e-09,
+              "grad_colors_precomp": 9.313225746154785e-10,
+              "grad_opacities": 1.3969838619232178e-09,
+              "grad_scales": 2.60770320892334e-08,
+              "grad_rotations": 6.984919309616089e-10
+            }
+          },
+          "native": {
+            "binning": {
+              "median_ms": 3.79635,
+              "ms_per_frame": [
+                3.498575,
+                3.8917,
+                3.79635,
+                4.051625,
+                3.601025,
+                3.846025,
+                3.2029,
+                4.422575,
+                3.0014
+              ]
+            },
+            "step": {
+              "median_ms": 104.311125,
+              "ms_per_frame": [
+                107.32565,
+                123.385525,
+                135.42335,
+                104.311125,
+                104.55475,
+                82.080725,
+                91.5981,
+                89.827225,
+                101.7628
+              ]
+            },
+            "max_abs": {
+              "color": 0,
+              "depth": 0,
+              "alpha": 0,
+              "proj_2D": 0,
+              "conic_2D": 0,
+              "conic_2D_inv": 0,
+              "grad_means3D": 4.729372449219227e-09,
+              "grad_means2D": 4.729372449219227e-09,
+              "grad_colors_precomp": 1.3969838619232178e-09,
+              "grad_opacities": 1.6298145055770874e-09,
+              "grad_scales": 2.60770320892334e-08,
+              "grad_rotations": 4.94765117764473e-10
+            }
+          }
+        }
+      },
+      "cu": {
+        "A": {
+          "ordinary": {
+            "binning": {
+              "median_ms": 0.394375,
+              "ms_per_frame": [
+                0.5422,
+                0.50665,
+                0.38245,
+                0.364425,
+                0.379775,
+                0.394375,
+                0.36745,
+                0.42715,
+                0.409175
+              ]
+            },
+            "step": {
+              "median_ms": 2.0215,
+              "ms_per_frame": [
+                2.592425,
+                2.1613,
+                2.039475,
+                2.0215,
+                1.808,
+                1.756025,
+                2.189975,
+                1.833325,
+                1.914675
+              ]
+            },
+            "max_abs": {
+              "color": 0,
+              "depth": 0,
+              "alpha": 0,
+              "proj_2D": 0,
+              "conic_2D": 0,
+              "conic_2D_inv": 0,
+              "grad_means3D": 6.984919309616089e-09,
+              "grad_means2D": 6.984919309616089e-09,
+              "grad_colors_precomp": 2.7939677238464355e-09,
+              "grad_opacities": 2.0954757928848267e-09,
+              "grad_scales": 3.725290298461914e-08,
+              "grad_rotations": 1.1641532182693481e-09
+            }
+          },
+          "native": {
+            "binning": {
+              "median_ms": 0.676275,
+              "ms_per_frame": [
+                0.754575,
+                0.68225,
+                0.676275,
+                0.673,
+                0.6438,
+                0.647975,
+                0.66105,
+                0.71065,
+                0.723025
+              ]
+            },
+            "step": {
+              "median_ms": 2.40175,
+              "ms_per_frame": [
+                2.3435,
+                2.408675,
+                2.47965,
+                2.5465,
+                2.239975,
+                2.24085,
+                2.123075,
+                2.40175,
+                2.53095
+              ]
+            },
+            "max_abs": {
+              "color": 0,
+              "depth": 0,
+              "alpha": 0,
+              "proj_2D": 0,
+              "conic_2D": 0,
+              "conic_2D_inv": 0,
+              "grad_means3D": 9.778887033462524e-09,
+              "grad_means2D": 9.778887033462524e-09,
+              "grad_colors_precomp": 2.561137080192566e-09,
+              "grad_opacities": 1.6298145055770874e-09,
+              "grad_scales": 3.725290298461914e-08,
+              "grad_rotations": 5.820766091346741e-10
+            }
+          }
+        },
+        "B": {
+          "native": {
+            "binning": {
+              "median_ms": 1.23895,
+              "ms_per_frame": [
+                1.367575,
+                1.2632,
+                1.175075,
+                1.2003,
+                1.30065,
+                1.23895,
+                1.2268,
+                1.31335,
+                1.229975
+              ]
+            },
+            "step": {
+              "median_ms": 2.617475,
+              "ms_per_frame": [
+                2.617475,
+                2.1981,
+                2.351275,
+                2.934725,
+                2.624975,
+                2.70375,
+                2.978225,
+                2.34535,
+                2.3572
+              ]
+            },
+            "max_abs": {
+              "color": 0,
+              "depth": 0,
+              "alpha": 0,
+              "proj_2D": 0,
+              "conic_2D": 0,
+              "conic_2D_inv": 0,
+              "grad_means3D": 1.0244548320770264e-08,
+              "grad_means2D": 1.0244548320770264e-08,
+              "grad_colors_precomp": 2.3283064365386963e-09,
+              "grad_opacities": 2.561137080192566e-09,
+              "grad_scales": 4.0978193283081055e-08,
+              "grad_rotations": 1.0477378964424133e-09
+            }
+          },
+          "ordinary": {
+            "binning": {
+              "median_ms": 0.448625,
+              "ms_per_frame": [
+                0.50095,
+                0.42385,
+                0.40195,
+                0.448625,
+                0.429,
+                0.426925,
+                0.855675,
+                0.757875,
+                0.814775
+              ]
+            },
+            "step": {
+              "median_ms": 2.06885,
+              "ms_per_frame": [
+                2.5791,
+                2.340125,
+                2.025075,
+                1.8371,
+                1.950775,
+                2.115725,
+                2.37165,
+                1.8606,
+                2.06885
+              ]
+            },
+            "max_abs": {
+              "color": 0,
+              "depth": 0,
+              "alpha": 0,
+              "proj_2D": 0,
+              "conic_2D": 0,
+              "conic_2D_inv": 0,
+              "grad_means3D": 8.381903171539307e-09,
+              "grad_means2D": 8.381903171539307e-09,
+              "grad_colors_precomp": 3.259629011154175e-09,
+              "grad_opacities": 2.0954757928848267e-09,
+              "grad_scales": 2.9802322387695312e-08,
+              "grad_rotations": 5.820766091346741e-10
+            }
+          }
+        }
+      }
+    }
+  },
+  "fixed_scene": {
+    "nv-device": {
+      "arch": "vulkan",
+      "mode": "auto",
+      "io": "device",
+      "points": 8192,
+      "side": 192,
+      "scale": 2,
+      "wall_ms": [
+        9.0701,
+        8.789525,
+        8.84875,
+        8.83975,
+        8.8592,
+        8.64525,
+        8.728725
+      ],
+      "fenced_ms": {
+        "preprocess_stage": [
+          1.3581,
+          1.2854,
+          1.5406,
+          1.3193,
+          1.4302,
+          1.2806,
+          1.7306
+        ],
+        "_build_binning_state": [
+          2.6332,
+          2.0014,
+          2.164,
+          2.0737,
+          2.3979,
+          2.67,
+          2.1457
+        ],
+        "render_stage": [
+          1.8658,
+          2.0023,
+          1.9977,
+          1.9278,
+          2.0913,
+          2.0097,
+          1.8621
+        ],
+        "rasterize_gaussians_backward_typed": [
+          3.11,
+          3.2202,
+          3.2954,
+          3.3687,
+          3.1027,
+          3.2313,
+          3.2597
+        ]
+      },
+      "resident_ms": {
+        "render": [
+          0.3146375,
+          0.3318125,
+          0.3204,
+          0.292725,
+          0.28925,
+          0.2814,
+          0.289525
+        ],
+        "backward": [
+          0.4361625,
+          0.4366,
+          0.4329125,
+          0.433275,
+          0.42975,
+          0.4344125,
+          0.44805
+        ]
+      },
+      "parity_max_abs": {
+        "color": 0.0,
+        "radii": 0,
+        "depth": 0.0,
+        "alpha": 0.0,
+        "proj_2D": 0.0,
+        "conic_2D": 0.0,
+        "conic_2D_inv": 0.0,
+        "grad_means3D": 2.3283064365386963e-09,
+        "grad_means2D": 2.3283064365386963e-09,
+        "grad_colors_precomp": 3.4924596548080444e-10,
+        "grad_opacities": 3.4924596548080444e-10,
+        "grad_scales": 5.587935447692871e-09,
+        "grad_rotations": 1.7462298274040222e-10
+      },
+      "routing": {
+        "backend": "forge",
+        "backward_mode": "manual",
+        "binning_sort_mode": "torch",
+        "tile_coverage_mode": "auto",
+        "active_arch": "vulkan",
+        "raster": "pixel",
+        "hardware": {
+          "device": "NVIDIA GeForce RTX 5090",
+          "vendor_id": 4318,
+          "device_id": 11141,
+          "uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+          "subgroup_size": 32,
+          "workgroup_limit": 1024,
+          "subgroup_basic": true,
+          "subgroup_arithmetic": true,
+          "native_f32_atomic_add": true
+        },
+        "sort_min_pairs": {
+          "packed": 32768,
+          "ordered": 98304
+        },
+        "output_storage": "device"
+      },
+      "kernels": [
+        "gswarp._internal.backends.forge.tiles.render",
+        "gswarp._internal.backends.forge.tiles.backward"
+      ],
+      "device": {
+        "api_version": 4211029,
+        "device_id": 11141,
+        "device_name": "NVIDIA GeForce RTX 5090",
+        "device_uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+        "driver_uuid": "8690f1c80a3f54999bf6ea2aee515602",
+        "driver_version": 2559967232,
+        "max_shared_memory_bytes": 49152,
+        "max_workgroup_invocations": 1024,
+        "max_workgroup_size_x": 1024,
+        "pipeline_cache_uuid": "51a3388a126ea8d9ef670dc3bf805afd",
+        "subgroup_operations": 2047,
+        "subgroup_size": 32,
+        "subgroup_stages": 16383,
+        "vendor_id": 4318
+      },
+      "caps": {
+        "spirv_has_atomic_float_add": 1,
+        "spirv_has_subgroup_arithmetic": 1,
+        "spirv_has_subgroup_shuffle": 1,
+        "spirv_has_subgroup_shuffle_relative": 1
+      }
+    },
+    "nv-base": {
+      "arch": "vulkan",
+      "mode": "pixel",
+      "io": "external",
+      "points": 8192,
+      "side": 192,
+      "scale": 2,
+      "wall_ms": [
+        12.01075,
+        11.86155,
+        11.766,
+        11.877225,
+        12.111025,
+        11.935,
+        11.72695
+      ],
+      "fenced_ms": {
+        "preprocess_stage": [
+          1.7716,
+          1.8632,
+          1.9726,
+          1.9344,
+          1.7942,
+          1.8573,
+          2.0117
+        ],
+        "_build_binning_state": [
+          2.2146,
+          2.2957,
+          2.5972,
+          2.5059,
+          2.2073,
+          2.7069,
+          2.4795
+        ],
+        "render_stage": [
+          2.6986,
+          2.6463,
+          2.5935,
+          2.7395,
+          2.616,
+          2.5684,
+          2.9029
+        ],
+        "rasterize_gaussians_backward_typed": [
+          4.9084,
+          4.8169,
+          4.8681,
+          4.655,
+          4.9274,
+          5.206,
+          4.7801
+        ]
+      },
+      "resident_ms": {
+        "render": [
+          0.3061125,
+          0.3021625,
+          0.3185625,
+          0.292275,
+          0.2982,
+          0.3055375,
+          0.2982875
+        ],
+        "backward": [
+          0.4392375,
+          0.44315,
+          0.4334125,
+          0.4361875,
+          0.4288125,
+          0.4337625,
+          0.4282
+        ]
+      },
+      "parity_max_abs": {
+        "color": 0.0,
+        "radii": 0,
+        "depth": 0.0,
+        "alpha": 0.0,
+        "proj_2D": 0.0,
+        "conic_2D": 0.0,
+        "conic_2D_inv": 0.0,
+        "grad_means3D": 1.3969838619232178e-09,
+        "grad_means2D": 1.3969838619232178e-09,
+        "grad_colors_precomp": 2.3283064365386963e-10,
+        "grad_opacities": 4.656612873077393e-10,
+        "grad_scales": 3.725290298461914e-09,
+        "grad_rotations": 1.4551915228366852e-10
+      },
+      "routing": {
+        "backend": "forge",
+        "backward_mode": "manual",
+        "binning_sort_mode": "torch",
+        "tile_coverage_mode": "auto",
+        "active_arch": "vulkan",
+        "raster": "pixel",
+        "hardware": {
+          "device": "NVIDIA GeForce RTX 5090",
+          "vendor_id": 4318,
+          "device_id": 11141,
+          "uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+          "subgroup_size": 32,
+          "workgroup_limit": 1024,
+          "subgroup_basic": true,
+          "subgroup_arithmetic": true,
+          "native_f32_atomic_add": true
+        },
+        "sort_min_pairs": {
+          "packed": 32768,
+          "ordered": 98304
+        },
+        "output_storage": "external"
+      },
+      "kernels": [
+        "gswarp._internal.backends.forge.tiles.render",
+        "gswarp._internal.backends.forge.tiles.backward"
+      ],
+      "device": {
+        "api_version": 4211029,
+        "device_id": 11141,
+        "device_name": "NVIDIA GeForce RTX 5090",
+        "device_uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+        "driver_uuid": "8690f1c80a3f54999bf6ea2aee515602",
+        "driver_version": 2559967232,
+        "max_shared_memory_bytes": 49152,
+        "max_workgroup_invocations": 1024,
+        "max_workgroup_size_x": 1024,
+        "pipeline_cache_uuid": "51a3388a126ea8d9ef670dc3bf805afd",
+        "subgroup_operations": 2047,
+        "subgroup_size": 32,
+        "subgroup_stages": 16383,
+        "vendor_id": 4318
+      },
+      "caps": {
+        "spirv_has_atomic_float_add": 1,
+        "spirv_has_subgroup_arithmetic": 1,
+        "spirv_has_subgroup_shuffle": 1,
+        "spirv_has_subgroup_shuffle_relative": 1
+      }
+    },
+    "nv-forced": {
+      "arch": "vulkan",
+      "mode": "subgroup",
+      "io": "device",
+      "points": 8192,
+      "side": 192,
+      "scale": 2,
+      "wall_ms": [
+        8.50515,
+        8.5641,
+        8.25835,
+        9.0236,
+        8.34855,
+        8.703425,
+        8.77375
+      ],
+      "fenced_ms": {
+        "preprocess_stage": [
+          1.3257,
+          1.3139,
+          1.266,
+          1.2696,
+          1.3458,
+          1.3768,
+          1.5634
+        ],
+        "_build_binning_state": [
+          1.9763,
+          1.9666,
+          2.3722,
+          2.2094,
+          2.0951,
+          1.9936,
+          2.1148
+        ],
+        "render_stage": [
+          1.8157,
+          1.9535,
+          1.9441,
+          1.9759,
+          1.9296,
+          1.8755,
+          1.8881
+        ],
+        "rasterize_gaussians_backward_typed": [
+          3.1231,
+          3.3372,
+          3.3693,
+          3.2674,
+          3.1899,
+          3.2069,
+          3.1309
+        ]
+      },
+      "resident_ms": {
+        "render": [
+          0.296425,
+          0.2930625,
+          0.2896125,
+          0.286925,
+          0.29425,
+          0.2988875,
+          0.3009
+        ],
+        "backward": [
+          0.4707,
+          0.475325,
+          0.4706875,
+          0.4723625,
+          0.4779125,
+          0.4680875,
+          0.487125
+        ]
+      },
+      "parity_max_abs": {
+        "color": 0.0,
+        "radii": 0,
+        "depth": 0.0,
+        "alpha": 0.0,
+        "proj_2D": 0.0,
+        "conic_2D": 0.0,
+        "conic_2D_inv": 0.0,
+        "grad_means3D": 1.0710209608078003e-08,
+        "grad_means2D": 1.0710209608078003e-08,
+        "grad_colors_precomp": 8.731149137020111e-10,
+        "grad_opacities": 6.984919309616089e-10,
+        "grad_scales": 1.4901161193847656e-08,
+        "grad_rotations": 2.9103830456733704e-10
+      },
+      "routing": {
+        "backend": "forge",
+        "backward_mode": "manual",
+        "binning_sort_mode": "torch",
+        "tile_coverage_mode": "auto",
+        "active_arch": "vulkan",
+        "raster": "subgroup",
+        "hardware": {
+          "device": "NVIDIA GeForce RTX 5090",
+          "vendor_id": 4318,
+          "device_id": 11141,
+          "uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+          "subgroup_size": 32,
+          "workgroup_limit": 1024,
+          "subgroup_basic": true,
+          "subgroup_arithmetic": true,
+          "native_f32_atomic_add": true
+        },
+        "sort_min_pairs": {
+          "packed": 32768,
+          "ordered": 98304
+        },
+        "output_storage": "device"
+      },
+      "kernels": [
+        "gswarp._internal.backends.forge.tiles.render",
+        "gswarp._internal.backends.forge.tiles_subgroup.backward"
+      ],
+      "device": {
+        "api_version": 4211029,
+        "device_id": 11141,
+        "device_name": "NVIDIA GeForce RTX 5090",
+        "device_uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+        "driver_uuid": "8690f1c80a3f54999bf6ea2aee515602",
+        "driver_version": 2559967232,
+        "max_shared_memory_bytes": 49152,
+        "max_workgroup_invocations": 1024,
+        "max_workgroup_size_x": 1024,
+        "pipeline_cache_uuid": "51a3388a126ea8d9ef670dc3bf805afd",
+        "subgroup_operations": 2047,
+        "subgroup_size": 32,
+        "subgroup_stages": 16383,
+        "vendor_id": 4318
+      },
+      "caps": {
+        "spirv_has_atomic_float_add": 1,
+        "spirv_has_subgroup_arithmetic": 1,
+        "spirv_has_subgroup_shuffle": 1,
+        "spirv_has_subgroup_shuffle_relative": 1
+      }
+    },
+    "cu-auto": {
+      "arch": "cuda",
+      "mode": "auto",
+      "io": "device",
+      "points": 8192,
+      "side": 192,
+      "scale": 2,
+      "wall_ms": [
+        2.3606,
+        2.39195,
+        2.302525,
+        2.111375,
+        1.66435,
+        1.683925,
+        2.206
+      ],
+      "fenced_ms": {
+        "preprocess_stage": [
+          0.3153,
+          0.3598,
+          0.2163,
+          0.2198,
+          0.2896,
+          0.3687,
+          0.3002
+        ],
+        "_build_binning_state": [
+          0.87,
+          1.2159,
+          0.4729,
+          0.5356,
+          0.8214,
+          1.373,
+          0.8489
+        ],
+        "render_stage": [
+          0.3332,
+          0.3746,
+          0.2772,
+          0.2696,
+          0.3152,
+          0.3588,
+          0.31
+        ],
+        "rasterize_gaussians_backward_typed": [
+          0.5708,
+          0.5337,
+          0.6515,
+          0.5124,
+          0.5162,
+          0.5137,
+          0.5298
+        ]
+      },
+      "resident_ms": {
+        "render": [
+          0.184875,
+          0.1752,
+          0.1781375,
+          0.15565,
+          0.1659,
+          0.1837625,
+          0.19025
+        ],
+        "backward": [
+          0.2844125,
+          0.2745875,
+          0.2667875,
+          0.2674875,
+          0.2722375,
+          0.2648125,
+          0.2655875
+        ]
+      },
+      "parity_max_abs": {
+        "color": 0.0,
+        "radii": 0,
+        "depth": 0.0,
+        "alpha": 2.384185791015625e-07,
+        "proj_2D": 0.0,
+        "conic_2D": 0.0,
+        "conic_2D_inv": 0.0,
+        "grad_means3D": 4.423782229423523e-09,
+        "grad_means2D": 4.423782229423523e-09,
+        "grad_colors_precomp": 8.731149137020111e-10,
+        "grad_opacities": 8.731149137020111e-10,
+        "grad_scales": 1.3969838619232178e-08,
+        "grad_rotations": 3.2014213502407074e-10
+      },
+      "routing": {
+        "backend": "forge",
+        "backward_mode": "manual",
+        "binning_sort_mode": "torch",
+        "tile_coverage_mode": "auto",
+        "active_arch": "cuda",
+        "raster": "warp32"
+      },
+      "kernels": [
+        "gswarp._internal.backends.forge.tiles_warp32.render",
+        "gswarp._internal.backends.forge.tiles_warp32.backward"
+      ]
+    },
+    "cu-pixel": {
+      "arch": "cuda",
+      "mode": "pixel",
+      "io": "device",
+      "points": 8192,
+      "side": 192,
+      "scale": 2,
+      "wall_ms": [
+        1.699675,
+        1.578975,
+        1.5978,
+        1.56535,
+        1.654675,
+        1.58195,
+        1.569775
+      ],
+      "fenced_ms": {
+        "preprocess_stage": [
+          0.1985,
+          0.2236,
+          0.2213,
+          0.2096,
+          0.2054,
+          0.2043,
+          0.2072
+        ],
+        "_build_binning_state": [
+          0.4547,
+          0.9696,
+          0.4317,
+          0.509,
+          0.4571,
+          0.4482,
+          0.4185
+        ],
+        "render_stage": [
+          0.3025,
+          0.3152,
+          0.3119,
+          0.3018,
+          0.2972,
+          0.3065,
+          0.3023
+        ],
+        "rasterize_gaussians_backward_typed": [
+          0.6571,
+          0.6572,
+          0.6977,
+          0.648,
+          0.6401,
+          0.6477,
+          0.6214
+        ]
+      },
+      "resident_ms": {
+        "render": [
+          0.1747375,
+          0.1741875,
+          0.17005,
+          0.173375,
+          0.1741625,
+          0.1740625,
+          0.1729875
+        ],
+        "backward": [
+          0.3987625,
+          0.3978125,
+          0.4004625,
+          0.3974,
+          0.3952125,
+          0.395275,
+          0.398475
+        ]
+      },
+      "parity_max_abs": {
+        "color": 0.0,
+        "radii": 0,
+        "depth": 0.0,
+        "alpha": 0.0,
+        "proj_2D": 0.0,
+        "conic_2D": 0.0,
+        "conic_2D_inv": 0.0,
+        "grad_means3D": 2.7939677238464355e-09,
+        "grad_means2D": 2.7939677238464355e-09,
+        "grad_colors_precomp": 3.4924596548080444e-10,
+        "grad_opacities": 3.4924596548080444e-10,
+        "grad_scales": 4.6566128730773926e-09,
+        "grad_rotations": 8.003553375601768e-11
+      },
+      "routing": {
+        "backend": "forge",
+        "backward_mode": "manual",
+        "binning_sort_mode": "torch",
+        "tile_coverage_mode": "auto",
+        "active_arch": "cuda",
+        "raster": "pixel"
+      },
+      "kernels": [
+        "gswarp._internal.backends.forge.tiles.render",
+        "gswarp._internal.backends.forge.tiles.backward"
+      ]
+    },
+    "amd-auto": {
+      "arch": "vulkan",
+      "mode": "auto",
+      "io": "device",
+      "points": 8192,
+      "side": 192,
+      "scale": 2,
+      "wall_ms": [
+        33.4739,
+        40.7798,
+        32.788175,
+        26.73415,
+        22.380025,
+        20.1028,
+        20.570525
+      ],
+      "fenced_ms": {
+        "preprocess_stage": [
+          0.7143,
+          0.7321,
+          0.7456,
+          1.2358,
+          0.7041,
+          0.9029,
+          0.7346
+        ],
+        "_build_binning_state": [
+          3.2068,
+          2.768,
+          2.7278,
+          3.083,
+          2.6807,
+          3.0786,
+          2.8203
+        ],
+        "render_stage": [
+          7.6753,
+          3.7416,
+          6.9108,
+          3.2651,
+          3.7423,
+          4.3267,
+          3.0084
+        ],
+        "rasterize_gaussians_backward_typed": [
+          14.7047,
+          13.8355,
+          11.2726,
+          13.3864,
+          12.6766,
+          11.4643,
+          9.9586
+        ]
+      },
+      "resident_ms": {
+        "render": [
+          2.6271375,
+          2.5394,
+          2.622975,
+          2.64445,
+          2.587375,
+          2.5733125,
+          2.4841125
+        ],
+        "backward": [
+          9.4523875,
+          9.5938,
+          9.504875,
+          10.2102625,
+          9.85745,
+          9.6637,
+          9.8866625
+        ]
+      },
+      "parity_max_abs": {
+        "color": 0.0,
+        "radii": 0,
+        "depth": 0.0,
+        "alpha": 0.0,
+        "proj_2D": 0.0,
+        "conic_2D": 0.0,
+        "conic_2D_inv": 0.0,
+        "grad_means3D": 3.725290298461914e-09,
+        "grad_means2D": 3.725290298461914e-09,
+        "grad_colors_precomp": 6.984919309616089e-10,
+        "grad_opacities": 9.313225746154785e-10,
+        "grad_scales": 2.2351741790771484e-08,
+        "grad_rotations": 1.964508555829525e-10
+      },
+      "routing": {
+        "backend": "forge",
+        "backward_mode": "manual",
+        "binning_sort_mode": "torch",
+        "tile_coverage_mode": "auto",
+        "active_arch": "vulkan",
+        "raster": "subgroup",
+        "hardware": {
+          "device": "AMD Radeon(TM) Graphics",
+          "vendor_id": 4098,
+          "device_id": 5056,
+          "uuid": "00000000730000000000000000000000",
+          "subgroup_size": 64,
+          "workgroup_limit": 1024,
+          "subgroup_basic": true,
+          "subgroup_arithmetic": true,
+          "native_f32_atomic_add": false
+        },
+        "sort_min_pairs": {
+          "packed": 65536,
+          "ordered": 262144
+        },
+        "output_storage": "device"
+      },
+      "kernels": [
+        "gswarp._internal.backends.forge.tiles.render",
+        "gswarp._internal.backends.forge.tiles_subgroup.backward"
+      ],
+      "device": {
+        "api_version": 4211003,
+        "device_id": 5056,
+        "device_name": "AMD Radeon(TM) Graphics",
+        "device_uuid": "00000000730000000000000000000000",
+        "driver_uuid": "414d442d57494e2d4452560000000000",
+        "driver_version": 8388961,
+        "max_shared_memory_bytes": 32768,
+        "max_workgroup_invocations": 1024,
+        "max_workgroup_size_x": 1024,
+        "pipeline_cache_uuid": "c741d2680f4e550884d3b327bcd0fd9b",
+        "subgroup_operations": 1791,
+        "subgroup_size": 64,
+        "subgroup_stages": 16383,
+        "vendor_id": 4098
+      },
+      "caps": {
+        "spirv_has_atomic_float_add": 0,
+        "spirv_has_subgroup_arithmetic": 1,
+        "spirv_has_subgroup_shuffle": 1,
+        "spirv_has_subgroup_shuffle_relative": 1
+      }
+    },
+    "amd-base": {
+      "arch": "vulkan",
+      "mode": "pixel",
+      "io": "external",
+      "points": 8192,
+      "side": 192,
+      "scale": 2,
+      "wall_ms": [
+        104.410175,
+        107.564175,
+        109.3019,
+        121.54405,
+        103.0236,
+        96.1365,
+        106.7385
+      ],
+      "fenced_ms": {
+        "preprocess_stage": [
+          0.8281,
+          0.8585,
+          0.8232,
+          0.9284,
+          0.9321,
+          1.3432,
+          0.93
+        ],
+        "_build_binning_state": [
+          4.108,
+          3.0494,
+          3.3841,
+          3.3922,
+          3.1846,
+          3.7184,
+          3.1097
+        ],
+        "render_stage": [
+          4.015,
+          3.2409,
+          3.3774,
+          3.7034,
+          4.1251,
+          3.3849,
+          3.3779
+        ],
+        "rasterize_gaussians_backward_typed": [
+          77.0434,
+          77.7364,
+          78.1931,
+          79.0959,
+          80.141,
+          78.2992,
+          91.8541
+        ]
+      },
+      "resident_ms": {
+        "render": [
+          2.92795,
+          2.7503875,
+          3.6979125,
+          3.5821625,
+          4.257275,
+          4.09605,
+          4.1881875
+        ],
+        "backward": [
+          92.5569,
+          102.946875,
+          89.0714375,
+          86.587975,
+          82.781075,
+          89.5961125,
+          77.7390125
+        ]
+      },
+      "parity_max_abs": {
+        "color": 0.0,
+        "radii": 0,
+        "depth": 0.0,
+        "alpha": 0.0,
+        "proj_2D": 0.0,
+        "conic_2D": 0.0,
+        "conic_2D_inv": 0.0,
+        "grad_means3D": 2.5029294192790985e-09,
+        "grad_means2D": 2.5029294192790985e-09,
+        "grad_colors_precomp": 2.9103830456733704e-10,
+        "grad_opacities": 3.4924596548080444e-10,
+        "grad_scales": 7.450580596923828e-09,
+        "grad_rotations": 8.003553375601768e-11
+      },
+      "routing": {
+        "backend": "forge",
+        "backward_mode": "manual",
+        "binning_sort_mode": "torch",
+        "tile_coverage_mode": "auto",
+        "active_arch": "vulkan",
+        "raster": "pixel",
+        "hardware": {
+          "device": "AMD Radeon(TM) Graphics",
+          "vendor_id": 4098,
+          "device_id": 5056,
+          "uuid": "00000000730000000000000000000000",
+          "subgroup_size": 64,
+          "workgroup_limit": 1024,
+          "subgroup_basic": true,
+          "subgroup_arithmetic": true,
+          "native_f32_atomic_add": false
+        },
+        "sort_min_pairs": {
+          "packed": 65536,
+          "ordered": 262144
+        },
+        "output_storage": "external"
+      },
+      "kernels": [
+        "gswarp._internal.backends.forge.tiles.render",
+        "gswarp._internal.backends.forge.tiles.backward"
+      ],
+      "device": {
+        "api_version": 4211003,
+        "device_id": 5056,
+        "device_name": "AMD Radeon(TM) Graphics",
+        "device_uuid": "00000000730000000000000000000000",
+        "driver_uuid": "414d442d57494e2d4452560000000000",
+        "driver_version": 8388961,
+        "max_shared_memory_bytes": 32768,
+        "max_workgroup_invocations": 1024,
+        "max_workgroup_size_x": 1024,
+        "pipeline_cache_uuid": "c741d2680f4e550884d3b327bcd0fd9b",
+        "subgroup_operations": 1791,
+        "subgroup_size": 64,
+        "subgroup_stages": 16383,
+        "vendor_id": 4098
+      },
+      "caps": {
+        "spirv_has_atomic_float_add": 0,
+        "spirv_has_subgroup_arithmetic": 1,
+        "spirv_has_subgroup_shuffle": 1,
+        "spirv_has_subgroup_shuffle_relative": 1
+      }
+    },
+    "amd-sg": {
+      "arch": "vulkan",
+      "mode": "subgroup",
+      "io": "external",
+      "points": 8192,
+      "side": 192,
+      "scale": 2,
+      "wall_ms": [
+        30.94905,
+        28.79225,
+        32.300575,
+        35.048625,
+        29.22225,
+        26.14305,
+        25.631825
+      ],
+      "fenced_ms": {
+        "preprocess_stage": [
+          0.757,
+          0.8097,
+          0.743,
+          0.753,
+          0.7686,
+          0.8145,
+          1.4595
+        ],
+        "_build_binning_state": [
+          2.8121,
+          4.1972,
+          2.7979,
+          3.4437,
+          2.5609,
+          2.7641,
+          2.9061
+        ],
+        "render_stage": [
+          3.3539,
+          6.5579,
+          3.8003,
+          4.9435,
+          3.0304,
+          7.7821,
+          3.2362
+        ],
+        "rasterize_gaussians_backward_typed": [
+          14.6293,
+          14.556,
+          16.0814,
+          13.1733,
+          16.5227,
+          12.5089,
+          15.7765
+        ]
+      },
+      "resident_ms": {
+        "render": [
+          3.932575,
+          4.2935,
+          4.0984,
+          4.083225,
+          3.3538625,
+          3.0565875,
+          4.316925
+        ],
+        "backward": [
+          12.4550625,
+          13.13655,
+          13.6608125,
+          14.4990375,
+          12.9111125,
+          12.1119625,
+          13.5733125
+        ]
+      },
+      "parity_max_abs": {
+        "color": 0.0,
+        "radii": 0,
+        "depth": 0.0,
+        "alpha": 0.0,
+        "proj_2D": 0.0,
+        "conic_2D": 0.0,
+        "conic_2D_inv": 0.0,
+        "grad_means3D": 4.6566128730773926e-09,
+        "grad_means2D": 4.6566128730773926e-09,
+        "grad_colors_precomp": 6.984919309616089e-10,
+        "grad_opacities": 7.566995918750763e-10,
+        "grad_scales": 2.2351741790771484e-08,
+        "grad_rotations": 1.8917489796876907e-10
+      },
+      "routing": {
+        "backend": "forge",
+        "backward_mode": "manual",
+        "binning_sort_mode": "torch",
+        "tile_coverage_mode": "auto",
+        "active_arch": "vulkan",
+        "raster": "subgroup",
+        "hardware": {
+          "device": "AMD Radeon(TM) Graphics",
+          "vendor_id": 4098,
+          "device_id": 5056,
+          "uuid": "00000000730000000000000000000000",
+          "subgroup_size": 64,
+          "workgroup_limit": 1024,
+          "subgroup_basic": true,
+          "subgroup_arithmetic": true,
+          "native_f32_atomic_add": false
+        },
+        "sort_min_pairs": {
+          "packed": 65536,
+          "ordered": 262144
+        },
+        "output_storage": "external"
+      },
+      "kernels": [
+        "gswarp._internal.backends.forge.tiles.render",
+        "gswarp._internal.backends.forge.tiles_subgroup.backward"
+      ],
+      "device": {
+        "api_version": 4211003,
+        "device_id": 5056,
+        "device_name": "AMD Radeon(TM) Graphics",
+        "device_uuid": "00000000730000000000000000000000",
+        "driver_uuid": "414d442d57494e2d4452560000000000",
+        "driver_version": 8388961,
+        "max_shared_memory_bytes": 32768,
+        "max_workgroup_invocations": 1024,
+        "max_workgroup_size_x": 1024,
+        "pipeline_cache_uuid": "c741d2680f4e550884d3b327bcd0fd9b",
+        "subgroup_operations": 1791,
+        "subgroup_size": 64,
+        "subgroup_stages": 16383,
+        "vendor_id": 4098
+      },
+      "caps": {
+        "spirv_has_atomic_float_add": 0,
+        "spirv_has_subgroup_arithmetic": 1,
+        "spirv_has_subgroup_shuffle": 1,
+        "spirv_has_subgroup_shuffle_relative": 1
+      }
+    },
+    "odd": {
+      "arch": "vulkan",
+      "mode": "auto",
+      "io": "device",
+      "points": 137,
+      "side": 63,
+      "scale": 2,
+      "wall_ms": [
+        2.381875,
+        3.222125,
+        2.942125,
+        2.30255,
+        2.823125,
+        2.8752,
+        2.31945
+      ],
+      "fenced_ms": {
+        "preprocess_stage": [
+          0.5154,
+          0.4895,
+          0.4708,
+          0.4169,
+          0.5216,
+          0.9792,
+          0.519
+        ],
+        "_build_binning_state": [
+          0.9403,
+          0.5975,
+          0.5619,
+          0.5148,
+          0.554,
+          1.0521,
+          0.5763
+        ],
+        "render_stage": [
+          0.8272,
+          0.8884,
+          0.4195,
+          0.4558,
+          0.4383,
+          0.5021,
+          0.404
+        ],
+        "rasterize_gaussians_backward_typed": [
+          2.1876,
+          1.0612,
+          0.7772,
+          0.8348,
+          0.8704,
+          2.509,
+          0.8224
+        ]
+      },
+      "resident_ms": {
+        "render": [
+          0.16175,
+          0.1542375,
+          0.1414375,
+          0.1374875,
+          0.13695,
+          0.14515,
+          0.1345
+        ],
+        "backward": [
+          0.649825,
+          0.240275,
+          0.237425,
+          0.2360875,
+          0.23045,
+          0.2333,
+          0.4554375
+        ]
+      },
+      "parity_max_abs": {
+        "color": 0.0,
+        "radii": 0,
+        "depth": 0.0,
+        "alpha": 0.0,
+        "proj_2D": 0.0,
+        "conic_2D": 0.0,
+        "conic_2D_inv": 0.0,
+        "grad_means3D": 3.259629011154175e-09,
+        "grad_means2D": 3.259629011154175e-09,
+        "grad_colors_precomp": 2.3283064365386963e-10,
+        "grad_opacities": 4.656612873077393e-10,
+        "grad_scales": 1.4901161193847656e-08,
+        "grad_rotations": 1.7462298274040222e-10
+      },
+      "routing": {
+        "backend": "forge",
+        "backward_mode": "manual",
+        "binning_sort_mode": "torch",
+        "tile_coverage_mode": "auto",
+        "active_arch": "vulkan",
+        "raster": "subgroup",
+        "hardware": {
+          "device": "AMD Radeon(TM) Graphics",
+          "vendor_id": 4098,
+          "device_id": 5056,
+          "uuid": "00000000730000000000000000000000",
+          "subgroup_size": 64,
+          "workgroup_limit": 1024,
+          "subgroup_basic": true,
+          "subgroup_arithmetic": true,
+          "native_f32_atomic_add": false
+        },
+        "sort_min_pairs": {
+          "packed": 65536,
+          "ordered": 262144
+        },
+        "output_storage": "device"
+      },
+      "kernels": [
+        "gswarp._internal.backends.forge.tiles.render",
+        "gswarp._internal.backends.forge.tiles_subgroup.backward"
+      ],
+      "device": {
+        "api_version": 4211003,
+        "device_id": 5056,
+        "device_name": "AMD Radeon(TM) Graphics",
+        "device_uuid": "00000000730000000000000000000000",
+        "driver_uuid": "414d442d57494e2d4452560000000000",
+        "driver_version": 8388961,
+        "max_shared_memory_bytes": 32768,
+        "max_workgroup_invocations": 1024,
+        "max_workgroup_size_x": 1024,
+        "pipeline_cache_uuid": "c741d2680f4e550884d3b327bcd0fd9b",
+        "subgroup_operations": 1791,
+        "subgroup_size": 64,
+        "subgroup_stages": 16383,
+        "vendor_id": 4098
+      },
+      "caps": {
+        "spirv_has_atomic_float_add": 0,
+        "spirv_has_subgroup_arithmetic": 1,
+        "spirv_has_subgroup_shuffle": 1,
+        "spirv_has_subgroup_shuffle_relative": 1
+      }
+    }
+  },
+  "rtx5090_sort_crossover": {
+    "hostA": [
+      {
+        "points": 512,
+        "side": 64,
+        "pairs": 909,
+        "mode": "warp_radix",
+        "bin_ms": 0.7978,
+        "step_ms": 3.6405
+      },
+      {
+        "points": 512,
+        "side": 64,
+        "pairs": 909,
+        "mode": "warp_depth_stable_tile",
+        "bin_ms": 0.5881,
+        "step_ms": 3.2294
+      },
+      {
+        "points": 2048,
+        "side": 128,
+        "pairs": 4123,
+        "mode": "warp_radix",
+        "bin_ms": 1.2312,
+        "step_ms": 5.5083
+      },
+      {
+        "points": 2048,
+        "side": 128,
+        "pairs": 4123,
+        "mode": "warp_depth_stable_tile",
+        "bin_ms": 0.9069,
+        "step_ms": 4.8988
+      },
+      {
+        "points": 4096,
+        "side": 128,
+        "pairs": 13150,
+        "mode": "warp_radix",
+        "bin_ms": 2.0056,
+        "step_ms": 7.3769
+      },
+      {
+        "points": 4096,
+        "side": 128,
+        "pairs": 13150,
+        "mode": "warp_depth_stable_tile",
+        "bin_ms": 1.2416,
+        "step_ms": 6.2593
+      },
+      {
+        "points": 8192,
+        "side": 192,
+        "pairs": 39780,
+        "mode": "warp_radix",
+        "bin_ms": 4.3505,
+        "step_ms": 12.3056
+      },
+      {
+        "points": 8192,
+        "side": 192,
+        "pairs": 39780,
+        "mode": "warp_depth_stable_tile",
+        "bin_ms": 2.1361,
+        "step_ms": 9.7719
+      },
+      {
+        "points": 16384,
+        "side": 256,
+        "pairs": 109082,
+        "mode": "warp_radix",
+        "bin_ms": 10.6882,
+        "step_ms": 23.5345
+      },
+      {
+        "points": 16384,
+        "side": 256,
+        "pairs": 109082,
+        "mode": "warp_depth_stable_tile",
+        "bin_ms": 4.7643,
+        "step_ms": 17.3009
+      }
+    ],
+    "nativeA": [
+      {
+        "points": 512,
+        "side": 64,
+        "pairs": 909,
+        "mode": "warp_radix",
+        "bin_ms": 1.7305,
+        "step_ms": 4.3083
+      },
+      {
+        "points": 512,
+        "side": 64,
+        "pairs": 909,
+        "mode": "warp_depth_stable_tile",
+        "bin_ms": 1.5883,
+        "step_ms": 4.0693
+      },
+      {
+        "points": 2048,
+        "side": 128,
+        "pairs": 4123,
+        "mode": "warp_radix",
+        "bin_ms": 1.7589,
+        "step_ms": 5.1738
+      },
+      {
+        "points": 2048,
+        "side": 128,
+        "pairs": 4123,
+        "mode": "warp_depth_stable_tile",
+        "bin_ms": 1.8271,
+        "step_ms": 5.2856
+      },
+      {
+        "points": 4096,
+        "side": 128,
+        "pairs": 13150,
+        "mode": "warp_radix",
+        "bin_ms": 1.8773,
+        "step_ms": 6.3075
+      },
+      {
+        "points": 4096,
+        "side": 128,
+        "pairs": 13150,
+        "mode": "warp_depth_stable_tile",
+        "bin_ms": 2.1534,
+        "step_ms": 7.2664
+      },
+      {
+        "points": 8192,
+        "side": 192,
+        "pairs": 39780,
+        "mode": "warp_radix",
+        "bin_ms": 2.1337,
+        "step_ms": 8.9033
+      },
+      {
+        "points": 8192,
+        "side": 192,
+        "pairs": 39780,
+        "mode": "warp_depth_stable_tile",
+        "bin_ms": 2.3974,
+        "step_ms": 9.3906
+      },
+      {
+        "points": 16384,
+        "side": 256,
+        "pairs": 109082,
+        "mode": "warp_radix",
+        "bin_ms": 2.9899,
+        "step_ms": 14.6991
+      },
+      {
+        "points": 16384,
+        "side": 256,
+        "pairs": 109082,
+        "mode": "warp_depth_stable_tile",
+        "bin_ms": 3.4554,
+        "step_ms": 14.9801
+      }
+    ],
+    "nativeB": [
+      {
+        "points": 512,
+        "side": 64,
+        "pairs": 909,
+        "mode": "warp_radix",
+        "bin_ms": 1.6636,
+        "step_ms": 4.1978
+      },
+      {
+        "points": 512,
+        "side": 64,
+        "pairs": 909,
+        "mode": "warp_depth_stable_tile",
+        "bin_ms": 1.9856,
+        "step_ms": 5.1826
+      },
+      {
+        "points": 2048,
+        "side": 128,
+        "pairs": 4123,
+        "mode": "warp_radix",
+        "bin_ms": 2.4416,
+        "step_ms": 6.7944
+      },
+      {
+        "points": 2048,
+        "side": 128,
+        "pairs": 4123,
+        "mode": "warp_depth_stable_tile",
+        "bin_ms": 2.2261,
+        "step_ms": 6.5891
+      },
+      {
+        "points": 4096,
+        "side": 128,
+        "pairs": 13150,
+        "mode": "warp_radix",
+        "bin_ms": 2.266,
+        "step_ms": 7.8071
+      },
+      {
+        "points": 4096,
+        "side": 128,
+        "pairs": 13150,
+        "mode": "warp_depth_stable_tile",
+        "bin_ms": 2.7679,
+        "step_ms": 9.0727
+      },
+      {
+        "points": 8192,
+        "side": 192,
+        "pairs": 39780,
+        "mode": "warp_radix",
+        "bin_ms": 2.2693,
+        "step_ms": 9.2474
+      },
+      {
+        "points": 8192,
+        "side": 192,
+        "pairs": 39780,
+        "mode": "warp_depth_stable_tile",
+        "bin_ms": 3.0044,
+        "step_ms": 10.5513
+      },
+      {
+        "points": 16384,
+        "side": 256,
+        "pairs": 109082,
+        "mode": "warp_radix",
+        "bin_ms": 3.0329,
+        "step_ms": 14.8906
+      },
+      {
+        "points": 16384,
+        "side": 256,
+        "pairs": 109082,
+        "mode": "warp_depth_stable_tile",
+        "bin_ms": 3.5675,
+        "step_ms": 14.9985
+      }
+    ],
+    "hostB": [
+      {
+        "points": 512,
+        "side": 64,
+        "pairs": 909,
+        "mode": "warp_radix",
+        "bin_ms": 0.6202,
+        "step_ms": 2.9022
+      },
+      {
+        "points": 512,
+        "side": 64,
+        "pairs": 909,
+        "mode": "warp_depth_stable_tile",
+        "bin_ms": 0.5028,
+        "step_ms": 2.7616
+      },
+      {
+        "points": 2048,
+        "side": 128,
+        "pairs": 4123,
+        "mode": "warp_radix",
+        "bin_ms": 0.9134,
+        "step_ms": 4.216
+      },
+      {
+        "points": 2048,
+        "side": 128,
+        "pairs": 4123,
+        "mode": "warp_depth_stable_tile",
+        "bin_ms": 0.6912,
+        "step_ms": 4.0185
+      },
+      {
+        "points": 4096,
+        "side": 128,
+        "pairs": 13150,
+        "mode": "warp_radix",
+        "bin_ms": 1.7478,
+        "step_ms": 6.2249
+      },
+      {
+        "points": 4096,
+        "side": 128,
+        "pairs": 13150,
+        "mode": "warp_depth_stable_tile",
+        "bin_ms": 1.0271,
+        "step_ms": 5.3912
+      },
+      {
+        "points": 8192,
+        "side": 192,
+        "pairs": 39780,
+        "mode": "warp_radix",
+        "bin_ms": 3.9948,
+        "step_ms": 10.8221
+      },
+      {
+        "points": 8192,
+        "side": 192,
+        "pairs": 39780,
+        "mode": "warp_depth_stable_tile",
+        "bin_ms": 1.9293,
+        "step_ms": 9.1115
+      },
+      {
+        "points": 16384,
+        "side": 256,
+        "pairs": 109082,
+        "mode": "warp_radix",
+        "bin_ms": 10.1235,
+        "step_ms": 21.7394
+      },
+      {
+        "points": 16384,
+        "side": 256,
+        "pairs": 109082,
+        "mode": "warp_depth_stable_tile",
+        "bin_ms": 4.3199,
+        "step_ms": 16.0184
+      }
+    ]
+  },
+  "warp_cuda_parity": {
+    "amd": {
+      "device": "vulkan",
+      "errors": {
+        "standard": {
+          "color": {
+            "max_abs": 4.76837158203125e-07,
+            "relative_l2": 1.1460667742246799e-07
+          },
+          "radii": {
+            "mismatches": 0
+          },
+          "depth": {
+            "max_abs": 1.5497207641601562e-06,
+            "relative_l2": 3.3572196136040676e-07
+          },
+          "alpha": {
+            "max_abs": 6.556510925292969e-07,
+            "relative_l2": 3.1390067255186296e-07
+          },
+          "projection": {
+            "max_abs": 3.814697265625e-06,
+            "relative_l2": 3.37334093133556e-08
+          },
+          "conic": {
+            "max_abs": 3.5762786865234375e-07,
+            "relative_l2": 1.0202796572794825e-07
+          },
+          "footprint": {
+            "max_abs": 9.5367431640625e-07,
+            "relative_l2": 1.1825923135992025e-07
+          },
+          "grad_means3D": {
+            "max_abs": 2.7939677238464355e-08,
+            "relative_l2": 5.909617861039089e-07
+          },
+          "grad_means2D": {
+            "max_abs": 2.7939677238464355e-08,
+            "relative_l2": 8.038423181447495e-07
+          },
+          "grad_colors_precomp": {
+            "max_abs": 2.9103830456733704e-10,
+            "relative_l2": 1.5417329121727696e-07
+          },
+          "grad_opacities": {
+            "max_abs": 5.122274160385132e-09,
+            "relative_l2": 2.1154880844500372e-07
+          },
+          "grad_scales": {
+            "max_abs": 7.450580596923828e-08,
+            "relative_l2": 2.981258788036913e-07
+          },
+          "grad_rotations": {
+            "max_abs": 2.2351741790771484e-08,
+            "relative_l2": 3.0688740062508105e-07
+          }
+        },
+        "radius_boundary": {
+          "color": {
+            "max_abs": 5.960464477539063e-08,
+            "relative_l2": 2.4529164720820922e-09
+          },
+          "radii": {
+            "mismatches": 0
+          }
+        },
+        "standard_sh_cov_torch": {
+          "color": {
+            "max_abs": 4.76837158203125e-07,
+            "relative_l2": 8.56736827717713e-08
+          },
+          "radii": {
+            "mismatches": 0
+          },
+          "depth": {
+            "max_abs": 3.5762786865234375e-07,
+            "relative_l2": 7.695880587663044e-08
+          },
+          "alpha": {
+            "max_abs": 1.7881393432617188e-07,
+            "relative_l2": 7.552941335542473e-08
+          },
+          "projection": {
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          },
+          "conic": {
+            "max_abs": 1.7881393432617188e-07,
+            "relative_l2": 9.078307359444207e-08
+          },
+          "footprint": {
+            "max_abs": 1.430511474609375e-06,
+            "relative_l2": 1.0105550799946878e-07
+          },
+          "grad_means3D": {
+            "max_abs": 1.862645149230957e-08,
+            "relative_l2": 2.1358234258849862e-07
+          },
+          "grad_means2D": {
+            "max_abs": 1.7695128917694092e-08,
+            "relative_l2": 2.7725282345412803e-07
+          },
+          "grad_opacities": {
+            "max_abs": 9.313225746154785e-09,
+            "relative_l2": 1.382615077432712e-07
+          },
+          "grad_cov3Ds_precomp": {
+            "max_abs": 3.5762786865234375e-07,
+            "relative_l2": 1.2698899345802145e-07
+          },
+          "grad_sh": {
+            "max_abs": 5.238689482212067e-10,
+            "relative_l2": 1.7620074896984218e-07
+          }
+        },
+        "standard_sh_cov_warp_radix": {
+          "color": {
+            "max_abs": 4.76837158203125e-07,
+            "relative_l2": 8.56736827717713e-08
+          },
+          "radii": {
+            "mismatches": 0
+          },
+          "depth": {
+            "max_abs": 3.5762786865234375e-07,
+            "relative_l2": 7.695880587663044e-08
+          },
+          "alpha": {
+            "max_abs": 1.7881393432617188e-07,
+            "relative_l2": 7.552941335542473e-08
+          },
+          "projection": {
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          },
+          "conic": {
+            "max_abs": 1.7881393432617188e-07,
+            "relative_l2": 9.078307359444207e-08
+          },
+          "footprint": {
+            "max_abs": 1.430511474609375e-06,
+            "relative_l2": 1.0105550799946878e-07
+          },
+          "grad_means3D": {
+            "max_abs": 1.862645149230957e-08,
+            "relative_l2": 2.0991601148785326e-07
+          },
+          "grad_means2D": {
+            "max_abs": 1.7695128917694092e-08,
+            "relative_l2": 2.712665303816167e-07
+          },
+          "grad_opacities": {
+            "max_abs": 9.313225746154785e-09,
+            "relative_l2": 1.3664774373456382e-07
+          },
+          "grad_cov3Ds_precomp": {
+            "max_abs": 3.5762786865234375e-07,
+            "relative_l2": 1.2698899345802145e-07
+          },
+          "grad_sh": {
+            "max_abs": 5.238689482212067e-10,
+            "relative_l2": 1.7711374952907366e-07
+          }
+        },
+        "generated": {
+          "color": {
+            "max_abs": 4.76837158203125e-07,
+            "relative_l2": 1.1460667742246799e-07
+          },
+          "radii": {
+            "mismatches": 0
+          },
+          "depth": {
+            "max_abs": 1.5497207641601562e-06,
+            "relative_l2": 3.3572196136040676e-07
+          },
+          "alpha": {
+            "max_abs": 6.556510925292969e-07,
+            "relative_l2": 3.1390067255186296e-07
+          },
+          "projection": {
+            "max_abs": 3.814697265625e-06,
+            "relative_l2": 3.37334093133556e-08
+          },
+          "conic": {
+            "max_abs": 3.5762786865234375e-07,
+            "relative_l2": 1.0202796572794825e-07
+          },
+          "footprint": {
+            "max_abs": 9.5367431640625e-07,
+            "relative_l2": 1.1825923135992025e-07
+          },
+          "grad_means3D": {
+            "max_abs": 2.7939677238464355e-08,
+            "relative_l2": 5.901591641397503e-07
+          },
+          "grad_means2D": {
+            "max_abs": 2.7939677238464355e-08,
+            "relative_l2": 8.020924958000703e-07
+          },
+          "grad_colors_precomp": {
+            "max_abs": 2.9103830456733704e-10,
+            "relative_l2": 1.5548484037892476e-07
+          },
+          "grad_opacities": {
+            "max_abs": 5.122274160385132e-09,
+            "relative_l2": 2.0873770493210379e-07
+          },
+          "grad_scales": {
+            "max_abs": 7.450580596923828e-08,
+            "relative_l2": 2.9815342383048826e-07
+          },
+          "grad_rotations": {
+            "max_abs": 2.2351741790771484e-08,
+            "relative_l2": 3.0710457694676554e-07
+          }
+        },
+        "mip": {
+          "color": {
+            "max_abs": 3.5762786865234375e-07,
+            "relative_l2": 1.0316069025377486e-07
+          },
+          "radii": {
+            "mismatches": 0
+          },
+          "depth": {
+            "max_abs": 8.344650268554688e-07,
+            "relative_l2": 1.825611682937193e-07
+          },
+          "alpha": {
+            "max_abs": 4.470348358154297e-07,
+            "relative_l2": 1.9006812467294846e-07
+          },
+          "projection": {
+            "max_abs": 3.814697265625e-06,
+            "relative_l2": 3.37334093133556e-08
+          },
+          "conic": {
+            "max_abs": 1.1920928955078125e-07,
+            "relative_l2": 8.831139421500215e-08
+          },
+          "footprint": {
+            "max_abs": 9.5367431640625e-07,
+            "relative_l2": 7.116746984541195e-08
+          },
+          "grad_means3D": {
+            "max_abs": 2.9802322387695312e-08,
+            "relative_l2": 4.3984467550145575e-07
+          },
+          "grad_means2D": {
+            "max_abs": 2.9802322387695312e-08,
+            "relative_l2": 5.058244995350332e-07
+          },
+          "grad_colors_precomp": {
+            "max_abs": 6.984919309616089e-10,
+            "relative_l2": 1.821343842637655e-07
+          },
+          "grad_opacities": {
+            "max_abs": 8.381903171539307e-09,
+            "relative_l2": 2.1960592469691907e-07
+          },
+          "grad_scales": {
+            "max_abs": 7.450580596923828e-08,
+            "relative_l2": 2.0199649043869963e-07
+          },
+          "grad_rotations": {
+            "max_abs": 2.2351741790771484e-08,
+            "relative_l2": 2.0082309715217554e-07
+          }
+        },
+        "flow": {
+          "color": {
+            "max_abs": 4.76837158203125e-07,
+            "relative_l2": 1.1460667742246799e-07
+          },
+          "radii": {
+            "mismatches": 0
+          },
+          "depth": {
+            "max_abs": 1.5497207641601562e-06,
+            "relative_l2": 3.3572196136040676e-07
+          },
+          "alpha": {
+            "max_abs": 6.556510925292969e-07,
+            "relative_l2": 3.1390067255186296e-07
+          },
+          "projection": {
+            "max_abs": 3.814697265625e-06,
+            "relative_l2": 3.37334093133556e-08
+          },
+          "conic": {
+            "max_abs": 3.5762786865234375e-07,
+            "relative_l2": 1.0202796572794825e-07
+          },
+          "footprint": {
+            "max_abs": 9.5367431640625e-07,
+            "relative_l2": 1.1825923135992025e-07
+          },
+          "ids": {
+            "mismatches": 0
+          },
+          "weights": {
+            "max_abs": 7.450580596923828e-07,
+            "relative_l2": 6.129309370439702e-07
+          },
+          "offsets": {
+            "max_abs": 3.814697265625e-06,
+            "relative_l2": 3.3126017833019274e-07
+          },
+          "grad_means3D": {
+            "max_abs": 5.774199962615967e-08,
+            "relative_l2": 7.014405473675011e-07
+          },
+          "grad_means2D": {
+            "max_abs": 2.7939677238464355e-08,
+            "relative_l2": 8.020924958000703e-07
+          },
+          "grad_colors_precomp": {
+            "max_abs": 2.9103830456733704e-10,
+            "relative_l2": 1.5361943495309064e-07
+          },
+          "grad_opacities": {
+            "max_abs": 5.122274160385132e-09,
+            "relative_l2": 2.0873770493210379e-07
+          },
+          "grad_scales": {
+            "max_abs": 8.195638656616211e-08,
+            "relative_l2": 2.707269948051022e-07
+          },
+          "grad_rotations": {
+            "max_abs": 2.2351741790771484e-08,
+            "relative_l2": 2.2584744385847402e-07
+          }
+        },
+        "surfel": {
+          "color": {
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          },
+          "radii": {
+            "mismatches": 0
+          },
+          "depth": {
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          },
+          "alpha": {
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          },
+          "normal": {
+            "max_abs": 2.9802322387695312e-08,
+            "relative_l2": 8.033889182235442e-08
+          },
+          "distortion": {
+            "max_abs": 0.0,
+            "relative_l2": null
+          },
+          "median_depth": {
+            "max_abs": 8.702278137207031e-06,
+            "relative_l2": 2.9705980293292844e-05
+          },
+          "projection": {
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          },
+          "conic": {
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          },
+          "footprint": {
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          },
+          "grad_means3D": {
+            "max_abs": 4.76837158203125e-07,
+            "relative_l2": 5.349582815880278e-05
+          },
+          "grad_means2D": {
+            "max_abs": 0.0,
+            "relative_l2": null
+          },
+          "grad_colors_precomp": {
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          },
+          "grad_opacities": {
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          },
+          "grad_scales": {
+            "max_abs": 1.210719347000122e-06,
+            "relative_l2": 3.45197443253599e-05
+          },
+          "grad_rotations": {
+            "max_abs": 2.4028122425079346e-07,
+            "relative_l2": 7.166018935923967e-06
+          }
+        },
+        "ssim_same": {
+          "value": {
+            "max_abs": 7.450580596923828e-09,
+            "relative_l2": 6.607886869805003e-08
+          },
+          "gradient": {
+            "max_abs": 1.1641532182693481e-09,
+            "relative_l2": 2.434803643627778e-07
+          }
+        },
+        "ssim_valid": {
+          "value": {
+            "max_abs": 2.7939677238464355e-09,
+            "relative_l2": 2.0624192562861165e-07
+          },
+          "gradient": {
+            "max_abs": 3.026798367500305e-09,
+            "relative_l2": 2.667321046711138e-07
+          }
+        },
+        "knn_default": {
+          "distance": {
+            "max_abs": 2.3283064365386963e-10,
+            "relative_l2": 4.698481875042012e-08
+          }
+        },
+        "knn_morton": {
+          "distance": {
+            "max_abs": 2.3283064365386963e-10,
+            "relative_l2": 4.698481875042012e-08
+          }
+        }
+      }
+    },
+    "nv": {
+      "device": "vulkan",
+      "errors": {
+        "standard": {
+          "color": {
+            "max_abs": 3.8743019104003906e-07,
+            "relative_l2": 6.085270189146475e-08
+          },
+          "radii": {
+            "mismatches": 0
+          },
+          "depth": {
+            "max_abs": 1.0132789611816406e-06,
+            "relative_l2": 1.565968583637382e-07
+          },
+          "alpha": {
+            "max_abs": 5.066394805908203e-07,
+            "relative_l2": 1.5428755114050386e-07
+          },
+          "projection": {
+            "max_abs": 1.9073486328125e-06,
+            "relative_l2": 1.1834462862737984e-08
+          },
+          "conic": {
+            "max_abs": 3.5762786865234375e-07,
+            "relative_l2": 9.696358233516191e-08
+          },
+          "footprint": {
+            "max_abs": 7.152557373046875e-07,
+            "relative_l2": 9.772179820525365e-08
+          },
+          "grad_means3D": {
+            "max_abs": 2.1420419216156006e-08,
+            "relative_l2": 4.4663875440045925e-07
+          },
+          "grad_means2D": {
+            "max_abs": 2.1420419216156006e-08,
+            "relative_l2": 5.716403734014322e-07
+          },
+          "grad_colors_precomp": {
+            "max_abs": 3.4924596548080444e-10,
+            "relative_l2": 1.732725897903775e-07
+          },
+          "grad_opacities": {
+            "max_abs": 3.725290298461914e-09,
+            "relative_l2": 1.614575469637743e-07
+          },
+          "grad_scales": {
+            "max_abs": 8.195638656616211e-08,
+            "relative_l2": 2.960437771578201e-07
+          },
+          "grad_rotations": {
+            "max_abs": 2.421438694000244e-08,
+            "relative_l2": 3.0524465583864393e-07
+          }
+        },
+        "radius_boundary": {
+          "color": {
+            "max_abs": 5.960464477539063e-08,
+            "relative_l2": 2.101335563439921e-09
+          },
+          "radii": {
+            "mismatches": 0
+          }
+        },
+        "standard_sh_cov_torch": {
+          "color": {
+            "max_abs": 4.76837158203125e-07,
+            "relative_l2": 9.828967248419956e-08
+          },
+          "radii": {
+            "mismatches": 0
+          },
+          "depth": {
+            "max_abs": 4.76837158203125e-07,
+            "relative_l2": 1.0811613336912263e-07
+          },
+          "alpha": {
+            "max_abs": 2.384185791015625e-07,
+            "relative_l2": 1.0472604578069708e-07
+          },
+          "projection": {
+            "max_abs": 1.9073486328125e-06,
+            "relative_l2": 1.1834462862737984e-08
+          },
+          "conic": {
+            "max_abs": 2.384185791015625e-07,
+            "relative_l2": 8.169234707389133e-08
+          },
+          "footprint": {
+            "max_abs": 9.5367431640625e-07,
+            "relative_l2": 7.6657265005874e-08
+          },
+          "grad_means3D": {
+            "max_abs": 2.2351741790771484e-08,
+            "relative_l2": 2.7475987079843534e-07
+          },
+          "grad_means2D": {
+            "max_abs": 2.2351741790771484e-08,
+            "relative_l2": 3.6523479177613836e-07
+          },
+          "grad_opacities": {
+            "max_abs": 9.313225746154785e-09,
+            "relative_l2": 2.0123740403115866e-07
+          },
+          "grad_cov3Ds_precomp": {
+            "max_abs": 3.5762786865234375e-07,
+            "relative_l2": 1.3309609355710777e-07
+          },
+          "grad_sh": {
+            "max_abs": 4.656612873077393e-10,
+            "relative_l2": 1.9322720732811732e-07
+          }
+        },
+        "standard_sh_cov_warp_radix": {
+          "color": {
+            "max_abs": 4.76837158203125e-07,
+            "relative_l2": 9.828967248419956e-08
+          },
+          "radii": {
+            "mismatches": 0
+          },
+          "depth": {
+            "max_abs": 4.76837158203125e-07,
+            "relative_l2": 1.0811613336912263e-07
+          },
+          "alpha": {
+            "max_abs": 2.384185791015625e-07,
+            "relative_l2": 1.0472604578069708e-07
+          },
+          "projection": {
+            "max_abs": 1.9073486328125e-06,
+            "relative_l2": 1.1834462862737984e-08
+          },
+          "conic": {
+            "max_abs": 2.384185791015625e-07,
+            "relative_l2": 8.169234707389133e-08
+          },
+          "footprint": {
+            "max_abs": 9.5367431640625e-07,
+            "relative_l2": 7.6657265005874e-08
+          },
+          "grad_means3D": {
+            "max_abs": 2.584420144557953e-08,
+            "relative_l2": 2.800322832436162e-07
+          },
+          "grad_means2D": {
+            "max_abs": 2.514570951461792e-08,
+            "relative_l2": 3.720398580866248e-07
+          },
+          "grad_opacities": {
+            "max_abs": 9.313225746154785e-09,
+            "relative_l2": 2.0602098209575456e-07
+          },
+          "grad_cov3Ds_precomp": {
+            "max_abs": 3.5762786865234375e-07,
+            "relative_l2": 1.3434122795679402e-07
+          },
+          "grad_sh": {
+            "max_abs": 4.656612873077393e-10,
+            "relative_l2": 1.922960098376375e-07
+          }
+        },
+        "generated": {
+          "color": {
+            "max_abs": 3.8743019104003906e-07,
+            "relative_l2": 6.085270189146475e-08
+          },
+          "radii": {
+            "mismatches": 0
+          },
+          "depth": {
+            "max_abs": 1.0132789611816406e-06,
+            "relative_l2": 1.565968583637382e-07
+          },
+          "alpha": {
+            "max_abs": 5.066394805908203e-07,
+            "relative_l2": 1.5428755114050386e-07
+          },
+          "projection": {
+            "max_abs": 1.9073486328125e-06,
+            "relative_l2": 1.1834462862737984e-08
+          },
+          "conic": {
+            "max_abs": 3.5762786865234375e-07,
+            "relative_l2": 9.696358233516191e-08
+          },
+          "footprint": {
+            "max_abs": 7.152557373046875e-07,
+            "relative_l2": 9.772179820525365e-08
+          },
+          "grad_means3D": {
+            "max_abs": 2.1420419216156006e-08,
+            "relative_l2": 4.437872635669272e-07
+          },
+          "grad_means2D": {
+            "max_abs": 2.1420419216156006e-08,
+            "relative_l2": 5.665496552118184e-07
+          },
+          "grad_colors_precomp": {
+            "max_abs": 3.4924596548080444e-10,
+            "relative_l2": 1.777678220148898e-07
+          },
+          "grad_opacities": {
+            "max_abs": 3.725290298461914e-09,
+            "relative_l2": 1.6065890622006267e-07
+          },
+          "grad_scales": {
+            "max_abs": 8.195638656616211e-08,
+            "relative_l2": 2.973410386083866e-07
+          },
+          "grad_rotations": {
+            "max_abs": 2.421438694000244e-08,
+            "relative_l2": 3.06224355261543e-07
+          }
+        },
+        "mip": {
+          "color": {
+            "max_abs": 2.384185791015625e-07,
+            "relative_l2": 6.621654721396193e-08
+          },
+          "radii": {
+            "mismatches": 0
+          },
+          "depth": {
+            "max_abs": 4.76837158203125e-07,
+            "relative_l2": 1.1331770993583723e-07
+          },
+          "alpha": {
+            "max_abs": 2.980232238769531e-07,
+            "relative_l2": 1.1581048812619901e-07
+          },
+          "projection": {
+            "max_abs": 1.9073486328125e-06,
+            "relative_l2": 1.1834462862737984e-08
+          },
+          "conic": {
+            "max_abs": 1.1920928955078125e-07,
+            "relative_l2": 8.521112629494881e-08
+          },
+          "footprint": {
+            "max_abs": 4.76837158203125e-07,
+            "relative_l2": 5.1527384427962006e-08
+          },
+          "grad_means3D": {
+            "max_abs": 2.2351741790771484e-08,
+            "relative_l2": 3.546012519198053e-07
+          },
+          "grad_means2D": {
+            "max_abs": 2.2351741790771484e-08,
+            "relative_l2": 3.955817025135653e-07
+          },
+          "grad_colors_precomp": {
+            "max_abs": 8.149072527885437e-10,
+            "relative_l2": 2.3230436624198873e-07
+          },
+          "grad_opacities": {
+            "max_abs": 1.1175870895385742e-08,
+            "relative_l2": 2.406618436689415e-07
+          },
+          "grad_scales": {
+            "max_abs": 1.043081283569336e-07,
+            "relative_l2": 2.052660704366778e-07
+          },
+          "grad_rotations": {
+            "max_abs": 1.862645149230957e-08,
+            "relative_l2": 1.9548516650753642e-07
+          }
+        },
+        "flow": {
+          "color": {
+            "max_abs": 3.8743019104003906e-07,
+            "relative_l2": 6.085270189146475e-08
+          },
+          "radii": {
+            "mismatches": 0
+          },
+          "depth": {
+            "max_abs": 1.0132789611816406e-06,
+            "relative_l2": 1.565968583637382e-07
+          },
+          "alpha": {
+            "max_abs": 5.066394805908203e-07,
+            "relative_l2": 1.5428755114050386e-07
+          },
+          "projection": {
+            "max_abs": 1.9073486328125e-06,
+            "relative_l2": 1.1834462862737984e-08
+          },
+          "conic": {
+            "max_abs": 3.5762786865234375e-07,
+            "relative_l2": 9.696358233516191e-08
+          },
+          "footprint": {
+            "max_abs": 7.152557373046875e-07,
+            "relative_l2": 9.772179820525365e-08
+          },
+          "ids": {
+            "mismatches": 0
+          },
+          "weights": {
+            "max_abs": 5.662441253662109e-07,
+            "relative_l2": 2.911788466714227e-07
+          },
+          "offsets": {
+            "max_abs": 1.9073486328125e-06,
+            "relative_l2": 1.4311341566974052e-07
+          },
+          "grad_means3D": {
+            "max_abs": 4.284083843231201e-08,
+            "relative_l2": 5.071870293817337e-07
+          },
+          "grad_means2D": {
+            "max_abs": 2.1420419216156006e-08,
+            "relative_l2": 5.713481196541477e-07
+          },
+          "grad_colors_precomp": {
+            "max_abs": 3.4924596548080444e-10,
+            "relative_l2": 1.7658880882657772e-07
+          },
+          "grad_opacities": {
+            "max_abs": 3.725290298461914e-09,
+            "relative_l2": 1.5874978346703766e-07
+          },
+          "grad_scales": {
+            "max_abs": 7.82310962677002e-08,
+            "relative_l2": 2.5207114185012326e-07
+          },
+          "grad_rotations": {
+            "max_abs": 2.421438694000244e-08,
+            "relative_l2": 2.2954862900941492e-07
+          }
+        },
+        "surfel": {
+          "color": {
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          },
+          "radii": {
+            "mismatches": 0
+          },
+          "depth": {
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          },
+          "alpha": {
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          },
+          "normal": {
+            "max_abs": 2.9802322387695312e-08,
+            "relative_l2": 8.033889182235442e-08
+          },
+          "distortion": {
+            "max_abs": 0.0,
+            "relative_l2": null
+          },
+          "median_depth": {
+            "max_abs": 8.702278137207031e-06,
+            "relative_l2": 2.9705980293292844e-05
+          },
+          "projection": {
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          },
+          "conic": {
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          },
+          "footprint": {
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          },
+          "grad_means3D": {
+            "max_abs": 4.76837158203125e-07,
+            "relative_l2": 5.349582815880278e-05
+          },
+          "grad_means2D": {
+            "max_abs": 0.0,
+            "relative_l2": null
+          },
+          "grad_colors_precomp": {
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          },
+          "grad_opacities": {
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          },
+          "grad_scales": {
+            "max_abs": 1.210719347000122e-06,
+            "relative_l2": 3.45197443253599e-05
+          },
+          "grad_rotations": {
+            "max_abs": 2.4028122425079346e-07,
+            "relative_l2": 7.166018935923967e-06
+          }
+        },
+        "ssim_same": {
+          "value": {
+            "max_abs": 7.450580596923828e-09,
+            "relative_l2": 6.607886869805003e-08
+          },
+          "gradient": {
+            "max_abs": 1.280568540096283e-09,
+            "relative_l2": 2.501605833250138e-07
+          }
+        },
+        "ssim_valid": {
+          "value": {
+            "max_abs": 1.862645149230957e-09,
+            "relative_l2": 1.3749461708574108e-07
+          },
+          "gradient": {
+            "max_abs": 3.259629011154175e-09,
+            "relative_l2": 2.741502749617e-07
+          }
+        },
+        "knn_default": {
+          "distance": {
+            "max_abs": 2.3283064365386963e-10,
+            "relative_l2": 4.698481875042012e-08
+          }
+        },
+        "knn_morton": {
+          "distance": {
+            "max_abs": 2.3283064365386963e-10,
+            "relative_l2": 4.698481875042012e-08
+          }
+        }
+      }
+    }
+  },
+  "nsys_vulkan": {
+    "external": {
+      "adapter": "RTX 5090",
+      "frames": 12,
+      "sort": "auto",
+      "mode": "pixel",
+      "range_ms": 152.564698,
+      "api": {
+        "vkWaitForFences": {
+          "count": 171,
+          "sum_ms": 37.585868
+        },
+        "vkQueueSubmit": {
+          "count": 171,
+          "sum_ms": 3.709671
+        },
+        "vkCreateSemaphore": {
+          "count": 171,
+          "sum_ms": 1.178215
+        },
+        "vkCreateFence": {
+          "count": 171,
+          "sum_ms": 0.651679
+        },
+        "vkDestroyFence": {
+          "count": 157,
+          "sum_ms": 0.554196
+        },
+        "vkDestroySemaphore": {
+          "count": 168,
+          "sum_ms": 0.522449
+        },
+        "vkBeginCommandBuffer": {
+          "count": 171,
+          "sum_ms": 0.522263
+        },
+        "vkEndCommandBuffer": {
+          "count": 171,
+          "sum_ms": 0.230597
+        },
+        "vkCreateBuffer": {
+          "count": 1371,
+          "sum_ms": 0.226737
+        },
+        "vkCmdBindPipeline": {
+          "count": 408,
+          "sum_ms": 0.151157
+        },
+        "vkCmdPipelineBarrier": {
+          "count": 312,
+          "sum_ms": 0.095263
+        },
+        "vkBindBufferMemory": {
+          "count": 1371,
+          "sum_ms": 0.094131
+        },
+        "vkUpdateDescriptorSets": {
+          "count": 120,
+          "sum_ms": 0.090856
+        },
+        "vkAllocateDescriptorSets": {
+          "count": 86,
+          "sum_ms": 0.088042
+        },
+        "vkMapMemory": {
+          "count": 360,
+          "sum_ms": 0.024199
+        },
+        "vkUnmapMemory": {
+          "count": 360,
+          "sum_ms": 0.021364
+        },
+        "vkCmdBindDescriptorSets": {
+          "count": 12,
+          "sum_ms": 0.015238
+        }
+      }
+    },
+    "device": {
+      "adapter": "RTX 5090",
+      "frames": 12,
+      "sort": "auto",
+      "mode": "pixel",
+      "range_ms": 117.553893,
+      "api": {
+        "vkWaitForFences": {
+          "count": 121,
+          "sum_ms": 26.879449
+        },
+        "vkQueueSubmit": {
+          "count": 128,
+          "sum_ms": 2.821018
+        },
+        "vkCreateSemaphore": {
+          "count": 128,
+          "sum_ms": 0.667053
+        },
+        "vkDestroyFence": {
+          "count": 127,
+          "sum_ms": 0.52616
+        },
+        "vkBeginCommandBuffer": {
+          "count": 128,
+          "sum_ms": 0.442838
+        },
+        "vkDestroySemaphore": {
+          "count": 128,
+          "sum_ms": 0.439377
+        },
+        "vkCreateFence": {
+          "count": 128,
+          "sum_ms": 0.39174
+        },
+        "vkCreateBuffer": {
+          "count": 1251,
+          "sum_ms": 0.321965
+        },
+        "vkEndCommandBuffer": {
+          "count": 128,
+          "sum_ms": 0.1792
+        },
+        "vkCmdBindPipeline": {
+          "count": 408,
+          "sum_ms": 0.150081
+        },
+        "vkUpdateDescriptorSets": {
+          "count": 120,
+          "sum_ms": 0.14169
+        },
+        "vkCmdPipelineBarrier": {
+          "count": 312,
+          "sum_ms": 0.094137
+        },
+        "vkBindBufferMemory": {
+          "count": 1251,
+          "sum_ms": 0.093744
+        },
+        "vkAllocateDescriptorSets": {
+          "count": 86,
+          "sum_ms": 0.085797
+        },
+        "vkMapMemory": {
+          "count": 315,
+          "sum_ms": 0.025156
+        },
+        "vkUnmapMemory": {
+          "count": 315,
+          "sum_ms": 0.025132
+        },
+        "vkCmdBindDescriptorSets": {
+          "count": 6,
+          "sum_ms": 0.007715
+        }
+      }
+    }
+  },
+  "odd_size_validation": {
+    "amd": {
+      "arch": "vulkan",
+      "mode": "auto",
+      "io": "device",
+      "points": 137,
+      "side": 63,
+      "scale": 2,
+      "case_sort": "warp_radix",
+      "wall_ms": [
+        3.171975,
+        3.33425
+      ],
+      "fenced_ms": {
+        "preprocess_stage": [
+          0.4391,
+          0.6088
+        ],
+        "_build_binning_state": [
+          0.5764,
+          1.6428
+        ],
+        "render_stage": [
+          0.4341,
+          0.5841
+        ],
+        "rasterize_gaussians_backward_typed": [
+          0.8548,
+          2.4755
+        ]
+      },
+      "resident_ms": {
+        "render": [
+          0.1773,
+          0.1441875
+        ],
+        "backward": [
+          0.2496,
+          0.235475
+        ]
+      },
+      "parity_max_abs": {
+        "color": 0.0,
+        "radii": 0,
+        "depth": 0.0,
+        "alpha": 0.0,
+        "proj_2D": 0.0,
+        "conic_2D": 0.0,
+        "conic_2D_inv": 0.0,
+        "grad_means3D": 3.725290298461914e-09,
+        "grad_means2D": 3.725290298461914e-09,
+        "grad_colors_precomp": 4.656612873077393e-10,
+        "grad_opacities": 6.984919309616089e-10,
+        "grad_scales": 1.4901161193847656e-08,
+        "grad_rotations": 2.9103830456733704e-10
+      },
+      "routing": {
+        "backend": "forge",
+        "backward_mode": "manual",
+        "binning_sort_mode": "torch",
+        "tile_coverage_mode": "auto",
+        "active_arch": "vulkan",
+        "raster": "subgroup",
+        "hardware": {
+          "device": "AMD Radeon(TM) Graphics",
+          "vendor_id": 4098,
+          "device_id": 5056,
+          "uuid": "00000000730000000000000000000000",
+          "subgroup_size": 64,
+          "workgroup_limit": 1024,
+          "subgroup_basic": true,
+          "subgroup_arithmetic": true,
+          "native_f32_atomic_add": false
+        },
+        "native_sort_available": true,
+        "sort_min_pairs": {
+          "packed": 65536,
+          "ordered": 262144
+        },
+        "output_storage": "device"
+      },
+      "kernels": [
+        "gswarp._internal.backends.forge.tiles.render",
+        "gswarp._internal.backends.forge.tiles_subgroup.backward"
+      ],
+      "device": {
+        "api_version": 4211003,
+        "device_id": 5056,
+        "device_name": "AMD Radeon(TM) Graphics",
+        "device_uuid": "00000000730000000000000000000000",
+        "driver_uuid": "414d442d57494e2d4452560000000000",
+        "driver_version": 8388961,
+        "max_shared_memory_bytes": 32768,
+        "max_workgroup_invocations": 1024,
+        "max_workgroup_size_x": 1024,
+        "pipeline_cache_uuid": "c741d2680f4e550884d3b327bcd0fd9b",
+        "subgroup_operations": 1791,
+        "subgroup_size": 64,
+        "subgroup_stages": 16383,
+        "vendor_id": 4098
+      },
+      "caps": {
+        "spirv_has_atomic_float_add": 0,
+        "spirv_has_subgroup_arithmetic": 1,
+        "spirv_has_subgroup_shuffle": 1,
+        "spirv_has_subgroup_shuffle_relative": 1
+      }
+    },
+    "nv": {
+      "arch": "vulkan",
+      "mode": "auto",
+      "io": "device",
+      "points": 137,
+      "side": 63,
+      "scale": 2,
+      "case_sort": "warp_radix",
+      "wall_ms": [
+        2.79305,
+        2.442675
+      ],
+      "fenced_ms": {
+        "preprocess_stage": [
+          0.4681,
+          0.4339
+        ],
+        "_build_binning_state": [
+          0.742,
+          0.6442
+        ],
+        "render_stage": [
+          0.5248,
+          0.5463
+        ],
+        "rasterize_gaussians_backward_typed": [
+          0.7827,
+          0.8962
+        ]
+      },
+      "resident_ms": {
+        "render": [
+          0.1357,
+          0.1281625
+        ],
+        "backward": [
+          0.1403,
+          0.1363875
+        ]
+      },
+      "parity_max_abs": {
+        "color": 0.0,
+        "radii": 0,
+        "depth": 0.0,
+        "alpha": 0.0,
+        "proj_2D": 0.0,
+        "conic_2D": 0.0,
+        "conic_2D_inv": 0.0,
+        "grad_means3D": 2.7939677238464355e-09,
+        "grad_means2D": 2.7939677238464355e-09,
+        "grad_colors_precomp": 2.3283064365386963e-10,
+        "grad_opacities": 2.3283064365386963e-10,
+        "grad_scales": 5.587935447692871e-09,
+        "grad_rotations": 7.275957614183426e-11
+      },
+      "routing": {
+        "backend": "forge",
+        "backward_mode": "manual",
+        "binning_sort_mode": "torch",
+        "tile_coverage_mode": "auto",
+        "active_arch": "vulkan",
+        "raster": "pixel",
+        "hardware": {
+          "device": "NVIDIA GeForce RTX 5090",
+          "vendor_id": 4318,
+          "device_id": 11141,
+          "uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+          "subgroup_size": 32,
+          "workgroup_limit": 1024,
+          "subgroup_basic": true,
+          "subgroup_arithmetic": true,
+          "native_f32_atomic_add": true
+        },
+        "native_sort_available": true,
+        "sort_min_pairs": {
+          "packed": 32768,
+          "ordered": 98304
+        },
+        "output_storage": "device"
+      },
+      "kernels": [
+        "gswarp._internal.backends.forge.tiles.render",
+        "gswarp._internal.backends.forge.tiles.backward"
+      ],
+      "device": {
+        "api_version": 4211029,
+        "device_id": 11141,
+        "device_name": "NVIDIA GeForce RTX 5090",
+        "device_uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+        "driver_uuid": "8690f1c80a3f54999bf6ea2aee515602",
+        "driver_version": 2559967232,
+        "max_shared_memory_bytes": 49152,
+        "max_workgroup_invocations": 1024,
+        "max_workgroup_size_x": 1024,
+        "pipeline_cache_uuid": "51a3388a126ea8d9ef670dc3bf805afd",
+        "subgroup_operations": 2047,
+        "subgroup_size": 32,
+        "subgroup_stages": 16383,
+        "vendor_id": 4318
+      },
+      "caps": {
+        "spirv_has_atomic_float_add": 1,
+        "spirv_has_subgroup_arithmetic": 1,
+        "spirv_has_subgroup_shuffle": 1,
+        "spirv_has_subgroup_shuffle_relative": 1
+      }
+    },
+    "cu": {
+      "arch": "cuda",
+      "mode": "auto",
+      "io": "device",
+      "points": 137,
+      "side": 63,
+      "scale": 2,
+      "case_sort": "warp_radix",
+      "wall_ms": [
+        1.466375,
+        1.64435
+      ],
+      "fenced_ms": {
+        "preprocess_stage": [
+          0.2539,
+          0.215
+        ],
+        "_build_binning_state": [
+          0.3444,
+          0.3585
+        ],
+        "render_stage": [
+          0.1592,
+          0.164
+        ],
+        "rasterize_gaussians_backward_typed": [
+          0.4297,
+          0.4589
+        ]
+      },
+      "resident_ms": {
+        "render": [
+          0.1181125,
+          0.111225
+        ],
+        "backward": [
+          0.121375,
+          0.11585
+        ]
+      },
+      "parity_max_abs": {
+        "color": 0.0,
+        "radii": 0,
+        "depth": 0.0,
+        "alpha": 5.960464477539063e-08,
+        "proj_2D": 0.0,
+        "conic_2D": 0.0,
+        "conic_2D_inv": 0.0,
+        "grad_means3D": 3.3760443329811096e-09,
+        "grad_means2D": 3.3760443329811096e-09,
+        "grad_colors_precomp": 3.4924596548080444e-10,
+        "grad_opacities": 4.656612873077393e-10,
+        "grad_scales": 1.1175870895385742e-08,
+        "grad_rotations": 1.7462298274040222e-10
+      },
+      "routing": {
+        "backend": "forge",
+        "backward_mode": "manual",
+        "binning_sort_mode": "torch",
+        "tile_coverage_mode": "auto",
+        "active_arch": "cuda",
+        "raster": "warp32",
+        "hardware": {
+          "device_name": "NVIDIA GeForce RTX 5090",
+          "device_compute_capability": 120,
+          "codegen_compute_capability": 120,
+          "target": "sm_120|+ptx87",
+          "multiprocessor_count": 170
+        }
+      },
+      "kernels": [
+        "gswarp._internal.backends.forge.tiles_warp32.render",
+        "gswarp._internal.backends.forge.tiles_warp32.backward"
+      ]
+    },
+    "cpu": {
+      "arch": "cpu",
+      "mode": "auto",
+      "io": "device",
+      "points": 137,
+      "side": 63,
+      "scale": 2,
+      "case_sort": "warp_radix",
+      "wall_ms": [
+        2.53645,
+        2.4365
+      ],
+      "fenced_ms": {
+        "preprocess_stage": [
+          0.2527,
+          0.2998
+        ],
+        "_build_binning_state": [
+          0.4877,
+          0.4646
+        ],
+        "render_stage": [
+          0.5243,
+          0.4636
+        ],
+        "rasterize_gaussians_backward_typed": [
+          0.8114,
+          0.8712
+        ]
+      },
+      "resident_ms": {
+        "render": [
+          0.4038625,
+          0.3512375
+        ],
+        "backward": [
+          0.4795875,
+          0.4061625
+        ]
+      },
+      "parity_max_abs": {
+        "color": 0.0,
+        "radii": 0,
+        "depth": 0.0,
+        "alpha": 0.0,
+        "proj_2D": 0.0,
+        "conic_2D": 0.0,
+        "conic_2D_inv": 0.0,
+        "grad_means3D": 1.979060471057892e-09,
+        "grad_means2D": 1.862645149230957e-09,
+        "grad_colors_precomp": 1.1641532182693481e-10,
+        "grad_opacities": 2.3283064365386963e-10,
+        "grad_scales": 3.725290298461914e-09,
+        "grad_rotations": 5.820766091346741e-11
+      },
+      "routing": {
+        "backend": "forge",
+        "backward_mode": "manual",
+        "binning_sort_mode": "torch",
+        "tile_coverage_mode": "auto",
+        "active_arch": "x64",
+        "raster": "pixel"
+      },
+      "kernels": [
+        "gswarp._internal.backends.forge.tiles.render",
+        "gswarp._internal.backends.forge.tiles.backward"
+      ]
+    }
+  }
+}

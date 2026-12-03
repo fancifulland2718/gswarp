@@ -4,6 +4,8 @@
 
 ## 执行路径
 
+下表的两个配对数是通用阈值。RTX 5090 现按本卡交错测量的结果，在 32,768 个打包键或 98,304 个有序 tile 键时开始选择原生 radix。[分流依据与复现方法](forge_raster_hardware.md)
+
 | 操作 | 当前实现及选择条件 |
 | --- | --- |
 | `torch`、`warp_radix` 等打包键配置 | 键为 64 位（高位 tile ID，低位深度位模式），payload 为 32 位点 ID。Vulkan 配对数达到 65,536 且 Forge radix 可用时，由同一发射 kernel 直接写入设备数组，原生稳定排序后导出区间和 ID。主机路径使用 Torch 稳定排序。配置名沿用 gswarp 的分桶策略。 |

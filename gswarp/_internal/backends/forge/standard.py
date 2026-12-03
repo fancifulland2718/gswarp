@@ -507,8 +507,11 @@ def get_runtime_tuning_report(device=None):
         report.update(active_arch=arch.name, raster=tiles.raster_route())
         if arch == ti.vulkan:
             report["hardware"] = tiles.vulkan_raster_caps()
+            report["native_sort_available"] = program.vulkan_radix_sort_available()
             report["sort_min_pairs"] = tiles.native_sort_thresholds(report["hardware"])
             report["output_storage"] = "device" if use_device_outputs(torch.device("cpu")) else "external"
+        elif arch == ti.cuda:
+            report["hardware"] = dict(program._cuda_device_identity())
     return report
 
 
