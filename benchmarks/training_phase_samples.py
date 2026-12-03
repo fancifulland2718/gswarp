@@ -5,6 +5,7 @@ training CSV. Use --ordinary-steps to include dense Adam and density statistics.
 """
 
 import argparse
+import cProfile
 import csv
 import gc
 import hashlib
@@ -12,6 +13,7 @@ import importlib.util
 import json
 import math
 from pathlib import Path
+import pstats
 import random
 from statistics import mean
 import sys
@@ -50,6 +52,30 @@ def parameters(points, ids, scale_factor):
 
 def photometric_loss(image, target, ssim=fused_ssim):
     return 0.8 * (image - target).abs().mean() + 0.2 * (1 - ssim(image.unsqueeze(0), target.unsqueeze(0)))
+
+
+def profile_dispatch(step, order, mode, start):
+    # cProfile changes Python timing and queue depth. Always use extra calls.
+    torch.cuda.synchronize()
+    with cProfile.Profile() as prof:
+        for j, i in enumerate(order):
+            step(i, mode, start + j)
+    torch.cuda.synchronize()
+    calls = []
+    for (_, _, name), (_, count, _, cumulative, callers) in pstats.Stats(prof).stats.items():
+        if name in ("from_torch", "torch_launch_array", "set_launch_params") or "'item' of" in name:
+            calls.append(
+                dict(
+                    name=name,
+                    count=count,
+                    cumulative_ms=1000 * cumulative,
+                    callers=[
+                        dict(file=Path(file).name, name=caller, count=nc, cumulative_ms=1000 * ct)
+                        for (file, _, caller), (_, nc, _, ct) in callers.items()
+                    ],
+                )
+            )
+    return calls
 
 
 def sample(args):
@@ -109,6 +135,8 @@ def sample(args):
         from adam_graph import PersistentAdam, compare_updates
 
         result["adam_correctness"] = compare_updates()
+    if args.compare_density:
+        from densification_stats import update_stats
     if args.compare_loss_graph:
         t = perf_counter()
         rgb = torch.zeros_like(targets[0], device="cuda", requires_grad=True)
@@ -142,6 +170,8 @@ def sample(args):
             radii_max = torch.zeros(len(ids), device="cuda")
             accum = torch.zeros((len(ids), 1), device="cuda")
             denom = torch.zeros_like(accum)
+            if (args.compare_trainer or args.compare_density) and lo >= 15000:
+                fixed_xy = torch.zeros_like(raw[0])
         settings = [v.settings._replace(sh_degree=degree) for v in views]
         cuda_settings = [
             native.GaussianRasterizationSettings(
@@ -159,8 +189,22 @@ def sample(args):
                 else:
                     adam.param_groups[0]["lr"] = lr
             xyz, dc, rest, scale, rot, op = raw
-            xy = torch.zeros_like(xyz, requires_grad=True) + 0
-            xy.retain_grad()
+            skip_screen_grad = iteration >= 15000 and mode in (
+                "no_screen",
+                "late_inputs",
+                "fused_late",
+                "cuda_fused_late",
+                "cuda_late",
+            )
+            skip_ids = mode in ("mask_stats", "warp_stats", "cuda_stats") or (
+                iteration >= 15000
+                and mode in ("no_ids", "late_inputs", "fused_late", "cuda_fused_late", "cuda_late")
+            )
+            if skip_screen_grad:
+                xy = fixed_xy
+            else:
+                xy = torch.zeros_like(xyz, requires_grad=True) + 0
+                xy.retain_grad()
             values = dict(
                 means3D=xyz,
                 means2D=xy,
@@ -171,14 +215,14 @@ def sample(args):
                 colors_precomp=empty,
                 cov3Ds_precomp=empty,
             )
-            if mode == "cuda":
+            if mode in ("cuda", "cuda_fused_late", "cuda_stats", "cuda_late"):
                 out = native.rasterize_gaussians(**values, raster_settings=cuda_settings[i])
                 ssim = native_ssim
             else:
                 out = rasterizer.rasterize_gaussians(**values, raster_settings=settings[i])
                 ssim = fused_ssim
             image = out[0].clamp(0, 1)
-            visible = (out[1] > 0).nonzero()
+            visible = None if skip_ids else (out[1] > 0).nonzero()
             if masks is not None:
                 image *= masks[i].cuda()  # Graphdeco's RGB camera owns an all-ones CPU alpha mask.
             target = targets[i].cuda()
@@ -192,9 +236,23 @@ def sample(args):
                 loss.item()  # Training logger's scalar synchronization.
                 with torch.no_grad():
                     if iteration < 15000:
-                        radii_max[visible] = torch.maximum(radii_max[visible], out[1][visible])
-                        accum[visible] += torch.norm(xy.grad[visible, :2], dim=-1, keepdim=True)
-                        denom[visible] += 1
+                        if mode in ("warp_stats", "cuda_stats"):
+                            update_stats(out[1], xy.grad, radii_max, accum, denom)
+                        elif mode == "mask_stats":
+                            positive = out[1] > 0
+                            radii_max.copy_(
+                                torch.where(positive, torch.maximum(radii_max, out[1]), radii_max)
+                            )
+                            accum.add_(
+                                torch.where(
+                                    positive[:, None], torch.norm(xy.grad[:, :2], dim=-1, keepdim=True), 0.0
+                                )
+                            )
+                            denom.add_(positive[:, None])
+                        else:
+                            radii_max[visible] = torch.maximum(radii_max[visible], out[1][visible])
+                            accum[visible] += torch.norm(xy.grad[visible, :2], dim=-1, keepdim=True)
+                            denom[visible] += 1
                     exposure_adam.step()
                     exposure_adam.zero_grad(set_to_none=True)
                     if mode in ("adam_graph", "device_adam"):
@@ -205,7 +263,7 @@ def sample(args):
             else:
                 for p in raw:
                     p.grad = None
-            return out[0].grad_fn.num_rendered, len(visible), out[1].detach()
+            return out[0].grad_fn.num_rendered, None if visible is None else len(visible), out[1].detach()
 
         for block in range(args.blocks):
             rng = random.Random(args.seed + lo + block // 2)
@@ -218,6 +276,17 @@ def sample(args):
                 modes = ["gswarp", "aa", "device_adam", "adam_graph"]
             if args.compare_loss_graph:
                 modes = ["gswarp", "aa", "loss_graph", "cuda"]
+            if args.compare_trainer:
+                modes = ["gswarp", "aa", "fused_adam", "cuda", "cuda_fused_late"]
+                if lo >= 15000:
+                    modes.extend(("late_inputs", "fused_late"))
+            if args.compare_density:
+                modes = ["gswarp", "aa", "cuda"]
+                modes += (
+                    ["mask_stats", "warp_stats", "cuda_stats"]
+                    if lo < 15000
+                    else ["no_ids", "no_screen", "late_inputs", "cuda_late"]
+                )
             rng.shuffle(modes)
             if block % 2:
                 modes.reverse()
@@ -253,7 +322,12 @@ def sample(args):
                         persistent = PersistentAdam(groups, capture=mode == "adam_graph")
                         adam = persistent.optimizer
                     else:
-                        adam = torch.optim.Adam(groups, eps=1e-15)
+                        options = (
+                            {"fused": True}
+                            if mode in ("fused_adam", "fused_late", "cuda_fused_late")
+                            else {}
+                        )
+                        adam = torch.optim.Adam(groups, eps=1e-15, **options)
                     torch.cuda.synchronize()
                     setup_ms = 1000 * (perf_counter() - setup_start)
                 for idx in order if args.isolate_allocator else order[:2]:
@@ -346,6 +420,11 @@ def sample(args):
                     )
                     del model
                 if args.ordinary_steps:
+                    if args.profile_dispatch and block == args.blocks - 1 and mode in ("gswarp", "cuda"):
+                        calls = profile_dispatch(step, order, mode, iteration + 2 * len(order))
+                        result.setdefault("dispatch", []).append(
+                            dict(lo=lo, mode=mode, steps=len(order), calls=calls)
+                        )
                     if mode in ("adam_graph", "device_adam"):
                         del persistent
                         for p in raw:
@@ -367,6 +446,19 @@ if __name__ == "__main__":
     p.add_argument("--blocks", type=int, default=4)
     p.add_argument("--seed", type=int, default=911)
     p.add_argument("--view-offset", type=int, default=0)
+    p.add_argument(
+        "--profile-dispatch", action="store_true", help="Profile extra ordinary steps after timing."
+    )
+    p.add_argument(
+        "--compare-trainer",
+        action="store_true",
+        help="Compare fused Adam and late-stage density input removal on both rasterizers.",
+    )
+    p.add_argument(
+        "--compare-density",
+        action="store_true",
+        help="Compare dense and indexed density statistics, then isolate the unused late inputs.",
+    )
     p.add_argument(
         "--point-limit", type=int, help="Cap point selection on the CPU for small-object experiments."
     )
@@ -413,6 +505,19 @@ if __name__ == "__main__":
         help="Compare captured and eager Adam in the ordinary full step for fixed topology.",
     )
     args = p.parse_args()
+    if args.profile_dispatch and (not args.ordinary_steps or args.event_source):
+        p.error("--profile-dispatch requires ordinary steps with fixed topology")
+    if args.compare_density and args.compare_trainer:
+        p.error("select one trainer comparison at a time")
+    if (args.compare_trainer or args.compare_density) and (
+        not args.ordinary_steps
+        or args.engine
+        or args.event_source
+        or args.compare_adam_graph
+        or args.compare_loss_graph
+        or not args.consecutive
+    ):
+        p.error("trainer comparisons require paired consecutive ordinary steps")
     if args.compare_adam_graph and (not args.ordinary_steps or args.event_source):
         p.error("--compare-adam-graph requires ordinary steps with fixed topology")
     if args.event_source and not args.ordinary_steps:

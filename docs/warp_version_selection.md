@@ -1,5 +1,7 @@
 # gswarp 的 Warp 版本选择
 
+16K 和 65K 点的普通训练步进一步区分了库内的临时分配、训练器的增密统计、Adam 和 Host 参数准备。[小点云的逐步开销与 CUDA 对照](small_training_overhead.md)
+
 常规 RGB 光度训练后续采用了 8×4 像素分组和按命中像素数选择梯度写回。该优化在 1.8.1、1.12 和 1.20 上均可执行。已用累计墙钟对比旧路径和 Graphdeco CUDA。[像素反向对连续光度步的影响](pixel_adjoint_pipeline.md)
 
 真实点云的后续对照覆盖 31.3 万和 206 万高斯，在 Warp 1.20 上复测了现有前向、两种反向候选、精确计数回读和完整原生 CUDA 光度基线。[已训练点云上的 Graphdeco 对照](checkpoint_replay.md)

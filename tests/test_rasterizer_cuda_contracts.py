@@ -238,6 +238,7 @@ class RasterizerCUDAContractTests(unittest.TestCase):
                 (3, ("opacities", "means2D"), "metadata"), (3, ("sh",), "metadata"),
                 (3, ("sh", "scales"), "mixed"), (0, ("colors_precomp",), "mixed"),
                 (0, ("cov3Ds_precomp",), "mixed"),
+                (0, ("means3D", "cov3Ds_precomp"), "mixed"),
             ]
             for render, settings, backend in methods:
                 for degree, active, loss_name in cases:
