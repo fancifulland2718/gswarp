@@ -552,7 +552,7 @@ if wp is not None:
         grad_means[tid] = _dnormvdv_wp(dir_orig, dL_ddir)
 
     @lru_cache(maxsize=None)
-    def _render_adjoint_kernel(write_footprint, write_features):
+    def _render_adjoint_kernel(write_footprint, write_features, rgb_only=False):
         @wp.kernel(module="unique", enable_backward=False)
         def _backward_render_tiles_warp32_kernel(
             ranges_flat: wp.array(dtype=wp.int32),
@@ -588,8 +588,18 @@ if wp is not None:
 
             tile_x = block_id % grid_x
             tile_y = block_id // grid_x
-            pix_x = tile_x * BLOCK_X + (local_id % BLOCK_X)
-            pix_y = tile_y * BLOCK_Y + (local_id // BLOCK_X)
+            if wp.static(rgb_only):
+                # Each 32-thread block covers an 8x4 rectangle inside the tile.
+                group = local_id // 32
+                lane = local_id % 32
+                pix_x = tile_x * BLOCK_X + (group % 2) * 8 + lane % 8
+                pix_y = tile_y * BLOCK_Y + (group // 2) * 4 + lane // 8
+                compute_depth = 0
+                has_alpha_grad = 0
+                per_reference = 0
+            else:
+                pix_x = tile_x * BLOCK_X + (local_id % BLOCK_X)
+                pix_y = tile_y * BLOCK_Y + (local_id // BLOCK_X)
             total_pixels = image_width * image_height
 
             inside = int(0)
@@ -709,7 +719,17 @@ if wp is not None:
 
                 t_has_contribution = wp.tile(has_contribution)
                 s_has_contribution = wp.tile_sum(t_has_contribution)
-                if wp.tile_extract(s_has_contribution, 0) > 0:
+                contributors = wp.tile_extract(s_has_contribution, 0)
+                if wp.static(rgb_only):
+                    # The count is block-uniform. A few active pixels can
+                    # write directly and skip all three vector reductions.
+                    if contributors <= 4:
+                        if has_contribution != 0:
+                            wp.atomic_add(grad_feature, coll_id, my_grad_feat)
+                            wp.atomic_add(grad_points_xy, coll_id, my_grad_xy)
+                            wp.atomic_add(grad_conic_opacity, coll_id, my_grad_co)
+                        continue
+                if contributors > 0:
                     # The vote is warp-uniform. Contributor steps with no valid
                     # footprint skip three vector reductions and zero atomics.
                     destination = start + pos if per_reference != 0 else coll_id
@@ -735,6 +755,7 @@ if wp is not None:
         return _backward_render_tiles_warp32_kernel
 
     _backward_render_tiles_warp32_kernel = _render_adjoint_kernel(True, True)
+    _backward_render_tiles_rgb_kernel = _render_adjoint_kernel(True, True, rgb_only=True)
 
     @wp.kernel
     def _backward_cov2d_warp_kernel(

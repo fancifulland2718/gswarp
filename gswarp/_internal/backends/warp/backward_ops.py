@@ -42,6 +42,7 @@ from .backward_kernels import (
     _backward_cov3d_from_scale_rotation_warp_kernel,
     _backward_projected_means_warp_kernel,
     _backward_render_tiles_warp32_kernel,
+    _backward_render_tiles_rgb_kernel,
     _backward_rgb_from_sh_v3_warp_kernel,
     _backward_rgb_from_sh_warp_kernel,
     _render_adjoint_kernel,
@@ -303,11 +304,16 @@ def _backward_render_tiles_warp(
             int(compute_depth), int(grad_alpha is not None and write_footprint), int(deterministic)]
     _out = [_wp_grad_xy, _wp_grad_d, _wp_grad_co, _wp_grad_f]
     block_dim = BLOCK_X * BLOCK_Y if deterministic else 32
-    _key = (block_dim, str(device), _dim, write_footprint, write_features)
+    rgb_only = write_footprint and write_features and not deterministic and not compute_depth and grad_alpha is None
+    _key = (block_dim, str(device), _dim, write_footprint, write_features, rgb_only)
     _cmd = _C4_LAUNCH_CACHE_RENDER_BWD.get(_key)
     if _cmd is None:
-        kernel = (_backward_render_tiles_warp32_kernel if write_footprint and write_features
-                  else _render_adjoint_kernel(write_footprint, write_features))
+        if rgb_only:
+            kernel = _backward_render_tiles_rgb_kernel
+        elif write_footprint and write_features:
+            kernel = _backward_render_tiles_warp32_kernel
+        else:
+            kernel = _render_adjoint_kernel(write_footprint, write_features)
         _cmd = wp.launch(kernel=kernel, dim=_dim,
                          inputs=_inp, outputs=_out, device=str(device), record_cmd=True,
                          block_dim=block_dim)

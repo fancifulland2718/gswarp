@@ -132,6 +132,32 @@ def _inputs(means3d: torch.Tensor, *, scales: torch.Tensor | None = None, covari
 
 @unittest.skipUnless(CUDA_AVAILABLE, "CUDA is required for Warp rasterizer tests")
 class RasterizerCUDAContractTests(unittest.TestCase):
+    def test_rgb_and_auxiliary_adjoints_on_one_live_graph(self):
+        self.addCleanup(set_compute_depth, get_compute_depth())
+        set_compute_depth(True)
+        settings = _settings(torch.tensor([0.05, 0.1, 0.3], device=DEVICE), image_size=31)._replace(image_height=19)
+        data = _inputs(torch.tensor([[0.0, 0.0, 2.0]], device=DEVICE))
+        color = data["colors_precomp"].requires_grad_()
+        opacity = data["opacities"].requires_grad_()
+        # An odd rectangular frame exercises partial tiles. Vary the cotangent
+        # across pixels so exchanging or omitting lanes changes the derivatives.
+        generator = torch.Generator(device=DEVICE).manual_seed(617)
+        weights = torch.rand((19, 31), device=DEVICE, generator=generator)
+        rgb, _, aux = rasterize_standard(**data, raster_settings=settings)
+        mass = (weights * aux.alpha.detach()).sum()
+        color_loss = (rgb[0] * weights).sum()
+        for include_aux in (False, True, False):
+            loss = color_loss
+            opacity_factor = color[0, 0].detach() - settings.bg[0]
+            if include_aux:
+                loss = loss + ((aux.depth + aux.alpha) * weights).sum()
+                opacity_factor = opacity_factor + data["means3D"][0, 2] + 1.0
+            dc, da = torch.autograd.grad(loss, (color, opacity), retain_graph=True)
+            expected_color = torch.zeros_like(color)
+            expected_color[0, 0] = mass
+            torch.testing.assert_close(dc, expected_color, atol=2e-5, rtol=3e-5)
+            torch.testing.assert_close(da, mass * opacity_factor / opacity.detach(), atol=2e-5, rtol=3e-5)
+
     def test_mixed_termination_across_cooperative_batches(self):
         count = 600
         background = torch.tensor([0.31, 0.07, 0.19], device=DEVICE)
