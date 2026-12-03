@@ -39,11 +39,11 @@ Nsight Systems 2026.1.2 对一次预热后的纹理加混合训练步骤记录�
 
 | 机制 | 对应算子或应用 | 做决定所需的实验 |
 | --- | --- | --- |
-| RT Core 的 BVH 包围盒遍历 | 精确三近邻 `distCUDA2`。由已有三个候选给出查询半径上界，遍历保守候选集并算真实距离，排除自身，保留重合的其他点。 | 本卡有 ray query 及 acceleration structure。Forge 当前 Python 接口提供三角形 BLAS；需要过程 AABB 几何和 shader 侧候选访问。按点数、密度和复用次数测构建、更新、查询、CUDA 交接总和，对齐现有 Morton 和 sweep 结果。 |
-| 采样器逐分量 MIN/MAX | 在 GPU 已经持有的 tile 误差图或占用图上构造 2×2 归约金字塔，供视图调度或保守剪枝复用。 | 本卡 RGBA32F 格式含 FILTER_MINMAX。Forge 需要对采样器暴露 reduction mode，2×2 块中心应让四个权重都非零。先测奇数边界、稀疏图、金字塔构建和实际减少的后续工作。 |
+| RT Core 的 BVH 包围盒遍历 | 精确三近邻 `distCUDA2`。过程 AABB 给出候选图元 ID，再算真实距离。半径不足的查询由计算子组补全。 | 已接入公开算子。在同卡、相同张量入口下测了均匀点和 Truck 重建点，包含资源复用、重建及交接。[结果与调用方式](forge_ray_knn_minmax.md) |
+| 采样器逐分量 MIN/MAX | 在 GPU 已经持有的 tile 误差图或占用图上构造 2×2 归约金字塔，供视图调度或保守剪枝复用。 | Forge 已提供设备及格式检查。R32F 金字塔逐级通过精度对照，单层稀疏查询和完整金字塔分别计时。下游实际能剪掉的工作取决于消费方。[测量](forge_ray_knn_minmax.md) |
 | 深度比较配合 ID 附件 | 每像素最近有效贡献者，用于独立的可见性监督或拾取。CUDA 按选出的 ID 收集特征和梯度。 | 用同一有效覆盖条件，明确定义等深度 ID 次序。标准有序半透明 3DGS 仍需累积多个贡献者，最近 ID 只服务这一项辅助目标。 |
 
-RTNN 已用专用遍历硬件实现邻域搜索，其速度需要在本机 Vulkan 路线重新测量。Khronos 定义了过程包围盒和带非零权重的逐分量 MIN/MAX。NVIDIA 的 3DGS 示例可以对照图形管线的数据流以及显示端的计时边界。[RTNN](https://arxiv.org/abs/2201.01366) · [Khronos AABB 几何](https://docs.vulkan.org/refpages/latest/refpages/source/VkAccelerationStructureGeometryAabbsDataKHR.html) · [Khronos 归约模式](https://docs.vulkan.org/refpages/latest/refpages/source/VkSamplerReductionMode.html) · [NVIDIA Vulkan 3DGS](https://github.com/nvpro-samples/vk_gaussian_splatting)
+RTNN 展示了专用遍历硬件上的邻域搜索。Khronos 定义了过程包围盒和带非零权重的逐分量 MIN/MAX。NVIDIA 的 3DGS 示例可以对照图形管线的数据流以及显示端的计时边界。[RTNN](https://arxiv.org/abs/2201.01366) · [Khronos AABB 几何](https://docs.vulkan.org/refpages/latest/refpages/source/VkAccelerationStructureGeometryAabbsDataKHR.html) · [Khronos 归约模式](https://docs.vulkan.org/refpages/latest/refpages/source/VkSamplerReductionMode.html) · [NVIDIA Vulkan 3DGS](https://github.com/nvpro-samples/vk_gaussian_splatting)
 
 ## 复现
 

@@ -41,7 +41,7 @@ python benchmarks/dsl_microbench.py --dsl forge --repeats 20 --profile-gpu --out
 - **资源与流**。Torch 拥有公开输入、输出和 Autograd 保存的张量。CPU/CUDA 的连续张量借用原存储，非连续输入在输入设备转为连续布局。CUDA kernel 在 legacy default stream 执行，调用方使用其他流时，通过事件双向排序并用 `record_stream` 保护存储。Vulkan 从 CPU 张量传入输入，在设备内传递光栅与投影的中间梯度，批量回读调用方需要的结果。原生排序的临时键值也在设备上。每张 Autograd 图保存前向的执行目标和所需张量，支持多个活图和 `retain_graph=True`。
 - **方法与策略**。Generated 使用已有生成参数适配器并复用标准 3DGS 计算阶段，Mip 在有效投影上添加屏幕空间协方差滤波。Flow 支持逐像素前 K 个成功贡献者、权重、偏移和现有的梯度开关。2DGS 在两种选择下共享基线的 PyTorch surfel 实现，Forge 提供可见性入口。支持三种 tile 覆盖合同与三种排序配置。具体数据布局、分支和验证见[算子对应表](forge_operator_map.md)。
 - **设备**。Forge 支持 CPU、CUDA 和 Vulkan。CPU 和 Vulkan 接收 CPU 张量，CUDA eager 使用 `cuda:0`，可通过 `CUDA_VISIBLE_DEVICES` 选择物理设备。每个进程初始化一个 Forge 架构。当前约束包括预滤波输入 `prefiltered=True` 和 CUDA Graph capture。[选择设备与实测数据](forge_devices.md)
-- **精确 KNN 策略**。默认 `GSWARP_FORGE_KNN=sweep`，也可选择 `morton`，通过十位坐标交织、稳定排序、每 1,024 点的 AABB、种子半径及包围盒下界计算同一个三近邻距离。
+- **精确 KNN 策略**。默认 `GSWARP_FORGE_KNN=sweep`，也可选择 `morton`，通过十位坐标交织、稳定排序、每 1,024 点的 AABB、种子半径及包围盒下界计算同一个三近邻距离。在支持过程 AABB 与 Torch CUDA 互操作的 Vulkan 设备上也可选 `ray`，并通过工作区复用管线及存储。[RTX 5090 实测与用法](forge_ray_knn_minmax.md)
 
 ## 全量算子对照
 
