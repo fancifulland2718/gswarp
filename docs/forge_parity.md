@@ -1,5 +1,7 @@
 # Forge 后端与固定 Warp 基线的对照
 
+本报告保留首次完成全量算子对照时的测量。后续 SIMT 光栅、共享内存 SSIM 及同机复测见[CUDA 优化报告](forge_optimization.md)。
+
 在 Windows、RTX 5090、驱动 610.88 和 Python 3.14.3 上验证。运行代码为本地提交 `002ff9a`，参照实现为 `7213e77` 的 stable Warp，环境为 Torch 2.11.0+cu130、Warp 1.12.1、Taichi-Forge 及其原生 runtime 0.7.1 build 2。
 
 扫描 `gswarp/` 得到 42 个 Warp kernel 和 21 个 Warp func。逐项对照固定提交的 AST 后，63 个定义均相同。每一项都已关联到实际的 Forge kernel 或 func，共引用 45 个不同的 Forge 设备定义。一个 Forge kernel 可通过编译期参数承担多个 Warp 变体，一项手写反向也可拆成多个 Forge kernel。清单检查核验符号，对照测试单独核验行为。[逐项对应表](forge_operator_map.md)
