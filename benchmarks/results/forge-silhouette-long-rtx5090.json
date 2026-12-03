@@ -1,0 +1,2079 @@
+{
+  "source_baseline": "68c1bd7",
+  "forge": "252fc5e37",
+  "device": "RTX 5090",
+  "driver": "610.88",
+  "python": "3.14.3",
+  "torch": "2.11.0+cu130",
+  "warp": "1.12.1",
+  "scenes": {
+    "chair": {
+      "curves": {
+        "64": {
+          "all": {
+            "512": {
+              "train_resolution_heldout": {
+                "psnr": 28.371597290039062,
+                "ssim": 0.9349158406257629,
+                "foreground_psnr": 21.76245880126953,
+                "mae": 0.013356728479266167
+              },
+              "before": 11.009300231933594,
+              "loss_last_100_mean": 0.012549755601212383,
+              "update_median_ms": 7.1022,
+              "update_p95_ms": 9.93395,
+              "warmup_inclusive_segment_updates_s": 4.1700068,
+              "checkpoint_sha256": "9f78c385a36d341a43909cf15b2c015fea575e5203c9353cf9fd00def07df372",
+              "native_800": {
+                "psnr": 25.205459594726562,
+                "ssim": 0.8791056871414185,
+                "foreground_psnr": 18.405004501342773,
+                "mae": 0.018505822867155075,
+                "silhouette_edge_psnr": 17.848560333251953
+              }
+            },
+            "2000": {
+              "train_resolution_heldout": {
+                "psnr": 30.357545852661133,
+                "ssim": 0.9579715132713318,
+                "foreground_psnr": 23.7298641204834,
+                "mae": 0.01003650389611721
+              },
+              "before": 28.371597290039062,
+              "loss_last_100_mean": 0.008820721819065512,
+              "update_median_ms": 6.8112,
+              "update_p95_ms": 7.939939999999997,
+              "warmup_inclusive_segment_updates_s": 10.7149643,
+              "checkpoint_sha256": "da3b9367647d5b7cdfc02b4e43e64a6fb8cb5c149403d7dbb55fb0f0e7c618ca",
+              "native_800": {
+                "psnr": 25.56884765625,
+                "ssim": 0.8856630921363831,
+                "foreground_psnr": 18.7299747467041,
+                "mae": 0.016571013256907463,
+                "silhouette_edge_psnr": 17.412141799926758
+              }
+            },
+            "7000": {
+              "train_resolution_heldout": {
+                "psnr": 31.1223201751709,
+                "ssim": 0.9643380045890808,
+                "foreground_psnr": 24.495094299316406,
+                "mae": 0.009078949689865112
+              },
+              "before": 30.357545852661133,
+              "loss_last_100_mean": 0.007649503191933036,
+              "update_median_ms": 6.6668,
+              "update_p95_ms": 8.2622,
+              "warmup_inclusive_segment_updates_s": 34.492801,
+              "checkpoint_sha256": "1d97d46ebac791f91abc58b60819556dc273e93bdc2d34f37ef9739a8eea2c5c",
+              "native_800": {
+                "psnr": 25.418378829956055,
+                "ssim": 0.886565089225769,
+                "foreground_psnr": 18.573713302612305,
+                "mae": 0.016410572454333305,
+                "silhouette_edge_psnr": 17.041296005249023
+              }
+            },
+            "15000": {
+              "train_resolution_heldout": {
+                "psnr": 31.174089431762695,
+                "ssim": 0.9648071527481079,
+                "foreground_psnr": 24.539247512817383,
+                "mae": 0.009036240167915821
+              },
+              "before": 31.1223201751709,
+              "loss_last_100_mean": 0.007344768503680825,
+              "update_median_ms": 6.624,
+              "update_p95_ms": 7.8149299999999995,
+              "warmup_inclusive_segment_updates_s": 54.4335902,
+              "checkpoint_sha256": "8c72ab19a4e7eeeff3d37005709af6e36178ce22f2f74c9db51c2cf2514a7b6e",
+              "native_800": {
+                "psnr": 25.25485610961914,
+                "ssim": 0.8859684467315674,
+                "foreground_psnr": 18.402742385864258,
+                "mae": 0.0166704673320055,
+                "silhouette_edge_psnr": 16.883939743041992
+              }
+            },
+            "30000": {
+              "train_resolution_heldout": {
+                "psnr": 31.164833068847656,
+                "ssim": 0.9649906754493713,
+                "foreground_psnr": 24.529726028442383,
+                "mae": 0.009023856371641159
+              },
+              "before": 31.174089431762695,
+              "loss_last_100_mean": 0.00717930531129241,
+              "update_median_ms": 6.9021,
+              "update_p95_ms": 9.044039999999999,
+              "warmup_inclusive_segment_updates_s": 107.825034,
+              "checkpoint_sha256": "0cb146ad96fb24ebbe1fb363176ff58f0d13a631d2a1b24e982e93b2c059c932",
+              "native_800": {
+                "psnr": 25.154865264892578,
+                "ssim": 0.8857000470161438,
+                "foreground_psnr": 18.303272247314453,
+                "mae": 0.016850028187036514,
+                "silhouette_edge_psnr": 16.77235984802246
+              }
+            },
+            "selection_ids_sha256": "d7c2866f911c21d6ef9dd404b53dd7516860ff6b088a5135b3b71c81442c0c9e",
+            "final_workload": {
+              "points": 8192,
+              "pairs_per_view_mean": 17839.36,
+              "pairs_per_view_median": 17854.0,
+              "peak_opacity_above_raster_cutoff": 7955
+            }
+          },
+          "silhouette": {
+            "512": {
+              "train_resolution_heldout": {
+                "psnr": 29.579755783081055,
+                "ssim": 0.9504303932189941,
+                "foreground_psnr": 22.99063491821289,
+                "mae": 0.011095575988292694
+              },
+              "before": 13.115472793579102,
+              "loss_last_100_mean": 0.01028510207310319,
+              "update_median_ms": 7.7433,
+              "update_p95_ms": 9.095229999999999,
+              "warmup_inclusive_segment_updates_s": 4.4060057,
+              "checkpoint_sha256": "17693646e01a0cb290cc43e0656ab99afad60a8a3f4f20f4f1d8e44187220ba0",
+              "native_800": {
+                "psnr": 25.655750274658203,
+                "ssim": 0.8852130174636841,
+                "foreground_psnr": 18.852516174316406,
+                "mae": 0.016865253448486328,
+                "silhouette_edge_psnr": 17.784006118774414
+              }
+            },
+            "2000": {
+              "train_resolution_heldout": {
+                "psnr": 31.46773910522461,
+                "ssim": 0.9680176377296448,
+                "foreground_psnr": 24.872398376464844,
+                "mae": 0.008627856150269508
+              },
+              "before": 29.579755783081055,
+              "loss_last_100_mean": 0.007445219438523054,
+              "update_median_ms": 7.3169,
+              "update_p95_ms": 8.324029999999999,
+              "warmup_inclusive_segment_updates_s": 11.331123799999999,
+              "checkpoint_sha256": "e800bcc1e2dd41966b7792e4a981d825fa4f93e78006df14313650c669cf6fe4",
+              "native_800": {
+                "psnr": 25.60763168334961,
+                "ssim": 0.8900254964828491,
+                "foreground_psnr": 18.771623611450195,
+                "mae": 0.01604521833360195,
+                "silhouette_edge_psnr": 17.159767150878906
+              }
+            },
+            "7000": {
+              "train_resolution_heldout": {
+                "psnr": 32.25291061401367,
+                "ssim": 0.9731117486953735,
+                "foreground_psnr": 25.746200561523438,
+                "mae": 0.007735494524240494
+              },
+              "before": 31.46773910522461,
+              "loss_last_100_mean": 0.00646232065744698,
+              "update_median_ms": 7.1614,
+              "update_p95_ms": 8.33647,
+              "warmup_inclusive_segment_updates_s": 36.7290467,
+              "checkpoint_sha256": "d4961c86a77f530d14d3d75966e8835b6eee5002ae0bde00e4b7e8fb6303c8a0",
+              "native_800": {
+                "psnr": 25.189380645751953,
+                "ssim": 0.8886898159980774,
+                "foreground_psnr": 18.366043090820312,
+                "mae": 0.016453731805086136,
+                "silhouette_edge_psnr": 16.620162963867188
+              }
+            },
+            "15000": {
+              "train_resolution_heldout": {
+                "psnr": 32.450645446777344,
+                "ssim": 0.9740316867828369,
+                "foreground_psnr": 25.89453887939453,
+                "mae": 0.007622314617037773
+              },
+              "before": 32.25291061401367,
+              "loss_last_100_mean": 0.006295090243220329,
+              "update_median_ms": 7.2577,
+              "update_p95_ms": 8.74065,
+              "warmup_inclusive_segment_updates_s": 59.7760787,
+              "checkpoint_sha256": "f055113682e8b51f0d1865ee106bd862af6ed1a8f3abcec6641d74d1bf6e54ab",
+              "native_800": {
+                "psnr": 25.064409255981445,
+                "ssim": 0.8881720900535583,
+                "foreground_psnr": 18.22943687438965,
+                "mae": 0.016705282032489777,
+                "silhouette_edge_psnr": 16.538532257080078
+              }
+            },
+            "30000": {
+              "train_resolution_heldout": {
+                "psnr": 32.39484786987305,
+                "ssim": 0.9740099310874939,
+                "foreground_psnr": 25.842147827148438,
+                "mae": 0.007614376489073038
+              },
+              "before": 32.450645446777344,
+              "loss_last_100_mean": 0.00622818682808429,
+              "update_median_ms": 7.4523,
+              "update_p95_ms": 12.495239999999999,
+              "warmup_inclusive_segment_updates_s": 124.0025981,
+              "checkpoint_sha256": "6e778672ffc338754cbbadf2e45af432a68b17f4a065d95e9791b8fc06b18cfc",
+              "native_800": {
+                "psnr": 24.93375015258789,
+                "ssim": 0.887407660484314,
+                "foreground_psnr": 18.09909439086914,
+                "mae": 0.016929758712649345,
+                "silhouette_edge_psnr": 16.513813018798828
+              }
+            },
+            "selection_ids_sha256": "ca16f21a3d389f45f8f862148851233cd4823e49a1eea70cff0227b9389f359e",
+            "final_workload": {
+              "points": 8192,
+              "pairs_per_view_mean": 17965.79,
+              "pairs_per_view_median": 17976.0,
+              "peak_opacity_above_raster_cutoff": 7815
+            }
+          }
+        },
+        "91": {
+          "all": {
+            "512": {
+              "train_resolution_heldout": {
+                "psnr": 28.530506134033203,
+                "ssim": 0.9366810321807861,
+                "foreground_psnr": 21.927715301513672,
+                "mae": 0.013191359117627144
+              },
+              "before": 11.089299201965332,
+              "loss_last_100_mean": 0.01225230073556304,
+              "update_median_ms": 7.0686,
+              "update_p95_ms": 8.630479999999997,
+              "warmup_inclusive_segment_updates_s": 4.0486612,
+              "checkpoint_sha256": "d687bb387ea4dc8c2e48406ce38de210a7ef9392739819f3b64f5838b7bf41e5",
+              "native_800": {
+                "psnr": 25.26909637451172,
+                "ssim": 0.8797258138656616,
+                "foreground_psnr": 18.469907760620117,
+                "mae": 0.018356624990701675,
+                "silhouette_edge_psnr": 17.822324752807617
+              }
+            },
+            "2000": {
+              "train_resolution_heldout": {
+                "psnr": 30.393047332763672,
+                "ssim": 0.9588577747344971,
+                "foreground_psnr": 23.762855529785156,
+                "mae": 0.009918760508298874
+              },
+              "before": 28.530506134033203,
+              "loss_last_100_mean": 0.008698061238974333,
+              "update_median_ms": 6.8684,
+              "update_p95_ms": 8.184449999999998,
+              "warmup_inclusive_segment_updates_s": 10.7343565,
+              "checkpoint_sha256": "091a94d125bbda514ce4fb45771ee59a8c2112684d132bc1ce13ae90c532cb91",
+              "native_800": {
+                "psnr": 25.543994903564453,
+                "ssim": 0.8862468004226685,
+                "foreground_psnr": 18.704235076904297,
+                "mae": 0.016510803252458572,
+                "silhouette_edge_psnr": 17.43134117126465
+              }
+            },
+            "7000": {
+              "train_resolution_heldout": {
+                "psnr": 31.199438095092773,
+                "ssim": 0.9649913907051086,
+                "foreground_psnr": 24.572187423706055,
+                "mae": 0.008980977348983288
+              },
+              "before": 30.393047332763672,
+              "loss_last_100_mean": 0.007579725878313184,
+              "update_median_ms": 6.6943,
+              "update_p95_ms": 8.03345,
+              "warmup_inclusive_segment_updates_s": 34.4087776,
+              "checkpoint_sha256": "af17153fce7075162951634ef96d88f6ce7860e9820d1896f4e00780eeb941e8",
+              "native_800": {
+                "psnr": 25.39128875732422,
+                "ssim": 0.8865180015563965,
+                "foreground_psnr": 18.542556762695312,
+                "mae": 0.01645318791270256,
+                "silhouette_edge_psnr": 17.01209259033203
+              }
+            },
+            "15000": {
+              "train_resolution_heldout": {
+                "psnr": 31.272024154663086,
+                "ssim": 0.9654369354248047,
+                "foreground_psnr": 24.62759780883789,
+                "mae": 0.00894961878657341
+              },
+              "before": 31.199438095092773,
+              "loss_last_100_mean": 0.007301966585218906,
+              "update_median_ms": 9.9231,
+              "update_p95_ms": 18.83504,
+              "warmup_inclusive_segment_updates_s": 87.7817455,
+              "checkpoint_sha256": "fc8b4bb29aea0acf3617971f355f0e03e2e12b45b40264b79f5f228573b8cf8f",
+              "native_800": {
+                "psnr": 25.245454788208008,
+                "ssim": 0.8860939145088196,
+                "foreground_psnr": 18.39052963256836,
+                "mae": 0.01670558750629425,
+                "silhouette_edge_psnr": 16.85211944580078
+              }
+            },
+            "30000": {
+              "train_resolution_heldout": {
+                "psnr": 31.188762664794922,
+                "ssim": 0.9651603102684021,
+                "foreground_psnr": 24.543468475341797,
+                "mae": 0.008989007212221622
+              },
+              "before": 31.272024154663086,
+              "loss_last_100_mean": 0.007137745479121804,
+              "update_median_ms": 6.7742,
+              "update_p95_ms": 8.06335,
+              "warmup_inclusive_segment_updates_s": 104.0996545,
+              "checkpoint_sha256": "9c7456a5cfa9010689592454426c1a64dea856e1fa519dbafbe1f72b5a91e7b8",
+              "native_800": {
+                "psnr": 25.13132095336914,
+                "ssim": 0.8858669996261597,
+                "foreground_psnr": 18.277116775512695,
+                "mae": 0.01691330038011074,
+                "silhouette_edge_psnr": 16.843341827392578
+              }
+            },
+            "selection_ids_sha256": "d7c2866f911c21d6ef9dd404b53dd7516860ff6b088a5135b3b71c81442c0c9e"
+          },
+          "silhouette": {
+            "512": {
+              "train_resolution_heldout": {
+                "psnr": 29.555931091308594,
+                "ssim": 0.9500531554222107,
+                "foreground_psnr": 22.964645385742188,
+                "mae": 0.011134722270071507
+              },
+              "before": 13.157915115356445,
+              "loss_last_100_mean": 0.010233929320238531,
+              "update_median_ms": 7.8384,
+              "update_p95_ms": 10.12032,
+              "warmup_inclusive_segment_updates_s": 4.5461507,
+              "checkpoint_sha256": "da94beac2c309e97f4289df033084abe0cc1a8bc9aa6b0556a493bb88e3f1d3c",
+              "native_800": {
+                "psnr": 25.659231185913086,
+                "ssim": 0.885153591632843,
+                "foreground_psnr": 18.85622787475586,
+                "mae": 0.01687002182006836,
+                "silhouette_edge_psnr": 17.795564651489258
+              }
+            },
+            "2000": {
+              "train_resolution_heldout": {
+                "psnr": 31.46611785888672,
+                "ssim": 0.9678711891174316,
+                "foreground_psnr": 24.865190505981445,
+                "mae": 0.008617530576884747
+              },
+              "before": 29.555931091308594,
+              "loss_last_100_mean": 0.00742361122276634,
+              "update_median_ms": 7.3468,
+              "update_p95_ms": 8.50301,
+              "warmup_inclusive_segment_updates_s": 11.364842000000001,
+              "checkpoint_sha256": "b01ffe3d6012d5976e855d31d4ffefc99fc77e1f46f21c89f89e725137a4a1d3",
+              "native_800": {
+                "psnr": 25.555103302001953,
+                "ssim": 0.8895561099052429,
+                "foreground_psnr": 18.717472076416016,
+                "mae": 0.016136502847075462,
+                "silhouette_edge_psnr": 17.136699676513672
+              }
+            },
+            "7000": {
+              "train_resolution_heldout": {
+                "psnr": 32.288551330566406,
+                "ssim": 0.9735508561134338,
+                "foreground_psnr": 25.73746109008789,
+                "mae": 0.0077058179304003716
+              },
+              "before": 31.46611785888672,
+              "loss_last_100_mean": 0.00643104465212673,
+              "update_median_ms": 7.2585,
+              "update_p95_ms": 8.776540000000002,
+              "warmup_inclusive_segment_updates_s": 37.415340199999996,
+              "checkpoint_sha256": "48c88a76746b93f63ac2ab9295c6697ff6948048ff749ee97529747df7ee245b",
+              "native_800": {
+                "psnr": 25.203012466430664,
+                "ssim": 0.8890255093574524,
+                "foreground_psnr": 18.371356964111328,
+                "mae": 0.01649658754467964,
+                "silhouette_edge_psnr": 16.655597686767578
+              }
+            },
+            "15000": {
+              "train_resolution_heldout": {
+                "psnr": 32.48396301269531,
+                "ssim": 0.9745473265647888,
+                "foreground_psnr": 25.91217041015625,
+                "mae": 0.007556122727692127
+              },
+              "before": 32.288551330566406,
+              "loss_last_100_mean": 0.0062379708373919126,
+              "update_median_ms": 7.1666,
+              "update_p95_ms": 8.25855,
+              "warmup_inclusive_segment_updates_s": 58.5502526,
+              "checkpoint_sha256": "bec09c086e59f90c7387869badc4940155ff3d37565f2918f64df7b3761c0e77",
+              "native_800": {
+                "psnr": 25.04830551147461,
+                "ssim": 0.8886176943778992,
+                "foreground_psnr": 18.206710815429688,
+                "mae": 0.016766659915447235,
+                "silhouette_edge_psnr": 16.580163955688477
+              }
+            },
+            "30000": {
+              "train_resolution_heldout": {
+                "psnr": 32.45503234863281,
+                "ssim": 0.9740952253341675,
+                "foreground_psnr": 25.89034652709961,
+                "mae": 0.007576771546155214
+              },
+              "before": 32.48396301269531,
+              "loss_last_100_mean": 0.006189660634845495,
+              "update_median_ms": 7.5948,
+              "update_p95_ms": 10.18098,
+              "warmup_inclusive_segment_updates_s": 119.1774746,
+              "checkpoint_sha256": "8b15335714307e03402d4d8a661196f8a2e9c928c06e97ad370b56e021d7c7a9",
+              "native_800": {
+                "psnr": 24.908519744873047,
+                "ssim": 0.887584924697876,
+                "foreground_psnr": 18.067808151245117,
+                "mae": 0.017013734206557274,
+                "silhouette_edge_psnr": 16.491308212280273
+              }
+            },
+            "selection_ids_sha256": "340cf9eccaaa4c354ef897edfbfd32afcacda30fa8ea6b1b75e79cd63ed730ee"
+          }
+        }
+      },
+      "paired_common800": {
+        "64-512": {
+          "mean_delta": {
+            "psnr": 0.4502906799316406,
+            "ssim": 0.006107330322265625,
+            "foreground_psnr": 0.4475116729736328,
+            "mae": -0.001640569418668747,
+            "silhouette_edge_psnr": -0.06455421447753906
+          },
+          "higher_psnr_views": 200,
+          "paired_psnr_delta_p10_p50_p90": [
+            0.25870647430419924,
+            0.39388370513916016,
+            0.6597906112670897
+          ]
+        },
+        "64-2000": {
+          "mean_delta": {
+            "psnr": 0.038784027099609375,
+            "ssim": 0.0043624043464660645,
+            "foreground_psnr": 0.04164886474609375,
+            "mae": -0.0005257949233055115,
+            "silhouette_edge_psnr": -0.25237464904785156
+          },
+          "higher_psnr_views": 119,
+          "paired_psnr_delta_p10_p50_p90": [
+            -0.14478206634521484,
+            0.04276275634765625,
+            0.22017574310302732
+          ]
+        },
+        "64-7000": {
+          "mean_delta": {
+            "psnr": -0.22899818420410156,
+            "ssim": 0.0021247267723083496,
+            "foreground_psnr": -0.2076702117919922,
+            "mae": 4.3159350752830505e-05,
+            "silhouette_edge_psnr": -0.42113304138183594
+          },
+          "higher_psnr_views": 1,
+          "paired_psnr_delta_p10_p50_p90": [
+            -0.40343036651611325,
+            -0.20583724975585938,
+            -0.07780361175537111
+          ]
+        },
+        "64-15000": {
+          "mean_delta": {
+            "psnr": -0.1904468536376953,
+            "ssim": 0.002203643321990967,
+            "foreground_psnr": -0.17330551147460938,
+            "mae": 3.481470048427582e-05,
+            "silhouette_edge_psnr": -0.34540748596191406
+          },
+          "higher_psnr_views": 32,
+          "paired_psnr_delta_p10_p50_p90": [
+            -0.44678249359130856,
+            -0.18076324462890625,
+            0.04540176391601561
+          ]
+        },
+        "64-30000": {
+          "mean_delta": {
+            "psnr": -0.2211151123046875,
+            "ssim": 0.001707613468170166,
+            "foreground_psnr": -0.2041778564453125,
+            "mae": 7.973052561283112e-05,
+            "silhouette_edge_psnr": -0.2585468292236328
+          },
+          "higher_psnr_views": 8,
+          "paired_psnr_delta_p10_p50_p90": [
+            -0.48704681396484373,
+            -0.1877908706665039,
+            -0.0489410400390625
+          ]
+        },
+        "91-512": {
+          "mean_delta": {
+            "psnr": 0.3901348114013672,
+            "ssim": 0.0054277777671813965,
+            "foreground_psnr": 0.3863201141357422,
+            "mae": -0.001486603170633316,
+            "silhouette_edge_psnr": -0.026760101318359375
+          },
+          "higher_psnr_views": 200,
+          "paired_psnr_delta_p10_p50_p90": [
+            0.2556922912597656,
+            0.35689258575439453,
+            0.6311956405639648
+          ]
+        },
+        "91-2000": {
+          "mean_delta": {
+            "psnr": 0.0111083984375,
+            "ssim": 0.003309309482574463,
+            "foreground_psnr": 0.01323699951171875,
+            "mae": -0.00037430040538311005,
+            "silhouette_edge_psnr": -0.29464149475097656
+          },
+          "higher_psnr_views": 87,
+          "paired_psnr_delta_p10_p50_p90": [
+            -0.13822193145751954,
+            -0.011900901794433594,
+            0.1486371994018554
+          ]
+        },
+        "91-7000": {
+          "mean_delta": {
+            "psnr": -0.1882762908935547,
+            "ssim": 0.002507507801055908,
+            "foreground_psnr": -0.17119979858398438,
+            "mae": 4.33996319770813e-05,
+            "silhouette_edge_psnr": -0.3564949035644531
+          },
+          "higher_psnr_views": 19,
+          "paired_psnr_delta_p10_p50_p90": [
+            -0.3766204833984375,
+            -0.19289588928222656,
+            -0.0020612716674804753
+          ]
+        },
+        "91-15000": {
+          "mean_delta": {
+            "psnr": -0.19714927673339844,
+            "ssim": 0.00252377986907959,
+            "foreground_psnr": -0.18381881713867188,
+            "mae": 6.107240915298462e-05,
+            "silhouette_edge_psnr": -0.2719554901123047
+          },
+          "higher_psnr_views": 18,
+          "paired_psnr_delta_p10_p50_p90": [
+            -0.43202552795410154,
+            -0.17647647857666016,
+            -0.010516738891601577
+          ]
+        },
+        "91-30000": {
+          "mean_delta": {
+            "psnr": -0.22280120849609375,
+            "ssim": 0.0017179250717163086,
+            "foreground_psnr": -0.20930862426757812,
+            "mae": 0.0001004338264465332,
+            "silhouette_edge_psnr": -0.3520336151123047
+          },
+          "higher_psnr_views": 12,
+          "paired_psnr_delta_p10_p50_p90": [
+            -0.4575038909912109,
+            -0.1909942626953125,
+            -0.04214801788330081
+          ]
+        }
+      },
+      "matched_update_timings": {
+        "fresh_process_median_ms": [
+          {
+            "all": 6.78315,
+            "silhouette": 7.1464
+          },
+          {
+            "all": 6.802,
+            "silhouette": 7.2498000000000005
+          },
+          {
+            "all": 6.70005,
+            "silhouette": 7.0675
+          }
+        ],
+        "median_ms": {
+          "all": 6.78315,
+          "silhouette": 7.1464
+        },
+        "protocol": "Three fresh processes, each restoring both seed-64 30k checkpoints. Eight warmups then 192 updates per method. Randomized within-camera order, shared camera cursor. Wall time for forward, L1, backward, Adam and completion."
+      },
+      "test_800_sha256": "c656db6e5567db4e477baa260f186b4de6d0960dfdea709f06409effe7166750"
+    },
+    "lego": {
+      "curves": {
+        "64": {
+          "all": {
+            "512": {
+              "train_resolution_heldout": {
+                "psnr": 25.4210147857666,
+                "ssim": 0.8771128058433533,
+                "foreground_psnr": 20.469886779785156,
+                "mae": 0.021400809288024902
+              },
+              "before": 10.908417701721191,
+              "loss_last_100_mean": 0.020949642360210418,
+              "update_median_ms": 7.1694,
+              "update_p95_ms": 8.5525,
+              "warmup_inclusive_segment_updates_s": 4.0641853,
+              "checkpoint_sha256": "2929212672e5e75044735c4b17851fea34bbabd8e9aea39a469daab9d969c02c",
+              "native_800": {
+                "psnr": 22.779836654663086,
+                "ssim": 0.8212066888809204,
+                "foreground_psnr": 17.71609115600586,
+                "mae": 0.027160871773958206,
+                "silhouette_edge_psnr": 14.060551643371582
+              }
+            },
+            "2000": {
+              "train_resolution_heldout": {
+                "psnr": 26.93421173095703,
+                "ssim": 0.9112722873687744,
+                "foreground_psnr": 21.91220474243164,
+                "mae": 0.01728181354701519
+              },
+              "before": 25.4210147857666,
+              "loss_last_100_mean": 0.01628231196664274,
+              "update_median_ms": 6.7591,
+              "update_p95_ms": 7.961919999999997,
+              "warmup_inclusive_segment_updates_s": 10.4878133,
+              "checkpoint_sha256": "b6d42286f76de13532ec9e560949bf4fe4c93523903086836f7feaa112e4f9b8",
+              "native_800": {
+                "psnr": 22.671228408813477,
+                "ssim": 0.8287093639373779,
+                "foreground_psnr": 17.505844116210938,
+                "mae": 0.025988059118390083,
+                "silhouette_edge_psnr": 13.820935249328613
+              }
+            },
+            "7000": {
+              "train_resolution_heldout": {
+                "psnr": 27.3509521484375,
+                "ssim": 0.9194374084472656,
+                "foreground_psnr": 22.318845748901367,
+                "mae": 0.01632140949368477
+              },
+              "before": 26.93421173095703,
+              "loss_last_100_mean": 0.015096912896260618,
+              "update_median_ms": 6.7493,
+              "update_p95_ms": 8.155190000000003,
+              "warmup_inclusive_segment_updates_s": 34.6963112,
+              "checkpoint_sha256": "ac12233c8af8b101158005c4e5e0a8b06f64959f64c622a1e212a8623d53bbf6",
+              "native_800": {
+                "psnr": 22.454809188842773,
+                "ssim": 0.8282198905944824,
+                "foreground_psnr": 17.273242950439453,
+                "mae": 0.02641516737639904,
+                "silhouette_edge_psnr": 13.621562957763672
+              }
+            },
+            "15000": {
+              "train_resolution_heldout": {
+                "psnr": 27.350749969482422,
+                "ssim": 0.920972466468811,
+                "foreground_psnr": 22.315040588378906,
+                "mae": 0.016365213319659233
+              },
+              "before": 27.3509521484375,
+              "loss_last_100_mean": 0.0147613528650254,
+              "update_median_ms": 11.3777,
+              "update_p95_ms": 16.66206,
+              "warmup_inclusive_segment_updates_s": 95.47824370000001,
+              "checkpoint_sha256": "b6881ca2c566ac092cabf60edd277a0fec7414cb1699fcc5f7e62fbdc70cdd45",
+              "native_800": {
+                "psnr": 22.301923751831055,
+                "ssim": 0.8274320363998413,
+                "foreground_psnr": 17.115772247314453,
+                "mae": 0.02695159986615181,
+                "silhouette_edge_psnr": 13.552812576293945
+              }
+            },
+            "30000": {
+              "train_resolution_heldout": {
+                "psnr": 27.339174270629883,
+                "ssim": 0.9219948053359985,
+                "foreground_psnr": 22.306289672851562,
+                "mae": 0.016422642394900322
+              },
+              "before": 27.350749969482422,
+              "loss_last_100_mean": 0.014595124386250973,
+              "update_median_ms": 7.421,
+              "update_p95_ms": 19.581049999999998,
+              "warmup_inclusive_segment_updates_s": 162.7431235,
+              "checkpoint_sha256": "cc4a78b0e89d1ed86d7b947509c8c2129f68682a090897dece6317e621bce57f",
+              "native_800": {
+                "psnr": 22.301254272460938,
+                "ssim": 0.8282353281974792,
+                "foreground_psnr": 17.117395401000977,
+                "mae": 0.027039824053645134,
+                "silhouette_edge_psnr": 13.551870346069336
+              }
+            },
+            "selection_ids_sha256": "d7c2866f911c21d6ef9dd404b53dd7516860ff6b088a5135b3b71c81442c0c9e",
+            "final_workload": {
+              "points": 8192,
+              "pairs_per_view_mean": 17372.36,
+              "pairs_per_view_median": 17462.0,
+              "peak_opacity_above_raster_cutoff": 7868
+            }
+          },
+          "silhouette": {
+            "512": {
+              "train_resolution_heldout": {
+                "psnr": 26.15447998046875,
+                "ssim": 0.894167959690094,
+                "foreground_psnr": 21.177248001098633,
+                "mae": 0.019132327288389206
+              },
+              "before": 12.361688613891602,
+              "loss_last_100_mean": 0.01861449932679534,
+              "update_median_ms": 7.6809,
+              "update_p95_ms": 9.50593,
+              "warmup_inclusive_segment_updates_s": 4.3959631,
+              "checkpoint_sha256": "47aa5951e7771ddaab55bd012a6ba3d7e25762f4afe1858455a50d74e1a92a60",
+              "native_800": {
+                "psnr": 22.967390060424805,
+                "ssim": 0.8283495306968689,
+                "foreground_psnr": 17.861690521240234,
+                "mae": 0.025605132803320885,
+                "silhouette_edge_psnr": 14.062763214111328
+              }
+            },
+            "2000": {
+              "train_resolution_heldout": {
+                "psnr": 27.816179275512695,
+                "ssim": 0.925499439239502,
+                "foreground_psnr": 22.774892807006836,
+                "mae": 0.015419396571815014
+              },
+              "before": 26.15447998046875,
+              "loss_last_100_mean": 0.014492675568908453,
+              "update_median_ms": 7.258,
+              "update_p95_ms": 8.394390000000001,
+              "warmup_inclusive_segment_updates_s": 11.241696,
+              "checkpoint_sha256": "fb56f15ea84cde67fe905c7b8dcf38cd2c41f089eea858be117c93d31d3a21d5",
+              "native_800": {
+                "psnr": 22.6530818939209,
+                "ssim": 0.8340078592300415,
+                "foreground_psnr": 17.462936401367188,
+                "mae": 0.02538663148880005,
+                "silhouette_edge_psnr": 13.666297912597656
+              }
+            },
+            "7000": {
+              "train_resolution_heldout": {
+                "psnr": 28.406299591064453,
+                "ssim": 0.9361363053321838,
+                "foreground_psnr": 23.353124618530273,
+                "mae": 0.014232738874852657
+              },
+              "before": 27.816179275512695,
+              "loss_last_100_mean": 0.013034540023654699,
+              "update_median_ms": 6.9653,
+              "update_p95_ms": 8.038070000000001,
+              "warmup_inclusive_segment_updates_s": 35.7306515,
+              "checkpoint_sha256": "87ebf58dccf88504707a99ee03ea718d814bb311cbcde4cee6fa0e160f7336b1",
+              "native_800": {
+                "psnr": 22.292461395263672,
+                "ssim": 0.8331753015518188,
+                "foreground_psnr": 17.08562469482422,
+                "mae": 0.02615031972527504,
+                "silhouette_edge_psnr": 13.334663391113281
+              }
+            },
+            "15000": {
+              "train_resolution_heldout": {
+                "psnr": 28.503599166870117,
+                "ssim": 0.9388450384140015,
+                "foreground_psnr": 23.453628540039062,
+                "mae": 0.013979568146169186
+              },
+              "before": 28.406299591064453,
+              "loss_last_100_mean": 0.01277775252237916,
+              "update_median_ms": 17.3533,
+              "update_p95_ms": 22.342939999999995,
+              "warmup_inclusive_segment_updates_s": 139.1425437,
+              "checkpoint_sha256": "c170c83e8b86a716d2cd96a8905e9c3a8e69b212b4ab65c68939c0b9f003e143",
+              "native_800": {
+                "psnr": 22.205171585083008,
+                "ssim": 0.8341449499130249,
+                "foreground_psnr": 16.998533248901367,
+                "mae": 0.026407038792967796,
+                "silhouette_edge_psnr": 13.270237922668457
+              }
+            },
+            "30000": {
+              "train_resolution_heldout": {
+                "psnr": 28.518125534057617,
+                "ssim": 0.9399446249008179,
+                "foreground_psnr": 23.474201202392578,
+                "mae": 0.013906994834542274
+              },
+              "before": 28.503599166870117,
+              "loss_last_100_mean": 0.012648597732186318,
+              "update_median_ms": 6.9584,
+              "update_p95_ms": 8.05623,
+              "warmup_inclusive_segment_updates_s": 106.6445869,
+              "checkpoint_sha256": "a3cf2be5270136be37e42cd332bbdbf37bb4f838ced06cf215618dd434900e0e",
+              "native_800": {
+                "psnr": 22.189062118530273,
+                "ssim": 0.8347650766372681,
+                "foreground_psnr": 16.983083724975586,
+                "mae": 0.02651360258460045,
+                "silhouette_edge_psnr": 13.276954650878906
+              }
+            },
+            "selection_ids_sha256": "72b89bd4edd9918ffca01d13d375e4d738cd77f18678689f7edecaac1cc0ee81",
+            "final_workload": {
+              "points": 8192,
+              "pairs_per_view_mean": 18991.86,
+              "pairs_per_view_median": 19051.0,
+              "peak_opacity_above_raster_cutoff": 7992
+            }
+          }
+        },
+        "91": {
+          "all": {
+            "512": {
+              "train_resolution_heldout": {
+                "psnr": 25.383544921875,
+                "ssim": 0.8774527907371521,
+                "foreground_psnr": 20.43095588684082,
+                "mae": 0.0214431993663311
+              },
+              "before": 10.9660005569458,
+              "loss_last_100_mean": 0.02105473691597581,
+              "update_median_ms": 6.9871,
+              "update_p95_ms": 7.94422,
+              "warmup_inclusive_segment_updates_s": 3.9493264,
+              "checkpoint_sha256": "ecb2d1b3c3b3970c1373f8ab49a821649ed8df4247ca7167621eae14f6c2c87e",
+              "native_800": {
+                "psnr": 22.73263168334961,
+                "ssim": 0.8209637999534607,
+                "foreground_psnr": 17.667774200439453,
+                "mae": 0.027214866131544113,
+                "silhouette_edge_psnr": 14.007246971130371
+              }
+            },
+            "2000": {
+              "train_resolution_heldout": {
+                "psnr": 26.931621551513672,
+                "ssim": 0.9116880297660828,
+                "foreground_psnr": 21.9128360748291,
+                "mae": 0.017259296029806137
+              },
+              "before": 25.383544921875,
+              "loss_last_100_mean": 0.016328262854367493,
+              "update_median_ms": 6.8503,
+              "update_p95_ms": 8.016739999999999,
+              "warmup_inclusive_segment_updates_s": 10.6491111,
+              "checkpoint_sha256": "87aa8bb7faeaddc1c3af313b9cc836f5707c425fa85eefac8551b3b52bf2a8ca",
+              "native_800": {
+                "psnr": 22.62972640991211,
+                "ssim": 0.828657329082489,
+                "foreground_psnr": 17.463754653930664,
+                "mae": 0.026110127568244934,
+                "silhouette_edge_psnr": 13.816572189331055
+              }
+            },
+            "7000": {
+              "train_resolution_heldout": {
+                "psnr": 27.321521759033203,
+                "ssim": 0.9197060465812683,
+                "foreground_psnr": 22.291593551635742,
+                "mae": 0.016346536576747894
+              },
+              "before": 26.931621551513672,
+              "loss_last_100_mean": 0.015149436481297017,
+              "update_median_ms": 6.8845,
+              "update_p95_ms": 8.33998,
+              "warmup_inclusive_segment_updates_s": 35.5076452,
+              "checkpoint_sha256": "d7bd3961ae3e80e37ee3aa9a6636abf24d2c6902f7bed5faee45455830be41ab",
+              "native_800": {
+                "psnr": 22.453907012939453,
+                "ssim": 0.828700840473175,
+                "foreground_psnr": 17.272668838500977,
+                "mae": 0.026446495205163956,
+                "silhouette_edge_psnr": 13.646546363830566
+              }
+            },
+            "15000": {
+              "train_resolution_heldout": {
+                "psnr": 27.412338256835938,
+                "ssim": 0.9217521548271179,
+                "foreground_psnr": 22.383817672729492,
+                "mae": 0.016191527247428894
+              },
+              "before": 27.321521759033203,
+              "loss_last_100_mean": 0.014803513558581472,
+              "update_median_ms": 16.437,
+              "update_p95_ms": 21.356559999999995,
+              "warmup_inclusive_segment_updates_s": 132.9985533,
+              "checkpoint_sha256": "34b35b1aa5a6cdec731eafc58e0c695b9d06a579102b72922a48a8021a43d7e5",
+              "native_800": {
+                "psnr": 22.403276443481445,
+                "ssim": 0.8284847736358643,
+                "foreground_psnr": 17.220722198486328,
+                "mae": 0.0266514103859663,
+                "silhouette_edge_psnr": 13.614736557006836
+              }
+            },
+            "30000": {
+              "train_resolution_heldout": {
+                "psnr": 27.41927719116211,
+                "ssim": 0.9227555990219116,
+                "foreground_psnr": 22.39459991455078,
+                "mae": 0.01615595631301403
+              },
+              "before": 27.412338256835938,
+              "loss_last_100_mean": 0.014686014326289297,
+              "update_median_ms": 7.2722,
+              "update_p95_ms": 19.597319999999996,
+              "warmup_inclusive_segment_updates_s": 158.1624267,
+              "checkpoint_sha256": "54bd56eae809cf29c8ca9ca77116c3aff220d80cd4ea84baebf4df3379b676d9",
+              "native_800": {
+                "psnr": 22.390146255493164,
+                "ssim": 0.8288825750350952,
+                "foreground_psnr": 17.208810806274414,
+                "mae": 0.02678150124847889,
+                "silhouette_edge_psnr": 13.5687894821167
+              }
+            },
+            "selection_ids_sha256": "d7c2866f911c21d6ef9dd404b53dd7516860ff6b088a5135b3b71c81442c0c9e"
+          },
+          "silhouette": {
+            "512": {
+              "train_resolution_heldout": {
+                "psnr": 26.219467163085938,
+                "ssim": 0.8966407179832458,
+                "foreground_psnr": 21.245481491088867,
+                "mae": 0.01905318722128868
+              },
+              "before": 12.431981086730957,
+              "loss_last_100_mean": 0.018599200155586006,
+              "update_median_ms": 8.1225,
+              "update_p95_ms": 11.16773,
+              "warmup_inclusive_segment_updates_s": 4.759815400000001,
+              "checkpoint_sha256": "1b4e4b0673e3c19ca2f8416dda50ee203109a138850dd46afbef0c65abf775ff",
+              "native_800": {
+                "psnr": 23.011856079101562,
+                "ssim": 0.8291264176368713,
+                "foreground_psnr": 17.906797409057617,
+                "mae": 0.025510389357805252,
+                "silhouette_edge_psnr": 14.108891487121582
+              }
+            },
+            "2000": {
+              "train_resolution_heldout": {
+                "psnr": 27.789155960083008,
+                "ssim": 0.9259722828865051,
+                "foreground_psnr": 22.749753952026367,
+                "mae": 0.015415681526064873
+              },
+              "before": 26.219467163085938,
+              "loss_last_100_mean": 0.014511593896895648,
+              "update_median_ms": 7.2631,
+              "update_p95_ms": 8.33582,
+              "warmup_inclusive_segment_updates_s": 11.2124699,
+              "checkpoint_sha256": "c0316468ea310451b61c8ea522230d51c0fe4ff5b465973dfd231f7a99db6aaa",
+              "native_800": {
+                "psnr": 22.669267654418945,
+                "ssim": 0.8342123627662659,
+                "foreground_psnr": 17.479063034057617,
+                "mae": 0.025409789755940437,
+                "silhouette_edge_psnr": 13.665522575378418
+              }
+            },
+            "7000": {
+              "train_resolution_heldout": {
+                "psnr": 28.410829544067383,
+                "ssim": 0.9364556074142456,
+                "foreground_psnr": 23.360158920288086,
+                "mae": 0.01423383504152298
+              },
+              "before": 27.789155960083008,
+              "loss_last_100_mean": 0.01305314177647233,
+              "update_median_ms": 7.5245,
+              "update_p95_ms": 10.185360000000001,
+              "warmup_inclusive_segment_updates_s": 39.8554466,
+              "checkpoint_sha256": "4836194fe29c9ac06dbf0db1e84d8956c0095257f5119f5b30e242fbead706dd",
+              "native_800": {
+                "psnr": 22.352001190185547,
+                "ssim": 0.8335481286048889,
+                "foreground_psnr": 17.146692276000977,
+                "mae": 0.02600027620792389,
+                "silhouette_edge_psnr": 13.316075325012207
+              }
+            },
+            "15000": {
+              "train_resolution_heldout": {
+                "psnr": 28.5091609954834,
+                "ssim": 0.9390754699707031,
+                "foreground_psnr": 23.460220336914062,
+                "mae": 0.013995535671710968
+              },
+              "before": 28.410829544067383,
+              "loss_last_100_mean": 0.0127734668366611,
+              "update_median_ms": 17.1153,
+              "update_p95_ms": 22.37041,
+              "warmup_inclusive_segment_updates_s": 137.4222137,
+              "checkpoint_sha256": "2bbf3c86a62f33999758ffaeb5debc48b7a1b3b72d8f526972ef951ca80951f2",
+              "native_800": {
+                "psnr": 22.238876342773438,
+                "ssim": 0.8334570527076721,
+                "foreground_psnr": 17.032155990600586,
+                "mae": 0.026351820677518845,
+                "silhouette_edge_psnr": 13.266077041625977
+              }
+            },
+            "30000": {
+              "train_resolution_heldout": {
+                "psnr": 28.47232437133789,
+                "ssim": 0.9404686093330383,
+                "foreground_psnr": 23.427705764770508,
+                "mae": 0.013979420997202396
+              },
+              "before": 28.5091609954834,
+              "loss_last_100_mean": 0.012626983132213354,
+              "update_median_ms": 7.2973,
+              "update_p95_ms": 15.072969999999959,
+              "warmup_inclusive_segment_updates_s": 123.31711320000001,
+              "checkpoint_sha256": "82ba914f7c2122f7a701a40b8e40d78326343339fd565e56439aa5c3ba40f561",
+              "native_800": {
+                "psnr": 22.211137771606445,
+                "ssim": 0.8347484469413757,
+                "foreground_psnr": 17.00621795654297,
+                "mae": 0.026466820389032364,
+                "silhouette_edge_psnr": 13.264731407165527
+              }
+            },
+            "selection_ids_sha256": "e051b33ad83610319f19c915c546a2bc1f7aca09381752c7d6545457c513bf05"
+          }
+        }
+      },
+      "paired_common800": {
+        "64-512": {
+          "mean_delta": {
+            "psnr": 0.18755340576171875,
+            "ssim": 0.007142841815948486,
+            "foreground_psnr": 0.145599365234375,
+            "mae": -0.0015557389706373215,
+            "silhouette_edge_psnr": 0.0022115707397460938
+          },
+          "higher_psnr_views": 200,
+          "paired_psnr_delta_p10_p50_p90": [
+            0.055666351318359376,
+            0.16227149963378906,
+            0.3189868927001953
+          ]
+        },
+        "64-2000": {
+          "mean_delta": {
+            "psnr": -0.018146514892578125,
+            "ssim": 0.005298495292663574,
+            "foreground_psnr": -0.04290771484375,
+            "mae": -0.0006014276295900345,
+            "silhouette_edge_psnr": -0.15463733673095703
+          },
+          "higher_psnr_views": 89,
+          "paired_psnr_delta_p10_p50_p90": [
+            -0.14187450408935545,
+            -0.030211448669433594,
+            0.10842494964599607
+          ]
+        },
+        "64-7000": {
+          "mean_delta": {
+            "psnr": -0.16234779357910156,
+            "ssim": 0.004955410957336426,
+            "foreground_psnr": -0.18761825561523438,
+            "mae": -0.00026484765112400055,
+            "silhouette_edge_psnr": -0.2868995666503906
+          },
+          "higher_psnr_views": 23,
+          "paired_psnr_delta_p10_p50_p90": [
+            -0.35478572845458983,
+            -0.15604305267333984,
+            0.0054613113403320064
+          ]
+        },
+        "64-15000": {
+          "mean_delta": {
+            "psnr": -0.09675216674804688,
+            "ssim": 0.006712913513183594,
+            "foreground_psnr": -0.11723899841308594,
+            "mae": -0.0005445610731840134,
+            "silhouette_edge_psnr": -0.2825746536254883
+          },
+          "higher_psnr_views": 40,
+          "paired_psnr_delta_p10_p50_p90": [
+            -0.307203483581543,
+            -0.15330982208251953,
+            0.08626155853271485
+          ]
+        },
+        "64-30000": {
+          "mean_delta": {
+            "psnr": -0.11219215393066406,
+            "ssim": 0.006529748439788818,
+            "foreground_psnr": -0.13431167602539062,
+            "mae": -0.0005262214690446854,
+            "silhouette_edge_psnr": -0.2749156951904297
+          },
+          "higher_psnr_views": 29,
+          "paired_psnr_delta_p10_p50_p90": [
+            -0.34672088623046876,
+            -0.1818227767944336,
+            0.03690395355224608
+          ]
+        },
+        "91-512": {
+          "mean_delta": {
+            "psnr": 0.2792243957519531,
+            "ssim": 0.008162617683410645,
+            "foreground_psnr": 0.23902320861816406,
+            "mae": -0.001704476773738861,
+            "silhouette_edge_psnr": 0.10164451599121094
+          },
+          "higher_psnr_views": 200,
+          "paired_psnr_delta_p10_p50_p90": [
+            0.12829990386962892,
+            0.27164649963378906,
+            0.43245792388916016
+          ]
+        },
+        "91-2000": {
+          "mean_delta": {
+            "psnr": 0.03954124450683594,
+            "ssim": 0.0055550336837768555,
+            "foreground_psnr": 0.015308380126953125,
+            "mae": -0.0007003378123044968,
+            "silhouette_edge_psnr": -0.15104961395263672
+          },
+          "higher_psnr_views": 122,
+          "paired_psnr_delta_p10_p50_p90": [
+            -0.08562831878662108,
+            0.0340423583984375,
+            0.16909618377685545
+          ]
+        },
+        "91-7000": {
+          "mean_delta": {
+            "psnr": -0.10190582275390625,
+            "ssim": 0.004847288131713867,
+            "foreground_psnr": -0.1259765625,
+            "mae": -0.00044621899724006653,
+            "silhouette_edge_psnr": -0.3304710388183594
+          },
+          "higher_psnr_views": 53,
+          "paired_psnr_delta_p10_p50_p90": [
+            -0.2588672637939453,
+            -0.11901378631591797,
+            0.05653400421142578
+          ]
+        },
+        "91-15000": {
+          "mean_delta": {
+            "psnr": -0.1644001007080078,
+            "ssim": 0.004972279071807861,
+            "foreground_psnr": -0.1885662078857422,
+            "mae": -0.00029958970844745636,
+            "silhouette_edge_psnr": -0.3486595153808594
+          },
+          "higher_psnr_views": 32,
+          "paired_psnr_delta_p10_p50_p90": [
+            -0.34857940673828125,
+            -0.17139720916748047,
+            0.07738571166992186
+          ]
+        },
+        "91-30000": {
+          "mean_delta": {
+            "psnr": -0.17900848388671875,
+            "ssim": 0.005865871906280518,
+            "foreground_psnr": -0.2025928497314453,
+            "mae": -0.0003146808594465256,
+            "silhouette_edge_psnr": -0.3040580749511719
+          },
+          "higher_psnr_views": 25,
+          "paired_psnr_delta_p10_p50_p90": [
+            -0.3785724639892578,
+            -0.20428943634033203,
+            0.02548980712890625
+          ]
+        }
+      },
+      "matched_update_timings": {
+        "fresh_process_median_ms": [
+          {
+            "all": 6.706250000000001,
+            "silhouette": 6.91435
+          },
+          {
+            "all": 6.75365,
+            "silhouette": 6.9914000000000005
+          },
+          {
+            "all": 6.6922999999999995,
+            "silhouette": 6.9676
+          }
+        ],
+        "median_ms": {
+          "all": 6.706250000000001,
+          "silhouette": 6.9676
+        },
+        "protocol": "Three fresh processes, each restoring both seed-64 30k checkpoints. Eight warmups then 192 updates per method. Randomized within-camera order, shared camera cursor. Wall time for forward, L1, backward, Adam and completion."
+      },
+      "test_800_sha256": "58ec11936d728fdd5a962e2b1a3e5e234ef51dbfe61798c8f165fc9fa6ddce48"
+    }
+  },
+  "protocol": {
+    "points": 8192,
+    "candidates": 32768,
+    "half_extent": 0.09,
+    "train_views": 100,
+    "test_views": 200,
+    "train_width": 192,
+    "batch_views": 4,
+    "seeds": [
+      64,
+      91
+    ],
+    "stages": [
+      512,
+      2000,
+      7000,
+      15000,
+      30000
+    ],
+    "schedule": "same fixed Adam rates and deterministic camera rotation throughout; optimizer and cursor restored at stage boundaries",
+    "primary": "Forge Vulkan / Torch CUDA fixed-topology RGB, white background L1",
+    "common": "Warp CUDA at native 800x800, all 200 official test views",
+    "native_chair": "separate fresh paired 800x800 training, seed 64, one view per update, 7000 and 30000 steps",
+    "time": "wall times are observations on a shared workstation; each update includes both completion waits"
+  },
+  "native_training_chair": {
+    "curves": {
+      "all": {
+        "7000": {
+          "train_resolution_heldout": {
+            "psnr": 26.74239730834961,
+            "ssim": 0.8977585434913635,
+            "foreground_psnr": 19.939189910888672,
+            "mae": 0.014424149878323078
+          },
+          "before": 11.053105354309082,
+          "loss_last_100_mean": 0.013630929235368967,
+          "update_median_ms": 3.9334,
+          "update_p95_ms": 4.5998,
+          "warmup_inclusive_segment_updates_s": 28.4052598,
+          "native_800": {
+            "psnr": 26.74239730834961,
+            "ssim": 0.8977585434913635,
+            "foreground_psnr": 19.939189910888672,
+            "mae": 0.014424148947000504,
+            "silhouette_edge_psnr": 19.780527114868164
+          },
+          "checkpoint_sha256": "70cbee4794a96696ab35c7353cd3613c4373c8bd9d8fdbe8610fc3fd48897c9f"
+        },
+        "30000": {
+          "train_resolution_heldout": {
+            "psnr": 27.080341339111328,
+            "ssim": 0.9024598598480225,
+            "foreground_psnr": 20.270166397094727,
+            "mae": 0.013849654234945774
+          },
+          "before": 26.74239730834961,
+          "loss_last_100_mean": 0.013009627275168896,
+          "update_median_ms": 4.1277,
+          "update_p95_ms": 4.93799,
+          "warmup_inclusive_segment_updates_s": 96.8756743,
+          "native_800": {
+            "psnr": 27.080341339111328,
+            "ssim": 0.9024598598480225,
+            "foreground_psnr": 20.270166397094727,
+            "mae": 0.013849654234945774,
+            "silhouette_edge_psnr": 20.148181915283203
+          },
+          "checkpoint_sha256": "46091755af66a40a19093478a4151faa52c2fe80062c096d020d24cbb513f2b4"
+        },
+        "final_workload": {
+          "points": 8192,
+          "pairs_per_view_mean": 56914.18,
+          "pairs_per_view_median": 57232.0,
+          "peak_opacity_above_raster_cutoff": 6407
+        }
+      },
+      "silhouette": {
+        "7000": {
+          "train_resolution_heldout": {
+            "psnr": 27.332056045532227,
+            "ssim": 0.9067835807800293,
+            "foreground_psnr": 20.537351608276367,
+            "mae": 0.013160508126020432
+          },
+          "before": 13.0700101852417,
+          "loss_last_100_mean": 0.012454034709371627,
+          "update_median_ms": 4.1183,
+          "update_p95_ms": 4.899519999999999,
+          "warmup_inclusive_segment_updates_s": 29.7885548,
+          "native_800": {
+            "psnr": 27.332056045532227,
+            "ssim": 0.9067835807800293,
+            "foreground_psnr": 20.537351608276367,
+            "mae": 0.013160508126020432,
+            "silhouette_edge_psnr": 20.1505126953125
+          },
+          "checkpoint_sha256": "4e37b619281839dea6ce1a2b4d5a908d7bb07ea86a28f17e07f11e03f8ffa524"
+        },
+        "30000": {
+          "train_resolution_heldout": {
+            "psnr": 27.52198028564453,
+            "ssim": 0.9095540046691895,
+            "foreground_psnr": 20.721921920776367,
+            "mae": 0.012871290557086468
+          },
+          "before": 27.332056045532227,
+          "loss_last_100_mean": 0.01209739171899855,
+          "update_median_ms": 4.2204,
+          "update_p95_ms": 4.99484,
+          "warmup_inclusive_segment_updates_s": 99.16758440000001,
+          "native_800": {
+            "psnr": 27.52198028564453,
+            "ssim": 0.9095540046691895,
+            "foreground_psnr": 20.721921920776367,
+            "mae": 0.012871290557086468,
+            "silhouette_edge_psnr": 20.289413452148438
+          },
+          "checkpoint_sha256": "49af7e48ab4212b94c71968b00630122859c4b03cc249c480a15d6994c4d3b8c"
+        },
+        "final_workload": {
+          "points": 8192,
+          "pairs_per_view_mean": 68793.72,
+          "pairs_per_view_median": 69278.0,
+          "peak_opacity_above_raster_cutoff": 6998
+        }
+      }
+    },
+    "paired_common800": {
+      "7000": {
+        "mean_delta": {
+          "psnr": 0.5896587371826172,
+          "ssim": 0.009025037288665771,
+          "foreground_psnr": 0.5981616973876953,
+          "mae": -0.001263640820980072,
+          "silhouette_edge_psnr": 0.36998558044433594
+        },
+        "higher_psnr_views": 200,
+        "paired_psnr_delta_p10_p50_p90": [
+          0.4790212631225586,
+          0.6039791107177734,
+          0.6953191757202148
+        ]
+      },
+      "30000": {
+        "mean_delta": {
+          "psnr": 0.4416389465332031,
+          "ssim": 0.007094144821166992,
+          "foreground_psnr": 0.4517555236816406,
+          "mae": -0.0009783636778593063,
+          "silhouette_edge_psnr": 0.14123153686523438
+        },
+        "higher_psnr_views": 200,
+        "paired_psnr_delta_p10_p50_p90": [
+          0.3073770523071289,
+          0.4355325698852539,
+          0.5622318267822266
+        ]
+      }
+    },
+    "matched_update_timings": {
+      "fresh_process_median_ms": [
+        {
+          "all": 4.3375,
+          "silhouette": 4.3726
+        },
+        {
+          "all": 4.33925,
+          "silhouette": 4.38225
+        },
+        {
+          "all": 4.35885,
+          "silhouette": 4.3888
+        }
+      ],
+      "median_ms": {
+        "all": 4.33925,
+        "silhouette": 4.38225
+      },
+      "protocol": "Three fresh processes, each restoring both seed-64 30k checkpoints. Eight warmups then 192 updates per method. Randomized within-camera order, shared camera cursor. Wall time for forward, L1, backward, Adam and completion."
+    }
+  },
+  "native_large_chair": {
+    "points": 65536,
+    "candidates": 262144,
+    "seed": 64,
+    "curves": {
+      "all": {
+        "7000": {
+          "train_resolution_heldout": {
+            "psnr": 27.192758560180664,
+            "ssim": 0.9111115336418152,
+            "foreground_psnr": 20.392606735229492,
+            "mae": 0.012922925874590874
+          },
+          "before": 8.244446754455566,
+          "loss_last_100_mean": 0.011726172524504364,
+          "update_median_ms": 8.9453,
+          "update_p95_ms": 13.03742,
+          "warmup_inclusive_segment_updates_s": 65.9926986,
+          "checkpoint_sha256": "0c224a8a3ec08960c90a48f5a9b057714d82a30050d9c5dfb2198bddc42d9004",
+          "native_800": {
+            "psnr": 27.192758560180664,
+            "ssim": 0.91111159324646,
+            "foreground_psnr": 20.392606735229492,
+            "mae": 0.012922924943268299,
+            "silhouette_edge_psnr": 19.952667236328125
+          }
+        },
+        "selection": {
+          "admitted_before_cap": 262144,
+          "candidates": 262144,
+          "mode": "all",
+          "kept": 65536,
+          "ids_sha256": "197f7a314b356f70296099420b30d0beddb9fe80e95054af72e1c382cdf1eb9b",
+          "provider": null
+        },
+        "30000": {
+          "train_resolution_heldout": {
+            "psnr": 27.678529739379883,
+            "ssim": 0.9149302840232849,
+            "foreground_psnr": 20.885297775268555,
+            "mae": 0.01237059012055397
+          },
+          "before": 27.192758560180664,
+          "loss_last_100_mean": 0.011414822223596275,
+          "update_median_ms": 6.9654,
+          "update_p95_ms": 7.88912,
+          "warmup_inclusive_segment_updates_s": 161.53581820000002,
+          "checkpoint_sha256": "4e24385f2555d4784b1be70bdfc579993c0f602e35227348c54eb299941b73d8",
+          "native_800": {
+            "psnr": 27.678529739379883,
+            "ssim": 0.9149302840232849,
+            "foreground_psnr": 20.885297775268555,
+            "mae": 0.012370591051876545,
+            "silhouette_edge_psnr": 20.437658309936523
+          }
+        },
+        "final_workload": {
+          "points": 65536,
+          "pairs_per_view_mean": 281517.02,
+          "pairs_per_view_median": 279695.0,
+          "peak_opacity_above_raster_cutoff": 53731
+        }
+      },
+      "silhouette": {
+        "7000": {
+          "train_resolution_heldout": {
+            "psnr": 27.43645477294922,
+            "ssim": 0.9136163592338562,
+            "foreground_psnr": 20.662641525268555,
+            "mae": 0.012565679848194122
+          },
+          "before": 11.139251708984375,
+          "loss_last_100_mean": 0.011576649830676616,
+          "update_median_ms": 8.4316,
+          "update_p95_ms": 11.575379999999997,
+          "warmup_inclusive_segment_updates_s": 61.363895400000004,
+          "checkpoint_sha256": "4663c9889a550f25a6806a37b47fe8c02e7583f9622c6fcf629314483b2cc68a",
+          "native_800": {
+            "psnr": 27.436450958251953,
+            "ssim": 0.9136163592338562,
+            "foreground_psnr": 20.662635803222656,
+            "mae": 0.012565676122903824,
+            "silhouette_edge_psnr": 19.917705535888672
+          }
+        },
+        "selection": {
+          "admitted_before_cap": 130706,
+          "candidates": 262144,
+          "mode": "silhouette",
+          "kept": 65536,
+          "ids_sha256": "ea633e1b915248ac2acc50366e9a36e0bdce95422f15df575c7329a8c98bb0d3",
+          "provider": "vulkan-spd"
+        },
+        "30000": {
+          "train_resolution_heldout": {
+            "psnr": 27.67823028564453,
+            "ssim": 0.9160118699073792,
+            "foreground_psnr": 20.912273406982422,
+            "mae": 0.012256298214197159
+          },
+          "before": 27.43645477294922,
+          "loss_last_100_mean": 0.011315642506815493,
+          "update_median_ms": 6.4905,
+          "update_p95_ms": 7.2045,
+          "warmup_inclusive_segment_updates_s": 150.557213,
+          "checkpoint_sha256": "1cfe7ac4180d4a1820610f578df5957613d9289588313bb88f8ac4f2be4bf36e",
+          "native_800": {
+            "psnr": 27.67823028564453,
+            "ssim": 0.9160117506980896,
+            "foreground_psnr": 20.912269592285156,
+            "mae": 0.012256302870810032,
+            "silhouette_edge_psnr": 20.206464767456055
+          }
+        },
+        "final_workload": {
+          "points": 65536,
+          "pairs_per_view_mean": 264200.26,
+          "pairs_per_view_median": 264677.5,
+          "peak_opacity_above_raster_cutoff": 55371
+        }
+      }
+    },
+    "paired_common800": {
+      "7000": {
+        "mean_delta": {
+          "psnr": 0.24369239807128906,
+          "ssim": 0.0025047659873962402,
+          "foreground_psnr": 0.27002906799316406,
+          "mae": -0.00035724882036447525,
+          "silhouette_edge_psnr": -0.034961700439453125
+        },
+        "higher_psnr_views": 185,
+        "paired_psnr_delta_p10_p50_p90": [
+          0.01881523132324219,
+          0.20311355590820312,
+          0.4858684539794922
+        ]
+      },
+      "30000": {
+        "mean_delta": {
+          "psnr": -0.0002994537353515625,
+          "ssim": 0.0010814666748046875,
+          "foreground_psnr": 0.026971817016601562,
+          "mae": -0.00011428818106651306,
+          "silhouette_edge_psnr": -0.23119354248046875
+        },
+        "higher_psnr_views": 117,
+        "paired_psnr_delta_p10_p50_p90": [
+          -0.27858715057373046,
+          0.01691913604736328,
+          0.18583927154541016
+        ]
+      }
+    },
+    "matched_update_timings": {
+      "fresh_process_median_ms": [
+        {
+          "all": 6.8825,
+          "silhouette": 6.44955
+        },
+        {
+          "all": 6.8145,
+          "silhouette": 6.4620999999999995
+        },
+        {
+          "all": 6.88945,
+          "silhouette": 6.37335
+        }
+      ],
+      "median_ms": {
+        "all": 6.8825,
+        "silhouette": 6.44955
+      },
+      "protocol": "Three fresh processes, each restoring both seed-64 30k checkpoints. Eight warmups then 192 updates per method. Randomized within-camera order, shared camera cursor. Wall time for forward, L1, backward, Adam and completion."
+    },
+    "refinement": {
+      "schedule": {
+        "35000": 0.1,
+        "40000": 0.02
+      },
+      "curves": {
+        "all": {
+          "35000": {
+            "train_resolution_heldout": {
+              "psnr": 29.21459197998047,
+              "ssim": 0.933623194694519,
+              "foreground_psnr": 22.405235290527344,
+              "mae": 0.01010705716907978
+            },
+            "before": 27.678529739379883,
+            "loss_last_100_mean": 0.009092064786236732,
+            "update_median_ms": 6.8417,
+            "update_p95_ms": 7.68189,
+            "warmup_inclusive_segment_updates_s": 34.6516955,
+            "learning_rates": {
+              "position": 0.0002,
+              "color": 0.0035000000000000005,
+              "log_scale": 0.0012000000000000001,
+              "rotation": 0.0002,
+              "opacity": 0.002
+            },
+            "checkpoint_sha256": "c3df7f522f5ac7fa2fde656955ace7e40fabdca1c80634477c92505b5e9c7947",
+            "native_800": {
+              "psnr": 29.214590072631836,
+              "ssim": 0.933623194694519,
+              "foreground_psnr": 22.405235290527344,
+              "mae": 0.01010705716907978,
+              "silhouette_edge_psnr": 22.686426162719727
+            }
+          },
+          "40000": {
+            "train_resolution_heldout": {
+              "psnr": 29.321483612060547,
+              "ssim": 0.9349335432052612,
+              "foreground_psnr": 22.511268615722656,
+              "mae": 0.009954961016774178
+            },
+            "before": 29.21459197998047,
+            "loss_last_100_mean": 0.008895978052169084,
+            "update_median_ms": 6.9044,
+            "update_p95_ms": 7.7437700000000005,
+            "warmup_inclusive_segment_updates_s": 35.0502637,
+            "learning_rates": {
+              "position": 4e-05,
+              "color": 0.0007000000000000001,
+              "log_scale": 0.00024000000000000003,
+              "rotation": 4e-05,
+              "opacity": 0.0004
+            },
+            "checkpoint_sha256": "8b4b070c9544e43e922b2882a4349384f2ab063b3975d4b6ef95bd20c9521801",
+            "native_800": {
+              "psnr": 29.321483612060547,
+              "ssim": 0.9349335432052612,
+              "foreground_psnr": 22.511268615722656,
+              "mae": 0.009954961016774178,
+              "silhouette_edge_psnr": 22.868860244750977
+            }
+          }
+        },
+        "silhouette": {
+          "35000": {
+            "train_resolution_heldout": {
+              "psnr": 29.49468421936035,
+              "ssim": 0.9380173683166504,
+              "foreground_psnr": 22.737016677856445,
+              "mae": 0.009589704684913158
+            },
+            "before": 27.67823028564453,
+            "loss_last_100_mean": 0.008652199814096094,
+            "update_median_ms": 6.336,
+            "update_p95_ms": 7.00375,
+            "warmup_inclusive_segment_updates_s": 32.1955679,
+            "learning_rates": {
+              "position": 0.0002,
+              "color": 0.0035000000000000005,
+              "log_scale": 0.0012000000000000001,
+              "rotation": 0.0002,
+              "opacity": 0.002
+            },
+            "checkpoint_sha256": "9b1add30774596a8a047683310f6efebc259e15787aba49f57773f639f8fa925",
+            "native_800": {
+              "psnr": 29.494688034057617,
+              "ssim": 0.9380172491073608,
+              "foreground_psnr": 22.737018585205078,
+              "mae": 0.009589704684913158,
+              "silhouette_edge_psnr": 22.79813003540039
+            }
+          },
+          "40000": {
+            "train_resolution_heldout": {
+              "psnr": 29.630571365356445,
+              "ssim": 0.9396037459373474,
+              "foreground_psnr": 22.874326705932617,
+              "mae": 0.009403201751410961
+            },
+            "before": 29.49468421936035,
+            "loss_last_100_mean": 0.00841746841557324,
+            "update_median_ms": 6.288,
+            "update_p95_ms": 6.9224000000000006,
+            "warmup_inclusive_segment_updates_s": 31.9406185,
+            "learning_rates": {
+              "position": 4e-05,
+              "color": 0.0007000000000000001,
+              "log_scale": 0.00024000000000000003,
+              "rotation": 4e-05,
+              "opacity": 0.0004
+            },
+            "checkpoint_sha256": "e08a78bc519ccc1d63e839aadd9f5dc6b4fba8603f7d852910641cc1708be763",
+            "native_800": {
+              "psnr": 29.630571365356445,
+              "ssim": 0.9396037459373474,
+              "foreground_psnr": 22.874326705932617,
+              "mae": 0.009403199888765812,
+              "silhouette_edge_psnr": 23.032485961914062
+            }
+          }
+        }
+      },
+      "paired_common800": {
+        "35000": {
+          "mean_delta": {
+            "psnr": 0.28009796142578125,
+            "ssim": 0.004394054412841797,
+            "foreground_psnr": 0.3317832946777344,
+            "mae": -0.0005173524841666222,
+            "silhouette_edge_psnr": 0.11170387268066406
+          },
+          "higher_psnr_views": 186,
+          "paired_psnr_delta_p10_p50_p90": [
+            0.13856792449951172,
+            0.32938671112060547,
+            0.48634300231933586
+          ]
+        },
+        "40000": {
+          "mean_delta": {
+            "psnr": 0.30908775329589844,
+            "ssim": 0.004670202732086182,
+            "foreground_psnr": 0.36305809020996094,
+            "mae": -0.0005517611280083656,
+            "silhouette_edge_psnr": 0.16362571716308594
+          },
+          "higher_psnr_views": 186,
+          "paired_psnr_delta_p10_p50_p90": [
+            0.16505489349365238,
+            0.3510723114013672,
+            0.55143985748291
+          ]
+        }
+      }
+    }
+  },
+  "selector": {
+    "repeats": "3 fresh processes, each 1 first call plus 3 warm calls per size; first size 32768; seed 91 as additional correctness gate",
+    "scenes": {
+      "chair": {
+        "32768": {
+          "old": {
+            "first_ms": [
+              723.483,
+              763.0873,
+              730.4169
+            ],
+            "warmed_p50_ms": [
+              661.2668,
+              654.1244,
+              650.6808
+            ]
+          },
+          "new": {
+            "first_ms": [
+              440.335,
+              448.8582,
+              371.0211
+            ],
+            "warmed_p50_ms": [
+              306.8178,
+              353.0642,
+              261.1172
+            ]
+          },
+          "torch": {
+            "first_ms": [
+              718.0644,
+              999.3684,
+              559.2057
+            ],
+            "warmed_p50_ms": [
+              519.0863,
+              749.6187,
+              427.2751
+            ]
+          },
+          "seed_64": {
+            "all_ids_sha256": "3c02c253f1ffc9dd6ccac09e1eba30b250f0fb7392ffe7760c71c3bf29becc55",
+            "admitted": 16361,
+            "capped_ids_sha256": "ca16f21a3d389f45f8f862148851233cd4823e49a1eea70cff0227b9389f359e"
+          },
+          "seed_91": {
+            "all_ids_sha256": "3328470ee8ef706b602ade2fa8c25d327849fb6e1cf35df4bdefe26588e33e3f",
+            "admitted": 16347,
+            "capped_ids_sha256": "340cf9eccaaa4c354ef897edfbfd32afcacda30fa8ea6b1b75e79cd63ed730ee"
+          }
+        },
+        "8192": {
+          "old": {
+            "first_ms": [
+              400.5168,
+              409.7014,
+              395.4341
+            ],
+            "warmed_p50_ms": [
+              394.9524,
+              400.853,
+              403.4025
+            ]
+          },
+          "new": {
+            "first_ms": [
+              304.4092,
+              349.9932,
+              260.323
+            ],
+            "warmed_p50_ms": [
+              296.0527,
+              339.3283,
+              261.4205
+            ]
+          },
+          "torch": {
+            "first_ms": [
+              242.6346,
+              485.7061,
+              179.7999
+            ],
+            "warmed_p50_ms": [
+              199.292,
+              457.6335,
+              181.3557
+            ]
+          },
+          "seed_64": {
+            "all_ids_sha256": "d59e643020180e06fcb0a8726747541084fd1e456e034a7e83831ced190f9d23",
+            "admitted": 4031,
+            "capped_ids_sha256": "d59e643020180e06fcb0a8726747541084fd1e456e034a7e83831ced190f9d23"
+          },
+          "seed_91": {
+            "all_ids_sha256": "e9d1000fcfbac158dc2af820dc623b1860c3e9c9b03d5461ae859c1639e4aa86",
+            "admitted": 4163,
+            "capped_ids_sha256": "e9d1000fcfbac158dc2af820dc623b1860c3e9c9b03d5461ae859c1639e4aa86"
+          }
+        },
+        "131072": {
+          "old": {
+            "first_ms": [
+              1814.1656,
+              1797.2233,
+              1815.1327
+            ],
+            "warmed_p50_ms": [
+              1811.7011,
+              1789.2151,
+              1809.0067
+            ]
+          },
+          "new": {
+            "first_ms": [
+              300.8255,
+              345.1796,
+              262.4148
+            ],
+            "warmed_p50_ms": [
+              309.3997,
+              370.9954,
+              269.5111
+            ]
+          },
+          "torch": {
+            "first_ms": [
+              1759.0986,
+              1905.7134,
+              1549.7054
+            ],
+            "warmed_p50_ms": [
+              2496.611,
+              1654.3401,
+              1609.9883
+            ]
+          },
+          "seed_64": {
+            "all_ids_sha256": "086e32d0ed0ae7ed3a33f0f6c10e7623bb6ab61c52b9e1ce6092021ecc42b0a7",
+            "admitted": 65112,
+            "capped_ids_sha256": "ca16f21a3d389f45f8f862148851233cd4823e49a1eea70cff0227b9389f359e"
+          },
+          "seed_91": {
+            "all_ids_sha256": "6f146db50444bb93605cc4d398322978b5e7f3ce8e9c125d51c16e77d749d26f",
+            "admitted": 65480,
+            "capped_ids_sha256": "340cf9eccaaa4c354ef897edfbfd32afcacda30fa8ea6b1b75e79cd63ed730ee"
+          }
+        }
+      },
+      "lego": {
+        "32768": {
+          "old": {
+            "first_ms": [
+              787.5571,
+              753.1466,
+              725.3428
+            ],
+            "warmed_p50_ms": [
+              664.9216,
+              673.2644,
+              676.8331
+            ]
+          },
+          "new": {
+            "first_ms": [
+              395.485,
+              366.0067,
+              423.8399
+            ],
+            "warmed_p50_ms": [
+              298.0512,
+              277.2289,
+              268.6489
+            ]
+          },
+          "torch": {
+            "first_ms": [
+              620.0003,
+              604.0738,
+              590.3251
+            ],
+            "warmed_p50_ms": [
+              474.2922,
+              462.8058,
+              475.4503
+            ]
+          },
+          "seed_64": {
+            "all_ids_sha256": "17fb5364dac7e57af64b2a519c3fa93eb653487f57ee952e86ca78910bdda11e",
+            "admitted": 18522,
+            "capped_ids_sha256": "72b89bd4edd9918ffca01d13d375e4d738cd77f18678689f7edecaac1cc0ee81"
+          },
+          "seed_91": {
+            "all_ids_sha256": "7af3eeb09960701360fbe0c976f9feae7abb1671208ee64853af669bb5780134",
+            "admitted": 18558,
+            "capped_ids_sha256": "e051b33ad83610319f19c915c546a2bc1f7aca09381752c7d6545457c513bf05"
+          }
+        },
+        "8192": {
+          "old": {
+            "first_ms": [
+              400.6789,
+              421.7154,
+              390.6061
+            ],
+            "warmed_p50_ms": [
+              392.546,
+              425.018,
+              389.685
+            ]
+          },
+          "new": {
+            "first_ms": [
+              315.9696,
+              273.6031,
+              272.8597
+            ],
+            "warmed_p50_ms": [
+              303.9044,
+              327.3875,
+              270.0612
+            ]
+          },
+          "torch": {
+            "first_ms": [
+              189.4835,
+              200.0244,
+              179.85
+            ],
+            "warmed_p50_ms": [
+              188.9827,
+              199.4048,
+              180.4255
+            ]
+          },
+          "seed_64": {
+            "all_ids_sha256": "fd5b1c7da6879de6538b5ede5f490625b3fbbbce96bb55bfb652514c328ec6da",
+            "admitted": 4598,
+            "capped_ids_sha256": "fd5b1c7da6879de6538b5ede5f490625b3fbbbce96bb55bfb652514c328ec6da"
+          },
+          "seed_91": {
+            "all_ids_sha256": "a997d91001f5705bbdad34c774c2c6fb445e550de65750aa90f72e66b07b3768",
+            "admitted": 4630,
+            "capped_ids_sha256": "a997d91001f5705bbdad34c774c2c6fb445e550de65750aa90f72e66b07b3768"
+          }
+        },
+        "131072": {
+          "old": {
+            "first_ms": [
+              1762.1573,
+              1874.8272,
+              1815.9752
+            ],
+            "warmed_p50_ms": [
+              1798.4485,
+              1905.5874,
+              1802.2607
+            ]
+          },
+          "new": {
+            "first_ms": [
+              291.708,
+              300.2146,
+              273.5448
+            ],
+            "warmed_p50_ms": [
+              297.3707,
+              304.5518,
+              261.5592
+            ]
+          },
+          "torch": {
+            "first_ms": [
+              1657.8998,
+              1859.7968,
+              1591.0507
+            ],
+            "warmed_p50_ms": [
+              1829.4453,
+              3005.5224,
+              1610.2988
+            ]
+          },
+          "seed_64": {
+            "all_ids_sha256": "744118041376e411e685805544c1930226377ed1ec7c32667332e1a2d23821c4",
+            "admitted": 73872,
+            "capped_ids_sha256": "72b89bd4edd9918ffca01d13d375e4d738cd77f18678689f7edecaac1cc0ee81"
+          },
+          "seed_91": {
+            "all_ids_sha256": "343dedfc1ceba3a0e362a90df50a12c94bb0d8c06c67ae1d7657132e8724e9a3",
+            "admitted": 74195,
+            "capped_ids_sha256": "e051b33ad83610319f19c915c546a2bc1f7aca09381752c7d6545457c513bf05"
+          }
+        }
+      }
+    },
+    "source_sha256": {
+      "old": "0d7e69590021f52fca24cfe81cf9dc2d266d8564b9efb1c8ebdefeb1e5cac320",
+      "new": "dd8429555164571c5b9f0bf7be00698656f5600ee6eb5b50b58c39d91b9d50a8",
+      "torch": "6e6e839e210d56ef88b7f59e5924948f6d9644506d11991ad6914ffe6eff114a"
+    }
+  }
+}

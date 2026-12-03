@@ -10,6 +10,8 @@ Vulkan 用 `VulkanSpdPlan(reduction="max", boundary="clamp")` 处理 alpha，根
 
 ## RTX 5090 训练对照
 
+固定点数的 30,000 步实验、直接在原图上训练的 Chair 对照，以及新版选择器和训练整步的配对计时见[长训练结果](forge_silhouette_long.md)。以下展示 512 步时的质量和点数取舍。
+
 在 [NeRF Synthetic](https://www.matthewtancik.com/nerf) 的 Chair 和 Lego 上，各用全部 100 张训练图，留出集为官方 test 的 200 张。轮廓使用训练集原始 800×800 alpha。模型在白背景 192×192 RGB 上训练，每步四个视角的平均 L1、一次反传和一次 Adam 更新。使用定点数、与视角无关的 RGB，关闭自适应增密。测试图只用于评估。PSNR、SSIM 均先按单张图计算，再等权平均。SSIM 使用数据范围 1 和 11×11 有效高斯窗。原图重渲染统一使用 Warp CUDA，比较保存的模型。
 
 ### 相同的 8,192 点模型预算
