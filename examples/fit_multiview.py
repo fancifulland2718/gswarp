@@ -16,7 +16,7 @@ import torch.nn.functional as F
 from PIL import Image
 
 
-def load_views(scene, split, limit, width, device):
+def load_views(scene, split, limit, width, device, *, silhouettes=None, foreground=None):
     from gswarp import GaussianRasterizationSettings
 
     manifest_bytes = (scene / f"transforms_{split}.json").read_bytes()
@@ -33,6 +33,13 @@ def load_views(scene, split, limit, width, device):
         with Image.open(path if path.suffix else path.with_suffix(".png")) as image:
             height = max(1, round(width * image.height / image.width))
             rgba = image.convert("RGBA")
+            if silhouettes is not None and "A" not in image.getbands() and "transparency" not in image.info:
+                raise ValueError(f"Seed selection requires explicit training alpha in {path}")
+            if silhouettes is not None:
+                alpha = np.array(rgba.getchannel("A"))
+            if foreground is not None:
+                mask = np.array(rgba.getchannel("A").resize((width, height), Image.Resampling.BOX))
+                foreground.append(torch.from_numpy(mask > 0).to(device))
             rgb = Image.alpha_composite(Image.new("RGBA", rgba.size, "white"), rgba).convert("RGB")
             pixels = np.array(rgb.resize((width, height), Image.Resampling.LANCZOS))
         digest.update(pixels)
@@ -52,6 +59,8 @@ def load_views(scene, split, limit, width, device):
             prefiltered=False, auto_tune=False, auto_tune_verbose=False, binning_sort_mode="warp_radix",
         )
         views.append((settings, target))
+        if silhouettes is not None:
+            silhouettes.append(((view @ projection).numpy(), alpha))
     return views, digest.hexdigest()
 
 
@@ -86,14 +95,49 @@ def render(model, camera):
     return color
 
 
+def ssim(images, targets):
+    # Gaussian-window RGB SSIM on valid windows, with data range one.
+    k = min(11, *images.shape[-2:])
+    if k % 2 == 0:
+        k -= 1
+    x = torch.arange(k, device=images.device, dtype=images.dtype) - k // 2
+    g = torch.softmax(-x.square() / (2 * 1.5**2), dim=0)
+    window = (g[:, None] * g[None, :]).expand(3, 1, k, k).contiguous()
+    moments = torch.cat((images, targets, images.square(), targets.square(), images * targets))
+    a, b, aa, bb, ab = F.conv2d(moments, window, groups=3).chunk(5)
+    score = ((2 * a * b + .01**2) * (2 * (ab - a*b) + .03**2) /
+             ((a.square() + b.square() + .01**2) * (aa - a.square() + bb - b.square() + .03**2)))
+    return score.mean((1, 2, 3))
+
+
 @torch.no_grad()
-def evaluate(params, views, interop):
+def evaluate(params, views, interop, foreground, batch_size, *, per_view=None):
     model = activated(params)
-    images = ([render(model, camera) for camera, _ in views] if interop is None else
-              interop.render([c for c, _ in views], *model))
-    psnr = torch.stack([-10 * torch.log10(F.mse_loss(image, target).clamp_min(1e-12))
-                        for image, (_, target) in zip(images, views, strict=True)])
-    return psnr.mean().item(), images[0]
+    rows, preview = [], None
+    for start in range(0, len(views), batch_size):
+        group = views[start:start + batch_size]
+        images = ([render(model, c) for c, _ in group] if interop is None else
+                  interop.render([c for c, _ in group], *model))
+        if preview is None:
+            preview = images[0]
+        for j, (image, (_, target)) in enumerate(zip(images, group, strict=True)):
+            sq = (image - target).square()
+            mask = foreground[start + j]
+            masked_mse = (sq * mask).sum() / (3 * mask.sum())
+            row = [-10 * sq.mean().clamp_min(1e-12).log10(), ssim(image[None], target[None])[0],
+                   -10 * masked_mse.clamp_min(1e-12).log10(), (image - target).abs().mean()]
+            if per_view is not None:
+                m = mask[None, None].float()
+                band = (F.max_pool2d(m, 5, 1, 2) + F.max_pool2d(-m, 5, 1, 2))[0, 0]
+                band_mse = (sq * band).sum() / (3 * band.sum())
+                row.append(-10 * band_mse.clamp_min(1e-12).log10())
+            rows.append(torch.stack(row))
+    values = torch.stack(rows).cpu()
+    keys = ("psnr", "ssim", "foreground_psnr", "mae")
+    if per_view is not None:
+        keys += ("silhouette_edge_psnr",)
+        per_view.extend({k: v.item() if v.isfinite() else None for k, v in zip(keys, row)} for row in values)
+    return {k: v.nanmean().item() if v.isfinite().any() else None for k, v in zip(keys, values.T)}, preview
 
 
 def main():
@@ -111,14 +155,25 @@ def main():
     parser.add_argument("--pair-capacity", type=int, default=131072)
     parser.add_argument("--resume", type=Path, help="Restore model, Adam moments and camera cursor")
     parser.add_argument("--profile-step", type=int, help="Capture this one-based update with Nsight Systems")
+    parser.add_argument("--seed-selection", choices=("all", "silhouette", "matched-random"), default="all")
+    parser.add_argument("--seed-cap", type=int, help="Keep at most this many seeds, in original candidate order")
+    parser.add_argument("--mask-provider", choices=("vulkan-spd", "torch-integral"), default="torch-integral")
+    parser.add_argument("--seed-half-extent", type=float, default=0.09, help="World-space half-width of each seed box")
+    parser.add_argument("--spd-source", type=Path)
+    parser.add_argument("--glslang", type=Path)
     args = parser.parse_args()
     if min(args.points, args.width, args.train_views, args.test_views, args.batch, args.steps,
            args.pair_capacity) < 1:
         parser.error("counts and dimensions must be positive")
     if args.profile_step is not None and not 1 <= args.profile_step <= args.steps:
         parser.error("profile-step must select an update in this run")
+    if args.seed_cap is not None and not 1 <= args.seed_cap <= args.points:
+        parser.error("seed-cap must be between one and the number of candidate points")
     shared = args.backend == "forge-vulkan-cuda"
     dsl, arch = args.backend.split("-")[:2]
+    if not args.resume and args.seed_selection != "all" and args.mask_provider == "vulkan-spd":
+        if arch != "vulkan" or not (args.spd_source and args.glslang):
+            parser.error("vulkan-spd requires a Vulkan backend, --spd-source and --glslang")
     os.environ.update(GSWARP_DSL=dsl, GSWARP_FORGE_ARCH=arch)
     from gswarp.rasterizer import set_compute_depth
 
@@ -157,16 +212,60 @@ def main():
             torch.cuda.synchronize(device)
 
     set_compute_depth(False)
-    train, train_digest = load_views(args.scene, "train", args.train_views, args.width, device)
-    test, _ = load_views(args.scene, "test", args.test_views, args.width, device)
+    begin = time.perf_counter()
+    silhouettes = [] if args.seed_selection != "all" else None
+    train, train_digest = load_views(args.scene, "train", args.train_views, args.width, device, silhouettes=silhouettes)
+    foreground = []
+    test, test_digest = load_views(args.scene, "test", args.test_views, args.width, device, foreground=foreground)
     if args.batch > len(train):
         parser.error("batch exceeds the available training views")
     config = {"points": args.points, "width": args.width, "batch": args.batch,
               "train_views": args.train_views, "seed": args.seed, "train_data_sha256": train_digest}
+    if args.seed_cap is not None:
+        config["seed_cap"] = args.seed_cap
+    if silhouettes is not None:
+        digest = hashlib.sha256()
+        for _, alpha in silhouettes:
+            digest.update(np.asarray(alpha.shape, dtype="<i4").tobytes())
+            digest.update(alpha)
+        config.update(seed_selection=args.seed_selection, seed_half_extent=args.seed_half_extent,
+                      train_alpha_sha256=digest.hexdigest())
     saved = torch.load(args.resume, map_location="cpu", weights_only=True) if args.resume else None
     if saved and config != saved["config"]:
         parser.error("resume requires the saved training configuration")
     initial = saved["model"] if saved else initialize(args.points, args.seed)
+    fence()
+    mask_start = time.perf_counter()
+    selection = saved.get("selection", {}) if saved else {}
+    ids = None
+    if silhouettes is not None and not saved:
+        xyz = initial["position"].numpy()
+        if args.mask_provider == "vulkan-spd":
+            from gswarp.forge import silhouette_seed_mask
+            keep = silhouette_seed_mask(xyz, silhouettes, half_extent=args.seed_half_extent,
+                                        source_path=args.spd_source, compiler_path=args.glslang)
+        else:
+            from gswarp._internal.silhouette import integral_seed_mask
+            keep = integral_seed_mask(xyz, silhouettes, half_extent=args.seed_half_extent, device=device)
+        ids = np.flatnonzero(keep)
+        if not ids.size:
+            raise ValueError("The training silhouettes excluded all initial seeds")
+    if not saved and (ids is not None or args.seed_cap is not None):
+        if ids is None:
+            ids = np.arange(args.points)
+        admitted = len(ids)
+        budget = min(admitted, args.seed_cap or admitted)
+        if args.seed_selection == "matched-random":
+            ids = np.sort(np.random.default_rng(args.seed).choice(args.points, budget, replace=False))
+        else:
+            ids = ids[:budget]
+        selection = {"ids_sha256": hashlib.sha256(ids.astype("<i8").tobytes()).hexdigest(),
+                     "kept": len(ids), "admitted_before_cap": admitted, "candidates": args.points,
+                     "provider": args.mask_provider if silhouettes is not None else None}
+        initial = {k: v[torch.from_numpy(ids)] for k, v in initial.items()}
+    del silhouettes
+    fence()
+    selection_ms = (time.perf_counter() - mask_start) * 1000
     params = {k: torch.nn.Parameter(v.to(device)) for k, v in initial.items()}
     rates = {"position": 0.002, "color": 0.035, "log_scale": 0.012, "rotation": 0.002, "opacity": 0.02}
     optimizer = torch.optim.Adam([{"params": [p], "lr": rates[k]} for k, p in params.items()], eps=1e-8)
@@ -177,7 +276,7 @@ def main():
     args.output.mkdir(exist_ok=False, parents=True)
     samples, history = [], []
     with scope:
-        before, _ = evaluate(params, test, interop)
+        before, _ = evaluate(params, test, interop, foreground, args.batch)
         for step in range(start, start + args.steps):
             fence()
             capture = step - start + 1 == args.profile_step
@@ -199,18 +298,22 @@ def main():
             if capture:
                 torch.cuda.cudart().cudaProfilerStop()
             history.append(loss.detach().item())
-        after, image = evaluate(params, test, interop)
+        after, image = evaluate(params, test, interop, foreground, args.batch)
     torch.save({"config": config, "step": start + args.steps, "model": {k: p.detach() for k, p in params.items()},
-                "optimizer": optimizer.state_dict()}, args.output / "model.pt")
+                "optimizer": optimizer.state_dict(), "selection": selection}, args.output / "model.pt")
     preview = image.detach().clamp(0, 1).mul(255).round().byte().permute(1, 2, 0).cpu().numpy()
     Image.fromarray(preview).save(args.output / "heldout.png")
     steady = samples[min(5, len(samples) - 1):]
     report = {"backend": args.backend, "device": identity, "config": config, "start_step": start,
-              "train_views_used": len(train), "test_views_used": len(test), "heldout_psnr_before": before,
-              "heldout_psnr_after": after, "step_ms": samples, "steady_median_ms": statistics.median(steady),
+              "train_views_used": len(train), "test_views_used": len(test), "test_data_sha256": test_digest,
+              "heldout_psnr_before": before["psnr"], "heldout_psnr_after": after["psnr"],
+              "heldout_before": before, "heldout_after": after, "selection": selection,
+              "gaussians": len(params["position"]), "selection_ms": selection_ms,
+              "load_train_eval_save_s": time.perf_counter() - begin,
+              "step_ms": samples, "steady_median_ms": statistics.median(steady),
               "train_l1": history}
     (args.output / "metrics.json").write_text(json.dumps(report, indent=2) + "\n")
-    print(f"{args.backend}: {before:.2f} -> {after:.2f} dB, {statistics.median(steady):.2f} ms/update")
+    print(f"{args.backend}: {before['psnr']:.2f} -> {after['psnr']:.2f} dB, {statistics.median(steady):.2f} ms/update")
 
 
 if __name__ == "__main__":
