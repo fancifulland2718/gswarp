@@ -1,0 +1,4940 @@
+{
+  "implementation": "a76b7b1",
+  "workload": "RGB/depth loss and six gradients via public API, warm, stable depth ties, scale_modifier=2",
+  "forge": "0.7.1 build 2 b9dafb2a",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "runs": [
+    {
+      "arch": "cuda",
+      "uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+      "python": "3.14.3",
+      "torch": "2.11.0+cu130",
+      "samples": 7,
+      "frames_per_sample": 4,
+      "reverse": false,
+      "cases": {
+        "16x32x32": {
+          "ms": {
+            "tile_pixel": [
+              1.6353,
+              1.641725,
+              1.5455,
+              1.7078,
+              1.541425,
+              1.66905,
+              1.64775
+            ],
+            "global_pixel": [
+              1.607475,
+              1.54045,
+              1.540775,
+              1.83755,
+              1.58895,
+              1.501725,
+              1.479225
+            ],
+            "tile_auto": [
+              1.55325,
+              1.8385,
+              1.657275,
+              1.607525,
+              1.851225,
+              1.59825,
+              1.7154
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 1.6298145055770874e-09,
+              "grad_means2D": 1.6298145055770874e-09,
+              "grad_colors_precomp": 1.1641532182693481e-10,
+              "grad_opacities": 4.656612873077393e-10,
+              "grad_scales": 1.862645149230957e-09,
+              "grad_rotations": 3.637978807091713e-11
+            },
+            "tile_auto": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 5.960464477539063e-08,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 3.2014213502407074e-09,
+              "grad_means2D": 3.2014213502407074e-09,
+              "grad_colors_precomp": 1.1641532182693481e-10,
+              "grad_opacities": 4.656612873077393e-10,
+              "grad_scales": 3.725290298461914e-09,
+              "grad_rotations": 5.820766091346741e-11
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 24,
+            "global_pixel": 16,
+            "tile_auto": 24
+          },
+          "coverage_mode_id": 1
+        },
+        "64x64x64": {
+          "ms": {
+            "tile_pixel": [
+              1.6745,
+              1.62455,
+              1.51415,
+              1.740725,
+              2.36915,
+              1.794,
+              2.3352
+            ],
+            "global_pixel": [
+              1.512325,
+              1.693525,
+              1.635675,
+              1.68985,
+              2.165375,
+              1.9609,
+              1.836
+            ],
+            "tile_auto": [
+              1.59735,
+              1.603,
+              1.73005,
+              1.892175,
+              2.03475,
+              1.990575,
+              3.02295
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 3.958120942115784e-09,
+              "grad_means2D": 3.958120942115784e-09,
+              "grad_colors_precomp": 1.1641532182693481e-10,
+              "grad_opacities": 4.656612873077393e-10,
+              "grad_scales": 1.1175870895385742e-08,
+              "grad_rotations": 7.275957614183426e-11
+            },
+            "tile_auto": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 5.960464477539063e-08,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 1.979060471057892e-09,
+              "grad_means2D": 1.979060471057892e-09,
+              "grad_colors_precomp": 1.7462298274040222e-10,
+              "grad_opacities": 6.984919309616089e-10,
+              "grad_scales": 1.4901161193847656e-08,
+              "grad_rotations": 1.1641532182693481e-10
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 139,
+            "global_pixel": 64,
+            "tile_auto": 139
+          },
+          "coverage_mode_id": 1
+        },
+        "512x64x64": {
+          "ms": {
+            "tile_pixel": [
+              1.853225,
+              1.53505,
+              1.6393,
+              1.5206,
+              1.5424,
+              1.5972,
+              1.472625
+            ],
+            "global_pixel": [
+              1.835375,
+              1.530675,
+              1.5652,
+              1.503625,
+              1.556525,
+              1.494,
+              1.461775
+            ],
+            "tile_auto": [
+              2.14055,
+              1.81905,
+              1.53,
+              1.713025,
+              1.47535,
+              1.5203,
+              1.565725
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 1.862645149230957e-09,
+              "grad_means2D": 1.862645149230957e-09,
+              "grad_colors_precomp": 4.656612873077393e-10,
+              "grad_opacities": 3.4924596548080444e-10,
+              "grad_scales": 5.587935447692871e-09,
+              "grad_rotations": 5.820766091346741e-11
+            },
+            "tile_auto": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 1.1920928955078125e-07,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 3.725290298461914e-09,
+              "grad_means2D": 3.725290298461914e-09,
+              "grad_colors_precomp": 2.3283064365386963e-10,
+              "grad_opacities": 8.149072527885437e-10,
+              "grad_scales": 4.6566128730773926e-09,
+              "grad_rotations": 1.7462298274040222e-10
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 1181,
+            "global_pixel": 512,
+            "tile_auto": 1181
+          },
+          "coverage_mode_id": 1
+        },
+        "512x192x192": {
+          "ms": {
+            "tile_pixel": [
+              1.44855,
+              1.4855,
+              1.624575,
+              1.9187,
+              1.706125,
+              1.652475,
+              1.692625
+            ],
+            "global_pixel": [
+              1.814875,
+              1.47265,
+              1.43635,
+              1.515,
+              1.5371,
+              1.69575,
+              1.64815
+            ],
+            "tile_auto": [
+              1.563675,
+              1.511525,
+              1.4624,
+              1.8357,
+              1.6933,
+              1.7468,
+              1.505025
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 9.313225746154785e-09,
+              "grad_means2D": 9.313225746154785e-09,
+              "grad_colors_precomp": 6.984919309616089e-10,
+              "grad_opacities": 1.280568540096283e-09,
+              "grad_scales": 1.30385160446167e-08,
+              "grad_rotations": 2.3283064365386963e-10
+            },
+            "tile_auto": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 1.7881393432617188e-07,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 1.1175870895385742e-08,
+              "grad_means2D": 1.1175870895385742e-08,
+              "grad_colors_precomp": 5.820766091346741e-10,
+              "grad_opacities": 1.5133991837501526e-09,
+              "grad_scales": 2.0489096641540527e-08,
+              "grad_rotations": 4.656612873077393e-10
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 2526,
+            "global_pixel": 512,
+            "tile_auto": 2526
+          },
+          "coverage_mode_id": 1
+        },
+        "1024x192x192": {
+          "ms": {
+            "tile_pixel": [
+              1.6718,
+              1.6394,
+              1.887675,
+              1.645125,
+              1.586925,
+              1.663625,
+              1.687075
+            ],
+            "global_pixel": [
+              1.99935,
+              1.521775,
+              1.586375,
+              1.515125,
+              1.6947,
+              1.52895,
+              1.4934
+            ],
+            "tile_auto": [
+              2.042775,
+              1.765425,
+              1.7225,
+              1.5659,
+              1.622975,
+              1.71695,
+              1.600475
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 6.05359673500061e-09,
+              "grad_means2D": 6.05359673500061e-09,
+              "grad_colors_precomp": 1.7462298274040222e-09,
+              "grad_opacities": 1.1641532182693481e-09,
+              "grad_scales": 1.30385160446167e-08,
+              "grad_rotations": 2.6193447411060333e-10
+            },
+            "tile_auto": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 1.7881393432617188e-07,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 1.5832483768463135e-08,
+              "grad_means2D": 1.5832483768463135e-08,
+              "grad_colors_precomp": 9.313225746154785e-10,
+              "grad_opacities": 1.5133991837501526e-09,
+              "grad_scales": 2.421438694000244e-08,
+              "grad_rotations": 4.656612873077393e-10
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 4978,
+            "global_pixel": 1024,
+            "tile_auto": 4978
+          },
+          "coverage_mode_id": 1
+        },
+        "2048x192x192": {
+          "ms": {
+            "tile_pixel": [
+              2.49035,
+              2.3361,
+              2.116375,
+              1.739,
+              1.521675,
+              1.61505,
+              1.578025
+            ],
+            "global_pixel": [
+              2.3931,
+              2.316325,
+              2.438825,
+              2.1679,
+              2.2454,
+              2.256175,
+              2.2725
+            ],
+            "tile_auto": [
+              1.803725,
+              1.588025,
+              2.14275,
+              1.749825,
+              1.6907,
+              1.88995,
+              1.7565
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 6.984919309616089e-09,
+              "grad_means2D": 6.984919309616089e-09,
+              "grad_colors_precomp": 8.149072527885437e-10,
+              "grad_opacities": 7.566995918750763e-10,
+              "grad_scales": 1.4901161193847656e-08,
+              "grad_rotations": 4.0745362639427185e-10
+            },
+            "tile_auto": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 2.384185791015625e-07,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 8.614733815193176e-09,
+              "grad_means2D": 8.614733815193176e-09,
+              "grad_colors_precomp": 9.313225746154785e-10,
+              "grad_opacities": 1.0477378964424133e-09,
+              "grad_scales": 1.862645149230957e-08,
+              "grad_rotations": 3.4924596548080444e-10
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 9875,
+            "global_pixel": 2048,
+            "tile_auto": 9875
+          },
+          "coverage_mode_id": 1
+        },
+        "4096x192x192": {
+          "ms": {
+            "tile_pixel": [
+              2.094,
+              2.65915,
+              1.9835,
+              1.915925,
+              1.620175,
+              2.0176,
+              1.77065
+            ],
+            "global_pixel": [
+              5.859,
+              5.649325,
+              5.870675,
+              5.5937,
+              5.585025,
+              5.725025,
+              5.6111
+            ],
+            "tile_auto": [
+              2.14865,
+              2.52325,
+              2.267525,
+              1.973075,
+              2.0477,
+              1.923275,
+              2.025225
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 5.587935447692871e-09,
+              "grad_means2D": 5.587935447692871e-09,
+              "grad_colors_precomp": 1.3969838619232178e-09,
+              "grad_opacities": 5.820766091346741e-10,
+              "grad_scales": 1.1175870895385742e-08,
+              "grad_rotations": 5.238689482212067e-10
+            },
+            "tile_auto": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 2.384185791015625e-07,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 1.862645149230957e-08,
+              "grad_means2D": 1.862645149230957e-08,
+              "grad_colors_precomp": 8.149072527885437e-10,
+              "grad_opacities": 1.0477378964424133e-09,
+              "grad_scales": 1.30385160446167e-08,
+              "grad_rotations": 7.566995918750763e-10
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 19846,
+            "global_pixel": 4096,
+            "tile_auto": 19846
+          },
+          "coverage_mode_id": 1
+        },
+        "8192x192x192": {
+          "ms": {
+            "tile_pixel": [
+              2.429075,
+              1.956,
+              1.652425,
+              1.889075,
+              1.9104,
+              1.84935,
+              2.407375
+            ],
+            "global_pixel": [
+              9.00155,
+              9.02345,
+              8.8995,
+              9.0987,
+              9.134575,
+              9.052875,
+              8.972325
+            ],
+            "tile_auto": [
+              1.9616,
+              1.801175,
+              1.758325,
+              1.8172,
+              2.208575,
+              2.03715,
+              1.984525
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 2.7939677238464355e-09,
+              "grad_means2D": 2.7939677238464355e-09,
+              "grad_colors_precomp": 8.149072527885437e-10,
+              "grad_opacities": 9.313225746154785e-10,
+              "grad_scales": 1.1175870895385742e-08,
+              "grad_rotations": 2.6193447411060333e-10
+            },
+            "tile_auto": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 2.384185791015625e-07,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 6.28642737865448e-09,
+              "grad_means2D": 6.28642737865448e-09,
+              "grad_colors_precomp": 1.1641532182693481e-09,
+              "grad_opacities": 9.313225746154785e-10,
+              "grad_scales": 1.210719347000122e-08,
+              "grad_rotations": 2.0372681319713593e-10
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 39780,
+            "global_pixel": 8192,
+            "tile_auto": 39780
+          },
+          "coverage_mode_id": 1
+        }
+      },
+      "gpu_before": "NVIDIA GeForce RTX 5090, 0 %, 2550 MHz"
+    },
+    {
+      "arch": "vulkan",
+      "uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+      "python": "3.14.3",
+      "torch": "2.11.0+cu130",
+      "samples": 7,
+      "frames_per_sample": 4,
+      "reverse": false,
+      "cases": {
+        "16x32x32": {
+          "ms": {
+            "tile_pixel": [
+              2.689125,
+              2.49375,
+              2.311525,
+              2.7402,
+              2.42995,
+              2.4476,
+              2.93445
+            ],
+            "global_pixel": [
+              2.18725,
+              1.755375,
+              2.01945,
+              1.743225,
+              2.427775,
+              2.329675,
+              1.98225
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 9.313225746154785e-10,
+              "grad_means2D": 9.313225746154785e-10,
+              "grad_colors_precomp": 2.3283064365386963e-10,
+              "grad_opacities": 2.3283064365386963e-10,
+              "grad_scales": 3.725290298461914e-09,
+              "grad_rotations": 1.1641532182693481e-10
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 24,
+            "global_pixel": 16
+          },
+          "coverage_mode_id": 1,
+          "cross_api_errors": {
+            "color": {
+              "max_abs": 1.9371509552001953e-07,
+              "relative_l2": 7.317416000237226e-08,
+              "outside_same_device_tolerance": 0,
+              "elements": 3072
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 8.344650268554688e-07,
+              "relative_l2": 2.8517523680774766e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 1024
+            },
+            "alpha": {
+              "max_abs": 2.980232238769531e-07,
+              "relative_l2": 2.9695672590423886e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 1024
+            },
+            "proj_2D": {
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 2.6679387563022606e-08,
+              "outside_same_device_tolerance": 0,
+              "elements": 32
+            },
+            "conic_2D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 48
+            },
+            "conic_2D_inv": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 48
+            },
+            "grad_means3D": {
+              "max_abs": 2.3283064365386963e-09,
+              "relative_l2": 9.447331481290791e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 48
+            },
+            "grad_means2D": {
+              "max_abs": 2.3283064365386963e-09,
+              "relative_l2": 9.775491475568747e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 48
+            },
+            "grad_colors_precomp": {
+              "max_abs": 1.0186340659856796e-10,
+              "relative_l2": 5.480864539003483e-08,
+              "outside_same_device_tolerance": 0,
+              "elements": 48
+            },
+            "grad_opacities": {
+              "max_abs": 6.984919309616089e-10,
+              "relative_l2": 1.62309559206107e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 16
+            },
+            "grad_scales": {
+              "max_abs": 1.1175870895385742e-08,
+              "relative_l2": 1.8173875021819903e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 48
+            },
+            "grad_rotations": {
+              "max_abs": 1.7462298274040222e-10,
+              "relative_l2": 2.7281589023410725e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 64
+            }
+          }
+        },
+        "64x64x64": {
+          "ms": {
+            "tile_pixel": [
+              2.797675,
+              2.434325,
+              2.498025,
+              2.938225,
+              2.36555,
+              2.610425,
+              2.6
+            ],
+            "global_pixel": [
+              1.887,
+              2.160075,
+              2.020275,
+              2.094225,
+              1.9378,
+              2.085625,
+              2.158125
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 2.561137080192566e-09,
+              "grad_means2D": 2.561137080192566e-09,
+              "grad_colors_precomp": 2.3283064365386963e-10,
+              "grad_opacities": 6.984919309616089e-10,
+              "grad_scales": 1.1175870895385742e-08,
+              "grad_rotations": 1.7462298274040222e-10
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 139,
+            "global_pixel": 64
+          },
+          "coverage_mode_id": 1,
+          "cross_api_errors": {
+            "color": {
+              "max_abs": 1.043081283569336e-06,
+              "relative_l2": 3.431802907913955e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 12288
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 4.172325134277344e-06,
+              "relative_l2": 8.418625520172827e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 4096
+            },
+            "alpha": {
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 8.668721348298018e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 4096
+            },
+            "proj_2D": {
+              "max_abs": 3.814697265625e-06,
+              "relative_l2": 3.54254598513346e-08,
+              "outside_same_device_tolerance": 0,
+              "elements": 128
+            },
+            "conic_2D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 192
+            },
+            "conic_2D_inv": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 192
+            },
+            "grad_means3D": {
+              "max_abs": 1.3329554349184036e-08,
+              "relative_l2": 1.5473527083308525e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 192
+            },
+            "grad_means2D": {
+              "max_abs": 1.3329554349184036e-08,
+              "relative_l2": 1.578711559904541e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 192
+            },
+            "grad_colors_precomp": {
+              "max_abs": 4.656612873077393e-10,
+              "relative_l2": 2.051681792342266e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 192
+            },
+            "grad_opacities": {
+              "max_abs": 6.984919309616089e-10,
+              "relative_l2": 1.8108280909308914e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 64
+            },
+            "grad_scales": {
+              "max_abs": 1.6763806343078613e-08,
+              "relative_l2": 2.081130747283019e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 192
+            },
+            "grad_rotations": {
+              "max_abs": 2.4010660126805305e-10,
+              "relative_l2": 3.669101177033198e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 256
+            }
+          }
+        },
+        "512x64x64": {
+          "ms": {
+            "tile_pixel": [
+              3.12135,
+              3.293075,
+              3.373725,
+              3.201675,
+              3.2215,
+              3.096375,
+              2.856875
+            ],
+            "global_pixel": [
+              2.376025,
+              2.518725,
+              2.87875,
+              2.792925,
+              2.62845,
+              2.944275,
+              2.699025
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 3.725290298461914e-09,
+              "grad_means2D": 3.725290298461914e-09,
+              "grad_colors_precomp": 3.4924596548080444e-10,
+              "grad_opacities": 2.3283064365386963e-10,
+              "grad_scales": 4.6566128730773926e-09,
+              "grad_rotations": 1.0186340659856796e-10
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 1181,
+            "global_pixel": 512
+          },
+          "coverage_mode_id": 1,
+          "cross_api_errors": {
+            "color": {
+              "max_abs": 1.430511474609375e-06,
+              "relative_l2": 3.836811161682414e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 12288
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 4.887580871582031e-06,
+              "relative_l2": 4.4612646443028826e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 4096
+            },
+            "alpha": {
+              "max_abs": 1.7881393432617188e-06,
+              "relative_l2": 4.418383539020003e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 4096
+            },
+            "proj_2D": {
+              "max_abs": 3.814697265625e-06,
+              "relative_l2": 3.8644386979038674e-08,
+              "outside_same_device_tolerance": 0,
+              "elements": 1024
+            },
+            "conic_2D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 1536
+            },
+            "conic_2D_inv": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 1536
+            },
+            "grad_means3D": {
+              "max_abs": 2.0023435354232788e-08,
+              "relative_l2": 1.3459451522507192e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 1536
+            },
+            "grad_means2D": {
+              "max_abs": 2.0023435354232788e-08,
+              "relative_l2": 1.3503258941193568e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 1536
+            },
+            "grad_colors_precomp": {
+              "max_abs": 4.656612873077393e-10,
+              "relative_l2": 2.629249476495808e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 1536
+            },
+            "grad_opacities": {
+              "max_abs": 1.5133991837501526e-09,
+              "relative_l2": 5.499008175828293e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 512
+            },
+            "grad_scales": {
+              "max_abs": 2.0489096641540527e-08,
+              "relative_l2": 4.900553079656004e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 1536
+            },
+            "grad_rotations": {
+              "max_abs": 9.022187441587448e-10,
+              "relative_l2": 9.420668807652321e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 2048
+            }
+          }
+        },
+        "512x192x192": {
+          "ms": {
+            "tile_pixel": [
+              5.1545,
+              5.974475,
+              5.86955,
+              4.701825,
+              4.5241,
+              4.935475,
+              4.0909
+            ],
+            "global_pixel": [
+              3.905125,
+              4.234875,
+              4.898925,
+              4.2425,
+              3.68905,
+              3.845925,
+              3.9176
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 6.51925802230835e-09,
+              "grad_means2D": 6.51925802230835e-09,
+              "grad_colors_precomp": 1.3387762010097504e-09,
+              "grad_opacities": 1.1641532182693481e-09,
+              "grad_scales": 1.4901161193847656e-08,
+              "grad_rotations": 2.3283064365386963e-10
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 2526,
+            "global_pixel": 512
+          },
+          "coverage_mode_id": 1,
+          "cross_api_errors": {
+            "color": {
+              "max_abs": 2.652406692504883e-06,
+              "relative_l2": 4.852794913172735e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 110592
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 9.775161743164062e-06,
+              "relative_l2": 5.684955140237113e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 36864
+            },
+            "alpha": {
+              "max_abs": 3.3974647521972656e-06,
+              "relative_l2": 5.522827267316849e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 36864
+            },
+            "proj_2D": {
+              "max_abs": 1.52587890625e-05,
+              "relative_l2": 4.350160755240673e-08,
+              "outside_same_device_tolerance": 0,
+              "elements": 1024
+            },
+            "conic_2D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 1536
+            },
+            "conic_2D_inv": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 1536
+            },
+            "grad_means3D": {
+              "max_abs": 1.7229467630386353e-08,
+              "relative_l2": 1.5854454210253108e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 1536
+            },
+            "grad_means2D": {
+              "max_abs": 1.7229467630386353e-08,
+              "relative_l2": 1.5936524944980678e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 1536
+            },
+            "grad_colors_precomp": {
+              "max_abs": 7.275957614183426e-10,
+              "relative_l2": 3.283052566752723e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 1536
+            },
+            "grad_opacities": {
+              "max_abs": 1.6880221664905548e-09,
+              "relative_l2": 6.192027144192017e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 512
+            },
+            "grad_scales": {
+              "max_abs": 2.1420419216156006e-08,
+              "relative_l2": 5.349638960063638e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 1536
+            },
+            "grad_rotations": {
+              "max_abs": 9.604264050722122e-10,
+              "relative_l2": 9.524033127794011e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 2048
+            }
+          }
+        },
+        "1024x192x192": {
+          "ms": {
+            "tile_pixel": [
+              6.44025,
+              4.70225,
+              4.629075,
+              4.2699,
+              4.691725,
+              4.84015,
+              4.77945
+            ],
+            "global_pixel": [
+              4.447325,
+              4.076425,
+              4.031075,
+              4.016375,
+              3.748125,
+              3.8635,
+              6.1767
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 7.916241884231567e-09,
+              "grad_means2D": 7.916241884231567e-09,
+              "grad_colors_precomp": 1.1059455573558807e-09,
+              "grad_opacities": 1.1641532182693481e-09,
+              "grad_scales": 1.4901161193847656e-08,
+              "grad_rotations": 2.3283064365386963e-10
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 4978,
+            "global_pixel": 1024
+          },
+          "coverage_mode_id": 1,
+          "cross_api_errors": {
+            "color": {
+              "max_abs": 1.430511474609375e-06,
+              "relative_l2": 4.033412881455857e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 110592
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 5.841255187988281e-06,
+              "relative_l2": 4.0598598618319443e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 36864
+            },
+            "alpha": {
+              "max_abs": 2.5033950805664062e-06,
+              "relative_l2": 4.0650775794385296e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 36864
+            },
+            "proj_2D": {
+              "max_abs": 1.52587890625e-05,
+              "relative_l2": 4.41149217892907e-08,
+              "outside_same_device_tolerance": 0,
+              "elements": 2048
+            },
+            "conic_2D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 3072
+            },
+            "conic_2D_inv": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 3072
+            },
+            "grad_means3D": {
+              "max_abs": 2.2351741790771484e-08,
+              "relative_l2": 1.6690080912606077e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 3072
+            },
+            "grad_means2D": {
+              "max_abs": 2.2351741790771484e-08,
+              "relative_l2": 1.6756605794249883e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 3072
+            },
+            "grad_colors_precomp": {
+              "max_abs": 9.313225746154785e-10,
+              "relative_l2": 4.271733403739708e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 3072
+            },
+            "grad_opacities": {
+              "max_abs": 1.862645149230957e-09,
+              "relative_l2": 8.123798280028198e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 1024
+            },
+            "grad_scales": {
+              "max_abs": 2.2351741790771484e-08,
+              "relative_l2": 7.722478233755237e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 3072
+            },
+            "grad_rotations": {
+              "max_abs": 7.275957614183426e-10,
+              "relative_l2": 1.0376158219476043e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 4096
+            }
+          }
+        },
+        "2048x192x192": {
+          "ms": {
+            "tile_pixel": [
+              11.997825,
+              12.1366,
+              11.062,
+              12.5476,
+              12.648275,
+              12.6056,
+              12.714225
+            ],
+            "global_pixel": [
+              8.313225,
+              8.642925,
+              9.175825,
+              7.601175,
+              9.757525,
+              7.37705,
+              8.41365
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 1.0710209608078003e-08,
+              "grad_means2D": 1.0710209608078003e-08,
+              "grad_colors_precomp": 1.0477378964424133e-09,
+              "grad_opacities": 8.149072527885437e-10,
+              "grad_scales": 2.421438694000244e-08,
+              "grad_rotations": 5.820766091346741e-10
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 9875,
+            "global_pixel": 2048
+          },
+          "coverage_mode_id": 1,
+          "cross_api_errors": {
+            "color": {
+              "max_abs": 0.0010174214839935303,
+              "relative_l2": 1.0006812949101422e-05,
+              "outside_same_device_tolerance": 3,
+              "elements": 110592
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 0.0003807544708251953,
+              "relative_l2": 1.3963033393225428e-06,
+              "outside_same_device_tolerance": 1,
+              "elements": 36864
+            },
+            "alpha": {
+              "max_abs": 7.426738739013672e-05,
+              "relative_l2": 6.45370117352395e-07,
+              "outside_same_device_tolerance": 1,
+              "elements": 36864
+            },
+            "proj_2D": {
+              "max_abs": 1.52587890625e-05,
+              "relative_l2": 4.400691869025255e-08,
+              "outside_same_device_tolerance": 0,
+              "elements": 4096
+            },
+            "conic_2D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 6144
+            },
+            "conic_2D_inv": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 6144
+            },
+            "grad_means3D": {
+              "max_abs": 1.6903504729270935e-07,
+              "relative_l2": 5.498223567712372e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 6144
+            },
+            "grad_means2D": {
+              "max_abs": 1.6996636986732483e-07,
+              "relative_l2": 5.521517894051635e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 6144
+            },
+            "grad_colors_precomp": {
+              "max_abs": 3.42843122780323e-08,
+              "relative_l2": 5.260561625011777e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 6144
+            },
+            "grad_opacities": {
+              "max_abs": 1.2223608791828156e-08,
+              "relative_l2": 2.5256735860120667e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 2048
+            },
+            "grad_scales": {
+              "max_abs": 3.006716724485159e-07,
+              "relative_l2": 3.0844185428289066e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 6144
+            },
+            "grad_rotations": {
+              "max_abs": 1.1684733181027696e-08,
+              "relative_l2": 7.410328816679271e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 8192
+            }
+          }
+        },
+        "4096x192x192": {
+          "ms": {
+            "tile_pixel": [
+              9.375325,
+              7.374225,
+              8.092775,
+              7.978775,
+              7.578375,
+              8.17185,
+              7.587525
+            ],
+            "global_pixel": [
+              11.3495,
+              9.14625,
+              9.625025,
+              9.466275,
+              9.0954,
+              9.73455,
+              9.3206
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 4.190951585769653e-09,
+              "grad_means2D": 4.190951585769653e-09,
+              "grad_colors_precomp": 1.1641532182693481e-09,
+              "grad_opacities": 6.984919309616089e-10,
+              "grad_scales": 1.1175870895385742e-08,
+              "grad_rotations": 2.9103830456733704e-10
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 19846,
+            "global_pixel": 4096
+          },
+          "coverage_mode_id": 1,
+          "cross_api_errors": {
+            "color": {
+              "max_abs": 0.0006668418645858765,
+              "relative_l2": 6.4645466760640865e-06,
+              "outside_same_device_tolerance": 3,
+              "elements": 110592
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 0.01126149296760559,
+              "relative_l2": 4.012457404113706e-05,
+              "outside_same_device_tolerance": 1,
+              "elements": 36864
+            },
+            "alpha": {
+              "max_abs": 0.003875628113746643,
+              "relative_l2": 2.9062663093922978e-05,
+              "outside_same_device_tolerance": 1,
+              "elements": 36864
+            },
+            "proj_2D": {
+              "max_abs": 1.52587890625e-05,
+              "relative_l2": 4.4166494945931844e-08,
+              "outside_same_device_tolerance": 0,
+              "elements": 8192
+            },
+            "conic_2D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 12288
+            },
+            "conic_2D_inv": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 12288
+            },
+            "grad_means3D": {
+              "max_abs": 2.699380274862051e-06,
+              "relative_l2": 5.646033250342575e-05,
+              "outside_same_device_tolerance": 1,
+              "elements": 12288
+            },
+            "grad_means2D": {
+              "max_abs": 2.6863999664783478e-06,
+              "relative_l2": 5.6736286201940775e-05,
+              "outside_same_device_tolerance": 1,
+              "elements": 12288
+            },
+            "grad_colors_precomp": {
+              "max_abs": 3.5051925806328654e-08,
+              "relative_l2": 4.602463012547724e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 12288
+            },
+            "grad_opacities": {
+              "max_abs": 1.2755845091305673e-07,
+              "relative_l2": 1.8127105769218888e-05,
+              "outside_same_device_tolerance": 0,
+              "elements": 4096
+            },
+            "grad_scales": {
+              "max_abs": 5.27786323800683e-06,
+              "relative_l2": 4.132288115929068e-05,
+              "outside_same_device_tolerance": 1,
+              "elements": 12288
+            },
+            "grad_rotations": {
+              "max_abs": 1.0585984000499593e-07,
+              "relative_l2": 7.06521558090356e-05,
+              "outside_same_device_tolerance": 0,
+              "elements": 16384
+            }
+          }
+        },
+        "8192x192x192": {
+          "ms": {
+            "tile_pixel": [
+              8.882075,
+              9.26565,
+              8.712625,
+              8.9332,
+              8.467825,
+              10.3193,
+              9.30255
+            ],
+            "global_pixel": [
+              14.6616,
+              14.091075,
+              14.2045,
+              14.277,
+              13.909275,
+              15.084875,
+              13.87455
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 4.423782229423523e-09,
+              "grad_means2D": 4.423782229423523e-09,
+              "grad_colors_precomp": 9.313225746154785e-10,
+              "grad_opacities": 8.149072527885437e-10,
+              "grad_scales": 1.257285475730896e-08,
+              "grad_rotations": 2.1827872842550278e-10
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 39780,
+            "global_pixel": 8192
+          },
+          "coverage_mode_id": 1,
+          "cross_api_errors": {
+            "color": {
+              "max_abs": 6.097555160522461e-05,
+              "relative_l2": 6.114010029031168e-07,
+              "outside_same_device_tolerance": 1,
+              "elements": 110592
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 7.867813110351562e-06,
+              "relative_l2": 3.2264577934018996e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 36864
+            },
+            "alpha": {
+              "max_abs": 1.9669532775878906e-06,
+              "relative_l2": 3.0077697162954373e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 36864
+            },
+            "proj_2D": {
+              "max_abs": 1.52587890625e-05,
+              "relative_l2": 4.5313938763220385e-08,
+              "outside_same_device_tolerance": 0,
+              "elements": 16384
+            },
+            "conic_2D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 24576
+            },
+            "conic_2D_inv": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 24576
+            },
+            "grad_means3D": {
+              "max_abs": 3.989953256677836e-08,
+              "relative_l2": 2.113995174268541e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 24576
+            },
+            "grad_means2D": {
+              "max_abs": 4.0376107790507376e-08,
+              "relative_l2": 2.139448814514789e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 24576
+            },
+            "grad_colors_precomp": {
+              "max_abs": 1.4915713109076023e-09,
+              "relative_l2": 5.495091856237387e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 24576
+            },
+            "grad_opacities": {
+              "max_abs": 2.659362507984042e-09,
+              "relative_l2": 8.012483654031874e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 8192
+            },
+            "grad_scales": {
+              "max_abs": 9.516224963590503e-08,
+              "relative_l2": 1.1373315440820662e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 24576
+            },
+            "grad_rotations": {
+              "max_abs": 5.139781933394261e-10,
+              "relative_l2": 1.4238046700177816e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 32768
+            }
+          }
+        }
+      },
+      "gpu_before": "NVIDIA GeForce RTX 5090, 0 %, 2910 MHz"
+    },
+    {
+      "arch": "vulkan",
+      "uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+      "python": "3.14.3",
+      "torch": "2.11.0+cu130",
+      "samples": 7,
+      "frames_per_sample": 4,
+      "reverse": true,
+      "cases": {
+        "16x32x32": {
+          "ms": {
+            "tile_pixel": [
+              2.213975,
+              2.758875,
+              2.450875,
+              2.20095,
+              2.4172,
+              2.203875,
+              2.338
+            ],
+            "global_pixel": [
+              2.002,
+              2.2241,
+              1.7257,
+              1.78545,
+              2.055325,
+              2.12635,
+              1.86225
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 1.7462298274040222e-09,
+              "grad_means2D": 1.7462298274040222e-09,
+              "grad_colors_precomp": 2.3283064365386963e-10,
+              "grad_opacities": 2.3283064365386963e-10,
+              "grad_scales": 7.450580596923828e-09,
+              "grad_rotations": 5.820766091346741e-11
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 24,
+            "global_pixel": 16
+          },
+          "coverage_mode_id": 1,
+          "cross_api_errors": {
+            "color": {
+              "max_abs": 1.9371509552001953e-07,
+              "relative_l2": 7.317416000237226e-08,
+              "outside_same_device_tolerance": 0,
+              "elements": 3072
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 8.344650268554688e-07,
+              "relative_l2": 2.8517523680774766e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 1024
+            },
+            "alpha": {
+              "max_abs": 2.980232238769531e-07,
+              "relative_l2": 2.9695672590423886e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 1024
+            },
+            "proj_2D": {
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 2.6679387563022606e-08,
+              "outside_same_device_tolerance": 0,
+              "elements": 32
+            },
+            "conic_2D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 48
+            },
+            "conic_2D_inv": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 48
+            },
+            "grad_means3D": {
+              "max_abs": 2.6520865503698587e-09,
+              "relative_l2": 9.585224205208834e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 48
+            },
+            "grad_means2D": {
+              "max_abs": 2.6411726139485836e-09,
+              "relative_l2": 9.916758277748652e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 48
+            },
+            "grad_colors_precomp": {
+              "max_abs": 1.0186340659856796e-10,
+              "relative_l2": 5.882302857667012e-08,
+              "outside_same_device_tolerance": 0,
+              "elements": 48
+            },
+            "grad_opacities": {
+              "max_abs": 6.984919309616089e-10,
+              "relative_l2": 1.6000717931375225e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 16
+            },
+            "grad_scales": {
+              "max_abs": 5.587935447692871e-09,
+              "relative_l2": 9.371480339405835e-08,
+              "outside_same_device_tolerance": 0,
+              "elements": 48
+            },
+            "grad_rotations": {
+              "max_abs": 5.820766091346741e-11,
+              "relative_l2": 1.3399555139158123e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 64
+            }
+          }
+        },
+        "64x64x64": {
+          "ms": {
+            "tile_pixel": [
+              2.3052,
+              2.1773,
+              2.9205,
+              2.71735,
+              4.94795,
+              5.9148,
+              4.26925
+            ],
+            "global_pixel": [
+              1.9284,
+              1.778825,
+              2.1965,
+              2.371925,
+              2.17025,
+              4.361375,
+              5.43775
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 3.026798367500305e-09,
+              "grad_means2D": 3.026798367500305e-09,
+              "grad_colors_precomp": 2.3283064365386963e-10,
+              "grad_opacities": 6.984919309616089e-10,
+              "grad_scales": 1.1175870895385742e-08,
+              "grad_rotations": 1.7462298274040222e-10
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 139,
+            "global_pixel": 64
+          },
+          "coverage_mode_id": 1,
+          "cross_api_errors": {
+            "color": {
+              "max_abs": 1.043081283569336e-06,
+              "relative_l2": 3.431802907913955e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 12288
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 4.172325134277344e-06,
+              "relative_l2": 8.418625520172827e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 4096
+            },
+            "alpha": {
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 8.668721348298018e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 4096
+            },
+            "proj_2D": {
+              "max_abs": 3.814697265625e-06,
+              "relative_l2": 3.54254598513346e-08,
+              "outside_same_device_tolerance": 0,
+              "elements": 128
+            },
+            "conic_2D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 192
+            },
+            "conic_2D_inv": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 192
+            },
+            "grad_means3D": {
+              "max_abs": 1.3329554349184036e-08,
+              "relative_l2": 1.5222176293125066e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 192
+            },
+            "grad_means2D": {
+              "max_abs": 1.3329554349184036e-08,
+              "relative_l2": 1.553230287695984e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 192
+            },
+            "grad_colors_precomp": {
+              "max_abs": 4.656612873077393e-10,
+              "relative_l2": 1.8795252812568918e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 192
+            },
+            "grad_opacities": {
+              "max_abs": 9.313225746154785e-10,
+              "relative_l2": 1.8548927300621877e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 64
+            },
+            "grad_scales": {
+              "max_abs": 1.6763806343078613e-08,
+              "relative_l2": 2.100197779273938e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 192
+            },
+            "grad_rotations": {
+              "max_abs": 2.4010660126805305e-10,
+              "relative_l2": 3.635738469900193e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 256
+            }
+          }
+        },
+        "512x64x64": {
+          "ms": {
+            "tile_pixel": [
+              4.201025,
+              3.047675,
+              3.11255,
+              2.812875,
+              2.8043,
+              2.506375,
+              2.98785
+            ],
+            "global_pixel": [
+              2.874375,
+              2.979975,
+              2.638975,
+              2.38585,
+              2.419225,
+              2.35865,
+              2.4004
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 2.7939677238464355e-09,
+              "grad_means2D": 2.7939677238464355e-09,
+              "grad_colors_precomp": 3.4924596548080444e-10,
+              "grad_opacities": 3.4924596548080444e-10,
+              "grad_scales": 4.6566128730773926e-09,
+              "grad_rotations": 1.0186340659856796e-10
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 1181,
+            "global_pixel": 512
+          },
+          "coverage_mode_id": 1,
+          "cross_api_errors": {
+            "color": {
+              "max_abs": 1.430511474609375e-06,
+              "relative_l2": 3.836811161682414e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 12288
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 4.887580871582031e-06,
+              "relative_l2": 4.4612646443028826e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 4096
+            },
+            "alpha": {
+              "max_abs": 1.7881393432617188e-06,
+              "relative_l2": 4.418383539020003e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 4096
+            },
+            "proj_2D": {
+              "max_abs": 3.814697265625e-06,
+              "relative_l2": 3.8644386979038674e-08,
+              "outside_same_device_tolerance": 0,
+              "elements": 1024
+            },
+            "conic_2D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 1536
+            },
+            "conic_2D_inv": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 1536
+            },
+            "grad_means3D": {
+              "max_abs": 2.0489096641540527e-08,
+              "relative_l2": 1.3432222036247472e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 1536
+            },
+            "grad_means2D": {
+              "max_abs": 2.0489096641540527e-08,
+              "relative_l2": 1.3476586881247824e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 1536
+            },
+            "grad_colors_precomp": {
+              "max_abs": 4.656612873077393e-10,
+              "relative_l2": 2.6105791948875956e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 1536
+            },
+            "grad_opacities": {
+              "max_abs": 1.57160684466362e-09,
+              "relative_l2": 5.492447973326441e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 512
+            },
+            "grad_scales": {
+              "max_abs": 2.0489096641540527e-08,
+              "relative_l2": 4.863932872209741e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 1536
+            },
+            "grad_rotations": {
+              "max_abs": 9.022187441587448e-10,
+              "relative_l2": 9.436609772080187e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 2048
+            }
+          }
+        },
+        "512x192x192": {
+          "ms": {
+            "tile_pixel": [
+              4.0369,
+              4.278775,
+              4.207475,
+              4.21725,
+              3.642575,
+              3.97455,
+              4.25255
+            ],
+            "global_pixel": [
+              3.716375,
+              3.642425,
+              3.236025,
+              3.45005,
+              3.39445,
+              3.9378,
+              3.407325
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 9.080395102500916e-09,
+              "grad_means2D": 9.080395102500916e-09,
+              "grad_colors_precomp": 1.1059455573558807e-09,
+              "grad_opacities": 9.313225746154785e-10,
+              "grad_scales": 1.862645149230957e-08,
+              "grad_rotations": 2.3283064365386963e-10
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 2526,
+            "global_pixel": 512
+          },
+          "coverage_mode_id": 1,
+          "cross_api_errors": {
+            "color": {
+              "max_abs": 2.652406692504883e-06,
+              "relative_l2": 4.852794913172735e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 110592
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 9.775161743164062e-06,
+              "relative_l2": 5.684955140237113e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 36864
+            },
+            "alpha": {
+              "max_abs": 3.3974647521972656e-06,
+              "relative_l2": 5.522827267316849e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 36864
+            },
+            "proj_2D": {
+              "max_abs": 1.52587890625e-05,
+              "relative_l2": 4.350160755240673e-08,
+              "outside_same_device_tolerance": 0,
+              "elements": 1024
+            },
+            "conic_2D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 1536
+            },
+            "conic_2D_inv": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 1536
+            },
+            "grad_means3D": {
+              "max_abs": 1.7695128917694092e-08,
+              "relative_l2": 1.5714566391767957e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 1536
+            },
+            "grad_means2D": {
+              "max_abs": 1.7695128917694092e-08,
+              "relative_l2": 1.5785351049620086e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 1536
+            },
+            "grad_colors_precomp": {
+              "max_abs": 6.984919309616089e-10,
+              "relative_l2": 3.3638683403552357e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 1536
+            },
+            "grad_opacities": {
+              "max_abs": 1.6298145055770874e-09,
+              "relative_l2": 6.175404533673824e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 512
+            },
+            "grad_scales": {
+              "max_abs": 2.3283064365386963e-08,
+              "relative_l2": 5.405213281683668e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 1536
+            },
+            "grad_rotations": {
+              "max_abs": 9.313225746154785e-10,
+              "relative_l2": 9.565089526462475e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 2048
+            }
+          }
+        },
+        "1024x192x192": {
+          "ms": {
+            "tile_pixel": [
+              4.5423,
+              4.442025,
+              4.33565,
+              4.3103,
+              4.3135,
+              4.35415,
+              4.462625
+            ],
+            "global_pixel": [
+              4.531475,
+              4.150125,
+              3.8731,
+              3.903025,
+              3.7527,
+              3.8072,
+              3.77305
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 7.450580596923828e-09,
+              "grad_means2D": 7.450580596923828e-09,
+              "grad_colors_precomp": 1.6298145055770874e-09,
+              "grad_opacities": 2.561137080192566e-09,
+              "grad_scales": 1.7695128917694092e-08,
+              "grad_rotations": 1.7462298274040222e-10
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 4978,
+            "global_pixel": 1024
+          },
+          "coverage_mode_id": 1,
+          "cross_api_errors": {
+            "color": {
+              "max_abs": 1.430511474609375e-06,
+              "relative_l2": 4.033412881455857e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 110592
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 5.841255187988281e-06,
+              "relative_l2": 4.0598598618319443e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 36864
+            },
+            "alpha": {
+              "max_abs": 2.5033950805664062e-06,
+              "relative_l2": 4.0650775794385296e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 36864
+            },
+            "proj_2D": {
+              "max_abs": 1.52587890625e-05,
+              "relative_l2": 4.41149217892907e-08,
+              "outside_same_device_tolerance": 0,
+              "elements": 2048
+            },
+            "conic_2D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 3072
+            },
+            "conic_2D_inv": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 3072
+            },
+            "grad_means3D": {
+              "max_abs": 2.2351741790771484e-08,
+              "relative_l2": 1.6687540154966503e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 3072
+            },
+            "grad_means2D": {
+              "max_abs": 2.2351741790771484e-08,
+              "relative_l2": 1.6748400568152164e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 3072
+            },
+            "grad_colors_precomp": {
+              "max_abs": 9.313225746154785e-10,
+              "relative_l2": 4.226921868151062e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 3072
+            },
+            "grad_opacities": {
+              "max_abs": 1.862645149230957e-09,
+              "relative_l2": 8.151281950141655e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 1024
+            },
+            "grad_scales": {
+              "max_abs": 2.2351741790771484e-08,
+              "relative_l2": 7.77387129399345e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 3072
+            },
+            "grad_rotations": {
+              "max_abs": 6.111804395914078e-10,
+              "relative_l2": 1.0084910977377718e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 4096
+            }
+          }
+        },
+        "2048x192x192": {
+          "ms": {
+            "tile_pixel": [
+              5.154225,
+              5.163225,
+              6.50575,
+              5.799825,
+              6.25085,
+              5.56965,
+              5.666525
+            ],
+            "global_pixel": [
+              5.083575,
+              5.491125,
+              5.164775,
+              5.7873,
+              5.028575,
+              5.40205,
+              5.5597
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 7.916241884231567e-09,
+              "grad_means2D": 7.916241884231567e-09,
+              "grad_colors_precomp": 1.0477378964424133e-09,
+              "grad_opacities": 9.313225746154785e-10,
+              "grad_scales": 1.862645149230957e-08,
+              "grad_rotations": 4.656612873077393e-10
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 9875,
+            "global_pixel": 2048
+          },
+          "coverage_mode_id": 1,
+          "cross_api_errors": {
+            "color": {
+              "max_abs": 0.0010174214839935303,
+              "relative_l2": 1.0006812949101422e-05,
+              "outside_same_device_tolerance": 3,
+              "elements": 110592
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 0.0003807544708251953,
+              "relative_l2": 1.3963033393225428e-06,
+              "outside_same_device_tolerance": 1,
+              "elements": 36864
+            },
+            "alpha": {
+              "max_abs": 7.426738739013672e-05,
+              "relative_l2": 6.45370117352395e-07,
+              "outside_same_device_tolerance": 1,
+              "elements": 36864
+            },
+            "proj_2D": {
+              "max_abs": 1.52587890625e-05,
+              "relative_l2": 4.400691869025255e-08,
+              "outside_same_device_tolerance": 0,
+              "elements": 4096
+            },
+            "conic_2D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 6144
+            },
+            "conic_2D_inv": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 6144
+            },
+            "grad_means3D": {
+              "max_abs": 1.6903504729270935e-07,
+              "relative_l2": 5.498638702920181e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 6144
+            },
+            "grad_means2D": {
+              "max_abs": 1.6996636986732483e-07,
+              "relative_l2": 5.521922196707291e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 6144
+            },
+            "grad_colors_precomp": {
+              "max_abs": 3.42843122780323e-08,
+              "relative_l2": 5.261410362257815e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 6144
+            },
+            "grad_opacities": {
+              "max_abs": 1.2223608791828156e-08,
+              "relative_l2": 2.5248738207379703e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 2048
+            },
+            "grad_scales": {
+              "max_abs": 3.006716724485159e-07,
+              "relative_l2": 3.0841107461283535e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 6144
+            },
+            "grad_rotations": {
+              "max_abs": 1.1683823686325923e-08,
+              "relative_l2": 7.408026199440704e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 8192
+            }
+          }
+        },
+        "4096x192x192": {
+          "ms": {
+            "tile_pixel": [
+              8.10405,
+              7.857425,
+              8.26705,
+              8.6802,
+              8.09885,
+              8.558325,
+              9.58385
+            ],
+            "global_pixel": [
+              9.3764,
+              9.875225,
+              9.91725,
+              10.263625,
+              10.42175,
+              9.5316,
+              9.855075
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 3.725290298461914e-09,
+              "grad_means2D": 3.725290298461914e-09,
+              "grad_colors_precomp": 1.1641532182693481e-09,
+              "grad_opacities": 8.149072527885437e-10,
+              "grad_scales": 9.313225746154785e-09,
+              "grad_rotations": 4.656612873077393e-10
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 19846,
+            "global_pixel": 4096
+          },
+          "coverage_mode_id": 1,
+          "cross_api_errors": {
+            "color": {
+              "max_abs": 0.0006668418645858765,
+              "relative_l2": 6.4645466760640865e-06,
+              "outside_same_device_tolerance": 3,
+              "elements": 110592
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 0.01126149296760559,
+              "relative_l2": 4.012457404113706e-05,
+              "outside_same_device_tolerance": 1,
+              "elements": 36864
+            },
+            "alpha": {
+              "max_abs": 0.003875628113746643,
+              "relative_l2": 2.9062663093922978e-05,
+              "outside_same_device_tolerance": 1,
+              "elements": 36864
+            },
+            "proj_2D": {
+              "max_abs": 1.52587890625e-05,
+              "relative_l2": 4.4166494945931844e-08,
+              "outside_same_device_tolerance": 0,
+              "elements": 8192
+            },
+            "conic_2D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 12288
+            },
+            "conic_2D_inv": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 12288
+            },
+            "grad_means3D": {
+              "max_abs": 2.6994093786925077e-06,
+              "relative_l2": 5.6460808748203916e-05,
+              "outside_same_device_tolerance": 1,
+              "elements": 12288
+            },
+            "grad_means2D": {
+              "max_abs": 2.6864290703088045e-06,
+              "relative_l2": 5.673675780735806e-05,
+              "outside_same_device_tolerance": 1,
+              "elements": 12288
+            },
+            "grad_colors_precomp": {
+              "max_abs": 3.50537447957322e-08,
+              "relative_l2": 4.60312173843129e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 12288
+            },
+            "grad_opacities": {
+              "max_abs": 1.2756572687067091e-07,
+              "relative_l2": 1.8128104607663572e-05,
+              "outside_same_device_tolerance": 0,
+              "elements": 4096
+            },
+            "grad_scales": {
+              "max_abs": 5.27786323800683e-06,
+              "relative_l2": 4.1322955989682085e-05,
+              "outside_same_device_tolerance": 1,
+              "elements": 12288
+            },
+            "grad_rotations": {
+              "max_abs": 1.058607494996977e-07,
+              "relative_l2": 7.065254389493063e-05,
+              "outside_same_device_tolerance": 0,
+              "elements": 16384
+            }
+          }
+        },
+        "8192x192x192": {
+          "ms": {
+            "tile_pixel": [
+              8.997,
+              9.163225,
+              9.4867,
+              8.365175,
+              10.670725,
+              9.552675,
+              10.37185
+            ],
+            "global_pixel": [
+              15.015875,
+              14.860025,
+              14.377175,
+              13.95185,
+              15.205825,
+              14.608225,
+              14.7543
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 5.122274160385132e-09,
+              "grad_means2D": 5.122274160385132e-09,
+              "grad_colors_precomp": 9.313225746154785e-10,
+              "grad_opacities": 8.149072527885437e-10,
+              "grad_scales": 1.1175870895385742e-08,
+              "grad_rotations": 2.9831426218152046e-10
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 39780,
+            "global_pixel": 8192
+          },
+          "coverage_mode_id": 1,
+          "cross_api_errors": {
+            "color": {
+              "max_abs": 6.097555160522461e-05,
+              "relative_l2": 6.114010029031168e-07,
+              "outside_same_device_tolerance": 1,
+              "elements": 110592
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 7.867813110351562e-06,
+              "relative_l2": 3.2264577934018996e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 36864
+            },
+            "alpha": {
+              "max_abs": 1.9669532775878906e-06,
+              "relative_l2": 3.0077697162954373e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 36864
+            },
+            "proj_2D": {
+              "max_abs": 1.52587890625e-05,
+              "relative_l2": 4.5313938763220385e-08,
+              "outside_same_device_tolerance": 0,
+              "elements": 16384
+            },
+            "conic_2D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 24576
+            },
+            "conic_2D_inv": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 24576
+            },
+            "grad_means3D": {
+              "max_abs": 3.989953256677836e-08,
+              "relative_l2": 2.105563109062325e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 24576
+            },
+            "grad_means2D": {
+              "max_abs": 4.0376107790507376e-08,
+              "relative_l2": 2.1312124074301553e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 24576
+            },
+            "grad_colors_precomp": {
+              "max_abs": 1.4915713109076023e-09,
+              "relative_l2": 5.441374103513398e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 24576
+            },
+            "grad_opacities": {
+              "max_abs": 2.659362507984042e-09,
+              "relative_l2": 7.98202503105078e-07,
+              "outside_same_device_tolerance": 0,
+              "elements": 8192
+            },
+            "grad_scales": {
+              "max_abs": 9.516224963590503e-08,
+              "relative_l2": 1.1360428276332525e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 24576
+            },
+            "grad_rotations": {
+              "max_abs": 5.140066150488565e-10,
+              "relative_l2": 1.4307734679250639e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 32768
+            }
+          }
+        }
+      },
+      "gpu_before": "NVIDIA GeForce RTX 5090, 0 %, 2910 MHz"
+    },
+    {
+      "arch": "cuda",
+      "uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+      "python": "3.14.3",
+      "torch": "2.11.0+cu130",
+      "samples": 7,
+      "frames_per_sample": 4,
+      "reverse": true,
+      "cases": {
+        "16x32x32": {
+          "ms": {
+            "tile_pixel": [
+              2.152825,
+              1.4675,
+              2.15325,
+              2.03435,
+              1.998125,
+              1.728325,
+              1.52925
+            ],
+            "global_pixel": [
+              1.98225,
+              1.471575,
+              1.83755,
+              2.0159,
+              1.859075,
+              1.4019,
+              1.4574
+            ],
+            "tile_auto": [
+              2.2498,
+              1.495525,
+              1.49805,
+              1.4585,
+              1.791575,
+              1.51745,
+              1.467375
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 1.949956640601158e-09,
+              "grad_means2D": 1.9354047253727913e-09,
+              "grad_colors_precomp": 1.1641532182693481e-10,
+              "grad_opacities": 2.3283064365386963e-10,
+              "grad_scales": 3.725290298461914e-09,
+              "grad_rotations": 2.9103830456733704e-11
+            },
+            "tile_auto": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 5.960464477539063e-08,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 1.6298145055770874e-09,
+              "grad_means2D": 1.6298145055770874e-09,
+              "grad_colors_precomp": 1.1641532182693481e-10,
+              "grad_opacities": 4.656612873077393e-10,
+              "grad_scales": 7.450580596923828e-09,
+              "grad_rotations": 5.820766091346741e-11
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 24,
+            "global_pixel": 16,
+            "tile_auto": 24
+          },
+          "coverage_mode_id": 1
+        },
+        "64x64x64": {
+          "ms": {
+            "tile_pixel": [
+              1.562675,
+              1.54345,
+              1.56075,
+              1.6393,
+              1.59885,
+              1.51205,
+              1.7283
+            ],
+            "global_pixel": [
+              1.8017,
+              1.659025,
+              1.5192,
+              1.48795,
+              1.496875,
+              1.627425,
+              1.492375
+            ],
+            "tile_auto": [
+              1.476825,
+              1.554625,
+              1.766375,
+              1.732375,
+              1.6105,
+              1.6109,
+              1.578525
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 2.153683453798294e-09,
+              "grad_means2D": 2.153683453798294e-09,
+              "grad_colors_precomp": 1.7462298274040222e-10,
+              "grad_opacities": 6.984919309616089e-10,
+              "grad_scales": 1.1175870895385742e-08,
+              "grad_rotations": 1.1641532182693481e-10
+            },
+            "tile_auto": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 5.960464477539063e-08,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 3.550667315721512e-09,
+              "grad_means2D": 3.550667315721512e-09,
+              "grad_colors_precomp": 2.3283064365386963e-10,
+              "grad_opacities": 1.1641532182693481e-09,
+              "grad_scales": 7.450580596923828e-09,
+              "grad_rotations": 1.4551915228366852e-10
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 139,
+            "global_pixel": 64,
+            "tile_auto": 139
+          },
+          "coverage_mode_id": 1
+        },
+        "512x64x64": {
+          "ms": {
+            "tile_pixel": [
+              1.78,
+              1.5828,
+              1.83245,
+              1.554775,
+              1.6813,
+              1.94275,
+              1.89935
+            ],
+            "global_pixel": [
+              1.628725,
+              1.6146,
+              2.118075,
+              1.538675,
+              2.1124,
+              1.661225,
+              1.9173
+            ],
+            "tile_auto": [
+              1.786825,
+              1.64005,
+              2.00775,
+              1.5978,
+              2.096475,
+              2.105525,
+              1.638625
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 1.862645149230957e-09,
+              "grad_means2D": 1.862645149230957e-09,
+              "grad_colors_precomp": 5.820766091346741e-10,
+              "grad_opacities": 3.4924596548080444e-10,
+              "grad_scales": 5.587935447692871e-09,
+              "grad_rotations": 1.1641532182693481e-10
+            },
+            "tile_auto": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 1.1920928955078125e-07,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 3.725290298461914e-09,
+              "grad_means2D": 3.725290298461914e-09,
+              "grad_colors_precomp": 3.4924596548080444e-10,
+              "grad_opacities": 4.656612873077393e-10,
+              "grad_scales": 7.450580596923828e-09,
+              "grad_rotations": 1.1641532182693481e-10
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 1181,
+            "global_pixel": 512,
+            "tile_auto": 1181
+          },
+          "coverage_mode_id": 1
+        },
+        "512x192x192": {
+          "ms": {
+            "tile_pixel": [
+              1.400075,
+              1.698075,
+              1.77355,
+              1.558875,
+              1.5693,
+              1.483325,
+              1.482725
+            ],
+            "global_pixel": [
+              1.4957,
+              1.40335,
+              1.46275,
+              1.6347,
+              1.448775,
+              1.5443,
+              1.642325
+            ],
+            "tile_auto": [
+              1.557525,
+              1.57495,
+              1.544475,
+              1.866925,
+              1.508625,
+              1.53885,
+              1.589
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 8.149072527885437e-09,
+              "grad_means2D": 8.149072527885437e-09,
+              "grad_colors_precomp": 6.984919309616089e-10,
+              "grad_opacities": 1.7462298274040222e-09,
+              "grad_scales": 1.862645149230957e-08,
+              "grad_rotations": 1.7462298274040222e-10
+            },
+            "tile_auto": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 1.7881393432617188e-07,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 7.450580596923828e-09,
+              "grad_means2D": 7.450580596923828e-09,
+              "grad_colors_precomp": 1.0477378964424133e-09,
+              "grad_opacities": 1.862645149230957e-09,
+              "grad_scales": 2.0489096641540527e-08,
+              "grad_rotations": 3.4924596548080444e-10
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 2526,
+            "global_pixel": 512,
+            "tile_auto": 2526
+          },
+          "coverage_mode_id": 1
+        },
+        "1024x192x192": {
+          "ms": {
+            "tile_pixel": [
+              1.716175,
+              1.885025,
+              1.8027,
+              1.628525,
+              1.61675,
+              1.70495,
+              1.545075
+            ],
+            "global_pixel": [
+              1.555,
+              1.43275,
+              1.53525,
+              1.459425,
+              1.45515,
+              1.758775,
+              1.5606
+            ],
+            "tile_auto": [
+              1.845775,
+              1.810975,
+              1.626275,
+              1.599225,
+              1.5814,
+              1.741175,
+              1.785675
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 6.51925802230835e-09,
+              "grad_means2D": 6.51925802230835e-09,
+              "grad_colors_precomp": 7.566995918750763e-10,
+              "grad_opacities": 1.280568540096283e-09,
+              "grad_scales": 1.0244548320770264e-08,
+              "grad_rotations": 1.7462298274040222e-10
+            },
+            "tile_auto": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 1.7881393432617188e-07,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 1.6298145055770874e-08,
+              "grad_means2D": 1.6763806343078613e-08,
+              "grad_colors_precomp": 9.313225746154785e-10,
+              "grad_opacities": 1.3969838619232178e-09,
+              "grad_scales": 2.0489096641540527e-08,
+              "grad_rotations": 4.0745362639427185e-10
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 4978,
+            "global_pixel": 1024,
+            "tile_auto": 4978
+          },
+          "coverage_mode_id": 1
+        },
+        "2048x192x192": {
+          "ms": {
+            "tile_pixel": [
+              1.7765,
+              1.8118,
+              1.68495,
+              1.723825,
+              1.583425,
+              1.54555,
+              2.556875
+            ],
+            "global_pixel": [
+              2.232525,
+              2.342025,
+              2.410975,
+              2.32225,
+              2.205525,
+              2.309375,
+              2.48995
+            ],
+            "tile_auto": [
+              1.6495,
+              2.055,
+              1.997,
+              1.73305,
+              1.65145,
+              1.962025,
+              1.7726
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 5.587935447692871e-09,
+              "grad_means2D": 5.587935447692871e-09,
+              "grad_colors_precomp": 1.0477378964424133e-09,
+              "grad_opacities": 1.0477378964424133e-09,
+              "grad_scales": 2.0489096641540527e-08,
+              "grad_rotations": 5.820766091346741e-10
+            },
+            "tile_auto": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 2.384185791015625e-07,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 1.0244548320770264e-08,
+              "grad_means2D": 1.0244548320770264e-08,
+              "grad_colors_precomp": 1.0477378964424133e-09,
+              "grad_opacities": 1.1641532182693481e-09,
+              "grad_scales": 2.2351741790771484e-08,
+              "grad_rotations": 3.055902197957039e-10
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 9875,
+            "global_pixel": 2048,
+            "tile_auto": 9875
+          },
+          "coverage_mode_id": 1
+        },
+        "4096x192x192": {
+          "ms": {
+            "tile_pixel": [
+              1.890025,
+              1.81485,
+              1.944025,
+              1.995625,
+              1.667425,
+              1.5583,
+              1.833425
+            ],
+            "global_pixel": [
+              5.5028,
+              5.637725,
+              5.542925,
+              5.5111,
+              5.60145,
+              5.52335,
+              5.47795
+            ],
+            "tile_auto": [
+              1.8679,
+              1.7929,
+              1.9389,
+              2.080875,
+              1.7011,
+              1.749825,
+              1.705325
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 4.6566128730773926e-09,
+              "grad_means2D": 4.423782229423523e-09,
+              "grad_colors_precomp": 1.862645149230957e-09,
+              "grad_opacities": 4.656612873077393e-10,
+              "grad_scales": 1.1175870895385742e-08,
+              "grad_rotations": 5.238689482212067e-10
+            },
+            "tile_auto": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 2.384185791015625e-07,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 1.3969838619232178e-08,
+              "grad_means2D": 1.3969838619232178e-08,
+              "grad_colors_precomp": 9.313225746154785e-10,
+              "grad_opacities": 1.0477378964424133e-09,
+              "grad_scales": 1.30385160446167e-08,
+              "grad_rotations": 7.566995918750763e-10
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 19846,
+            "global_pixel": 4096,
+            "tile_auto": 19846
+          },
+          "coverage_mode_id": 1
+        },
+        "8192x192x192": {
+          "ms": {
+            "tile_pixel": [
+              2.23235,
+              1.8564,
+              2.028075,
+              2.049625,
+              2.362825,
+              1.86595,
+              2.012725
+            ],
+            "global_pixel": [
+              9.010225,
+              9.02595,
+              9.036375,
+              9.07275,
+              9.13825,
+              9.109375,
+              9.109275
+            ],
+            "tile_auto": [
+              1.72455,
+              1.75335,
+              1.76935,
+              2.038025,
+              2.148325,
+              2.345975,
+              1.958025
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 3.725290298461914e-09,
+              "grad_means2D": 3.725290298461914e-09,
+              "grad_colors_precomp": 6.984919309616089e-10,
+              "grad_opacities": 9.313225746154785e-10,
+              "grad_scales": 9.313225746154785e-09,
+              "grad_rotations": 1.8917489796876907e-10
+            },
+            "tile_auto": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 2.384185791015625e-07,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 6.984919309616089e-09,
+              "grad_means2D": 6.984919309616089e-09,
+              "grad_colors_precomp": 1.1641532182693481e-09,
+              "grad_opacities": 1.1641532182693481e-09,
+              "grad_scales": 1.30385160446167e-08,
+              "grad_rotations": 2.9103830456733704e-10
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 39780,
+            "global_pixel": 8192,
+            "tile_auto": 39780
+          },
+          "coverage_mode_id": 1
+        }
+      },
+      "gpu_before": "NVIDIA GeForce RTX 5090, 0 %, 2910 MHz"
+    }
+  ],
+  "warp_cuda_reference": {
+    "forge-cuda-global": {
+      "standard": {
+        "color": {
+          "max_abs": 4.76837158203125e-07,
+          "relative_l2": 1.1431355964106666e-07
+        },
+        "radii": {
+          "mismatches": 0
+        },
+        "depth": {
+          "max_abs": 1.430511474609375e-06,
+          "relative_l2": 3.324710903269076e-07
+        },
+        "alpha": {
+          "max_abs": 6.556510925292969e-07,
+          "relative_l2": 3.177930552554526e-07
+        },
+        "projection": {
+          "max_abs": 3.814697265625e-06,
+          "relative_l2": 3.37334093133556e-08
+        },
+        "conic": {
+          "max_abs": 2.384185791015625e-07,
+          "relative_l2": 9.619103088362907e-08
+        },
+        "footprint": {
+          "max_abs": 7.152557373046875e-07,
+          "relative_l2": 1.1782245279845542e-07
+        },
+        "grad_means3D": {
+          "max_abs": 2.421438694000244e-08,
+          "relative_l2": 6.011790664837956e-07
+        },
+        "grad_means2D": {
+          "max_abs": 2.3283064365386963e-08,
+          "relative_l2": 7.971171022802209e-07
+        },
+        "grad_colors_precomp": {
+          "max_abs": 5.820766091346741e-10,
+          "relative_l2": 2.1780545789818614e-07
+        },
+        "grad_opacities": {
+          "max_abs": 4.6566128730773926e-09,
+          "relative_l2": 2.0177471837275705e-07
+        },
+        "grad_scales": {
+          "max_abs": 1.4901161193847656e-07,
+          "relative_l2": 3.412884147091267e-07
+        },
+        "grad_rotations": {
+          "max_abs": 2.60770320892334e-08,
+          "relative_l2": 3.2255311374268024e-07
+        }
+      },
+      "radius_boundary": {
+        "color": {
+          "max_abs": 5.960464477539063e-08,
+          "relative_l2": 1.9078011000957084e-09
+        },
+        "radii": {
+          "mismatches": 0
+        }
+      },
+      "standard_sh_cov_torch": {
+        "color": {
+          "max_abs": 2.980232238769531e-07,
+          "relative_l2": 7.795778631336187e-08
+        },
+        "radii": {
+          "mismatches": 0
+        },
+        "depth": {
+          "max_abs": 3.5762786865234375e-07,
+          "relative_l2": 7.518912679960843e-08
+        },
+        "alpha": {
+          "max_abs": 2.384185791015625e-07,
+          "relative_l2": 8.569155587879798e-08
+        },
+        "projection": {
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "conic": {
+          "max_abs": 2.384185791015625e-07,
+          "relative_l2": 8.169234707389133e-08
+        },
+        "footprint": {
+          "max_abs": 9.5367431640625e-07,
+          "relative_l2": 7.6657265005874e-08
+        },
+        "grad_means3D": {
+          "max_abs": 2.9802322387695312e-08,
+          "relative_l2": 2.730092139851118e-07
+        },
+        "grad_means2D": {
+          "max_abs": 2.7939677238464355e-08,
+          "relative_l2": 3.7014625157683396e-07
+        },
+        "grad_opacities": {
+          "max_abs": 7.450580596923828e-09,
+          "relative_l2": 1.7199721627214225e-07
+        },
+        "grad_cov3Ds_precomp": {
+          "max_abs": 3.5762786865234375e-07,
+          "relative_l2": 1.3293736973983644e-07
+        },
+        "grad_sh": {
+          "max_abs": 4.656612873077393e-10,
+          "relative_l2": 1.9369784961180467e-07
+        }
+      },
+      "standard_sh_cov_warp_radix": {
+        "color": {
+          "max_abs": 2.980232238769531e-07,
+          "relative_l2": 7.795778631336187e-08
+        },
+        "radii": {
+          "mismatches": 0
+        },
+        "depth": {
+          "max_abs": 3.5762786865234375e-07,
+          "relative_l2": 7.518912679960843e-08
+        },
+        "alpha": {
+          "max_abs": 2.384185791015625e-07,
+          "relative_l2": 8.569155587879798e-08
+        },
+        "projection": {
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "conic": {
+          "max_abs": 2.384185791015625e-07,
+          "relative_l2": 8.169234707389133e-08
+        },
+        "footprint": {
+          "max_abs": 9.5367431640625e-07,
+          "relative_l2": 7.6657265005874e-08
+        },
+        "grad_means3D": {
+          "max_abs": 3.4458935260772705e-08,
+          "relative_l2": 2.893465163535587e-07
+        },
+        "grad_means2D": {
+          "max_abs": 3.3527612686157227e-08,
+          "relative_l2": 3.946530387379605e-07
+        },
+        "grad_opacities": {
+          "max_abs": 7.450580596923828e-09,
+          "relative_l2": 1.7149182096294305e-07
+        },
+        "grad_cov3Ds_precomp": {
+          "max_abs": 3.5762786865234375e-07,
+          "relative_l2": 1.3238099821791793e-07
+        },
+        "grad_sh": {
+          "max_abs": 4.656612873077393e-10,
+          "relative_l2": 1.987811260251991e-07
+        }
+      },
+      "generated": {
+        "color": {
+          "max_abs": 4.76837158203125e-07,
+          "relative_l2": 1.1431355964106666e-07
+        },
+        "radii": {
+          "mismatches": 0
+        },
+        "depth": {
+          "max_abs": 1.430511474609375e-06,
+          "relative_l2": 3.324710903269076e-07
+        },
+        "alpha": {
+          "max_abs": 6.556510925292969e-07,
+          "relative_l2": 3.177930552554526e-07
+        },
+        "projection": {
+          "max_abs": 3.814697265625e-06,
+          "relative_l2": 3.37334093133556e-08
+        },
+        "conic": {
+          "max_abs": 2.384185791015625e-07,
+          "relative_l2": 9.619103088362907e-08
+        },
+        "footprint": {
+          "max_abs": 7.152557373046875e-07,
+          "relative_l2": 1.1782245279845542e-07
+        },
+        "grad_means3D": {
+          "max_abs": 2.421438694000244e-08,
+          "relative_l2": 6.037878401382347e-07
+        },
+        "grad_means2D": {
+          "max_abs": 2.514570951461792e-08,
+          "relative_l2": 8.058983511818606e-07
+        },
+        "grad_colors_precomp": {
+          "max_abs": 5.820766091346741e-10,
+          "relative_l2": 2.19176316622232e-07
+        },
+        "grad_opacities": {
+          "max_abs": 4.6566128730773926e-09,
+          "relative_l2": 2.0328016964623225e-07
+        },
+        "grad_scales": {
+          "max_abs": 1.4901161193847656e-07,
+          "relative_l2": 3.418519911014373e-07
+        },
+        "grad_rotations": {
+          "max_abs": 2.60770320892334e-08,
+          "relative_l2": 3.2273974299664486e-07
+        }
+      },
+      "mip": {
+        "color": {
+          "max_abs": 2.980232238769531e-07,
+          "relative_l2": 1.0256291735794411e-07
+        },
+        "radii": {
+          "mismatches": 0
+        },
+        "depth": {
+          "max_abs": 8.344650268554688e-07,
+          "relative_l2": 1.8279944135058146e-07
+        },
+        "alpha": {
+          "max_abs": 4.470348358154297e-07,
+          "relative_l2": 1.849443979250112e-07
+        },
+        "projection": {
+          "max_abs": 3.814697265625e-06,
+          "relative_l2": 3.37334093133556e-08
+        },
+        "conic": {
+          "max_abs": 1.1920928955078125e-07,
+          "relative_l2": 8.703550241582175e-08
+        },
+        "footprint": {
+          "max_abs": 7.152557373046875e-07,
+          "relative_l2": 6.654396232442821e-08
+        },
+        "grad_means3D": {
+          "max_abs": 2.60770320892334e-08,
+          "relative_l2": 4.4073962026866e-07
+        },
+        "grad_means2D": {
+          "max_abs": 2.60770320892334e-08,
+          "relative_l2": 4.986846593171404e-07
+        },
+        "grad_colors_precomp": {
+          "max_abs": 8.149072527885437e-10,
+          "relative_l2": 2.314081336508507e-07
+        },
+        "grad_opacities": {
+          "max_abs": 6.51925802230835e-09,
+          "relative_l2": 2.200129169030614e-07
+        },
+        "grad_scales": {
+          "max_abs": 1.1920928955078125e-07,
+          "relative_l2": 2.3013192079566293e-07
+        },
+        "grad_rotations": {
+          "max_abs": 2.2351741790771484e-08,
+          "relative_l2": 2.0626323731832638e-07
+        }
+      },
+      "flow": {
+        "color": {
+          "max_abs": 4.76837158203125e-07,
+          "relative_l2": 1.1431355964106666e-07
+        },
+        "radii": {
+          "mismatches": 0
+        },
+        "depth": {
+          "max_abs": 1.430511474609375e-06,
+          "relative_l2": 3.324710903269076e-07
+        },
+        "alpha": {
+          "max_abs": 7.152557373046875e-07,
+          "relative_l2": 3.2263118699176005e-07
+        },
+        "projection": {
+          "max_abs": 3.814697265625e-06,
+          "relative_l2": 3.37334093133556e-08
+        },
+        "conic": {
+          "max_abs": 2.384185791015625e-07,
+          "relative_l2": 9.619103088362907e-08
+        },
+        "footprint": {
+          "max_abs": 7.152557373046875e-07,
+          "relative_l2": 1.1782245279845542e-07
+        },
+        "ids": {
+          "mismatches": 0
+        },
+        "weights": {
+          "max_abs": 7.152557373046875e-07,
+          "relative_l2": 6.146330266237232e-07
+        },
+        "offsets": {
+          "max_abs": 3.814697265625e-06,
+          "relative_l2": 3.3126017833019274e-07
+        },
+        "grad_means3D": {
+          "max_abs": 4.6566128730773926e-08,
+          "relative_l2": 6.97750980463948e-07
+        },
+        "grad_means2D": {
+          "max_abs": 2.3283064365386963e-08,
+          "relative_l2": 8.00597721943912e-07
+        },
+        "grad_colors_precomp": {
+          "max_abs": 5.820766091346741e-10,
+          "relative_l2": 2.1218035732716413e-07
+        },
+        "grad_opacities": {
+          "max_abs": 4.6566128730773926e-09,
+          "relative_l2": 2.0919366376490263e-07
+        },
+        "grad_scales": {
+          "max_abs": 1.4901161193847656e-07,
+          "relative_l2": 2.8134159562548345e-07
+        },
+        "grad_rotations": {
+          "max_abs": 2.0489096641540527e-08,
+          "relative_l2": 2.2198995151923877e-07
+        }
+      }
+    },
+    "forge-vulkan-global": {
+      "standard": {
+        "color": {
+          "max_abs": 3.8743019104003906e-07,
+          "relative_l2": 6.085270189146475e-08
+        },
+        "radii": {
+          "mismatches": 0
+        },
+        "depth": {
+          "max_abs": 1.0132789611816406e-06,
+          "relative_l2": 1.565968583637382e-07
+        },
+        "alpha": {
+          "max_abs": 5.066394805908203e-07,
+          "relative_l2": 1.5428755114050386e-07
+        },
+        "projection": {
+          "max_abs": 1.9073486328125e-06,
+          "relative_l2": 1.1834462862737984e-08
+        },
+        "conic": {
+          "max_abs": 3.5762786865234375e-07,
+          "relative_l2": 9.696358233516191e-08
+        },
+        "footprint": {
+          "max_abs": 7.152557373046875e-07,
+          "relative_l2": 9.772179820525365e-08
+        },
+        "grad_means3D": {
+          "max_abs": 2.514570951461792e-08,
+          "relative_l2": 4.6030800539650146e-07
+        },
+        "grad_means2D": {
+          "max_abs": 2.514570951461792e-08,
+          "relative_l2": 5.865237364423131e-07
+        },
+        "grad_colors_precomp": {
+          "max_abs": 4.656612873077393e-10,
+          "relative_l2": 1.7714589159722455e-07
+        },
+        "grad_opacities": {
+          "max_abs": 3.725290298461914e-09,
+          "relative_l2": 1.478094941719099e-07
+        },
+        "grad_scales": {
+          "max_abs": 8.195638656616211e-08,
+          "relative_l2": 3.003372134214487e-07
+        },
+        "grad_rotations": {
+          "max_abs": 2.421438694000244e-08,
+          "relative_l2": 3.015121150445818e-07
+        }
+      },
+      "radius_boundary": {
+        "color": {
+          "max_abs": 5.960464477539063e-08,
+          "relative_l2": 2.101335563439921e-09
+        },
+        "radii": {
+          "mismatches": 0
+        }
+      },
+      "standard_sh_cov_torch": {
+        "color": {
+          "max_abs": 4.76837158203125e-07,
+          "relative_l2": 9.828967248419956e-08
+        },
+        "radii": {
+          "mismatches": 0
+        },
+        "depth": {
+          "max_abs": 4.76837158203125e-07,
+          "relative_l2": 1.0811613336912263e-07
+        },
+        "alpha": {
+          "max_abs": 2.384185791015625e-07,
+          "relative_l2": 1.0472604578069708e-07
+        },
+        "projection": {
+          "max_abs": 1.9073486328125e-06,
+          "relative_l2": 1.1834462862737984e-08
+        },
+        "conic": {
+          "max_abs": 2.384185791015625e-07,
+          "relative_l2": 8.169234707389133e-08
+        },
+        "footprint": {
+          "max_abs": 9.5367431640625e-07,
+          "relative_l2": 7.6657265005874e-08
+        },
+        "grad_means3D": {
+          "max_abs": 2.9802322387695312e-08,
+          "relative_l2": 3.1216234405192263e-07
+        },
+        "grad_means2D": {
+          "max_abs": 2.7939677238464355e-08,
+          "relative_l2": 4.269475285031889e-07
+        },
+        "grad_opacities": {
+          "max_abs": 5.587935447692871e-09,
+          "relative_l2": 1.821076445689953e-07
+        },
+        "grad_cov3Ds_precomp": {
+          "max_abs": 4.76837158203125e-07,
+          "relative_l2": 1.4533309416881877e-07
+        },
+        "grad_sh": {
+          "max_abs": 3.4924596548080444e-10,
+          "relative_l2": 2.119671616521712e-07
+        }
+      },
+      "standard_sh_cov_warp_radix": {
+        "color": {
+          "max_abs": 4.76837158203125e-07,
+          "relative_l2": 9.828967248419956e-08
+        },
+        "radii": {
+          "mismatches": 0
+        },
+        "depth": {
+          "max_abs": 4.76837158203125e-07,
+          "relative_l2": 1.0811613336912263e-07
+        },
+        "alpha": {
+          "max_abs": 2.384185791015625e-07,
+          "relative_l2": 1.0472604578069708e-07
+        },
+        "projection": {
+          "max_abs": 1.9073486328125e-06,
+          "relative_l2": 1.1834462862737984e-08
+        },
+        "conic": {
+          "max_abs": 2.384185791015625e-07,
+          "relative_l2": 8.169234707389133e-08
+        },
+        "footprint": {
+          "max_abs": 9.5367431640625e-07,
+          "relative_l2": 7.6657265005874e-08
+        },
+        "grad_means3D": {
+          "max_abs": 2.60770320892334e-08,
+          "relative_l2": 2.918159735180693e-07
+        },
+        "grad_means2D": {
+          "max_abs": 2.3283064365386963e-08,
+          "relative_l2": 3.9310877676022426e-07
+        },
+        "grad_opacities": {
+          "max_abs": 5.587935447692871e-09,
+          "relative_l2": 1.8141786547448033e-07
+        },
+        "grad_cov3Ds_precomp": {
+          "max_abs": 4.76837158203125e-07,
+          "relative_l2": 1.4555225520264663e-07
+        },
+        "grad_sh": {
+          "max_abs": 3.4924596548080444e-10,
+          "relative_l2": 2.068431587810819e-07
+        }
+      },
+      "generated": {
+        "color": {
+          "max_abs": 3.8743019104003906e-07,
+          "relative_l2": 6.085270189146475e-08
+        },
+        "radii": {
+          "mismatches": 0
+        },
+        "depth": {
+          "max_abs": 1.0132789611816406e-06,
+          "relative_l2": 1.565968583637382e-07
+        },
+        "alpha": {
+          "max_abs": 5.066394805908203e-07,
+          "relative_l2": 1.5428755114050386e-07
+        },
+        "projection": {
+          "max_abs": 1.9073486328125e-06,
+          "relative_l2": 1.1834462862737984e-08
+        },
+        "conic": {
+          "max_abs": 3.5762786865234375e-07,
+          "relative_l2": 9.696358233516191e-08
+        },
+        "footprint": {
+          "max_abs": 7.152557373046875e-07,
+          "relative_l2": 9.772179820525365e-08
+        },
+        "grad_means3D": {
+          "max_abs": 2.514570951461792e-08,
+          "relative_l2": 4.600561940983639e-07
+        },
+        "grad_means2D": {
+          "max_abs": 2.514570951461792e-08,
+          "relative_l2": 5.855961497092521e-07
+        },
+        "grad_colors_precomp": {
+          "max_abs": 4.656612873077393e-10,
+          "relative_l2": 1.810181695283003e-07
+        },
+        "grad_opacities": {
+          "max_abs": 3.725290298461914e-09,
+          "relative_l2": 1.5312852888821588e-07
+        },
+        "grad_scales": {
+          "max_abs": 8.195638656616211e-08,
+          "relative_l2": 2.9906578284979125e-07
+        },
+        "grad_rotations": {
+          "max_abs": 2.421438694000244e-08,
+          "relative_l2": 3.015871399564743e-07
+        }
+      },
+      "mip": {
+        "color": {
+          "max_abs": 2.384185791015625e-07,
+          "relative_l2": 6.621654721396193e-08
+        },
+        "radii": {
+          "mismatches": 0
+        },
+        "depth": {
+          "max_abs": 4.76837158203125e-07,
+          "relative_l2": 1.1331770993583723e-07
+        },
+        "alpha": {
+          "max_abs": 2.980232238769531e-07,
+          "relative_l2": 1.1581048812619901e-07
+        },
+        "projection": {
+          "max_abs": 1.9073486328125e-06,
+          "relative_l2": 1.1834462862737984e-08
+        },
+        "conic": {
+          "max_abs": 1.1920928955078125e-07,
+          "relative_l2": 8.521112629494881e-08
+        },
+        "footprint": {
+          "max_abs": 4.76837158203125e-07,
+          "relative_l2": 5.1527384427962006e-08
+        },
+        "grad_means3D": {
+          "max_abs": 2.2351741790771484e-08,
+          "relative_l2": 3.154243507867497e-07
+        },
+        "grad_means2D": {
+          "max_abs": 2.2351741790771484e-08,
+          "relative_l2": 3.522441092480345e-07
+        },
+        "grad_colors_precomp": {
+          "max_abs": 8.149072527885437e-10,
+          "relative_l2": 2.1894630481887858e-07
+        },
+        "grad_opacities": {
+          "max_abs": 1.30385160446167e-08,
+          "relative_l2": 2.3749104817941085e-07
+        },
+        "grad_scales": {
+          "max_abs": 1.043081283569336e-07,
+          "relative_l2": 2.0664696214012718e-07
+        },
+        "grad_rotations": {
+          "max_abs": 1.862645149230957e-08,
+          "relative_l2": 1.948569029893986e-07
+        }
+      },
+      "flow": {
+        "color": {
+          "max_abs": 3.8743019104003906e-07,
+          "relative_l2": 6.085270189146475e-08
+        },
+        "radii": {
+          "mismatches": 0
+        },
+        "depth": {
+          "max_abs": 1.0132789611816406e-06,
+          "relative_l2": 1.565968583637382e-07
+        },
+        "alpha": {
+          "max_abs": 5.066394805908203e-07,
+          "relative_l2": 1.5428755114050386e-07
+        },
+        "projection": {
+          "max_abs": 1.9073486328125e-06,
+          "relative_l2": 1.1834462862737984e-08
+        },
+        "conic": {
+          "max_abs": 3.5762786865234375e-07,
+          "relative_l2": 9.696358233516191e-08
+        },
+        "footprint": {
+          "max_abs": 7.152557373046875e-07,
+          "relative_l2": 9.772179820525365e-08
+        },
+        "ids": {
+          "mismatches": 0
+        },
+        "weights": {
+          "max_abs": 5.662441253662109e-07,
+          "relative_l2": 2.911788466714227e-07
+        },
+        "offsets": {
+          "max_abs": 1.9073486328125e-06,
+          "relative_l2": 1.4311341566974052e-07
+        },
+        "grad_means3D": {
+          "max_abs": 5.029141902923584e-08,
+          "relative_l2": 5.345362700778982e-07
+        },
+        "grad_means2D": {
+          "max_abs": 2.514570951461792e-08,
+          "relative_l2": 5.97515209103392e-07
+        },
+        "grad_colors_precomp": {
+          "max_abs": 3.4924596548080444e-10,
+          "relative_l2": 1.68644931582346e-07
+        },
+        "grad_opacities": {
+          "max_abs": 3.725290298461914e-09,
+          "relative_l2": 1.668269008220036e-07
+        },
+        "grad_scales": {
+          "max_abs": 7.82310962677002e-08,
+          "relative_l2": 2.5969185142975393e-07
+        },
+        "grad_rotations": {
+          "max_abs": 2.421438694000244e-08,
+          "relative_l2": 2.3277023055003498e-07
+        }
+      }
+    }
+  },
+  "vulkan_2048_4096_recheck": [
+    {
+      "arch": "vulkan",
+      "uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+      "python": "3.14.3",
+      "torch": "2.11.0+cu130",
+      "samples": 13,
+      "frames_per_sample": 4,
+      "reverse": false,
+      "cases": {
+        "2048x192x192": {
+          "ms": {
+            "tile_pixel": [
+              6.8729,
+              7.264075,
+              5.9412,
+              5.7998,
+              6.382175,
+              5.7679,
+              6.13465,
+              5.46115,
+              5.431525,
+              5.6831,
+              5.93355,
+              6.159775,
+              6.763175
+            ],
+            "global_pixel": [
+              6.823875,
+              6.743825,
+              5.506,
+              5.412325,
+              5.45485,
+              5.6047,
+              5.273725,
+              5.782375,
+              5.351525,
+              5.342675,
+              5.5138,
+              5.488525,
+              5.84505
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 8.847564458847046e-09,
+              "grad_means2D": 8.847564458847046e-09,
+              "grad_colors_precomp": 1.5133991837501526e-09,
+              "grad_opacities": 8.731149137020111e-10,
+              "grad_scales": 1.862645149230957e-08,
+              "grad_rotations": 4.656612873077393e-10
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 9875,
+            "global_pixel": 2048
+          },
+          "coverage_mode_id": 1,
+          "cross_api_errors": {
+            "color": {
+              "max_abs": 0.0010174214839935303,
+              "relative_l2": 1.0006812949101422e-05,
+              "outside_same_device_tolerance": 3,
+              "elements": 110592
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 0.0003807544708251953,
+              "relative_l2": 1.3963033393225428e-06,
+              "outside_same_device_tolerance": 1,
+              "elements": 36864
+            },
+            "alpha": {
+              "max_abs": 7.426738739013672e-05,
+              "relative_l2": 6.45370117352395e-07,
+              "outside_same_device_tolerance": 1,
+              "elements": 36864
+            },
+            "proj_2D": {
+              "max_abs": 1.52587890625e-05,
+              "relative_l2": 4.400691869025255e-08,
+              "outside_same_device_tolerance": 0,
+              "elements": 4096
+            },
+            "conic_2D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 6144
+            },
+            "conic_2D_inv": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 6144
+            },
+            "grad_means3D": {
+              "max_abs": 1.6903504729270935e-07,
+              "relative_l2": 5.496270521713134e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 6144
+            },
+            "grad_means2D": {
+              "max_abs": 1.6996636986732483e-07,
+              "relative_l2": 5.519555486823825e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 6144
+            },
+            "grad_colors_precomp": {
+              "max_abs": 3.429886419326067e-08,
+              "relative_l2": 5.262626186634036e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 6144
+            },
+            "grad_opacities": {
+              "max_abs": 1.2223608791828156e-08,
+              "relative_l2": 2.523543149053939e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 2048
+            },
+            "grad_scales": {
+              "max_abs": 3.006716724485159e-07,
+              "relative_l2": 3.084246917334243e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 6144
+            },
+            "grad_rotations": {
+              "max_abs": 1.1683823686325923e-08,
+              "relative_l2": 7.409263858320605e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 8192
+            }
+          }
+        },
+        "4096x192x192": {
+          "ms": {
+            "tile_pixel": [
+              8.27055,
+              8.99305,
+              8.557,
+              8.276775,
+              8.14835,
+              9.7746,
+              8.139325,
+              8.548675,
+              8.08115,
+              7.733925,
+              7.844225,
+              9.019025,
+              8.155725
+            ],
+            "global_pixel": [
+              9.6403,
+              9.6888,
+              10.1385,
+              10.829575,
+              9.42445,
+              10.84525,
+              9.7773,
+              10.41045,
+              9.352875,
+              9.449575,
+              9.314075,
+              9.993925,
+              9.2837
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 3.725290298461914e-09,
+              "grad_means2D": 3.725290298461914e-09,
+              "grad_colors_precomp": 1.0477378964424133e-09,
+              "grad_opacities": 6.402842700481415e-10,
+              "grad_scales": 7.450580596923828e-09,
+              "grad_rotations": 2.9103830456733704e-10
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 19846,
+            "global_pixel": 4096
+          },
+          "coverage_mode_id": 1,
+          "cross_api_errors": {
+            "color": {
+              "max_abs": 0.0006668418645858765,
+              "relative_l2": 6.4645466760640865e-06,
+              "outside_same_device_tolerance": 3,
+              "elements": 110592
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 0.01126149296760559,
+              "relative_l2": 4.012457404113706e-05,
+              "outside_same_device_tolerance": 1,
+              "elements": 36864
+            },
+            "alpha": {
+              "max_abs": 0.003875628113746643,
+              "relative_l2": 2.9062663093922978e-05,
+              "outside_same_device_tolerance": 1,
+              "elements": 36864
+            },
+            "proj_2D": {
+              "max_abs": 1.52587890625e-05,
+              "relative_l2": 4.4166494945931844e-08,
+              "outside_same_device_tolerance": 0,
+              "elements": 8192
+            },
+            "conic_2D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 12288
+            },
+            "conic_2D_inv": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 12288
+            },
+            "grad_means3D": {
+              "max_abs": 2.699380274862051e-06,
+              "relative_l2": 5.6459844137717865e-05,
+              "outside_same_device_tolerance": 1,
+              "elements": 12288
+            },
+            "grad_means2D": {
+              "max_abs": 2.6863999664783478e-06,
+              "relative_l2": 5.673579985629053e-05,
+              "outside_same_device_tolerance": 1,
+              "elements": 12288
+            },
+            "grad_colors_precomp": {
+              "max_abs": 3.5051925806328654e-08,
+              "relative_l2": 4.603111956017473e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 12288
+            },
+            "grad_opacities": {
+              "max_abs": 1.2756208889186382e-07,
+              "relative_l2": 1.812765041142235e-05,
+              "outside_same_device_tolerance": 0,
+              "elements": 4096
+            },
+            "grad_scales": {
+              "max_abs": 5.27786323800683e-06,
+              "relative_l2": 4.132290352115711e-05,
+              "outside_same_device_tolerance": 1,
+              "elements": 12288
+            },
+            "grad_rotations": {
+              "max_abs": 1.0586063581285998e-07,
+              "relative_l2": 7.065253230877859e-05,
+              "outside_same_device_tolerance": 0,
+              "elements": 16384
+            }
+          }
+        }
+      }
+    },
+    {
+      "arch": "vulkan",
+      "uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+      "python": "3.14.3",
+      "torch": "2.11.0+cu130",
+      "samples": 13,
+      "frames_per_sample": 4,
+      "reverse": true,
+      "cases": {
+        "2048x192x192": {
+          "ms": {
+            "tile_pixel": [
+              5.5408,
+              5.173125,
+              6.10985,
+              5.621475,
+              5.487125,
+              5.255275,
+              6.271675,
+              5.7622,
+              6.5758,
+              6.221375,
+              6.0186,
+              5.956525,
+              6.086825
+            ],
+            "global_pixel": [
+              5.30965,
+              5.015625,
+              5.00515,
+              5.090575,
+              5.404275,
+              5.1334,
+              5.9379,
+              5.978975,
+              6.0859,
+              5.89995,
+              5.152925,
+              5.118125,
+              5.37035
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 7.450580596923828e-09,
+              "grad_means2D": 7.450580596923828e-09,
+              "grad_colors_precomp": 1.1641532182693481e-09,
+              "grad_opacities": 8.149072527885437e-10,
+              "grad_scales": 2.0489096641540527e-08,
+              "grad_rotations": 5.820766091346741e-10
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 9875,
+            "global_pixel": 2048
+          },
+          "coverage_mode_id": 1,
+          "cross_api_errors": {
+            "color": {
+              "max_abs": 0.0010174214839935303,
+              "relative_l2": 1.0006812949101422e-05,
+              "outside_same_device_tolerance": 3,
+              "elements": 110592
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 0.0003807544708251953,
+              "relative_l2": 1.3963033393225428e-06,
+              "outside_same_device_tolerance": 1,
+              "elements": 36864
+            },
+            "alpha": {
+              "max_abs": 7.426738739013672e-05,
+              "relative_l2": 6.45370117352395e-07,
+              "outside_same_device_tolerance": 1,
+              "elements": 36864
+            },
+            "proj_2D": {
+              "max_abs": 1.52587890625e-05,
+              "relative_l2": 4.400691869025255e-08,
+              "outside_same_device_tolerance": 0,
+              "elements": 4096
+            },
+            "conic_2D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 6144
+            },
+            "conic_2D_inv": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 6144
+            },
+            "grad_means3D": {
+              "max_abs": 1.6810372471809387e-07,
+              "relative_l2": 5.488185496790485e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 6144
+            },
+            "grad_means2D": {
+              "max_abs": 1.6903504729270935e-07,
+              "relative_l2": 5.51129198676808e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 6144
+            },
+            "grad_colors_precomp": {
+              "max_abs": 3.429886419326067e-08,
+              "relative_l2": 5.26255544074126e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 6144
+            },
+            "grad_opacities": {
+              "max_abs": 1.2223608791828156e-08,
+              "relative_l2": 2.5237818947695324e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 2048
+            },
+            "grad_scales": {
+              "max_abs": 3.006716724485159e-07,
+              "relative_l2": 3.085423376895264e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 6144
+            },
+            "grad_rotations": {
+              "max_abs": 1.1683823686325923e-08,
+              "relative_l2": 7.409154084598289e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 8192
+            }
+          }
+        },
+        "4096x192x192": {
+          "ms": {
+            "tile_pixel": [
+              7.5316,
+              7.687175,
+              7.309675,
+              7.196175,
+              7.793025,
+              7.23555,
+              7.92805,
+              7.503975,
+              7.401475,
+              7.2039,
+              7.177925,
+              7.846675,
+              6.971075
+            ],
+            "global_pixel": [
+              9.14115,
+              8.851875,
+              8.88615,
+              8.670125,
+              9.3269,
+              8.83685,
+              8.842325,
+              8.786375,
+              8.57875,
+              8.95205,
+              9.102825,
+              9.3441,
+              8.443
+            ]
+          },
+          "max_abs_vs_tile_pixel": {
+            "tile_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 0.0,
+              "grad_means2D": 0.0,
+              "grad_colors_precomp": 0.0,
+              "grad_opacities": 0.0,
+              "grad_scales": 0.0,
+              "grad_rotations": 0.0
+            },
+            "global_pixel": {
+              "color": 0.0,
+              "radii": 0.0,
+              "depth": 0.0,
+              "alpha": 0.0,
+              "proj_2D": 0.0,
+              "conic_2D": 0.0,
+              "conic_2D_inv": 0.0,
+              "grad_means3D": 3.725290298461914e-09,
+              "grad_means2D": 3.725290298461914e-09,
+              "grad_colors_precomp": 1.1641532182693481e-09,
+              "grad_opacities": 8.149072527885437e-10,
+              "grad_scales": 1.210719347000122e-08,
+              "grad_rotations": 2.9103830456733704e-10
+            }
+          },
+          "candidate_entries": {
+            "tile_pixel": 19846,
+            "global_pixel": 4096
+          },
+          "coverage_mode_id": 1,
+          "cross_api_errors": {
+            "color": {
+              "max_abs": 0.0006668418645858765,
+              "relative_l2": 6.4645466760640865e-06,
+              "outside_same_device_tolerance": 3,
+              "elements": 110592
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 0.01126149296760559,
+              "relative_l2": 4.012457404113706e-05,
+              "outside_same_device_tolerance": 1,
+              "elements": 36864
+            },
+            "alpha": {
+              "max_abs": 0.003875628113746643,
+              "relative_l2": 2.9062663093922978e-05,
+              "outside_same_device_tolerance": 1,
+              "elements": 36864
+            },
+            "proj_2D": {
+              "max_abs": 1.52587890625e-05,
+              "relative_l2": 4.4166494945931844e-08,
+              "outside_same_device_tolerance": 0,
+              "elements": 8192
+            },
+            "conic_2D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 12288
+            },
+            "conic_2D_inv": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0,
+              "outside_same_device_tolerance": 0,
+              "elements": 12288
+            },
+            "grad_means3D": {
+              "max_abs": 2.699496690183878e-06,
+              "relative_l2": 5.6462638816487876e-05,
+              "outside_same_device_tolerance": 1,
+              "elements": 12288
+            },
+            "grad_means2D": {
+              "max_abs": 2.6865163818001747e-06,
+              "relative_l2": 5.6738618640642075e-05,
+              "outside_same_device_tolerance": 1,
+              "elements": 12288
+            },
+            "grad_colors_precomp": {
+              "max_abs": 3.50537447957322e-08,
+              "relative_l2": 4.603209084146223e-06,
+              "outside_same_device_tolerance": 0,
+              "elements": 12288
+            },
+            "grad_opacities": {
+              "max_abs": 1.2755845091305673e-07,
+              "relative_l2": 1.8127040467708046e-05,
+              "outside_same_device_tolerance": 0,
+              "elements": 4096
+            },
+            "grad_scales": {
+              "max_abs": 5.27786323800683e-06,
+              "relative_l2": 4.132285792780744e-05,
+              "outside_same_device_tolerance": 1,
+              "elements": 12288
+            },
+            "grad_rotations": {
+              "max_abs": 1.0586063581285998e-07,
+              "relative_l2": 7.065252116784575e-05,
+              "outside_same_device_tolerance": 0,
+              "elements": 16384
+            }
+          }
+        }
+      }
+    }
+  ],
+  "rgb_outlier_probes": {
+    "cuda": [
+      {
+        "pixel_xy": [
+          155,
+          97
+        ],
+        "ids_sha256": "5b915b74ea46837e22580966637025e94e32dc8b002809aef5e03f7636135412",
+        "candidates": 117,
+        "closest_id": 1545,
+        "alpha_fp64_from_projected": 0.003921546935365186,
+        "last": 6095,
+        "start": 5979,
+        "closest_offset": 8,
+        "transmittance": 0.018938560038805008,
+        "points": 2048,
+        "last_offset": 116,
+        "first_subsequent_contributor": null,
+        "next_trans_fp64": null,
+        "max_rgb_error": 0.0010174214839935303
+      },
+      {
+        "pixel_xy": [
+          112,
+          22
+        ],
+        "ids_sha256": "7a6c6e35fdf02bab39fc1b10ae0bb01ef5d6f7b58ff2d8f91ae1c2cd0439007a",
+        "candidates": 84,
+        "closest_id": 3137,
+        "alpha_fp64_from_projected": 0.003921559682876711,
+        "last": 392,
+        "start": 355,
+        "closest_offset": 79,
+        "transmittance": 0.9882783889770508,
+        "points": 4096,
+        "last_offset": 37,
+        "first_subsequent_contributor": null,
+        "next_trans_fp64": null,
+        "max_rgb_error": 0.0006668418645858765
+      }
+    ],
+    "vulkan": [
+      {
+        "pixel_xy": [
+          155,
+          97
+        ],
+        "ids_sha256": "5b915b74ea46837e22580966637025e94e32dc8b002809aef5e03f7636135412",
+        "candidates": 117,
+        "closest_id": 1545,
+        "alpha_fp64_from_projected": 0.003921580368784062,
+        "last": 6095,
+        "start": 5979,
+        "closest_offset": 8,
+        "transmittance": 0.018864253535866737,
+        "points": 2048,
+        "last_offset": 116,
+        "first_subsequent_contributor": null,
+        "next_trans_fp64": null,
+        "max_rgb_error": 0.0010174214839935303
+      },
+      {
+        "pixel_xy": [
+          112,
+          22
+        ],
+        "ids_sha256": "7a6c6e35fdf02bab39fc1b10ae0bb01ef5d6f7b58ff2d8f91ae1c2cd0439007a",
+        "candidates": 84,
+        "closest_id": 3137,
+        "alpha_fp64_from_projected": 0.0039215706130921076,
+        "last": 435,
+        "start": 355,
+        "closest_offset": 79,
+        "transmittance": 0.9844027161598206,
+        "points": 4096,
+        "last_offset": 80,
+        "first_subsequent_contributor": null,
+        "next_trans_fp64": null,
+        "max_rgb_error": 0.0006668418645858765
+      }
+    ]
+  }
+}

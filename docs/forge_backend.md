@@ -8,6 +8,8 @@
 
 Vulkan 默认让每个前向持有自己的设备光栅状态，供 Autograd 反向直接消费。原生排序还能把点列表与 tile 区间留在设备上。Torch 仍拥有公开张量，使用 saved-tensor hooks 时可取得完整的张量检查点。[RTX 5090 同卡耗时、等待次数与 Forge 接口需求](forge_vulkan_checkpoint.md)
 
+标准 3DGS 及其 Generated、Mip 和 Flow 变体可显式选择 `binning_sort_mode="global_depth"`，每个像素直接遍历全局深度顺序。[无桶路径的结果一致性与性能](forge_global_depth.md)
+
 本轮使用 Windows、CPython 3.14.3、PyTorch 2.11.0+cu130、Warp 1.12.1、RTX 5090 和驱动 610.88。数值基线为本地 `main` 的 `7213e77`，选择 stable Warp。Forge 0.7.1 build 2 的前端标识为 `b9dafb2a`，LLVM 20.1.7，同一版本的原生 DLL 和 Python 绑定必须配套。使用发行页的 Windows cp314 前端及 py3 原生 runtime wheel。[Forge 0.7.1 发行包](https://github.com/fancifulland2718/taichi-forge/releases/tag/forge-v0.7.1)
 
 在分支工作树和已有 CUDA Torch 的 Python 3.14 环境中运行以下命令。示例假定两个发行 wheel 位于 `wheels` 目录。选项 `.[forge]` 声明额外依赖，源码使用 `import taichi_forge`。

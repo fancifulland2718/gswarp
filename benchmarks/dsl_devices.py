@@ -15,9 +15,10 @@ import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 DEVICES = ("warp-cuda", "forge-cuda", "forge-cpu", "forge-vulkan", "warp-cpu")
+SCHEDULES = ("forge-cuda-pixel", "forge-cuda-global", "forge-vulkan-global")
 
 
-def operations(device):
+def operations(device, raster_sort=None):
     from gswarp import (
         GaussianRasterizationSettings,
         distCUDA2,
@@ -61,7 +62,7 @@ def operations(device):
         "campos": torch.zeros(3, device=device),
         "prefiltered": False,
         "auto_tune": False,
-        "binning_sort_mode": "warp_depth_stable_tile",
+        "binning_sort_mode": raster_sort or "warp_depth_stable_tile",
     }
     geom = ("color", "radii", "depth", "alpha", "projection", "conic", "footprint")
 
@@ -103,7 +104,7 @@ def operations(device):
         "sh": leaf(torch.randn(n, 16, 3)),
     }
     for sort in ("torch", "warp_radix"):
-        cfg = config._replace(binning_sort_mode=sort, sh_degree=3)
+        cfg = config._replace(binning_sort_mode=raster_sort or sort, sh_degree=3)
         yield "standard_sh_cov_" + sort, lambda cfg=cfg: raster(rasterize_gaussians, cfg, sh_cov)
     yield "generated", lambda: raster(generated_3dgs.rasterize_gaussians, config, inputs)
     cfg_mip = mip_3dgs.MipGaussianRasterizationSettings(**common, filter_variance=1.25)
@@ -163,10 +164,11 @@ def run_case(target, repeats, directory):
         GSWARP_FLOW_TOPK="20",
     )
     os.environ["GSWARP_FORGE_RASTER"] = "pixel" if schedule else "auto"
+    raster_sort = "global_depth" if schedule == ["global"] else None
     torch.set_num_threads(4)
     device = "cuda" if arch == "cuda" else "cpu"
     results, times = {}, {}
-    for name, call in operations(device):
+    for name, call in operations(device, raster_sort):
         out = call()
         if name == "radius_boundary" and out["radii"].item() != 15:
             raise AssertionError("The float64 boundary radius rounds up to 15")
@@ -201,7 +203,7 @@ def run_case(target, repeats, directory):
             details["native_sort_available"] = (
                 ti.lang.impl.get_runtime().prog.vulkan_radix_sort_available()
             )
-            if details["native_sort_available"]:
+            if details["native_sort_available"] and raster_sort is None:
                 with patch.dict(os.environ, GSWARP_FORGE_VULKAN_SORT="native"):
                     for name, call in operations(device):
                         if name.startswith("standard") or name == "flow":
@@ -245,11 +247,11 @@ def compare(actual, expected):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--devices", choices=(*DEVICES, "forge-cuda-pixel"), nargs="+", default=DEVICES
+        "--devices", choices=(*DEVICES, *SCHEDULES), nargs="+", default=DEVICES
     )
     parser.add_argument("--repeats", type=int, default=15)
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--worker", choices=(*DEVICES, "forge-cuda-pixel"), help=argparse.SUPPRESS)
+    parser.add_argument("--worker", choices=(*DEVICES, *SCHEDULES), help=argparse.SUPPRESS)
     parser.add_argument("--directory", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.repeats < 1:
