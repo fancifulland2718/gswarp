@@ -193,10 +193,8 @@ def _build_binning_state(p, height, width):
     ids = p.counts.new_empty(count)
     ranges = p.counts.new_zeros((nx * ny, 2))
     if count:
-        keys = ids.new_empty(count) if ordered else ends.new_empty(count)
         packed = sort == "warp_radix" or sort == "auto"
-        launch(
-            tiles.emit,
+        emit_args = (
             p.rect,
             ends,
             p.depth,
@@ -207,10 +205,12 @@ def _build_binning_state(p, height, width):
             nx,
             order,
             ordered,
-            packed,
-            keys,
-            ids,
         )
+        if ordered and tiles.use_native_tile_sort(count):
+            tiles.native_tile_sort(emit_args, ids, ranges)
+            return BinningState(nx, ny, ids, ranges, count)
+        keys = ids.new_empty(count) if ordered else ends.new_empty(count)
+        launch(tiles.emit, *emit_args, packed, keys, ids)
         if not (ordered or packed):
             launch(tiles.pack_keys, keys, ids, p.depth)
         keys, permutation = keys.sort(stable=True)

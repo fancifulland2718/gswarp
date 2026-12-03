@@ -58,7 +58,7 @@ The source-inventory test checks both sides of every row. The CUDA tests exercis
 | `_duplicate_with_packed_keys_warp_kernel` | `tiles.emit` | Unordered input, packed keys |
 | `_duplicate_with_keys_from_order_warp_kernel` | `tiles.emit` | Depth-ordered input, tile-only keys |
 | `_pack_binning_keys_warp_kernel` | `tiles.pack_keys` | Pack existing tile IDs and float depth bits |
-| `_identify_tile_ranges_warp_kernel` | `tiles.ranges` | Tile-only keys |
+| `_identify_tile_ranges_warp_kernel` | `tiles.ranges`, `tiles.export_ranges` | Tile-only keys from host or native stable sort |
 | `_identify_tile_ranges_from_packed_keys_warp_kernel` | `tiles.ranges` | Packed keys |
 
 ## gswarp/_internal/backends/warp/flow_kernels.py
