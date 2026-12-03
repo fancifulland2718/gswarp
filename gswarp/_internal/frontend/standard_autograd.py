@@ -78,10 +78,14 @@ class _RasterizeGaussians(torch.autograd.Function):
         ctx.raster_settings = raster_settings
         ctx.execution_options = execution_options
         ctx.num_rendered = result.num_rendered
-        # Tensor-only providers share PyTorch's saved-tensor release, hooks and
-        # retain_graph lifecycle. Warp also retains non-tensor launch bindings.
+        # Save Torch values through autograd. A backend may also own private
+        # device buffers for this forward (or supply all tensors for pack hooks).
         tensor_state = getattr(plan.backend, "TENSOR_FORWARD_STATE", False)
         state_tensors = result.state if tensor_state and result.state is not None else ()
+        checkpoint = getattr(state_tensors, "device_checkpoint", None)
+        if checkpoint is not None:
+            ctx.device_checkpoint = checkpoint
+            state_tensors = state_tensors._replace(device_checkpoint=None)
         ctx.forward_state = None if tensor_state else result.state
         ctx.save_for_backward(
             colors_precomp,
@@ -170,14 +174,20 @@ class _RasterizeGaussians(torch.autograd.Function):
         if plan.flow:
             args += (raster_settings.enable_flow_grad,)
 
+        state = plan.state_schema(*state_tensors) if state_tensors else ctx.forward_state
+        checkpoint = getattr(ctx, "device_checkpoint", None)
+        if checkpoint is not None:
+            state = state._replace(device_checkpoint=checkpoint)
         try:
             grads = common.run_typed_backward(
                 plan, raster_settings, args, ctx.execution_options,
-                plan.state_schema(*state_tensors) if state_tensors else ctx.forward_state,
+                state,
             )
         finally:
             # Arbitrary autograd context attributes are not released by PyTorch.
             ctx.forward_state = None
+        if checkpoint is not None and not torch._C._autograd._get_current_graph_task_keep_graph():
+            ctx.device_checkpoint = None
 
         (
             grad_means2D,

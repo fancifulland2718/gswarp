@@ -189,19 +189,27 @@ def use_native_tile_sort(count, *, packed):
     return True
 
 
-def native_tile_sort(emit_args, ids, ranges, *, packed):
-    # The emit and sort outputs stay on the Forge device. The stage protocol
-    # needs just the final two arrays on the caller's device.
+def native_tile_sort(emit_args, ids, ranges, *, packed, checkpoint=None):
+    # Scratch belongs to this sort. The exported arrays belong to this forward.
     keys = ti.ndarray(ti.i64 if packed else ti.i32, len(ids))
     values = ti.ndarray(ti.i32, len(ids))
     from .runtime import launch
-    from .vulkan_buffers import publish
 
     launch(emit, *emit_args, packed, keys, values)
     with ti.algorithms.PreparedSortPlan(keys, values) as plan:
         plan.run()
-        publish(export_ranges, keys, values, packed, ranges, ids,
-                outputs=("ranges_out", "sorted_ids"), zero=("ranges_out",))
+        export_tile_list(keys, values, packed, ranges, ids, checkpoint)
+
+
+def export_tile_list(keys, values, packed, ranges, ids, checkpoint):
+    from .vulkan_buffers import publish
+
+    args = keys, values, packed, ranges, ids
+    outputs, zero = ("ranges_out", "sorted_ids"), ("ranges_out",)
+    if checkpoint is None:
+        publish(export_ranges, *args, outputs=outputs, zero=zero)
+    else:
+        checkpoint.launch(export_ranges, args, outputs, zero)
 
 
 def host_ordered_ids(keys, ids, ranges):

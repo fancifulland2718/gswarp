@@ -51,7 +51,7 @@ class _TileSortWorkspace:
         self.owners.enter_context(plan)
         return keys, ids, extent, plan
 
-    def sort(self, emit_args, ids, ranges, packed):
+    def sort(self, emit_args, ids, ranges, packed, checkpoint=None):
         if self.closed:
             raise RuntimeError("Forge tile sort workspace has closed")
         if len(ids) > self.capacity or (packed and self.provider == "fidelityfx"):
@@ -70,7 +70,10 @@ class _TileSortWorkspace:
             if len(ids) < self.capacity:
                 pad_tile_pairs(keys, values, len(ids), packed)
         plan.run()
-        launch(tiles.export_ranges, keys, values, packed, ranges, ids)
+        if checkpoint is None:
+            launch(tiles.export_ranges, keys, values, packed, ranges, ids)
+        else:
+            tiles.export_tile_list(keys, values, packed, ranges, ids, checkpoint)
         return True
 
     def close(self):

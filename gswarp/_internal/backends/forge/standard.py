@@ -21,7 +21,10 @@ from ..warp.runtime import (  # noqa: F401
 from . import appearance, geometry, tiles
 from .runtime import execution_context, launch, select_execution_arch  # noqa: F401
 from .tile_workspace import current_tile_sort_workspace
-from .vulkan_buffers import DeviceOutputs, publish, use_device_outputs
+from .vulkan_buffers import (
+    DeviceOutputs, ResidentBins, ResidentRenderResult, VulkanRasterCheckpoint,
+    io_mode, publish, use_device_outputs,
+)
 
 BACKEND_CAPABILITIES = frozenset(
     {"typed_forward", "typed_backward", "mark_visible", "generated_3dgs"}
@@ -45,7 +48,7 @@ class Projected:
 
 
 class ForwardState(NamedTuple):
-    """Only tensors needed for backward, owned by PyTorch's saved-tensor store."""
+    """Tensor checkpoint or private Vulkan storage for the four raster intermediates."""
 
     cov: torch.Tensor
     proj_2d: torch.Tensor
@@ -54,10 +57,11 @@ class ForwardState(NamedTuple):
     depth: torch.Tensor
     features: torch.Tensor
     raw_rgb: torch.Tensor | None
-    ranges: torch.Tensor
-    point_list: torch.Tensor
-    last: torch.Tensor
-    transmittance: torch.Tensor
+    ranges: torch.Tensor | None
+    point_list: torch.Tensor | None
+    last: torch.Tensor | None
+    transmittance: torch.Tensor | None
+    device_checkpoint: VulkanRasterCheckpoint | None = None
 
 
 TENSOR_FORWARD_STATE = True
@@ -215,10 +219,18 @@ def _build_binning_state(p, height, width):
             ordered,
         )
         workspace = current_tile_sort_workspace()
-        if workspace is not None and workspace.sort(emit_args, ids, ranges, packed=not ordered):
-            return BinningState(nx, ny, ids, ranges, count)
-        if ids.device.type == "cpu" and tiles.use_native_tile_sort(count, packed=not ordered):
-            tiles.native_tile_sort(emit_args, ids, ranges, packed=not ordered)
+        checkpoint = VulkanRasterCheckpoint.for_device(ids.device) if workspace is not None else None
+        sorted_on_device = workspace is not None and workspace.sort(
+            emit_args, ids, ranges, packed=not ordered, checkpoint=checkpoint,
+        )
+        if not sorted_on_device and ids.device.type == "cpu" and tiles.use_native_tile_sort(count, packed=not ordered):
+            if workspace is None:
+                checkpoint = VulkanRasterCheckpoint.for_device(ids.device)
+            tiles.native_tile_sort(emit_args, ids, ranges, packed=not ordered, checkpoint=checkpoint)
+            sorted_on_device = True
+        if sorted_on_device:
+            if checkpoint is not None:
+                return ResidentBins(nx, ny, ids, ranges, count, checkpoint)
             return BinningState(nx, ny, ids, ranges, count)
         keys = ids.new_empty(count) if ordered else ends.new_empty(count)
         launch(tiles.emit, *emit_args, packed, keys, ids)
@@ -242,10 +254,10 @@ def render_stage(inputs, p, bins, features, aux=()):
     transmittance = torch.empty_like(alpha)
     if bins.num_rendered:
         render, _ = tiles.raster_kernels()
-        publish(
-            render,
-            bins.ranges,
-            bins.point_list,
+        ranges, ids = bins.kernel_args if isinstance(bins, ResidentBins) else (bins.ranges, bins.point_list)
+        args = (
+            ranges,
+            ids,
             p.proj_2d,
             p.conic_2d,
             inputs.opacities.reshape(-1),
@@ -260,11 +272,22 @@ def render_stage(inputs, p, bins, features, aux=()):
             transmittance,
             aux[0].shape[0] if aux else 0,
             bool(aux and aux[0].numel()),
-            aux[0].reshape(-1) if aux and aux[0].numel() else bins.point_list,
+            aux[0].reshape(-1) if aux and aux[0].numel() else ids,
             aux[1].reshape(-1) if aux and aux[0].numel() else p.depth,
             aux[2].reshape(-1) if aux and aux[0].numel() else p.depth,
-            outputs=("color", "depth", "alpha", "last", "transmittance"),
         )
+        outputs = ("color", "depth", "alpha", "last", "transmittance")
+        checkpoint = VulkanRasterCheckpoint.for_device(m.device)
+        if checkpoint is not None:
+            if isinstance(bins, ResidentBins):
+                checkpoint.parent = bins.checkpoint
+            checkpoint.launch(render, args, outputs)
+            checkpoint.materialize((color, depth, alpha))
+            checkpoint.raster_args = ranges, ids, last, transmittance
+            return ResidentRenderResult(color, depth, alpha, aux, checkpoint)
+        if isinstance(bins, ResidentBins):
+            bins.checkpoint.materialize(bins.kernel_args)
+        publish(render, *args, outputs=outputs)
     else:
         color.copy_(inputs.background.reshape(3, 1, 1))
         depth.zero_()
@@ -275,6 +298,9 @@ def render_stage(inputs, p, bins, features, aux=()):
 
 
 def build_state_stage(projected, bins, rendered):
+    checkpoint = rendered.checkpoint if isinstance(rendered, ResidentRenderResult) else None
+    raster = ((None,) * 4 if checkpoint is not None else
+              (bins.ranges, bins.point_list, rendered.n_contrib, rendered.backward_interop))
     return ForwardState(
         projected.cov,
         projected.proj_2d,
@@ -283,10 +309,8 @@ def build_state_stage(projected, bins, rendered):
         projected.depth,
         projected.features,
         projected.raw_rgb,
-        bins.ranges,
-        bins.point_list,
-        rendered.n_contrib,
-        rendered.backward_interop,
+        *raster,
+        checkpoint,
     )
 
 
@@ -343,11 +367,14 @@ def rasterize_gaussians_backward_typed(
     center_grad, conic_grad = center.view(n, 2), conic.view(n, 3)
     gsh = zeros(sh)
     commands = []
-    if p.point_list.numel():
+    checkpoint = p.device_checkpoint
+    ranges, ids, last, transmittance = (checkpoint.raster_args if checkpoint is not None else
+                                        (p.ranges, p.point_list, p.last, p.transmittance))
+    if ids.numel():
         _, backward = tiles.raster_kernels()
         args = (
-            p.ranges,
-            p.point_list,
+            ranges,
+            ids,
             p.proj_2d,
             p.conic_2d,
             opacity.reshape(-1),
@@ -355,8 +382,8 @@ def rasterize_gaussians_backward_typed(
             p.depth,
             bg,
             int(get_active_compute_depth()),
-            p.transmittance,
-            forward_state.last,
+            transmittance,
+            last,
             gc,
             gz,
             ga,
@@ -417,8 +444,8 @@ def rasterize_gaussians_backward_typed(
         gs,
         gr,
     )
-    if use_device_outputs(means.device):
-        with DeviceOutputs() as batch:
+    if checkpoint is not None or use_device_outputs(means.device):
+        with DeviceOutputs(checkpoint) as batch:
             for command in commands:
                 batch.launch(*command)
             batch.readback(results)
@@ -509,7 +536,7 @@ def get_runtime_tuning_report(device=None):
             report["hardware"] = tiles.vulkan_raster_caps()
             report["native_sort_available"] = program.vulkan_radix_sort_available()
             report["sort_min_pairs"] = tiles.native_sort_thresholds(report["hardware"])
-            report["output_storage"] = "device" if use_device_outputs(torch.device("cpu")) else "external"
+            report["output_storage"] = io_mode()
         elif arch == ti.cuda:
             report["hardware"] = dict(program._cuda_device_identity())
     return report

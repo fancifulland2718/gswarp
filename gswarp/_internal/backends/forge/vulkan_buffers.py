@@ -6,24 +6,30 @@ from functools import lru_cache
 import torch
 from taichi_forge._lib import core
 
+from ...methods.results import RenderStageResult
 from .runtime import _cpu, _submit_borrowed, active_arch, launch, ti
 
 
 def use_device_outputs(device):
     if device.type != "cpu" or active_arch() != ti.vulkan:
         return False
-    mode = os.environ.get("GSWARP_FORGE_VULKAN_IO", "device")
-    if mode not in ("external", "device"):
-        raise ValueError("GSWARP_FORGE_VULKAN_IO must be external or device")
-    return mode == "device"
+    mode = io_mode()
+    if mode not in ("external", "device", "resident"):
+        raise ValueError("GSWARP_FORGE_VULKAN_IO must be external, device or resident")
+    return mode != "external"
+
+
+def io_mode():
+    return os.environ.get("GSWARP_FORGE_VULKAN_IO", "resident")
 
 
 class DeviceOutputs:
     """A single submission chain. Only its own fresh Torch destinations can be rebound."""
 
-    def __init__(self):
+    def __init__(self, parent=None):
         self.program = ti.lang.impl.get_runtime().prog
         self.storage = {}
+        self.parent = parent
 
     def launch(self, kernel, args, outputs, zero=()):
         params = kernel._primal.arguments
@@ -47,11 +53,13 @@ class DeviceOutputs:
                 # Forge records a Vulkan buffer fill and a buffer barrier on the compute queue.
                 self.program.fill_int(array, 0)
         args = tuple(t.contiguous() if isinstance(t, torch.Tensor) else t for t in args)
-        bindings = {
-            i: self.storage[t.data_ptr()][1] for i, t in enumerate(args)
-            if isinstance(t, torch.Tensor) and t.numel() and t.data_ptr() in self.storage
-        }
+        storage = self.bindings()
+        bindings = {i: storage[t.data_ptr()][1] for i, t in enumerate(args)
+                    if isinstance(t, torch.Tensor) and t.numel() and t.data_ptr() in storage}
         _submit_borrowed(kernel, args, _cpu, bindings)
+
+    def bindings(self):
+        return self.storage if self.parent is None else self.parent.bindings() | self.storage
 
     def readback(self, tensors):
         arrays, hosts = [], []
@@ -67,9 +75,102 @@ class DeviceOutputs:
         return self
 
     def __exit__(self, *_):
+        self.close()
+
+    def close(self):
         for _, array in self.storage.values():
             self.program.delete_ndarray(array)
         self.storage.clear()
+
+
+class VulkanRasterCheckpoint(DeviceOutputs):
+    """One forward's allocations. Materialize only on observation or runtime reset."""
+
+    @classmethod
+    def for_device(cls, device):
+        if device.type != "cpu" or io_mode() != "resident" or active_arch() != ti.vulkan:
+            return None
+        hooks = getattr(torch._C._autograd, "_top_saved_tensors_default_hooks", None)
+        keep_graph = getattr(torch._C._autograd, "_get_current_graph_task_keep_graph", None)
+        if hooks is None or keep_graph is None:
+            return None
+        try:
+            active_hooks = hooks(True)
+        except TypeError:  # Older Torch versions expose a different hook query.
+            return None
+        if active_hooks is not None:
+            return None
+        return cls()
+
+    def __init__(self):
+        super().__init__()
+        ti.lang.impl.get_runtime().register_runtime_object(self)
+        self.raster_args = ()
+        self.device_lost = False
+
+    def bindings(self):
+        if self.device_lost:
+            raise RuntimeError("Vulkan device lost while the raster checkpoint was live")
+        return super().bindings()
+
+    def materialize(self, tensors):
+        # Drop native copies once host tensors become observable and mutable.
+        if self.device_lost:
+            raise RuntimeError("Vulkan device lost while the raster checkpoint was live")
+        self.readback(tensors)
+        for t in tensors:
+            entry = self.storage.pop(t.data_ptr(), None)
+            if entry is not None:
+                self.program.delete_ndarray(entry[1])
+
+    def _invalidate_runtime(self):
+        # Forge calls this before finalizing the Program. A delayed backward can
+        # then consume the CPU checkpoint on a freshly initialized runtime.
+        if self.storage and self.program._runtime_has_fatal_fault():
+            # Program finalization owns the allocations on a failed device.
+            self.device_lost = True
+            self.storage.clear()
+        else:
+            self.materialize([t for t, _ in self.storage.values()])
+        self.program = None
+
+    def __del__(self):
+        self.close()
+
+
+class ResidentBins:
+    def __init__(self, nx, ny, ids, ranges, count, checkpoint):
+        self.grid_x, self.grid_y, self.num_rendered = nx, ny, count
+        self.kernel_args = ranges, ids
+        self.checkpoint = checkpoint
+
+    @property
+    def ranges(self):
+        self.checkpoint.materialize(self.kernel_args)
+        return self.kernel_args[0]
+
+    @property
+    def point_list(self):
+        self.checkpoint.materialize(self.kernel_args)
+        return self.kernel_args[1]
+
+
+class ResidentRenderResult(RenderStageResult):
+    def __init__(self, color, depth, alpha, aux, checkpoint):
+        self.color, self.depth, self.alpha, self.aux = color, depth, alpha, aux
+        self.checkpoint = checkpoint
+
+    @property
+    def n_contrib(self):
+        last = self.checkpoint.raster_args[2]
+        self.checkpoint.materialize((last,))
+        return last
+
+    @property
+    def backward_interop(self):
+        transmittance = self.checkpoint.raster_args[3]
+        self.checkpoint.materialize((transmittance,))
+        return transmittance
 
 
 @lru_cache(maxsize=32)
