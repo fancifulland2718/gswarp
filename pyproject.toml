@@ -37,5 +37,8 @@ forge = ["taichi-forge==0.7.1"]
 [tool.setuptools.packages.find]
 include = ["gswarp*"]
 
+[tool.setuptools.package-data]
+"gswarp._internal.backends.forge" = ["shaders/*.spv", "shaders/*.rgen"]
+
 [tool.setuptools.dynamic]
 version = { attr = "gswarp.__version__" }

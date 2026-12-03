@@ -33,10 +33,15 @@ def _search(
 
 def distances(points):
     method = os.environ.get("GSWARP_FORGE_KNN", "sweep")
+    if method == "ray":
+        if os.environ.get("GSWARP_FORGE_ARCH", "vulkan").strip().lower() != "vulkan":
+            raise ValueError("GSWARP_FORGE_KNN=ray requires the Vulkan backend")
+        from . import ray_knn
+        return ray_knn.distances(points)
     if method == "morton":
         return morton.distances(points)
     if method != "sweep":
-        raise ValueError("GSWARP_FORGE_KNN must be 'sweep' or 'morton'")
+        raise ValueError("GSWARP_FORGE_KNN must be 'sweep', 'morton' or 'ray'")
     with execution_context(points.device):
         # The widest coordinate bounds Euclidean distance and avoids scanning
         # an entire sheet of points when its narrow axis happens to be x.
