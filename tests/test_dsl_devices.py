@@ -14,6 +14,48 @@ import torch
 
 class DeviceTests(unittest.TestCase):
     @unittest.skipUnless(importlib.util.find_spec("taichi_forge"), "Forge is optional")
+    def test_vulkan_sort_requires_provider_and_uses_key_width_threshold(self):
+        from gswarp._internal.backends.forge import tiles
+
+        with patch.object(tiles.ti.lang.impl, "get_runtime") as runtime:
+            prog = runtime.return_value.prog
+            prog.config.return_value.arch = tiles.ti.vulkan
+            prog.vulkan_radix_sort_available.return_value = True
+            with patch.dict("os.environ", GSWARP_FORGE_VULKAN_SORT="auto"):
+                for packed, start in (
+                    (True, tiles.NATIVE_PACKED_MIN_PAIRS),
+                    (False, tiles.NATIVE_ORDERED_MIN_PAIRS),
+                ):
+                    self.assertFalse(tiles.use_native_tile_sort(start - 1, packed=packed))
+                    self.assertTrue(tiles.use_native_tile_sort(start, packed=packed))
+                prog.vulkan_radix_sort_available.return_value = False
+                self.assertFalse(tiles.use_native_tile_sort(1_000_000, packed=True))
+            with (
+                patch.dict("os.environ", GSWARP_FORGE_VULKAN_SORT="native"),
+                self.assertRaisesRegex(RuntimeError, "unavailable"),
+            ):
+                tiles.use_native_tile_sort(128, packed=False)
+
+    @unittest.skipUnless(importlib.util.find_spec("taichi_forge"), "Forge is optional")
+    def test_host_tile_sort_preserves_emission_order_and_empty_ranges(self):
+        from gswarp._internal.backends.forge.tiles import host_ordered_ids
+
+        count = 1031
+        positions = torch.arange(count, dtype=torch.int32)
+        for keys in (positions.remainder(3) * 70, torch.full_like(positions, 140)):
+            ids = positions.flip(0).remainder(57)
+            ranges = torch.zeros(144, 2, dtype=torch.int32)
+            sorted_ids = host_ordered_ids(keys, ids, ranges)
+            order = keys.argsort(stable=True)
+            self.assertTrue(torch.equal(sorted_ids, ids[order]))
+            start = 0
+            for tile, interval in enumerate(ranges.tolist()):
+                length = int((keys == tile).sum())
+                expected = [start, start + length] if length else [0, 0]
+                self.assertEqual(interval, expected)
+                start += length
+
+    @unittest.skipUnless(importlib.util.find_spec("taichi_forge"), "Forge is optional")
     def test_full_cpu_operator_pair(self):
         script = Path(__file__).resolve().parents[1] / "benchmarks" / "dsl_devices.py"
         with tempfile.TemporaryDirectory() as directory:

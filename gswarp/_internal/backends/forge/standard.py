@@ -179,7 +179,12 @@ def _build_binning_state(p, height, width):
     sort = get_active_binning_sort_mode()
     ordered = sort == "warp_depth_stable_tile"
     counts, order = p.counts, p.radii
-    if ordered:
+    if ordered and counts.device.type == "cpu":
+        # Identical signed depth bits and stable ties; all inputs are already
+        # on the host, including when Torch stages external Vulkan arrays.
+        permutation = p.depth.view(torch.int32).argsort(stable=True)
+        order, counts = permutation.int(), counts.index_select(0, permutation)
+    elif ordered:
         depth_keys = torch.empty_like(counts)
         payload = counts.new_empty(counts.shape, dtype=torch.int64)
         launch(tiles.depth_payload, p.depth, counts, depth_keys, payload)
@@ -206,11 +211,14 @@ def _build_binning_state(p, height, width):
             order,
             ordered,
         )
-        if ordered and tiles.use_native_tile_sort(count):
-            tiles.native_tile_sort(emit_args, ids, ranges)
+        if ids.device.type == "cpu" and tiles.use_native_tile_sort(count, packed=not ordered):
+            tiles.native_tile_sort(emit_args, ids, ranges, packed=not ordered)
             return BinningState(nx, ny, ids, ranges, count)
         keys = ids.new_empty(count) if ordered else ends.new_empty(count)
         launch(tiles.emit, *emit_args, packed, keys, ids)
+        if ordered and ids.device.type == "cpu":
+            ids = tiles.host_ordered_ids(keys, ids, ranges)
+            return BinningState(nx, ny, ids, ranges, count)
         if not (ordered or packed):
             launch(tiles.pack_keys, keys, ids, p.depth)
         keys, permutation = keys.sort(stable=True)

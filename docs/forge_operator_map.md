@@ -48,8 +48,8 @@ The source-inventory test checks both sides of every row. The CUDA tests exercis
 
 | Warp definition | Forge definitions | Contract |
 | --- | --- | --- |
-| `_prepare_depth_sort_payload_warp_kernel` | `tiles.depth_payload` | Depth and stable combined point/count payload, 64 bits |
-| `_unpack_depth_sort_payload_warp_kernel` | `tiles.unpack_payload` | Restore sorted point IDs and counts |
+| `_prepare_depth_sort_payload_warp_kernel` | `tiles.depth_payload` | Depth and stable point/count payload on CUDA. Host tensors use a signed depth-bit view. |
+| `_unpack_depth_sort_payload_warp_kernel` | `tiles.unpack_payload` | Restore sorted point IDs and counts. Host tensors gather the counts directly. |
 | `_recount_covered_tiles_warp_kernel` | `geometry.snug_rect`, `coverage.count`, `tiles.emit` | Count or reconstruct accepted tiles from the filtered conic |
 | `_emit_tile_ids_for_coverage_wp` | `tiles.emit_pair`, `tiles.emit` | Unpacked tile-ID emission |
 | `_emit_packed_keys_for_coverage_wp` | `tiles.emit_pair`, `tiles.emit` | Fused tile/depth key emission |
@@ -58,8 +58,8 @@ The source-inventory test checks both sides of every row. The CUDA tests exercis
 | `_duplicate_with_packed_keys_warp_kernel` | `tiles.emit` | Unordered input, packed keys |
 | `_duplicate_with_keys_from_order_warp_kernel` | `tiles.emit` | Depth-ordered input, tile-only keys |
 | `_pack_binning_keys_warp_kernel` | `tiles.pack_keys` | Pack existing tile IDs and float depth bits |
-| `_identify_tile_ranges_warp_kernel` | `tiles.ranges`, `tiles.export_ranges` | Tile-only keys from host or native stable sort |
-| `_identify_tile_ranges_from_packed_keys_warp_kernel` | `tiles.ranges` | Packed keys |
+| `_identify_tile_ranges_warp_kernel` | `tiles.ranges`, `tiles.export_ranges` | Tile-only keys. The host path uses sorted (tile, emission slot) transitions. |
+| `_identify_tile_ranges_from_packed_keys_warp_kernel` | `tiles.ranges`, `tiles.export_ranges` | Packed 64-bit tile/depth keys on host or Vulkan device storage |
 
 ## gswarp/_internal/backends/warp/flow_kernels.py
 

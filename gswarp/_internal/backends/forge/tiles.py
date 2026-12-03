@@ -2,15 +2,16 @@
 
 import os
 
+import numpy as np
 import torch
 
 from .coverage import band_interval, intersects, uses_bands
 from .geometry import array, indices, pairs, points, scalars, vec2, vec3
 from .runtime import active_arch, ti
 
-# Below this size host stable-sort and permutation are cheaper on the staged
-# Vulkan path. The device sort uses 32-bit tile IDs from the ordered-depth path.
-NATIVE_TILE_SORT_MIN_PAIRS = 65_536
+# Packed depth keys and already depth-ordered tile IDs have different host costs.
+NATIVE_PACKED_MIN_PAIRS = 65_536
+NATIVE_ORDERED_MIN_PAIRS = 262_144
 
 longs = array(ti.i64, ndim=1)
 pixels = array(ti.f32, ndim=3)
@@ -139,33 +140,63 @@ def ranges(
 
 @ti.kernel
 def export_ranges(
-    keys: indices, ids: indices, ranges_out: array(ti.math.ivec2, ndim=1), sorted_ids: indices
+    keys: array(ndim=1),
+    ids: indices,
+    packed: ti.template(),
+    ranges_out: array(ti.math.ivec2, ndim=1),
+    sorted_ids: indices,
 ):
     for k in range(ids.shape[0]):
         sorted_ids[k] = ids[k]
-        mark_range(k, keys, False, ranges_out)
+        mark_range(k, keys, packed, ranges_out)
 
 
-def use_native_tile_sort(count):
-    if count < NATIVE_TILE_SORT_MIN_PAIRS:
-        return False
+def use_native_tile_sort(count, *, packed):
     program = ti.lang.impl.get_runtime().prog
-    return program.config().arch == ti.vulkan and program.vulkan_radix_sort_available()
+    if program.config().arch != ti.vulkan:
+        return False
+    mode = os.environ.get("GSWARP_FORGE_VULKAN_SORT", "auto")
+    if mode == "host":
+        return False
+    if mode == "auto":
+        threshold = NATIVE_PACKED_MIN_PAIRS if packed else NATIVE_ORDERED_MIN_PAIRS
+        return count >= threshold and program.vulkan_radix_sort_available()
+    if mode != "native":
+        raise ValueError("GSWARP_FORGE_VULKAN_SORT must be auto, host or native")
+    if not program.vulkan_radix_sort_available():
+        raise RuntimeError("Native Vulkan radix sort is unavailable on the active Forge device")
+    return True
 
 
-def native_tile_sort(emit_args, ids, ranges):
+def native_tile_sort(emit_args, ids, ranges, *, packed):
     # The emit and sort outputs stay on the Forge device. The stage protocol
     # needs just the final two arrays on the caller's device.
-    keys = ti.ndarray(ti.i32, len(ids))
+    keys = ti.ndarray(ti.i64 if packed else ti.i32, len(ids))
     values = ti.ndarray(ti.i32, len(ids))
     external = tuple(
         arg.detach().contiguous().numpy() if isinstance(arg, torch.Tensor) else arg
         for arg in emit_args
     )
-    emit(*external, False, keys, values)
+    emit(*external, packed, keys, values)
     with ti.algorithms.PreparedSortPlan(keys, values) as plan:
         plan.run()
-        export_ranges(keys, values, ranges.numpy(), ids.numpy())
+        export_ranges(keys, values, packed, ranges.numpy(), ids.numpy())
+
+
+def host_ordered_ids(keys, ids, ranges):
+    """Break tile ties in a nonempty depth-ordered list by their unique emission slot."""
+    count = len(ids)
+    tags = keys.numpy().astype(np.uint64)
+    tags <<= 32
+    tags |= np.arange(count, dtype=np.uint32)
+    tags.sort()
+    tiles = (tags >> 32).astype(np.int32)
+    starts = np.r_[0, np.flatnonzero(tiles[1:] != tiles[:-1]) + 1]
+    occupied = tiles[starts]
+    bounds = ranges.numpy()
+    bounds[occupied, 0] = starts
+    bounds[occupied, 1] = np.r_[starts[1:], count]
+    return torch.from_numpy(ids.numpy()[tags.astype(np.uint32)])
 
 
 @ti.func
