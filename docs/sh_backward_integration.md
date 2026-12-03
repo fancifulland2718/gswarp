@@ -1,5 +1,7 @@
 # 高阶 SH 反向集成与两个 Autograd 修复
 
+后续在 65K、300K 粒子上验证了 Rasterizer 的 `save_on_cpu()` 梯度，并修复了 2DGS 的透视求交和贡献筛选。[复现与修复记录](raster_autograd_fixes.md)
+
 高阶 SH 反向已进入标准和 flow Rasterizer 的共享路径。二阶、三阶直接按输入的 `[P,K,3]` 布局读取系数，按相同布局写出稠密梯度。屏幕半径为零的粒子跳过 SH 导数计算，未使用的系数保留零梯度。连续输入省去两次 SH 布局转换，非连续输入仍可在入口做一次连续化。前向保留原有 RGB 和 clamp，原因是 raw 几何缓冲区会暴露被裁粒子的这些值。此次性能收益同时出现在 Warp 1.12 和 1.20，使用现有 SH 接口即可获得。[此前的逐项消融](sh_layout_ablation.md)
 
 ## 公开 Rasterizer 与原生 CUDA
