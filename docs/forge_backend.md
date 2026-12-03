@@ -4,7 +4,7 @@
 
 ## 安装和复现
 
-可以用同一份带位姿的图像数据在 Forge Vulkan、Forge CUDA 和 Warp CUDA 上训练，比较四视图更新耗时、留出图像和恢复后的模型。[多视角训练示例与 RTX 5090 实测](forge_multiview.md)
+可以用同一份带位姿的图像比较 Forge Vulkan、Forge CUDA 和 Warp CUDA 的多视图训练。选用 `forge-vulkan-cuda` 时，Vulkan 光栅把图像直接交给同卡的 Torch CUDA 损失和优化器。[训练示例、共享显存入口与 RTX 5090 实测](forge_multiview.md)
 
 连续视图可以用 Forge 工作区复用 tile 排序计划。Vulkan 根据设备原生 FP32 原子加和 compute subgroup 能力选择光栅反向。[变长排序工作区](forge_dynamic_binning.md) · [硬件分流与 CUDA/Vulkan 整步对照](forge_raster_hardware.md)
 

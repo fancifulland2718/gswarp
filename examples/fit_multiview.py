@@ -68,23 +68,29 @@ def initialize(points, seed):
     }
 
 
-def render(params, camera):
+def activated(params):
+    return (params["position"], params["color"].sigmoid(), params["opacity"].sigmoid(),
+            params["log_scale"].exp(), F.normalize(params["rotation"], dim=1))
+
+
+def render(model, camera):
     from gswarp import rasterize_gaussians
 
-    xyz = params["position"]
+    xyz, colors, opacity, scales, rotations = model
     empty = xyz.new_empty(0)
     color, _, _ = rasterize_gaussians(
-        means3D=xyz, means2D=torch.zeros_like(xyz), colors_precomp=params["color"].sigmoid(),
-        opacities=params["opacity"].sigmoid(), scales=params["log_scale"].exp(),
-        rotations=F.normalize(params["rotation"], dim=1), sh=empty, cov3Ds_precomp=empty,
+        means3D=xyz, means2D=torch.zeros_like(xyz), colors_precomp=colors,
+        opacities=opacity, scales=scales, rotations=rotations, sh=empty, cov3Ds_precomp=empty,
         raster_settings=camera,
     )
     return color
 
 
 @torch.no_grad()
-def evaluate(params, views):
-    images = [render(params, camera) for camera, _ in views]
+def evaluate(params, views, interop):
+    model = activated(params)
+    images = ([render(model, camera) for camera, _ in views] if interop is None else
+              interop.render([c for c, _ in views], *model))
     psnr = torch.stack([-10 * torch.log10(F.mse_loss(image, target).clamp_min(1e-12))
                         for image, (_, target) in zip(images, views, strict=True)])
     return psnr.mean().item(), images[0]
@@ -94,7 +100,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scene", type=Path)
     parser.add_argument("output", type=Path, help="Fresh output directory for this run")
-    parser.add_argument("--backend", choices=("forge-vulkan", "forge-cuda", "warp-cuda"), required=True)
+    parser.add_argument("--backend", choices=("forge-vulkan", "forge-vulkan-cuda", "forge-cuda", "warp-cuda"), required=True)
     parser.add_argument("--points", type=int, default=8192)
     parser.add_argument("--width", type=int, default=192)
     parser.add_argument("--train-views", type=int, default=16)
@@ -104,17 +110,22 @@ def main():
     parser.add_argument("--seed", type=int, default=64)
     parser.add_argument("--pair-capacity", type=int, default=131072)
     parser.add_argument("--resume", type=Path, help="Restore model, Adam moments and camera cursor")
+    parser.add_argument("--profile-step", type=int, help="Capture this one-based update with Nsight Systems")
     args = parser.parse_args()
     if min(args.points, args.width, args.train_views, args.test_views, args.batch, args.steps,
            args.pair_capacity) < 1:
         parser.error("counts and dimensions must be positive")
-    dsl, arch = args.backend.split("-")
+    if args.profile_step is not None and not 1 <= args.profile_step <= args.steps:
+        parser.error("profile-step must select an update in this run")
+    shared = args.backend == "forge-vulkan-cuda"
+    dsl, arch = args.backend.split("-")[:2]
     os.environ.update(GSWARP_DSL=dsl, GSWARP_FORGE_ARCH=arch)
     from gswarp.rasterizer import set_compute_depth
 
     torch.set_num_threads(4)
-    device = torch.device("cuda:0" if arch == "cuda" else "cpu")
+    device = torch.device("cuda:0" if arch == "cuda" or shared else "cpu")
     scope = nullcontext()
+    interop = None
     identity = {}
     if dsl == "forge":
         import taichi_forge as ti
@@ -122,14 +133,22 @@ def main():
 
         ti.init(arch=getattr(ti, arch), enable_fallback=False)
         provider = "device_prefix" if arch == "vulkan" else "prefix"
-        scope = tile_sort_workspace(args.pair_capacity, provider=provider)
+        if shared:
+            from gswarp.forge import VulkanRGBTraining
+
+            interop = scope = VulkanRGBTraining(args.pair_capacity)
+        else:
+            scope = tile_sort_workspace(args.pair_capacity, provider=provider)
         if arch == "vulkan":
             diag = ti.lang.impl.get_runtime().prog._vulkan_runtime_diagnostics()
             hardware = json.loads(diag["device_json"])
             identity = {"name": hardware["device_name"], "uuid": hardware["device_uuid"]}
     if device.type == "cuda":
         props = torch.cuda.get_device_properties(device)
-        identity = {"name": props.name, "uuid": str(props.uuid).replace("-", "")}
+        cuda_uuid = str(props.uuid).replace("-", "")
+        if shared and identity["uuid"] != cuda_uuid:
+            raise RuntimeError("Vulkan and CUDA selected different physical devices")
+        identity = {"name": props.name, "uuid": cuda_uuid}
 
     def fence():
         if dsl == "forge":
@@ -158,22 +177,29 @@ def main():
     args.output.mkdir(exist_ok=False, parents=True)
     samples, history = [], []
     with scope:
-        before, _ = evaluate(params, test)
+        before, _ = evaluate(params, test, interop)
         for step in range(start, start + args.steps):
             fence()
+            capture = step - start + 1 == args.profile_step
+            if capture:
+                torch.cuda.cudart().cudaProfilerStart()
             tick = time.perf_counter_ns()
             optimizer.zero_grad(set_to_none=True)
-            losses = []
-            for j in range(args.batch):
-                camera, target = train[(step + j * len(train) // args.batch) % len(train)]
-                losses.append(F.l1_loss(render(params, camera), target) / args.batch)
-            for loss in reversed(losses):
-                loss.backward()
+            batch = [train[(step + j * len(train) // args.batch) % len(train)] for j in range(args.batch)]
+            model = activated(params)
+            if interop is None:
+                loss = torch.stack([F.l1_loss(render(model, camera), target) for camera, target in batch]).mean()
+            else:
+                cameras, targets = zip(*batch, strict=True)
+                loss = interop.l1_loss(cameras, targets, *model)
+            loss.backward()
             optimizer.step()
             fence()
             samples.append((time.perf_counter_ns() - tick) / 1e6)
-            history.append(sum(loss.detach() for loss in losses).item())
-        after, image = evaluate(params, test)
+            if capture:
+                torch.cuda.cudart().cudaProfilerStop()
+            history.append(loss.detach().item())
+        after, image = evaluate(params, test, interop)
     torch.save({"config": config, "step": start + args.steps, "model": {k: p.detach() for k, p in params.items()},
                 "optimizer": optimizer.state_dict()}, args.output / "model.pt")
     preview = image.detach().clamp(0, 1).mul(255).round().byte().permute(1, 2, 0).cpu().numpy()

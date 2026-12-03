@@ -6,14 +6,56 @@
 
 ```powershell
 python examples/fit_multiview.py D:/new_test_gswarp/data/lego runs/lego-vk --backend forge-vulkan
+python examples/fit_multiview.py D:/new_test_gswarp/data/lego runs/lego-shared --backend forge-vulkan-cuda
 python examples/fit_multiview.py D:/new_test_gswarp/data/lego runs/lego-next --backend forge-vulkan --resume runs/lego-vk/model.pt --steps 64
 python examples/fit_multiview.py D:/new_test_gswarp/data/lego runs/lego-cu --backend forge-cuda
 python examples/fit_multiview.py D:/new_test_gswarp/data/lego runs/lego-wp --backend warp-cuda
 ```
 
-默认每次更新先渲染四台相机，再逆序反传，最后由 Adam 更新一次共享参数。训练视图按确定顺序轮换。留出视图只参加训练前后的评估。输出包含可续训的模型和 Adam 状态 `model.pt`、第一张留出视图的重建 `heldout.png`，以及逐步耗时、训练损失和留出 PSNR `metrics.json`。恢复时会校验训练相机清单和采样后的目标像素，并从保存的更新次数继续选相机。模型和优化器状态支持按当前 Torch 设备加载。
+默认每次更新只计算一次参数激活，四台相机共用模型，四张图的平均 L1 做一次 backward 和一次 Adam 更新。训练视图按确定顺序轮换。留出视图只参加训练前后的评估。输出包含可续训的模型和 Adam 状态 `model.pt`、第一张留出视图的重建 `heldout.png`，以及逐步耗时、训练损失和留出 PSNR `metrics.json`。恢复时会校验训练相机清单和采样后的目标像素，并从保存的更新次数继续选相机。模型和优化器状态支持按当前 Torch 设备加载。
 
-## RTX 5090 实测
+## Vulkan 光栅与 Torch CUDA 训练
+
+`forge-vulkan-cuda` 使用 Forge 的可导出显存和外部信号量。已有 Vulkan Program 需要支持成组交接、可共享内存，并与 CUDA 设备具有相同的 UUID。Windows 本机选择 Vulkan 设备的环境变量为 `TI_VISIBLE_DEVICE=1`。运行结果在 `metrics.json` 中记录实际设备身份。[NVIDIA 外部内存与信号量接口](https://docs.nvidia.com/cuda/cuda-programming-guide/04-special-topics/graphics-interop.html)
+
+```python
+from gswarp.forge import VulkanRGBTraining
+
+with VulkanRGBTraining(pair_capacity=131072) as renderer:
+    optimizer.zero_grad(set_to_none=True)
+    loss = renderer.l1_loss(cameras, targets, means, rgb, opacity, scales, rotations)
+    loss.backward()
+    optimizer.step()
+```
+
+这里的 `means`、颜色、不透明度、正尺度和归一化的 wxyz 四元数都是 FP32 CUDA 张量。相机矩阵、背景和目标图像位于同一 CUDA 设备。在这条固定点数的标准 RGB 路径中，投影、分桶、稳定排序、光栅及其伴随使用 gswarp 的 Forge DSL kernel。专用 L1 在当前 Torch CUDA 流上读取 Vulkan 写出的 RGB，将像素梯度写回同一分配，并向调用者返回 CUDA 损失标量。普通 Torch 模型到共享分配有设备内拷贝，反向返回 Torch 自有的五组参数梯度。多张图共享一次参数交付和一次梯度交付。
+
+自定义损失可用 `renderer.render(cameras, means, rgb, opacity, scales, rotations)` 取得独立 CUDA 图像并使用普通 Torch 自动微分。每张图有一次设备内快照。两种入口都支持多个活图、保留图和非默认 eager CUDA 流。每个活图独占其前向状态，工作区缓存一个空闲批次，已退出工作区的活图可以继续反传。重置 Forge Program 会使仍在设备上的计算图失效，可从持久化模型与 Adam 状态继续训练。该接口支持一阶模型梯度。
+
+每视图的容量以高斯–tile 配对数计。四视图默认一次回读四个 64 位计数，溢出的视图按实需扩容后重新生成配对。当容量覆盖 `点数 × 当前视图 tile 数` 时，该视图可以跳过计数回读。容量同时决定排序 scratch 和每个活视图的 ID 列表大小。
+
+可用下面的命令采集一个预热后的更新。采集区间覆盖反向、Adam 和完成等待。
+
+```powershell
+nsys profile --trace=cuda,vulkan,nvtx --sample=none --capture-range=cudaProfilerApi --capture-range-end=stop -o training-step python examples/fit_multiview.py D:/new_test_gswarp/data/lego runs/profile --backend forge-vulkan-cuda --steps 14 --profile-step 12
+```
+
+### 四视图端到端实测
+
+同一张 RTX 5090、Python 3.14.3、Torch 2.11.0+cu130 和 Forge `d710abe01`，使用 Lego 的 16 个训练视图及 4 个留出视图。各后端从相同的 8192 个点开始，分辨率 192×192，每次更新做四视图 L1 和一次 Adam。耗时覆盖激活、投影、分桶、光栅、损失、全部反向、Adam 和设备完成等待。每个进程运行 64 步，舍去前五步，表中给出各进程中位数的中位数。
+
+| 光栅与 Torch 端点 | ms/四视图更新 | 各进程中位数范围 | 进程数 |
+| --- | ---: | ---: | ---: |
+| Forge Vulkan，Torch CPU | 23.40 | 23.33–23.63 | 4 |
+| Forge Vulkan，Torch CUDA 共享显存 | **6.66** | 6.63–6.75 | 4 |
+| Forge CUDA，Torch CUDA | 7.33 | 7.07–7.41 | 4 |
+| Warp CUDA，Torch CUDA | 6.17 | 6.08–6.27 | 2 |
+
+共享路径在这项训练任务中把 Vulkan 整步用时减少了 71.5%。它将四个视图的模型交付、L1 像素梯度和参数梯度分别合批。普通 CUDA 入口逐视图调用光栅 API。这些差异都计入表中的整步。各路线的平均留出 PSNR 从 10.73 升至 19.58 dB。首步五组参数梯度的最大绝对差，相对 Vulkan CPU 端点为 `2.19e-10`，相对 Forge CUDA 为 `1.79e-7`，相对 Warp CUDA 为 `1.56e-7`（均向上取整）。共享路径续训到第八步与连续八步的参数最大绝对差为 `2.74e-6`。[原始耗时、逐参数误差与设备身份](../benchmarks/results/forge-vulkan-torch-training-rtx5090.json)
+
+Nsight Systems 2026.1.2 对第 12 步的采样记录了 3 次外部信号量等待和 3 次发信，CUDA memcpy 全部为设备内拷贝，共 17 次、459312 字节，恰好对应五个模型输入及四组相机矩阵和背景。Vulkan 侧默认容量 131072 时仍合批回读 32 字节配对计数。将容量提高至理论上界 1179648 后可省去该回读。额外两轮交错复测分别为默认容量 6.60、6.90 ms，上界容量 6.54、6.52 ms。后者每个活视图的 i32 点列表额外占 4 MiB，排序临时空间也随容量增加。
+
+## 早期分视图反传的 RTX 5090 基线
 
 在同一块 RTX 5090 上使用 Python 3.14.3、Torch 2.11.0+cu130 和 Forge `d710abe01`。Lego 采用 192×192 分辨率、16 个训练视图、4 个留出视图和 64 次更新。每次计时从梯度清零开始，覆盖四次前向、L1、四次反向、Adam 和设备完成等待。图像加载和留出集评估在计时区间外。剔除每个进程的前五次更新，再取各进程中位数的中位数。Vulkan 使用 CPU Torch 端点，CUDA 使用 GPU Torch 端点。
 
