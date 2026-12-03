@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import unittest
 
 import torch
@@ -111,6 +112,19 @@ def _twod_inputs(count: int = 2):
     }
 
 
+def _perspective_layers(opacities):
+    data = _twod_inputs(len(opacities))
+    settings = _twod_settings()
+    with torch.no_grad():
+        z = torch.arange(2, 2 + len(opacities), device=DEVICE)
+        data["means3D"][:, 2] = z
+        data["means3D"][:, :2] = z[:, None] / 16  # all centers project to (8, 8)
+        data["opacities"][:, 0] = torch.tensor(opacities, device=DEVICE)
+        settings.projmatrix[3, 3] = 0
+        settings.projmatrix[2, 3] = 1  # clip w = view z
+    return data, settings
+
+
 def _loss(outputs):
     color, _radii, meta = outputs
     return color.square().mean() + meta.alpha.mean() + 0.01 * meta.depth.mean()
@@ -200,6 +214,68 @@ class ClassicMethodCudaTests(unittest.TestCase):
         for name in ("means3D", "means2D", "colors_precomp", "opacities", "scales", "rotations"):
             self.assertIsNotNone(inputs[name].grad, name)
             self.assertTrue(torch.isfinite(inputs[name].grad).all(), name)
+
+    def test_surfel_off_center_ray_intersects_tilted_plane(self):
+        data, settings = _perspective_layers([0.4])
+        angle = 0.55
+        with torch.no_grad():
+            data["rotations"][0] = torch.tensor(
+                [math.cos(angle / 2), 0, math.sin(angle / 2), 0], device=DEVICE
+            )
+        result = rasterize_surfels(**data, raster_settings=settings)
+        normal = torch.tensor([math.sin(angle), 0, math.cos(angle)], device=DEVICE)
+        ray = torch.tensor([1.5 / 8, 0.5 / 8, 1.0], device=DEVICE)
+        expected = normal.dot(data["means3D"][0]) / normal.dot(ray)
+        depth = result.median_depth[0, 8, 9]
+        self.assertGreater(result.alpha[0, 8, 9].item(), 0)
+        torch.testing.assert_close(depth, expected)
+        gradient, = torch.autograd.grad(depth, data["means3D"])
+        torch.testing.assert_close(gradient[0], normal / normal.dot(ray), rtol=2e-5, atol=2e-5)
+
+    def test_surfel_median_and_termination_only_use_accepted_layers(self):
+        for opacities, weights, median in (
+            ([0.0], [0.0], 0.0),
+            ([0.15, 0.0], [0.15, 0.0], 2.0),
+            ([0.9, 0.99, 0.99, 0.1], [0.9, 0.099, 0.0, 0.0], 2.0),
+        ):
+            with self.subTest(opacities=opacities):
+                data, settings = _perspective_layers(opacities)
+                result = rasterize_surfels(**data, raster_settings=settings)
+                self.assertAlmostEqual(result.alpha[0, 8, 8].item(), sum(weights), places=6)
+                self.assertEqual(result.median_depth[0, 8, 8].item(), median)
+                self.assertTrue((result.median_depth[result.alpha == 0] == 0).all())
+                color_grad, = torch.autograd.grad(result.color[0, 8, 8], data["colors_precomp"])
+                torch.testing.assert_close(color_grad[:, 0], torch.tensor(weights, device=DEVICE))
+
+    def test_surfel_singular_footprint_has_finite_zero_gradient(self):
+        data, settings = _perspective_layers([0.5])
+        with torch.no_grad():
+            data["scales"][0, 0] = 0
+        result = rasterize_surfels(**data, raster_settings=settings)
+        self.assertEqual(result.radii.item(), 0)
+        grads = torch.autograd.grad(
+            result.conic_2D.sum() + result.color.sum(), (data["means3D"], data["scales"])
+        )
+        for g in grads:
+            torch.testing.assert_close(g, torch.zeros_like(g))
+
+    def test_surfel_sh3_matches_standard_single_particle_radiance_and_gradient(self):
+        data, settings = _perspective_layers([0.4])
+        settings = settings._replace(sh_degree=3, bg=torch.zeros_like(settings.bg))
+        data["sh"] = torch.linspace(-0.04, 0.07, 48, device=DEVICE).view(1, 16, 3).requires_grad_()
+        data["colors_precomp"] = torch.empty(0, device=DEVICE)
+        surfel = rasterize_surfels(**data, raster_settings=settings)
+        base = _inputs(1)
+        base.update({k: data[k] for k in ("means3D", "sh", "colors_precomp", "opacities")})
+        standard_settings = _settings()._replace(sh_degree=3, bg=settings.bg, projmatrix=settings.projmatrix)
+        color, _, meta = rasterize_gaussians(**base, raster_settings=standard_settings)
+        # With one particle and black background, RGB / alpha equals emitted radiance.
+        actual = surfel.color[:, 8, 8] / surfel.alpha[0, 8, 8]
+        expected = color[:, 8, 8] / meta.alpha[0, 8, 8]
+        torch.testing.assert_close(actual, expected)
+        actual_grad, = torch.autograd.grad(actual.sum(), data["sh"])
+        expected_grad, = torch.autograd.grad(expected.sum(), data["sh"])
+        torch.testing.assert_close(actual_grad, expected_grad, rtol=1e-5, atol=1e-6)
 
 
 if __name__ == "__main__":
