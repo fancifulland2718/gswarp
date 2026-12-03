@@ -65,23 +65,28 @@ class _TileSortWorkspace:
         if True not in self.plans:
             self.plans[True] = self._prepare(True)
         keys, values, extent, plan = self.plans[True]
-        n = len(p.radii)
+        buffers = p.buffers
+        n = len(buffers.radii)
         if self.scan is None or self.scan.sorting_length != n:
             self.scan = ti.algorithms.PrefixSumExecutor(n)
             self.ends = ti.ndarray(ti.i64, n)
         ends = self.ends
         source = p.tile_checkpoint
-        if source is None or source.program is not program:
+        if source is not None and source.program is not program:
+            # A reset materializes the host snapshot. Surface device loss before using it.
+            source.bindings()
+            source = None
+        if source is None:
             source = checkpoint
-        source.launch(tiles.copy_counts_to_i64, (p._counts, ends), ())
+        source.launch(tiles.copy_counts_to_i64, (buffers.counts, ends), ())
         self.scan.run(ends)
-        emit_args = (p._rect, ends, p.depth, p.proj_2d, p.conic_2d, p.opacity,
-                     p.coverage_mode, nx, p.radii, False, True, keys, values, extent.state)
+        emit_args = (buffers.rect, ends, buffers.depth, buffers.proj_2d, buffers.conic_2d, p.opacity,
+                     p.coverage_mode, nx, buffers.radii, False, True, keys, values, extent.state)
         source.launch(tiles.emit_prefix, emit_args, ())
         plan.run()
-        ids = p.radii.new_empty(self.capacity)
-        ranges = p.radii.new_empty((nx * ny, 2))
-        total = p.radii.new_empty(1, dtype=torch.int64)
+        ids = buffers.radii.new_empty(self.capacity)
+        ranges = buffers.radii.new_empty((nx * ny, 2))
+        total = buffers.radii.new_empty(1, dtype=torch.int64)
         checkpoint.launch(tiles.export_prefix_ranges,
                           (keys, values, extent.state, ends, ranges, ids, total),
                           ("ranges_out", "sorted_ids", "total"), zero=("ranges_out",))

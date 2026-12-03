@@ -112,12 +112,24 @@ class VulkanRasterCheckpoint(DeviceOutputs):
         super().__init__()
         ti.lang.impl.get_runtime().register_runtime_object(self)
         self.raster_args = ()
+        self.projection = None
+        self.projection_args = ()
         self.device_lost = False
+
+    def retain_for_backward(self, tensors):
+        """Give private adjoint inputs their own lifetime, without copying them."""
+        owner = VulkanRasterCheckpoint()
+        for t in tensors:
+            ptr = t.data_ptr()
+            if ptr in self.storage:
+                owner.storage[ptr] = self.storage.pop(ptr)
+        self.parent = owner
 
     def bindings(self):
         if self.device_lost:
             raise RuntimeError("Vulkan device lost while the raster checkpoint was live")
-        return super().bindings()
+        bindings = super().bindings()
+        return self.projection.bindings() | bindings if self.projection is not None else bindings
 
     def materialize(self, tensors):
         # Drop native copies once host tensors become observable and mutable.

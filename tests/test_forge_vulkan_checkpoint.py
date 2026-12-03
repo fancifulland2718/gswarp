@@ -71,6 +71,21 @@ def check_lifetime(provider):
     # Leave the reusable workspace and backpropagate through both frames in reverse.
     if provider == "device_prefix":
         check_device_count(forward)
+        check_projection_observation(forward, gradients)
+        model = inputs[0]
+        covariance = torch.tensor([0.008, 0.001, 0.0, 0.006, 0.0, 0.008]).repeat(len(model["means3D"]), 1)
+        with patch.dict(model, scales=torch.empty(0), rotations=torch.empty(0),
+                        cov3Ds_precomp=covariance.requires_grad_()):
+            with patch.dict(os.environ, GSWARP_FORGE_VULKAN_IO="device"):
+                ref, ref_loss = forward(0)
+                expected_grads = gradients(0, ref_loss)
+            with tile_sort_workspace(4096, provider=provider):
+                color, loss = forward(0)
+            native = color.grad_fn.device_checkpoint.projection
+            assert len(native.storage) == 1 and covariance.data_ptr() not in native.storage
+            torch.testing.assert_close(color, ref, atol=0, rtol=0)
+            for actual, expected_grad in zip(gradients(0, loss), expected_grads, strict=True):
+                torch.testing.assert_close(actual, expected_grad, atol=2e-6, rtol=3e-5)
         with torch.no_grad():
             original_z = inputs[0]["means3D"][:, 2].clone()
             inputs[0]["means3D"][:, 2].fill_(-1)
@@ -87,6 +102,9 @@ def check_lifetime(provider):
     refs = [weakref.ref(frame[0].grad_fn.device_checkpoint) for frame in frames]
     for ref in refs:
         assert len(ref().storage) == 2 and len(ref().parent.storage) == 2
+        if provider == "device_prefix":
+            cov, depth = ref().projection_args
+            assert set(ref().projection.storage) == {cov.data_ptr(), depth.data_ptr()}
     check(1, frames[1], retain=True)
     assert refs[1]() is not None
     check(1, frames[1])
@@ -106,7 +124,8 @@ def check_lifetime(provider):
         packed.append(value.shape)
         return value.detach().clone()
 
-    with torch.autograd.graph.saved_tensors_hooks(pack, lambda value: value):
+    with (tile_sort_workspace(4096, provider=provider),
+          torch.autograd.graph.saved_tensors_hooks(pack, lambda value: value)):
         hooked = forward(0)
     assert packed and getattr(hooked[0].grad_fn, "device_checkpoint", None) is None
     check(0, hooked)
@@ -156,10 +175,13 @@ def check_device_count(forward):
                 proj, bins = captured.pop()
                 assert isinstance(bins, DeviceCountBins)
                 assert bins.num_rendered == count and retry.call_count == int(capacity < count)
-                assert any(len(batch) == 4 and batch[-1] is bins.total for batch in observed)
+                expected_ptrs = {t.data_ptr() for t in proj.buffers.public_outputs()}
+                publish = next(batch for batch in observed if any(t is bins.total for t in batch))
+                assert len(publish) == 8 and expected_ptrs <= {t.data_ptr() for t in publish}
                 if capacity >= count:
-                    assert all(t is not proj._counts and t is not proj._rect
-                               for batch in observed for t in batch)
+                    assert sum(bool(batch) for batch in observed) == 1
+                    assert len(proj.tile_checkpoint.storage) == 2
+                    assert len(proj.backward_checkpoint.storage) == 2
                 torch.testing.assert_close(color, reference, atol=0, rtol=0)
                 torch.testing.assert_close(bins.point_list, ordinary.point_list, atol=0, rtol=0)
                 torch.testing.assert_close(bins.ranges, ordinary.ranges, atol=0, rtol=0)
@@ -177,6 +199,44 @@ def check_device_count(forward):
                         oversized = build(proj, 31, 37)
                     with unittest.TestCase().assertRaises(OverflowError):
                         _ = oversized.num_rendered
+    clear_method_plan_cache()
+
+
+def check_projection_observation(forward, gradients):
+    """A custom stage may inspect or mutate fields before their next consumer."""
+    import torch
+    from gswarp._internal.backends.forge import standard
+    from gswarp._internal.backends.select import clear_method_plan_cache
+    from gswarp.forge import tile_sort_workspace
+
+    render = standard.render_stage
+    captures = []
+
+    def shift_projection(inputs, p, bins, features):
+        # Move the sample centers after producing a consistent tile list.
+        xy = p.proj_2d
+        original = xy.clone()
+        xy.numpy()[:, 0] += 1
+        captures.append((p, original))
+        return render(inputs, p, bins, features)
+
+    with patch.object(standard, "render_stage", shift_projection):
+        clear_method_plan_cache()
+        with patch.dict(os.environ, GSWARP_FORGE_VULKAN_IO="device"):
+            ref_color, ref_loss = forward(0)
+            refs = gradients(0, ref_loss)
+        with tile_sort_workspace(4096, provider="device_prefix"):
+            color, loss = forward(0)
+        old, new = captures
+        torch.testing.assert_close(new[1], old[1], atol=0, rtol=0)
+        for name in ("proj_2d", "conic_2d", "conic_2d_inv", "radii"):
+            torch.testing.assert_close(getattr(new[0], name), getattr(old[0], name), atol=0, rtol=0)
+        torch.testing.assert_close(color, ref_color, atol=0, rtol=0)
+        # Replacing an unobserved private field must preserve the earlier graph.
+        new[0].depth = torch.zeros_like(old[0].depth)
+        torch.testing.assert_close(new[0].cov, old[0].cov, atol=0, rtol=0)
+        for actual, expected in zip(gradients(0, loss), refs, strict=True):
+            torch.testing.assert_close(actual, expected, atol=2e-6, rtol=3e-5)
     clear_method_plan_cache()
 
 

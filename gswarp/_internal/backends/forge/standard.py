@@ -32,15 +32,50 @@ BACKEND_CAPABILITIES = frozenset(
 
 
 @dataclass
-class Projected:
+class ProjectionBuffers:
     cov: torch.Tensor
     radii: torch.Tensor
     proj_2d: torch.Tensor
     conic_2d: torch.Tensor
     conic_2d_inv: torch.Tensor
     depth: torch.Tensor
-    _rect: torch.Tensor
-    _counts: torch.Tensor | None
+    rect: torch.Tensor
+    counts: torch.Tensor | None
+
+    def public_outputs(self):
+        return self.radii, self.proj_2d, self.conic_2d, self.conic_2d_inv
+
+
+def _observable(name, *, backward=False):
+    """Access from a replaceable stage transfers authority to the Torch tensor."""
+    def owner(p):
+        return p.backward_checkpoint if backward else p.tile_checkpoint
+
+    def get(p):
+        value = getattr(p.buffers, name)
+        checkpoint = owner(p)
+        if checkpoint is not None and value is not None:
+            if checkpoint.device_lost or value.data_ptr() in checkpoint.storage:
+                checkpoint.materialize((value,))
+        return value
+
+    def set_value(p, value):
+        previous = getattr(p.buffers, name)
+        checkpoint = owner(p)
+        if checkpoint is not None and previous is not None:
+            if backward:
+                # An earlier render may still need the tensor this stage replaces.
+                checkpoint.materialize((previous,))
+            else:
+                checkpoint.discard(previous)
+        setattr(p.buffers, name, value)
+
+    return property(get, set_value)
+
+
+@dataclass
+class Projected:
+    buffers: ProjectionBuffers
     opacity: torch.Tensor
     coverage_mode: int
     raw_rgb: torch.Tensor | None = None
@@ -48,28 +83,17 @@ class Projected:
     tile_checkpoint: VulkanRasterCheckpoint | None = None
 
     @property
-    def rect(self):
-        if self.tile_checkpoint is not None:
-            self.tile_checkpoint.materialize((self._rect,))
-        return self._rect
+    def backward_checkpoint(self):
+        return self.tile_checkpoint.parent if self.tile_checkpoint is not None else None
 
-    @rect.setter
-    def rect(self, value):
-        if self.tile_checkpoint is not None:
-            self.tile_checkpoint.discard(self._rect)
-        self._rect = value
-
-    @property
-    def counts(self):
-        if self.tile_checkpoint is not None and self._counts is not None:
-            self.tile_checkpoint.materialize((self._counts,))
-        return self._counts
-
-    @counts.setter
-    def counts(self, value):
-        if self.tile_checkpoint is not None and self._counts is not None:
-            self.tile_checkpoint.discard(self._counts)
-        self._counts = value
+    cov = _observable("cov", backward=True)
+    depth = _observable("depth", backward=True)
+    radii = _observable("radii")
+    proj_2d = _observable("proj_2d")
+    conic_2d = _observable("conic_2d")
+    conic_2d_inv = _observable("conic_2d_inv")
+    rect = _observable("rect")
+    counts = _observable("counts")
 
 
 @dataclass
@@ -85,13 +109,13 @@ class GlobalDepthOrder:
 
 
 class ForwardState(NamedTuple):
-    """Tensor checkpoint or private Vulkan storage for the four raster intermediates."""
+    """Observable Torch values and the optional per-view native checkpoint."""
 
-    cov: torch.Tensor
+    cov: torch.Tensor | None
     proj_2d: torch.Tensor
     conic_2d: torch.Tensor
     conic_2d_inv: torch.Tensor
-    depth: torch.Tensor
+    depth: torch.Tensor | None
     features: torch.Tensor
     raw_rgb: torch.Tensor | None
     raster_regions: torch.Tensor | None
@@ -141,7 +165,7 @@ def preprocess_stage(inputs, *, candidates=None, variance=0.0):
     count_tiles = get_active_binning_sort_mode() != "global_depth"
     if from_scales:
         cov = m.new_empty((n, 6))
-    p = Projected(
+    buffers = ProjectionBuffers(
         cov,
         m.new_empty(n, dtype=torch.int32),
         m.new_empty((n, 2)),
@@ -150,11 +174,14 @@ def preprocess_stage(inputs, *, candidates=None, variance=0.0):
         m.new_empty(n),
         m.new_empty((n, 4), dtype=torch.int32),
         m.new_empty(n, dtype=torch.int32) if count_tiles else None,
+    )
+    p = Projected(
+        buffers,
         inputs.opacities.reshape(-1),
         resolve_tile_coverage_mode_id(get_active_tile_coverage_mode(), BASELINE_3DGS_COVERAGE),
     )
     if not from_scales and candidates is None:
-        candidates = (torch.empty_like(p.radii), m.new_empty((n, 3)), torch.empty_like(p.depth))
+        candidates = (torch.empty_like(buffers.radii), m.new_empty((n, 3)), torch.empty_like(buffers.depth))
         launch(
             geometry.project_candidates,
             m,
@@ -171,8 +198,12 @@ def preprocess_stage(inputs, *, candidates=None, variance=0.0):
             *candidates,
         )
     workspace = current_tile_sort_workspace()
-    keep_counts = (workspace is not None and workspace.provider == "device_prefix"
-                   and get_active_binning_sort_mode() in ("warp_radix", "auto"))
+    keep_projection = (workspace is not None and workspace.provider == "device_prefix"
+                       and get_active_binning_sort_mode() in ("warp_radix", "auto"))
+    outputs = (
+        (("cov",) if from_scales else ()) + ("xy", "inverse", "footprint", "z", "radii", "rect")
+        + (("counts",) if count_tiles else ())
+    )
     p.tile_checkpoint = publish(
         geometry.project,
         m,
@@ -183,7 +214,7 @@ def preprocess_stage(inputs, *, candidates=None, variance=0.0):
         from_scales,
         candidates is not None,
         count_tiles,
-        *(candidates if candidates is not None else (p.radii, m, p.depth)),
+        *(candidates if candidates is not None else (buffers.radii, m, buffers.depth)),
         inputs.opacities.reshape(-1),
         inputs.viewmatrix,
         inputs.projmatrix,
@@ -193,19 +224,19 @@ def preprocess_stage(inputs, *, candidates=None, variance=0.0):
         inputs.tan_fovy,
         p.coverage_mode,
         variance,
-        p.proj_2d,
-        p.conic_2d,
-        p.conic_2d_inv,
-        p.depth,
-        p.radii,
-        p._rect,
-        p._counts if count_tiles else p.radii,
-        outputs=(
-            (("cov",) if from_scales else ()) + ("xy", "inverse", "footprint", "z", "radii", "rect")
-            + (("counts",) if count_tiles else ())
-        ),
-        retain=("rect", "counts") if keep_counts else (),
+        buffers.proj_2d,
+        buffers.conic_2d,
+        buffers.conic_2d_inv,
+        buffers.depth,
+        buffers.radii,
+        buffers.rect,
+        buffers.counts if count_tiles else buffers.radii,
+        outputs=outputs,
+        retain=outputs if keep_projection else (),
     )
+    if p.tile_checkpoint is not None:
+        # Backward outlives binning and must not pin tile bounds or counts.
+        p.tile_checkpoint.retain_for_backward((buffers.cov, buffers.depth))
     return p
 
 
@@ -238,8 +269,8 @@ def _build_binning_state(p, height, width):
         return GlobalDepthOrder(bounds, visible[order].int())
     workspace = current_tile_sort_workspace()
     if workspace is not None and workspace.provider == "device_prefix" and sort in ("warp_radix", "auto"):
-        checkpoint = VulkanRasterCheckpoint.for_device(p.radii.device)
-        if checkpoint is not None and len(p.radii):
+        checkpoint = VulkanRasterCheckpoint.for_device(p.opacity.device)
+        if checkpoint is not None and isinstance(p, Projected) and len(p.buffers.radii):
             return workspace.sort_device_counts(
                 p, nx, ny, checkpoint, lambda: _build_known_size_bins(p, nx, ny, sort)
             )
@@ -325,14 +356,18 @@ def render_stage(inputs, p, bins, features, aux=()):
         else:
             render, _ = tiles.raster_kernels()
             ranges, ids = bins.kernel_args if isinstance(bins, ResidentBins) else (bins.ranges, bins.point_list)
+        checkpoint = VulkanRasterCheckpoint.for_device(m.device)
+        projection = p.tile_checkpoint if isinstance(p, Projected) else None
+        resident = checkpoint is not None and projection is not None
+        geometry_args = p.buffers if resident else p
         args = (
             ranges,
             ids,
-            p.proj_2d,
-            p.conic_2d,
+            geometry_args.proj_2d,
+            geometry_args.conic_2d,
             inputs.opacities.reshape(-1),
             features,
-            p.depth,
+            geometry_args.depth,
             inputs.background,
             int(get_active_compute_depth()),
             color,
@@ -343,17 +378,24 @@ def render_stage(inputs, p, bins, features, aux=()):
             aux[0].shape[0] if aux else 0,
             bool(aux and aux[0].numel()),
             aux[0].reshape(-1) if aux and aux[0].numel() else ids,
-            aux[1].reshape(-1) if aux and aux[0].numel() else p.depth,
-            aux[2].reshape(-1) if aux and aux[0].numel() else p.depth,
+            aux[1].reshape(-1) if aux and aux[0].numel() else geometry_args.depth,
+            aux[2].reshape(-1) if aux and aux[0].numel() else geometry_args.depth,
         )
         outputs = ("color", "depth", "alpha", "last", "transmittance")
-        checkpoint = VulkanRasterCheckpoint.for_device(m.device)
         if checkpoint is not None:
             if isinstance(bins, ResidentBins):
                 checkpoint.parent = bins.checkpoint
+            checkpoint.projection = projection
             checkpoint.launch(render, args, outputs)
             observed = (color, depth, alpha, bins.total) if bounded else (color, depth, alpha)
+            if resident:
+                observed += p.buffers.public_outputs()
             checkpoint.materialize(observed)
+            if resident:
+                for tensor in p.buffers.public_outputs():
+                    projection.discard(tensor)
+                checkpoint.projection = p.backward_checkpoint
+                checkpoint.projection_args = p.buffers.cov, p.buffers.depth
             if bounded:
                 replacement = bins.resolve(observed=True)
                 if replacement is not None:
@@ -384,12 +426,14 @@ def build_state_stage(projected, bins, rendered):
         raster = regions, bins.point_list, rendered.n_contrib, rendered.backward_interop
     else:
         raster = (None,) * 4
+    private = checkpoint.projection.storage if checkpoint is not None and checkpoint.projection else {}
+    cov, depth = checkpoint.projection_args if private else (projected.cov, projected.depth)
     return ForwardState(
-        projected.cov,
+        None if cov.data_ptr() in private else cov,
         projected.proj_2d,
         projected.conic_2d,
         projected.conic_2d_inv,
-        projected.depth,
+        None if depth.data_ptr() in private else depth,
         projected.features,
         projected.raw_rgb,
         *raster,
@@ -437,9 +481,12 @@ def rasterize_gaussians_backward_typed(
     if n == 0:
         return tuple(map(zeros, (means, colors, opacity, means, cov, sh, scales, rotations)))
     p = forward_state
+    checkpoint = p.device_checkpoint
+    cov3d = p.cov if p.cov is not None else checkpoint.projection_args[0]
+    point_depth = p.depth if p.depth is not None else checkpoint.projection_args[1]
     proxy, gmean, gcov, gs, gr = (
         torch.empty_like(t, memory_format=torch.contiguous_format)
-        for t in (means, means, p.cov, scales, rotations)
+        for t in (means, means, cov3d, scales, rotations)
     )
     # The raster adjoint atomically adds to these arrays. Keep the two returned
     # gradients independent of the temporary allocation so users can retain them.
@@ -450,7 +497,6 @@ def rasterize_gaussians_backward_typed(
     center_grad, conic_grad = center.view(n, 2), conic.view(n, 3)
     gsh = zeros(sh)
     commands = []
-    checkpoint = p.device_checkpoint
     ranges, ids, last, transmittance = (checkpoint.raster_args if checkpoint is not None else
                                         (p.raster_regions, p.point_list, p.last, p.transmittance))
     if ids.numel():
@@ -466,7 +512,7 @@ def rasterize_gaussians_backward_typed(
             p.conic_2d,
             opacity.reshape(-1),
             p.features,
-            p.depth,
+            point_depth,
             bg,
             int(get_active_compute_depth()),
             transmittance,
@@ -485,7 +531,7 @@ def rasterize_gaussians_backward_typed(
     h, w = alpha.shape[1:]
     args = (
         means,
-        p.cov,
+        cov3d,
         view,
         proj,
         tanx,
