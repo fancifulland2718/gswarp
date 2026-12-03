@@ -16,7 +16,7 @@ import torch.nn.functional as F
 from PIL import Image
 
 
-def load_views(scene, split, limit, width, device, *, silhouettes=None, foreground=None):
+def load_views(scene, split, limit, width, device, *, silhouettes=None, foreground=None, require_alpha=True):
     from gswarp import GaussianRasterizationSettings
 
     manifest_bytes = (scene / f"transforms_{split}.json").read_bytes()
@@ -33,10 +33,11 @@ def load_views(scene, split, limit, width, device, *, silhouettes=None, foregrou
         with Image.open(path if path.suffix else path.with_suffix(".png")) as image:
             height = max(1, round(width * image.height / image.width))
             rgba = image.convert("RGBA")
-            if silhouettes is not None and "A" not in image.getbands() and "transparency" not in image.info:
-                raise ValueError(f"Seed selection requires explicit training alpha in {path}")
             if silhouettes is not None:
-                alpha = np.array(rgba.getchannel("A"))
+                has_alpha = "A" in image.getbands() or "transparency" in image.info
+                if require_alpha and not has_alpha:
+                    raise ValueError(f"Seed selection requires explicit training alpha in {path}")
+                alpha = np.array(rgba.getchannel("A")) if has_alpha else None
             if foreground is not None:
                 mask = np.array(rgba.getchannel("A").resize((width, height), Image.Resampling.BOX))
                 foreground.append(torch.from_numpy(mask > 0).to(device))
@@ -80,6 +81,30 @@ def initialize(points, seed):
 def activated(params):
     return (params["position"], params["color"].sigmoid(), params["opacity"].sigmoid(),
             params["log_scale"].exp(), F.normalize(params["rotation"], dim=1))
+
+
+def has_object_masks(views):
+    return (all(alpha is not None and alpha.any() for _, alpha in views)
+            and any(alpha.min() == 0 for _, alpha in views))
+
+
+def budget_seed_ids(count, keep, cap, mode, seed, *, preserve_budget):
+    ids = np.arange(count) if keep is None else np.flatnonzero(keep)
+    admitted = len(ids)
+    stats = {"admitted_before_cap": admitted, "candidates": count}
+    if preserve_budget and cap is not None and admitted < cap:
+        mode = "all"
+        stats["fallback"] = "insufficient_survivors"
+        ids = np.arange(count)
+    if not len(ids):
+        raise ValueError("The training silhouettes excluded all initial seeds")
+    budget = min(len(ids), cap or len(ids))
+    if mode == "matched-random":
+        ids = np.sort(np.random.default_rng(seed).choice(count, budget, replace=False))
+    else:
+        ids = ids[:budget]
+    stats.update(mode=mode, kept=len(ids), ids_sha256=hashlib.sha256(ids.astype("<i8").tobytes()).hexdigest())
+    return ids, stats
 
 
 def render(model, camera):
@@ -155,9 +180,11 @@ def main():
     parser.add_argument("--pair-capacity", type=int, default=131072)
     parser.add_argument("--resume", type=Path, help="Restore model, Adam moments and camera cursor")
     parser.add_argument("--profile-step", type=int, help="Capture this one-based update with Nsight Systems")
-    parser.add_argument("--seed-selection", choices=("all", "silhouette", "matched-random"), default="all")
+    parser.add_argument("--seed-selection", choices=("auto", "all", "silhouette", "matched-random"), default="auto",
+                        help="Auto selects silhouettes for an oversampled fixed budget with usable training alpha")
     parser.add_argument("--seed-cap", type=int, help="Keep at most this many seeds, in original candidate order")
-    parser.add_argument("--mask-provider", choices=("vulkan-spd", "torch-integral"), default="torch-integral")
+    parser.add_argument("--mask-provider", choices=("auto", "vulkan-spd", "torch-integral"), default="auto",
+                        help="Auto uses Vulkan SPD on Vulkan with explicit compiler inputs, otherwise Torch integral")
     parser.add_argument("--seed-half-extent", type=float, default=0.09, help="World-space half-width of each seed box")
     parser.add_argument("--spd-source", type=Path)
     parser.add_argument("--glslang", type=Path)
@@ -171,9 +198,6 @@ def main():
         parser.error("seed-cap must be between one and the number of candidate points")
     shared = args.backend == "forge-vulkan-cuda"
     dsl, arch = args.backend.split("-")[:2]
-    if not args.resume and args.seed_selection != "all" and args.mask_provider == "vulkan-spd":
-        if arch != "vulkan" or not (args.spd_source and args.glslang):
-            parser.error("vulkan-spd requires a Vulkan backend, --spd-source and --glslang")
     os.environ.update(GSWARP_DSL=dsl, GSWARP_FORGE_ARCH=arch)
     from gswarp.rasterizer import set_compute_depth
 
@@ -213,8 +237,20 @@ def main():
 
     set_compute_depth(False)
     begin = time.perf_counter()
-    silhouettes = [] if args.seed_selection != "all" else None
-    train, train_digest = load_views(args.scene, "train", args.train_views, args.width, device, silhouettes=silhouettes)
+    saved = torch.load(args.resume, map_location="cpu", weights_only=True) if args.resume else None
+    mode = args.seed_selection
+    if mode == "auto":
+        if saved:
+            mode = saved["config"].get("seed_selection", "all")
+        elif args.seed_cap is None or args.seed_cap == args.points:
+            mode = "all"
+    silhouettes = [] if mode != "all" else None
+    train, train_digest = load_views(args.scene, "train", args.train_views, args.width, device,
+                                    silhouettes=silhouettes, require_alpha=mode != "auto")
+    if mode == "auto":
+        mode = "silhouette" if has_object_masks(silhouettes) else "all"
+        if mode == "all":
+            silhouettes = None
     foreground = []
     test, test_digest = load_views(args.scene, "test", args.test_views, args.width, device, foreground=foreground)
     if args.batch > len(train):
@@ -228,40 +264,38 @@ def main():
         for _, alpha in silhouettes:
             digest.update(np.asarray(alpha.shape, dtype="<i4").tobytes())
             digest.update(alpha)
-        config.update(seed_selection=args.seed_selection, seed_half_extent=args.seed_half_extent,
+        config.update(seed_selection=mode, seed_half_extent=args.seed_half_extent,
                       train_alpha_sha256=digest.hexdigest())
-    saved = torch.load(args.resume, map_location="cpu", weights_only=True) if args.resume else None
     if saved and config != saved["config"]:
         parser.error("resume requires the saved training configuration")
     initial = saved["model"] if saved else initialize(args.points, args.seed)
     fence()
     mask_start = time.perf_counter()
     selection = saved.get("selection", {}) if saved else {}
-    ids = None
+    keep = None
+    provider = args.mask_provider
     if silhouettes is not None and not saved:
         xyz = initial["position"].numpy()
-        if args.mask_provider == "vulkan-spd":
+        spd_inputs = arch == "vulkan" and args.spd_source and args.glslang
+        if provider == "auto":
+            provider = "vulkan-spd" if spd_inputs else "torch-integral"
+        if provider == "vulkan-spd":
+            if not spd_inputs:
+                parser.error("vulkan-spd requires a Vulkan backend, --spd-source and --glslang")
             from gswarp.forge import silhouette_seed_mask
             keep = silhouette_seed_mask(xyz, silhouettes, half_extent=args.seed_half_extent,
                                         source_path=args.spd_source, compiler_path=args.glslang)
         else:
             from gswarp._internal.silhouette import integral_seed_mask
             keep = integral_seed_mask(xyz, silhouettes, half_extent=args.seed_half_extent, device=device)
-        ids = np.flatnonzero(keep)
-        if not ids.size:
-            raise ValueError("The training silhouettes excluded all initial seeds")
-    if not saved and (ids is not None or args.seed_cap is not None):
-        if ids is None:
-            ids = np.arange(args.points)
-        admitted = len(ids)
-        budget = min(admitted, args.seed_cap or admitted)
-        if args.seed_selection == "matched-random":
-            ids = np.sort(np.random.default_rng(args.seed).choice(args.points, budget, replace=False))
-        else:
-            ids = ids[:budget]
-        selection = {"ids_sha256": hashlib.sha256(ids.astype("<i8").tobytes()).hexdigest(),
-                     "kept": len(ids), "admitted_before_cap": admitted, "candidates": args.points,
-                     "provider": args.mask_provider if silhouettes is not None else None}
+    if not saved and (keep is not None or args.seed_cap is not None):
+        ids, selection = budget_seed_ids(args.points, keep, args.seed_cap, mode, args.seed,
+                                         preserve_budget=args.seed_selection == "auto")
+        if selection["mode"] != mode:
+            # Resume this uniformly initialized model with its effective configuration.
+            for key in ("seed_selection", "seed_half_extent", "train_alpha_sha256"):
+                del config[key]
+        selection["provider"] = provider if keep is not None else None
         initial = {k: v[torch.from_numpy(ids)] for k, v in initial.items()}
     del silhouettes
     fence()

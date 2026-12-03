@@ -2,9 +2,11 @@
 
 `gswarp.forge.silhouette_seed_mask` 接收世界坐标候选点、每台训练相机的行向量 world-to-clip 矩阵和原始 HW uint8 alpha 图，按输入顺序返回布尔掩码。相机采用正向深度和 Vulkan 的 0..w 裁剪区间。示例用所得索引同时选择位置、初始颜色、尺度、旋转和不透明度，再创建 Adam。训练中的梯度和各点的更新均来自实际多视图渲染。
 
-每个候选点代表半宽为 `half_extent` 的世界坐标立方体。主机用 FP64 区间计算投影矩形，向外取整后选择足够覆盖它的 mip 单元。每个矩形至多查询四个单元。框完全落在视锥内，且某个训练视图的覆盖单元全部透明时，才删除该点。跨越视锥边界的框在该视图中保留为未知；任何非零 alpha 都算占用。较粗的单元可以多保留点。这个保证针对初始化时的有限立方体，高斯的尾部以及优化后移动的高斯另计。
+每个候选点代表半宽为 `half_extent` 的世界坐标立方体。用 FP64 区间计算投影矩形，向外取整后选择足够覆盖它的 mip 单元。每个矩形至多查询四个单元。框完全落在视锥内，且某个训练视图的覆盖单元全部透明时，才删除该点。跨越视锥边界的框在该视图中保留为未知；任何非零 alpha 都算占用。较粗的单元可以多保留点。这个保证针对初始化时的有限立方体，高斯的尾部以及优化后移动的高斯另计。
 
-Vulkan 用 `VulkanSpdPlan(reduction="max", boundary="clamp")` 处理 alpha，根据实际矩形读取对应 LOD。相同尺寸的训练视图复用纹理和 plan，保留位在设备上跨视图求交；最终一次取回选点结果。Torch 对照在原图建立整型积分图，计算相同覆盖区域内的非零像素数。两者共享投影规则，使用不同的占用判定实现。
+Vulkan 用 `VulkanSpdPlan(reduction="max", boundary="clamp")` 处理 alpha，根据实际矩形读取对应 LOD。相同尺寸的训练视图复用纹理和 plan，保留位在设备上跨视图求交，最终一次取回选点结果。支持着色器 FP64 时，所有候选位置驻留在设备上，投影与占用查询合在一个 DSL kernel 中，训练掩码分批上传。其他设备沿用主机 FP64 投影。Torch 对照在原图建立整型积分图，计算相同覆盖区域内的非零像素数。
+
+`fit_multiview.py` 对指定了 `--seed-cap` 且候选更多的新模型默认采用 `--seed-selection auto`。每张训练图都要有显式、非空的前景 alpha，至少一张含全透明背景，才启用轮廓筛选。如果保留点数不足预算，自动模式采用原候选顺序的均匀组，并在 `metrics.json` 记录筛选所得点数和原因。显式 `silhouette` 可得到较小的模型，`all` 可复现均匀对照。恢复旧检查点时自动模式沿用保存的选择。在 Vulkan 路线上同时提供 `--spd-source` 和 `--glslang` 会选用 SPD，其他默认配置使用 Torch 积分图。
 
 ## RTX 5090 训练对照
 
@@ -34,7 +36,7 @@ Vulkan 用 `VulkanSpdPlan(reduction="max", boundary="clamp")` 处理 alpha，根
 | Chair | 4,031 | 28.40 | 27.06 | 28.28 | 28.28 | 28.29 |
 | Lego | 4,598 | 25.41 | 24.53 | 25.35 | 25.36 | 25.36 |
 
-对 32,768 候选，固定同一 Vulkan 训练器，种子 64 下 Vulkan 与 Torch CUDA 初始化耗时分别为 Chair 800/528 ms、Lego 777/516 ms。计时包括 CPU 投影、上传掩码和最终选点。两种方法得到相同索引；首轮 Vulkan 时间还包括 plan 和 JIT 准备。选择发生在创建模型时，不能把驻留金字塔的单算子加速直接乘到训练整步。
+上述 512 步实验使用主机投影的旧版选择器。对 32,768 个候选，种子 64 下 Vulkan 与 Torch CUDA 初始化耗时分别为 Chair 800/528 ms、Lego 777/516 ms。计时包括 CPU 投影、上传掩码和最终选点，首轮 Vulkan 时间还包括 plan 和 JIT 准备。两种方法得到相同索引。选择只在创建模型时运行一次。
 
 相同已训练检查点上另取四台训练相机，对比五组参数的一阶梯度。相对 Warp CUDA，Forge Vulkan 的最大分组相对 L2 误差为 Chair 0.053%、Lego 0.028%，Forge CUDA 为 0.473% 和 0.032%。Chair 上 Forge Vulkan 有 3 个 RGB 通道值绝对差超过 `1e-4`，共 442,368 个值，最大差 0.00323。使用统一像素上游梯度的复核、逐参数误差、种子索引摘要、更新时间及留出指标见[完整数值](../benchmarks/results/forge-silhouette-training-rtx5090.json)。
 
@@ -46,7 +48,7 @@ Vulkan 用 `VulkanSpdPlan(reduction="max", boundary="clamp")` 处理 alpha，根
 $env:TI_VISIBLE_DEVICE = '1'
 $scene = 'D:/new_test_gswarp/data/chair'
 $common = @('--backend','forge-vulkan-cuda','--train-views','100','--test-views','200','--width','192','--steps','512','--points','32768','--seed-cap','8192')
-python examples/fit_multiview.py $scene runs/chair-all @common
+python examples/fit_multiview.py $scene runs/chair-all @common --seed-selection all
 python examples/fit_multiview.py $scene runs/chair-spd @common --seed-selection silhouette --mask-provider vulkan-spd --spd-source C:/sdk/FidelityFX-SPD/ffx-spd --glslang (Get-Command glslangValidator).Source
 python examples/fit_multiview.py $scene runs/chair-integral @common --seed-selection silhouette --mask-provider torch-integral
 python examples/evaluate_multiview.py $scene runs/chair-native runs/chair-all runs/chair-spd runs/chair-integral
