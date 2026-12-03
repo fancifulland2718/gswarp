@@ -2,7 +2,7 @@
 
 **English** · [中文](README_zh.md)
 
-Select the optional Taichi-Forge CUDA backend with `GSWARP_DSL=forge` for standard, generated, Mip and Flow Gaussian rasterization, SSIM and exact KNN. Both runtimes share the PyTorch 2DGS surfel geometry. [Setup](docs/forge_backend.md) · [Operator correspondence](docs/forge_operator_map.md) · [CUDA performance and accuracy](docs/forge_optimization.md)
+Warp runs on CUDA and CPU. Select the optional Taichi-Forge implementation with `GSWARP_DSL=forge` and choose `GSWARP_FORGE_ARCH=cpu`, `cuda` or `vulkan`. Standard, generated, Mip and Flow rasterization, SSIM and exact KNN use the selected DSL. Both implementations share PyTorch 2DGS surfel geometry. Forge Vulkan takes CPU tensors and stages data to the GPU. [Setup](docs/forge_backend.md) · [Device validation and performance](docs/forge_devices.md) · [Operator correspondence](docs/forge_operator_map.md)
 
 gswarp is a pure-Python **NVIDIA Warp** backend for 3D Gaussian Splatting, reimplementing the three core CUDA modules used in 3DGS training — the rasterizer, SSIM loss, and KNN initialization. No C++/CUDA compilation required; install via pip and swap out the original CUDA implementations directly.
 
@@ -56,6 +56,8 @@ The stable backend targets the declared minimum Warp version. Optional advanced 
 ---
 
 ## Requirements
+
+The table below describes the Warp CUDA configuration. The CPU and Forge configurations used on this branch are listed in the [device report](docs/forge_devices.md).
 
 | Component | Minimum |
 |-----------|---------|

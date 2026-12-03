@@ -1,0 +1,3423 @@
+{
+  "hardware": {
+    "cpu": "AMD Ryzen 9 9950X",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "driver": "610.88",
+    "os": "Windows",
+    "torch_threads": 4
+  },
+  "code": {
+    "warp_reference": "7213e77",
+    "before_knn": "dd97e0f",
+    "after_knn": "70fa078",
+    "device_matrix": "bdd93dd",
+    "forge": "0.7.1 build 2 b9dafb2a",
+    "warp": "1.12.1"
+  },
+  "matrix": {
+    "reference": "warp-cuda",
+    "repeats": 21,
+    "python": "3.14.3",
+    "torch": "2.11.0+cu130",
+    "devices": {
+      "warp-cuda": {
+        "active_device": "cuda:0",
+        "median_ms": {
+          "standard": 1.7216,
+          "standard_sh_cov_torch": 2.0026,
+          "standard_sh_cov_warp_radix": 1.8246,
+          "generated": 1.502,
+          "mip": 2.1719,
+          "flow": 1.8396,
+          "surfel": 46.5692,
+          "ssim_same": 0.3229,
+          "ssim_valid": 0.365,
+          "knn_default": 0.9909,
+          "knn_morton": 0.9313
+        },
+        "errors": {
+          "standard": {
+            "color": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "alpha": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "projection": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "conic": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "footprint": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_means3D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_means2D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_colors_precomp": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_opacities": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_scales": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_rotations": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            }
+          },
+          "standard_sh_cov_torch": {
+            "color": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "alpha": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "projection": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "conic": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "footprint": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_means3D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_means2D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_opacities": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_cov3Ds_precomp": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_sh": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            }
+          },
+          "standard_sh_cov_warp_radix": {
+            "color": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "alpha": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "projection": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "conic": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "footprint": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_means3D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_means2D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_opacities": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_cov3Ds_precomp": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_sh": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            }
+          },
+          "generated": {
+            "color": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "alpha": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "projection": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "conic": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "footprint": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_means3D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_means2D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_colors_precomp": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_opacities": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_scales": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_rotations": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            }
+          },
+          "mip": {
+            "color": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "alpha": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "projection": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "conic": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "footprint": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_means3D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_means2D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_colors_precomp": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_opacities": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_scales": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_rotations": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            }
+          },
+          "flow": {
+            "color": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "alpha": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "projection": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "conic": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "footprint": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "ids": {
+              "mismatches": 0
+            },
+            "weights": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "offsets": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_means3D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_means2D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_colors_precomp": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_opacities": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_scales": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_rotations": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            }
+          },
+          "surfel": {
+            "color": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "alpha": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "normal": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "distortion": {
+              "max_abs": 0.0,
+              "relative_l2": null
+            },
+            "median_depth": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "projection": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "conic": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "footprint": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_means3D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_means2D": {
+              "max_abs": 0.0,
+              "relative_l2": null
+            },
+            "grad_colors_precomp": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_opacities": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_scales": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_rotations": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            }
+          },
+          "ssim_same": {
+            "value": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "gradient": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            }
+          },
+          "ssim_valid": {
+            "value": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "gradient": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            }
+          },
+          "knn_default": {
+            "distance": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            }
+          },
+          "knn_morton": {
+            "distance": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            }
+          }
+        }
+      },
+      "forge-cuda": {
+        "active_device": "cuda",
+        "median_ms": {
+          "standard": 1.7288,
+          "standard_sh_cov_torch": 1.8167,
+          "standard_sh_cov_warp_radix": 1.8441,
+          "generated": 1.832,
+          "mip": 1.7782,
+          "flow": 1.787,
+          "surfel": 25.5566,
+          "ssim_same": 0.3558,
+          "ssim_valid": 0.4629,
+          "knn_default": 0.3221,
+          "knn_morton": 0.4603
+        },
+        "errors": {
+          "standard": {
+            "color": {
+              "max_abs": 4.76837158203125e-07,
+              "relative_l2": 1.1431355964106666e-07
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 1.430511474609375e-06,
+              "relative_l2": 3.324710903269076e-07
+            },
+            "alpha": {
+              "max_abs": 7.152557373046875e-07,
+              "relative_l2": 3.2263118699176005e-07
+            },
+            "projection": {
+              "max_abs": 3.814697265625e-06,
+              "relative_l2": 3.37334093133556e-08
+            },
+            "conic": {
+              "max_abs": 2.384185791015625e-07,
+              "relative_l2": 9.619103088362907e-08
+            },
+            "footprint": {
+              "max_abs": 7.152557373046875e-07,
+              "relative_l2": 1.1782245279845542e-07
+            },
+            "grad_means3D": {
+              "max_abs": 3.166496753692627e-08,
+              "relative_l2": 5.88491749205371e-07
+            },
+            "grad_means2D": {
+              "max_abs": 3.073364496231079e-08,
+              "relative_l2": 7.781598126587154e-07
+            },
+            "grad_colors_precomp": {
+              "max_abs": 4.656612873077393e-10,
+              "relative_l2": 2.0551970815547735e-07
+            },
+            "grad_opacities": {
+              "max_abs": 5.587935447692871e-09,
+              "relative_l2": 2.118413605245458e-07
+            },
+            "grad_scales": {
+              "max_abs": 1.4901161193847656e-07,
+              "relative_l2": 3.3920950351849187e-07
+            },
+            "grad_rotations": {
+              "max_abs": 2.60770320892334e-08,
+              "relative_l2": 3.162562623402708e-07
+            }
+          },
+          "standard_sh_cov_torch": {
+            "color": {
+              "max_abs": 2.980232238769531e-07,
+              "relative_l2": 7.795778631336187e-08
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 3.5762786865234375e-07,
+              "relative_l2": 7.518912679960843e-08
+            },
+            "alpha": {
+              "max_abs": 2.980232238769531e-07,
+              "relative_l2": 8.2382231805748e-08
+            },
+            "projection": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "conic": {
+              "max_abs": 2.384185791015625e-07,
+              "relative_l2": 8.169234707389133e-08
+            },
+            "footprint": {
+              "max_abs": 9.5367431640625e-07,
+              "relative_l2": 7.6657265005874e-08
+            },
+            "grad_means3D": {
+              "max_abs": 2.60770320892334e-08,
+              "relative_l2": 2.468525499240856e-07
+            },
+            "grad_means2D": {
+              "max_abs": 2.2351741790771484e-08,
+              "relative_l2": 3.046449085973003e-07
+            },
+            "grad_opacities": {
+              "max_abs": 7.450580596923828e-09,
+              "relative_l2": 1.6676871128034306e-07
+            },
+            "grad_cov3Ds_precomp": {
+              "max_abs": 2.980232238769531e-07,
+              "relative_l2": 1.3467005585960463e-07
+            },
+            "grad_sh": {
+              "max_abs": 4.0745362639427185e-10,
+              "relative_l2": 1.9989829947344468e-07
+            }
+          },
+          "standard_sh_cov_warp_radix": {
+            "color": {
+              "max_abs": 2.980232238769531e-07,
+              "relative_l2": 7.795778631336187e-08
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 3.5762786865234375e-07,
+              "relative_l2": 7.518912679960843e-08
+            },
+            "alpha": {
+              "max_abs": 2.980232238769531e-07,
+              "relative_l2": 8.2382231805748e-08
+            },
+            "projection": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "conic": {
+              "max_abs": 2.384185791015625e-07,
+              "relative_l2": 8.169234707389133e-08
+            },
+            "footprint": {
+              "max_abs": 9.5367431640625e-07,
+              "relative_l2": 7.6657265005874e-08
+            },
+            "grad_means3D": {
+              "max_abs": 2.2351741790771484e-08,
+              "relative_l2": 2.4616621979494284e-07
+            },
+            "grad_means2D": {
+              "max_abs": 1.862645149230957e-08,
+              "relative_l2": 3.0998349668826044e-07
+            },
+            "grad_opacities": {
+              "max_abs": 7.450580596923828e-09,
+              "relative_l2": 1.7591962213717623e-07
+            },
+            "grad_cov3Ds_precomp": {
+              "max_abs": 2.980232238769531e-07,
+              "relative_l2": 1.3197226869888292e-07
+            },
+            "grad_sh": {
+              "max_abs": 3.4924596548080444e-10,
+              "relative_l2": 1.9231708481507596e-07
+            }
+          },
+          "generated": {
+            "color": {
+              "max_abs": 4.76837158203125e-07,
+              "relative_l2": 1.1431355964106666e-07
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 1.430511474609375e-06,
+              "relative_l2": 3.324710903269076e-07
+            },
+            "alpha": {
+              "max_abs": 7.152557373046875e-07,
+              "relative_l2": 3.2263118699176005e-07
+            },
+            "projection": {
+              "max_abs": 3.814697265625e-06,
+              "relative_l2": 3.37334093133556e-08
+            },
+            "conic": {
+              "max_abs": 2.384185791015625e-07,
+              "relative_l2": 9.619103088362907e-08
+            },
+            "footprint": {
+              "max_abs": 7.152557373046875e-07,
+              "relative_l2": 1.1782245279845542e-07
+            },
+            "grad_means3D": {
+              "max_abs": 2.60770320892334e-08,
+              "relative_l2": 5.73895465905101e-07
+            },
+            "grad_means2D": {
+              "max_abs": 2.60770320892334e-08,
+              "relative_l2": 7.619058204679769e-07
+            },
+            "grad_colors_precomp": {
+              "max_abs": 3.4924596548080444e-10,
+              "relative_l2": 2.0161839787225273e-07
+            },
+            "grad_opacities": {
+              "max_abs": 5.587935447692871e-09,
+              "relative_l2": 2.2512063160737022e-07
+            },
+            "grad_scales": {
+              "max_abs": 1.4901161193847656e-07,
+              "relative_l2": 3.4353908942500974e-07
+            },
+            "grad_rotations": {
+              "max_abs": 2.60770320892334e-08,
+              "relative_l2": 3.1558937944633295e-07
+            }
+          },
+          "mip": {
+            "color": {
+              "max_abs": 2.980232238769531e-07,
+              "relative_l2": 1.0256291735794411e-07
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 8.344650268554688e-07,
+              "relative_l2": 1.8279944135058146e-07
+            },
+            "alpha": {
+              "max_abs": 4.470348358154297e-07,
+              "relative_l2": 1.8776425786613933e-07
+            },
+            "projection": {
+              "max_abs": 3.814697265625e-06,
+              "relative_l2": 3.37334093133556e-08
+            },
+            "conic": {
+              "max_abs": 1.1920928955078125e-07,
+              "relative_l2": 8.703550241582175e-08
+            },
+            "footprint": {
+              "max_abs": 7.152557373046875e-07,
+              "relative_l2": 6.654396232442821e-08
+            },
+            "grad_means3D": {
+              "max_abs": 2.60770320892334e-08,
+              "relative_l2": 4.387906553231548e-07
+            },
+            "grad_means2D": {
+              "max_abs": 2.421438694000244e-08,
+              "relative_l2": 4.88400332970051e-07
+            },
+            "grad_colors_precomp": {
+              "max_abs": 8.149072527885437e-10,
+              "relative_l2": 2.5954038311031177e-07
+            },
+            "grad_opacities": {
+              "max_abs": 1.210719347000122e-08,
+              "relative_l2": 2.390043207639101e-07
+            },
+            "grad_scales": {
+              "max_abs": 1.1920928955078125e-07,
+              "relative_l2": 2.3009921420248954e-07
+            },
+            "grad_rotations": {
+              "max_abs": 2.2351741790771484e-08,
+              "relative_l2": 2.098157290771691e-07
+            }
+          },
+          "flow": {
+            "color": {
+              "max_abs": 4.76837158203125e-07,
+              "relative_l2": 1.1431355964106666e-07
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 1.430511474609375e-06,
+              "relative_l2": 3.324710903269076e-07
+            },
+            "alpha": {
+              "max_abs": 7.152557373046875e-07,
+              "relative_l2": 3.2263118699176005e-07
+            },
+            "projection": {
+              "max_abs": 3.814697265625e-06,
+              "relative_l2": 3.37334093133556e-08
+            },
+            "conic": {
+              "max_abs": 2.384185791015625e-07,
+              "relative_l2": 9.619103088362907e-08
+            },
+            "footprint": {
+              "max_abs": 7.152557373046875e-07,
+              "relative_l2": 1.1782245279845542e-07
+            },
+            "ids": {
+              "mismatches": 0
+            },
+            "weights": {
+              "max_abs": 7.152557373046875e-07,
+              "relative_l2": 6.146330266237232e-07
+            },
+            "offsets": {
+              "max_abs": 3.814697265625e-06,
+              "relative_l2": 3.3126017833019274e-07
+            },
+            "grad_means3D": {
+              "max_abs": 5.587935447692871e-08,
+              "relative_l2": 6.690119408920689e-07
+            },
+            "grad_means2D": {
+              "max_abs": 2.8870999813079834e-08,
+              "relative_l2": 7.647036504942321e-07
+            },
+            "grad_colors_precomp": {
+              "max_abs": 4.656612873077393e-10,
+              "relative_l2": 1.9686448032772107e-07
+            },
+            "grad_opacities": {
+              "max_abs": 7.450580596923828e-09,
+              "relative_l2": 2.3809966604487125e-07
+            },
+            "grad_scales": {
+              "max_abs": 1.4901161193847656e-07,
+              "relative_l2": 2.827473319959656e-07
+            },
+            "grad_rotations": {
+              "max_abs": 2.0489096641540527e-08,
+              "relative_l2": 2.1800730830798272e-07
+            }
+          },
+          "surfel": {
+            "color": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "alpha": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "normal": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "distortion": {
+              "max_abs": 0.0,
+              "relative_l2": null
+            },
+            "median_depth": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "projection": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "conic": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "footprint": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_means3D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_means2D": {
+              "max_abs": 0.0,
+              "relative_l2": null
+            },
+            "grad_colors_precomp": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_opacities": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_scales": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_rotations": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            }
+          },
+          "ssim_same": {
+            "value": {
+              "max_abs": 7.450580596923828e-09,
+              "relative_l2": 6.607886869805003e-08
+            },
+            "gradient": {
+              "max_abs": 1.1641532182693481e-09,
+              "relative_l2": 2.4928849762221127e-07
+            }
+          },
+          "ssim_valid": {
+            "value": {
+              "max_abs": 1.210719347000122e-08,
+              "relative_l2": 8.937150110573171e-07
+            },
+            "gradient": {
+              "max_abs": 2.3283064365386963e-09,
+              "relative_l2": 2.6707708947088394e-07
+            }
+          },
+          "knn_default": {
+            "distance": {
+              "max_abs": 2.3283064365386963e-10,
+              "relative_l2": 6.039517184427305e-08
+            }
+          },
+          "knn_morton": {
+            "distance": {
+              "max_abs": 2.3283064365386963e-10,
+              "relative_l2": 6.039517184427305e-08
+            }
+          }
+        }
+      },
+      "forge-cuda-pixel": {
+        "active_device": "cuda",
+        "median_ms": {
+          "standard": 1.779,
+          "standard_sh_cov_torch": 1.8355,
+          "standard_sh_cov_warp_radix": 2.2106,
+          "generated": 2.0599,
+          "mip": 1.7404,
+          "flow": 1.7736,
+          "surfel": 29.4918,
+          "ssim_same": 0.4372,
+          "ssim_valid": 0.5002,
+          "knn_default": 0.3231,
+          "knn_morton": 0.4888
+        },
+        "errors": {
+          "standard": {
+            "color": {
+              "max_abs": 4.76837158203125e-07,
+              "relative_l2": 1.1431355964106666e-07
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 1.430511474609375e-06,
+              "relative_l2": 3.324710903269076e-07
+            },
+            "alpha": {
+              "max_abs": 6.556510925292969e-07,
+              "relative_l2": 3.177930552554526e-07
+            },
+            "projection": {
+              "max_abs": 3.814697265625e-06,
+              "relative_l2": 3.37334093133556e-08
+            },
+            "conic": {
+              "max_abs": 2.384185791015625e-07,
+              "relative_l2": 9.619103088362907e-08
+            },
+            "footprint": {
+              "max_abs": 7.152557373046875e-07,
+              "relative_l2": 1.1782245279845542e-07
+            },
+            "grad_means3D": {
+              "max_abs": 2.7939677238464355e-08,
+              "relative_l2": 6.160729392786048e-07
+            },
+            "grad_means2D": {
+              "max_abs": 2.7008354663848877e-08,
+              "relative_l2": 8.173578177840623e-07
+            },
+            "grad_colors_precomp": {
+              "max_abs": 4.656612873077393e-10,
+              "relative_l2": 2.1994848056700113e-07
+            },
+            "grad_opacities": {
+              "max_abs": 4.6566128730773926e-09,
+              "relative_l2": 2.0837221950411993e-07
+            },
+            "grad_scales": {
+              "max_abs": 1.4901161193847656e-07,
+              "relative_l2": 3.4240605638495985e-07
+            },
+            "grad_rotations": {
+              "max_abs": 2.60770320892334e-08,
+              "relative_l2": 3.252030677479018e-07
+            }
+          },
+          "standard_sh_cov_torch": {
+            "color": {
+              "max_abs": 2.980232238769531e-07,
+              "relative_l2": 7.795778631336187e-08
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 3.5762786865234375e-07,
+              "relative_l2": 7.518912679960843e-08
+            },
+            "alpha": {
+              "max_abs": 2.384185791015625e-07,
+              "relative_l2": 8.569155587879798e-08
+            },
+            "projection": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "conic": {
+              "max_abs": 2.384185791015625e-07,
+              "relative_l2": 8.169234707389133e-08
+            },
+            "footprint": {
+              "max_abs": 9.5367431640625e-07,
+              "relative_l2": 7.6657265005874e-08
+            },
+            "grad_means3D": {
+              "max_abs": 4.0978193283081055e-08,
+              "relative_l2": 3.064792098315569e-07
+            },
+            "grad_means2D": {
+              "max_abs": 4.0046870708465576e-08,
+              "relative_l2": 4.159926640801616e-07
+            },
+            "grad_opacities": {
+              "max_abs": 9.313225746154785e-09,
+              "relative_l2": 1.6831304470821985e-07
+            },
+            "grad_cov3Ds_precomp": {
+              "max_abs": 3.5762786865234375e-07,
+              "relative_l2": 1.3633820635741354e-07
+            },
+            "grad_sh": {
+              "max_abs": 3.4924596548080444e-10,
+              "relative_l2": 2.001984743831842e-07
+            }
+          },
+          "standard_sh_cov_warp_radix": {
+            "color": {
+              "max_abs": 2.980232238769531e-07,
+              "relative_l2": 7.795778631336187e-08
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 3.5762786865234375e-07,
+              "relative_l2": 7.518912679960843e-08
+            },
+            "alpha": {
+              "max_abs": 2.384185791015625e-07,
+              "relative_l2": 8.569155587879798e-08
+            },
+            "projection": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "conic": {
+              "max_abs": 2.384185791015625e-07,
+              "relative_l2": 8.169234707389133e-08
+            },
+            "footprint": {
+              "max_abs": 9.5367431640625e-07,
+              "relative_l2": 7.6657265005874e-08
+            },
+            "grad_means3D": {
+              "max_abs": 3.3527612686157227e-08,
+              "relative_l2": 2.847827599186554e-07
+            },
+            "grad_means2D": {
+              "max_abs": 3.259629011154175e-08,
+              "relative_l2": 3.800513534707419e-07
+            },
+            "grad_opacities": {
+              "max_abs": 9.313225746154785e-09,
+              "relative_l2": 1.8224330259860674e-07
+            },
+            "grad_cov3Ds_precomp": {
+              "max_abs": 3.5762786865234375e-07,
+              "relative_l2": 1.329596000072949e-07
+            },
+            "grad_sh": {
+              "max_abs": 3.4924596548080444e-10,
+              "relative_l2": 1.8620431817800472e-07
+            }
+          },
+          "generated": {
+            "color": {
+              "max_abs": 4.76837158203125e-07,
+              "relative_l2": 1.1431355964106666e-07
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 1.430511474609375e-06,
+              "relative_l2": 3.324710903269076e-07
+            },
+            "alpha": {
+              "max_abs": 6.556510925292969e-07,
+              "relative_l2": 3.177930552554526e-07
+            },
+            "projection": {
+              "max_abs": 3.814697265625e-06,
+              "relative_l2": 3.37334093133556e-08
+            },
+            "conic": {
+              "max_abs": 2.384185791015625e-07,
+              "relative_l2": 9.619103088362907e-08
+            },
+            "footprint": {
+              "max_abs": 7.152557373046875e-07,
+              "relative_l2": 1.1782245279845542e-07
+            },
+            "grad_means3D": {
+              "max_abs": 2.7939677238464355e-08,
+              "relative_l2": 6.106031938054527e-07
+            },
+            "grad_means2D": {
+              "max_abs": 2.7008354663848877e-08,
+              "relative_l2": 8.084998868205133e-07
+            },
+            "grad_colors_precomp": {
+              "max_abs": 4.656612873077393e-10,
+              "relative_l2": 2.0590582359499256e-07
+            },
+            "grad_opacities": {
+              "max_abs": 4.6566128730773926e-09,
+              "relative_l2": 2.1032923645331833e-07
+            },
+            "grad_scales": {
+              "max_abs": 1.4901161193847656e-07,
+              "relative_l2": 3.4239241519658773e-07
+            },
+            "grad_rotations": {
+              "max_abs": 2.60770320892334e-08,
+              "relative_l2": 3.2569985353235836e-07
+            }
+          },
+          "mip": {
+            "color": {
+              "max_abs": 2.980232238769531e-07,
+              "relative_l2": 1.0256291735794411e-07
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 8.344650268554688e-07,
+              "relative_l2": 1.8279944135058146e-07
+            },
+            "alpha": {
+              "max_abs": 4.470348358154297e-07,
+              "relative_l2": 1.849443979250112e-07
+            },
+            "projection": {
+              "max_abs": 3.814697265625e-06,
+              "relative_l2": 3.37334093133556e-08
+            },
+            "conic": {
+              "max_abs": 1.1920928955078125e-07,
+              "relative_l2": 8.703550241582175e-08
+            },
+            "footprint": {
+              "max_abs": 7.152557373046875e-07,
+              "relative_l2": 6.654396232442821e-08
+            },
+            "grad_means3D": {
+              "max_abs": 2.9802322387695312e-08,
+              "relative_l2": 4.4218365318422667e-07
+            },
+            "grad_means2D": {
+              "max_abs": 2.7939677238464355e-08,
+              "relative_l2": 4.988685445495401e-07
+            },
+            "grad_colors_precomp": {
+              "max_abs": 8.149072527885437e-10,
+              "relative_l2": 2.170684303595223e-07
+            },
+            "grad_opacities": {
+              "max_abs": 8.381903171539307e-09,
+              "relative_l2": 2.3269287023400488e-07
+            },
+            "grad_scales": {
+              "max_abs": 1.1920928955078125e-07,
+              "relative_l2": 2.2799092009409178e-07
+            },
+            "grad_rotations": {
+              "max_abs": 2.2351741790771484e-08,
+              "relative_l2": 2.117242003282899e-07
+            }
+          },
+          "flow": {
+            "color": {
+              "max_abs": 4.76837158203125e-07,
+              "relative_l2": 1.1431355964106666e-07
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 1.430511474609375e-06,
+              "relative_l2": 3.324710903269076e-07
+            },
+            "alpha": {
+              "max_abs": 7.152557373046875e-07,
+              "relative_l2": 3.2263118699176005e-07
+            },
+            "projection": {
+              "max_abs": 3.814697265625e-06,
+              "relative_l2": 3.37334093133556e-08
+            },
+            "conic": {
+              "max_abs": 2.384185791015625e-07,
+              "relative_l2": 9.619103088362907e-08
+            },
+            "footprint": {
+              "max_abs": 7.152557373046875e-07,
+              "relative_l2": 1.1782245279845542e-07
+            },
+            "ids": {
+              "mismatches": 0
+            },
+            "weights": {
+              "max_abs": 7.152557373046875e-07,
+              "relative_l2": 6.146330266237232e-07
+            },
+            "offsets": {
+              "max_abs": 3.814697265625e-06,
+              "relative_l2": 3.3126017833019274e-07
+            },
+            "grad_means3D": {
+              "max_abs": 4.842877388000488e-08,
+              "relative_l2": 7.191244387788968e-07
+            },
+            "grad_means2D": {
+              "max_abs": 2.514570951461792e-08,
+              "relative_l2": 8.177440913600988e-07
+            },
+            "grad_colors_precomp": {
+              "max_abs": 4.656612873077393e-10,
+              "relative_l2": 2.1516037489402245e-07
+            },
+            "grad_opacities": {
+              "max_abs": 4.6566128730773926e-09,
+              "relative_l2": 2.0470474797507102e-07
+            },
+            "grad_scales": {
+              "max_abs": 1.4901161193847656e-07,
+              "relative_l2": 2.813809070474674e-07
+            },
+            "grad_rotations": {
+              "max_abs": 2.9802322387695312e-08,
+              "relative_l2": 2.452568493368053e-07
+            }
+          },
+          "surfel": {
+            "color": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "alpha": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "normal": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "distortion": {
+              "max_abs": 0.0,
+              "relative_l2": null
+            },
+            "median_depth": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "projection": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "conic": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "footprint": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_means3D": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_means2D": {
+              "max_abs": 0.0,
+              "relative_l2": null
+            },
+            "grad_colors_precomp": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_opacities": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_scales": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_rotations": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            }
+          },
+          "ssim_same": {
+            "value": {
+              "max_abs": 7.450580596923828e-09,
+              "relative_l2": 6.607886869805003e-08
+            },
+            "gradient": {
+              "max_abs": 1.1641532182693481e-09,
+              "relative_l2": 2.4928849762221127e-07
+            }
+          },
+          "ssim_valid": {
+            "value": {
+              "max_abs": 1.210719347000122e-08,
+              "relative_l2": 8.937150110573171e-07
+            },
+            "gradient": {
+              "max_abs": 2.3283064365386963e-09,
+              "relative_l2": 2.6707708947088394e-07
+            }
+          },
+          "knn_default": {
+            "distance": {
+              "max_abs": 2.3283064365386963e-10,
+              "relative_l2": 6.039517184427305e-08
+            }
+          },
+          "knn_morton": {
+            "distance": {
+              "max_abs": 2.3283064365386963e-10,
+              "relative_l2": 6.039517184427305e-08
+            }
+          }
+        }
+      },
+      "forge-cpu": {
+        "active_device": "x64",
+        "median_ms": {
+          "standard": 2.3648,
+          "standard_sh_cov_torch": 2.941,
+          "standard_sh_cov_warp_radix": 2.7918,
+          "generated": 2.8735,
+          "mip": 3.1066,
+          "flow": 3.21,
+          "surfel": 7.638,
+          "ssim_same": 0.9461,
+          "ssim_valid": 0.7438,
+          "knn_default": 0.5666,
+          "knn_morton": 2.4465
+        },
+        "errors": {
+          "standard": {
+            "color": {
+              "max_abs": 3.5762786865234375e-07,
+              "relative_l2": 6.375121771550693e-08
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 1.0728836059570312e-06,
+              "relative_l2": 1.563865683654195e-07
+            },
+            "alpha": {
+              "max_abs": 5.066394805908203e-07,
+              "relative_l2": 1.523435122606622e-07
+            },
+            "projection": {
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 1.1834462862737984e-08
+            },
+            "conic": {
+              "max_abs": 3.5762786865234375e-07,
+              "relative_l2": 9.649656230781476e-08
+            },
+            "footprint": {
+              "max_abs": 4.76837158203125e-07,
+              "relative_l2": 6.055620961964623e-08
+            },
+            "grad_means3D": {
+              "max_abs": 2.3283064365386963e-08,
+              "relative_l2": 4.4700454103127455e-07
+            },
+            "grad_means2D": {
+              "max_abs": 2.3283064365386963e-08,
+              "relative_l2": 5.646019775827621e-07
+            },
+            "grad_colors_precomp": {
+              "max_abs": 3.4924596548080444e-10,
+              "relative_l2": 1.617803927740633e-07
+            },
+            "grad_opacities": {
+              "max_abs": 3.725290298461914e-09,
+              "relative_l2": 1.7191794061230967e-07
+            },
+            "grad_scales": {
+              "max_abs": 8.195638656616211e-08,
+              "relative_l2": 2.902807900510005e-07
+            },
+            "grad_rotations": {
+              "max_abs": 2.9802322387695312e-08,
+              "relative_l2": 2.992118253077739e-07
+            }
+          },
+          "standard_sh_cov_torch": {
+            "color": {
+              "max_abs": 4.76837158203125e-07,
+              "relative_l2": 1.0175569289637012e-07
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 5.960464477539062e-07,
+              "relative_l2": 1.0851689153413193e-07
+            },
+            "alpha": {
+              "max_abs": 2.682209014892578e-07,
+              "relative_l2": 1.0167074823289389e-07
+            },
+            "projection": {
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 1.1834462862737984e-08
+            },
+            "conic": {
+              "max_abs": 1.1920928955078125e-07,
+              "relative_l2": 5.978130198484924e-08
+            },
+            "footprint": {
+              "max_abs": 2.384185791015625e-07,
+              "relative_l2": 1.4643471851710598e-08
+            },
+            "grad_means3D": {
+              "max_abs": 2.7008354663848877e-08,
+              "relative_l2": 2.719933754994062e-07
+            },
+            "grad_means2D": {
+              "max_abs": 2.60770320892334e-08,
+              "relative_l2": 3.8854096175015223e-07
+            },
+            "grad_opacities": {
+              "max_abs": 9.313225746154785e-09,
+              "relative_l2": 2.0146267557725345e-07
+            },
+            "grad_cov3Ds_precomp": {
+              "max_abs": 1.1920928955078125e-07,
+              "relative_l2": 7.72500863341484e-08
+            },
+            "grad_sh": {
+              "max_abs": 4.656612873077393e-10,
+              "relative_l2": 2.484567076125081e-07
+            }
+          },
+          "standard_sh_cov_warp_radix": {
+            "color": {
+              "max_abs": 4.76837158203125e-07,
+              "relative_l2": 1.0175569289637012e-07
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 5.960464477539062e-07,
+              "relative_l2": 1.0851689153413193e-07
+            },
+            "alpha": {
+              "max_abs": 2.682209014892578e-07,
+              "relative_l2": 1.0167074823289389e-07
+            },
+            "projection": {
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 1.1834462862737984e-08
+            },
+            "conic": {
+              "max_abs": 1.1920928955078125e-07,
+              "relative_l2": 5.978130198484924e-08
+            },
+            "footprint": {
+              "max_abs": 2.384185791015625e-07,
+              "relative_l2": 1.4643471851710598e-08
+            },
+            "grad_means3D": {
+              "max_abs": 2.7008354663848877e-08,
+              "relative_l2": 2.640449159482296e-07
+            },
+            "grad_means2D": {
+              "max_abs": 2.60770320892334e-08,
+              "relative_l2": 3.766476358964859e-07
+            },
+            "grad_opacities": {
+              "max_abs": 9.313225746154785e-09,
+              "relative_l2": 1.9934520218787906e-07
+            },
+            "grad_cov3Ds_precomp": {
+              "max_abs": 1.1920928955078125e-07,
+              "relative_l2": 7.6934540163241e-08
+            },
+            "grad_sh": {
+              "max_abs": 4.656612873077393e-10,
+              "relative_l2": 2.540564220527365e-07
+            }
+          },
+          "generated": {
+            "color": {
+              "max_abs": 3.5762786865234375e-07,
+              "relative_l2": 6.375121771550693e-08
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 1.0728836059570312e-06,
+              "relative_l2": 1.563865683654195e-07
+            },
+            "alpha": {
+              "max_abs": 5.066394805908203e-07,
+              "relative_l2": 1.523435122606622e-07
+            },
+            "projection": {
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 1.1834462862737984e-08
+            },
+            "conic": {
+              "max_abs": 3.5762786865234375e-07,
+              "relative_l2": 9.649656230781476e-08
+            },
+            "footprint": {
+              "max_abs": 4.76837158203125e-07,
+              "relative_l2": 6.055620961964623e-08
+            },
+            "grad_means3D": {
+              "max_abs": 2.3283064365386963e-08,
+              "relative_l2": 4.336222154825363e-07
+            },
+            "grad_means2D": {
+              "max_abs": 2.3283064365386963e-08,
+              "relative_l2": 5.41987346051514e-07
+            },
+            "grad_colors_precomp": {
+              "max_abs": 3.4924596548080444e-10,
+              "relative_l2": 1.6001490585711607e-07
+            },
+            "grad_opacities": {
+              "max_abs": 3.725290298461914e-09,
+              "relative_l2": 1.7643098982784107e-07
+            },
+            "grad_scales": {
+              "max_abs": 8.195638656616211e-08,
+              "relative_l2": 2.931634550503858e-07
+            },
+            "grad_rotations": {
+              "max_abs": 2.9802322387695312e-08,
+              "relative_l2": 3.0016564978007786e-07
+            }
+          },
+          "mip": {
+            "color": {
+              "max_abs": 2.384185791015625e-07,
+              "relative_l2": 6.511412522245268e-08
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 5.960464477539062e-07,
+              "relative_l2": 1.1247673787606245e-07
+            },
+            "alpha": {
+              "max_abs": 2.980232238769531e-07,
+              "relative_l2": 1.0978365521415819e-07
+            },
+            "projection": {
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 1.1834462862737984e-08
+            },
+            "conic": {
+              "max_abs": 5.960464477539063e-08,
+              "relative_l2": 5.489197676421594e-08
+            },
+            "footprint": {
+              "max_abs": 4.76837158203125e-07,
+              "relative_l2": 3.6997640964331224e-08
+            },
+            "grad_means3D": {
+              "max_abs": 2.2351741790771484e-08,
+              "relative_l2": 3.2540666491747493e-07
+            },
+            "grad_means2D": {
+              "max_abs": 2.2351741790771484e-08,
+              "relative_l2": 3.556377425412243e-07
+            },
+            "grad_colors_precomp": {
+              "max_abs": 6.984919309616089e-10,
+              "relative_l2": 2.061579185501193e-07
+            },
+            "grad_opacities": {
+              "max_abs": 8.381903171539307e-09,
+              "relative_l2": 1.800474679265142e-07
+            },
+            "grad_scales": {
+              "max_abs": 1.1920928955078125e-07,
+              "relative_l2": 2.1375217388397238e-07
+            },
+            "grad_rotations": {
+              "max_abs": 1.862645149230957e-08,
+              "relative_l2": 1.8837130967116045e-07
+            }
+          },
+          "flow": {
+            "color": {
+              "max_abs": 3.5762786865234375e-07,
+              "relative_l2": 6.375121771550693e-08
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 1.0728836059570312e-06,
+              "relative_l2": 1.563865683654195e-07
+            },
+            "alpha": {
+              "max_abs": 5.066394805908203e-07,
+              "relative_l2": 1.523435122606622e-07
+            },
+            "projection": {
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 1.1834462862737984e-08
+            },
+            "conic": {
+              "max_abs": 3.5762786865234375e-07,
+              "relative_l2": 9.649656230781476e-08
+            },
+            "footprint": {
+              "max_abs": 4.76837158203125e-07,
+              "relative_l2": 6.055620961964623e-08
+            },
+            "ids": {
+              "mismatches": 0
+            },
+            "weights": {
+              "max_abs": 5.960464477539062e-07,
+              "relative_l2": 2.924255440430509e-07
+            },
+            "offsets": {
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 1.4311341566974052e-07
+            },
+            "grad_means3D": {
+              "max_abs": 4.6566128730773926e-08,
+              "relative_l2": 4.87505932157448e-07
+            },
+            "grad_means2D": {
+              "max_abs": 2.3283064365386963e-08,
+              "relative_l2": 5.496909930589833e-07
+            },
+            "grad_colors_precomp": {
+              "max_abs": 3.4924596548080444e-10,
+              "relative_l2": 1.5999724093836705e-07
+            },
+            "grad_opacities": {
+              "max_abs": 4.6566128730773926e-09,
+              "relative_l2": 1.7974805441453497e-07
+            },
+            "grad_scales": {
+              "max_abs": 8.940696716308594e-08,
+              "relative_l2": 2.5681485047636905e-07
+            },
+            "grad_rotations": {
+              "max_abs": 2.9802322387695312e-08,
+              "relative_l2": 2.4511620717547825e-07
+            }
+          },
+          "surfel": {
+            "color": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "alpha": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "normal": {
+              "max_abs": 2.9802322387695312e-08,
+              "relative_l2": 8.033889182235442e-08
+            },
+            "distortion": {
+              "max_abs": 0.0,
+              "relative_l2": null
+            },
+            "median_depth": {
+              "max_abs": 8.702278137207031e-06,
+              "relative_l2": 2.9705980293292844e-05
+            },
+            "projection": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "conic": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "footprint": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_means3D": {
+              "max_abs": 4.76837158203125e-07,
+              "relative_l2": 5.349582815880278e-05
+            },
+            "grad_means2D": {
+              "max_abs": 0.0,
+              "relative_l2": null
+            },
+            "grad_colors_precomp": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_opacities": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_scales": {
+              "max_abs": 1.210719347000122e-06,
+              "relative_l2": 3.45197443253599e-05
+            },
+            "grad_rotations": {
+              "max_abs": 2.4028122425079346e-07,
+              "relative_l2": 7.166018935923967e-06
+            }
+          },
+          "ssim_same": {
+            "value": {
+              "max_abs": 2.9802322387695312e-08,
+              "relative_l2": 2.6431547479220013e-07
+            },
+            "gradient": {
+              "max_abs": 1.3969838619232178e-09,
+              "relative_l2": 2.503297888776394e-07
+            }
+          },
+          "ssim_valid": {
+            "value": {
+              "max_abs": 1.30385160446167e-08,
+              "relative_l2": 9.624623196001877e-07
+            },
+            "gradient": {
+              "max_abs": 2.7939677238464355e-09,
+              "relative_l2": 2.664353378848379e-07
+            }
+          },
+          "knn_default": {
+            "distance": {
+              "max_abs": 4.656612873077393e-10,
+              "relative_l2": 5.4493679170287866e-08
+            }
+          },
+          "knn_morton": {
+            "distance": {
+              "max_abs": 4.656612873077393e-10,
+              "relative_l2": 5.4493679170287866e-08
+            }
+          }
+        }
+      },
+      "forge-vulkan": {
+        "active_device": "vulkan",
+        "median_ms": {
+          "standard": 2.985,
+          "standard_sh_cov_torch": 3.1244,
+          "standard_sh_cov_warp_radix": 3.0918,
+          "generated": 3.1654,
+          "mip": 2.9418,
+          "flow": 3.8005,
+          "surfel": 4.9976,
+          "ssim_same": 0.864,
+          "ssim_valid": 0.769,
+          "knn_default": 0.5172,
+          "knn_morton": 1.2763
+        },
+        "native_sort_available": true,
+        "errors": {
+          "standard": {
+            "color": {
+              "max_abs": 3.8743019104003906e-07,
+              "relative_l2": 6.085270189146475e-08
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 1.0132789611816406e-06,
+              "relative_l2": 1.565968583637382e-07
+            },
+            "alpha": {
+              "max_abs": 5.066394805908203e-07,
+              "relative_l2": 1.5428755114050386e-07
+            },
+            "projection": {
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 1.1834462862737984e-08
+            },
+            "conic": {
+              "max_abs": 3.5762786865234375e-07,
+              "relative_l2": 9.696358233516191e-08
+            },
+            "footprint": {
+              "max_abs": 7.152557373046875e-07,
+              "relative_l2": 9.772179820525365e-08
+            },
+            "grad_means3D": {
+              "max_abs": 1.955777406692505e-08,
+              "relative_l2": 4.5104893663403006e-07
+            },
+            "grad_means2D": {
+              "max_abs": 1.7695128917694092e-08,
+              "relative_l2": 5.703962590831316e-07
+            },
+            "grad_colors_precomp": {
+              "max_abs": 3.4924596548080444e-10,
+              "relative_l2": 1.8149244638602862e-07
+            },
+            "grad_opacities": {
+              "max_abs": 3.725290298461914e-09,
+              "relative_l2": 1.6659829242297225e-07
+            },
+            "grad_scales": {
+              "max_abs": 8.195638656616211e-08,
+              "relative_l2": 2.958370674991848e-07
+            },
+            "grad_rotations": {
+              "max_abs": 2.421438694000244e-08,
+              "relative_l2": 2.9793685686714004e-07
+            }
+          },
+          "standard_sh_cov_torch": {
+            "color": {
+              "max_abs": 4.76837158203125e-07,
+              "relative_l2": 9.828967248419956e-08
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 4.76837158203125e-07,
+              "relative_l2": 1.0811613336912263e-07
+            },
+            "alpha": {
+              "max_abs": 2.384185791015625e-07,
+              "relative_l2": 1.0472604578069708e-07
+            },
+            "projection": {
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 1.1834462862737984e-08
+            },
+            "conic": {
+              "max_abs": 2.384185791015625e-07,
+              "relative_l2": 8.169234707389133e-08
+            },
+            "footprint": {
+              "max_abs": 9.5367431640625e-07,
+              "relative_l2": 7.6657265005874e-08
+            },
+            "grad_means3D": {
+              "max_abs": 3.003515303134918e-08,
+              "relative_l2": 2.9943350429202115e-07
+            },
+            "grad_means2D": {
+              "max_abs": 2.9802322387695312e-08,
+              "relative_l2": 4.1146657954703976e-07
+            },
+            "grad_opacities": {
+              "max_abs": 1.1175870895385742e-08,
+              "relative_l2": 2.0876752667799265e-07
+            },
+            "grad_cov3Ds_precomp": {
+              "max_abs": 4.172325134277344e-07,
+              "relative_l2": 1.4096523840595508e-07
+            },
+            "grad_sh": {
+              "max_abs": 4.656612873077393e-10,
+              "relative_l2": 1.9390690975693117e-07
+            }
+          },
+          "standard_sh_cov_warp_radix": {
+            "color": {
+              "max_abs": 4.76837158203125e-07,
+              "relative_l2": 9.828967248419956e-08
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 4.76837158203125e-07,
+              "relative_l2": 1.0811613336912263e-07
+            },
+            "alpha": {
+              "max_abs": 2.384185791015625e-07,
+              "relative_l2": 1.0472604578069708e-07
+            },
+            "projection": {
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 1.1834462862737984e-08
+            },
+            "conic": {
+              "max_abs": 2.384185791015625e-07,
+              "relative_l2": 8.169234707389133e-08
+            },
+            "footprint": {
+              "max_abs": 9.5367431640625e-07,
+              "relative_l2": 7.6657265005874e-08
+            },
+            "grad_means3D": {
+              "max_abs": 3.003515303134918e-08,
+              "relative_l2": 3.023590622873259e-07
+            },
+            "grad_means2D": {
+              "max_abs": 2.8870999813079834e-08,
+              "relative_l2": 4.12449147433643e-07
+            },
+            "grad_opacities": {
+              "max_abs": 1.1175870895385742e-08,
+              "relative_l2": 2.1432940506230938e-07
+            },
+            "grad_cov3Ds_precomp": {
+              "max_abs": 4.172325134277344e-07,
+              "relative_l2": 1.4102439916521126e-07
+            },
+            "grad_sh": {
+              "max_abs": 4.656612873077393e-10,
+              "relative_l2": 1.9584700087819542e-07
+            }
+          },
+          "generated": {
+            "color": {
+              "max_abs": 3.8743019104003906e-07,
+              "relative_l2": 6.085270189146475e-08
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 1.0132789611816406e-06,
+              "relative_l2": 1.565968583637382e-07
+            },
+            "alpha": {
+              "max_abs": 5.066394805908203e-07,
+              "relative_l2": 1.5428755114050386e-07
+            },
+            "projection": {
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 1.1834462862737984e-08
+            },
+            "conic": {
+              "max_abs": 3.5762786865234375e-07,
+              "relative_l2": 9.696358233516191e-08
+            },
+            "footprint": {
+              "max_abs": 7.152557373046875e-07,
+              "relative_l2": 9.772179820525365e-08
+            },
+            "grad_means3D": {
+              "max_abs": 2.1420419216156006e-08,
+              "relative_l2": 4.3604542703415144e-07
+            },
+            "grad_means2D": {
+              "max_abs": 2.1420419216156006e-08,
+              "relative_l2": 5.54392968499657e-07
+            },
+            "grad_colors_precomp": {
+              "max_abs": 3.4924596548080444e-10,
+              "relative_l2": 1.8068080318998004e-07
+            },
+            "grad_opacities": {
+              "max_abs": 3.725290298461914e-09,
+              "relative_l2": 1.6242833079549333e-07
+            },
+            "grad_scales": {
+              "max_abs": 8.195638656616211e-08,
+              "relative_l2": 2.942651498141116e-07
+            },
+            "grad_rotations": {
+              "max_abs": 2.421438694000244e-08,
+              "relative_l2": 2.9817878233182507e-07
+            }
+          },
+          "mip": {
+            "color": {
+              "max_abs": 2.384185791015625e-07,
+              "relative_l2": 6.621654721396193e-08
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 4.76837158203125e-07,
+              "relative_l2": 1.1331770993583723e-07
+            },
+            "alpha": {
+              "max_abs": 2.980232238769531e-07,
+              "relative_l2": 1.1581048812619901e-07
+            },
+            "projection": {
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 1.1834462862737984e-08
+            },
+            "conic": {
+              "max_abs": 1.1920928955078125e-07,
+              "relative_l2": 8.521112629494881e-08
+            },
+            "footprint": {
+              "max_abs": 4.76837158203125e-07,
+              "relative_l2": 5.1527384427962006e-08
+            },
+            "grad_means3D": {
+              "max_abs": 2.0489096641540527e-08,
+              "relative_l2": 3.212213986918613e-07
+            },
+            "grad_means2D": {
+              "max_abs": 1.955777406692505e-08,
+              "relative_l2": 3.538810922581896e-07
+            },
+            "grad_colors_precomp": {
+              "max_abs": 9.313225746154785e-10,
+              "relative_l2": 2.384138726850411e-07
+            },
+            "grad_opacities": {
+              "max_abs": 1.1175870895385742e-08,
+              "relative_l2": 2.3603932397142627e-07
+            },
+            "grad_scales": {
+              "max_abs": 1.043081283569336e-07,
+              "relative_l2": 2.1095940908522335e-07
+            },
+            "grad_rotations": {
+              "max_abs": 1.862645149230957e-08,
+              "relative_l2": 1.998174496438596e-07
+            }
+          },
+          "flow": {
+            "color": {
+              "max_abs": 3.8743019104003906e-07,
+              "relative_l2": 6.085270189146475e-08
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 1.0132789611816406e-06,
+              "relative_l2": 1.565968583637382e-07
+            },
+            "alpha": {
+              "max_abs": 5.066394805908203e-07,
+              "relative_l2": 1.5428755114050386e-07
+            },
+            "projection": {
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 1.1834462862737984e-08
+            },
+            "conic": {
+              "max_abs": 3.5762786865234375e-07,
+              "relative_l2": 9.696358233516191e-08
+            },
+            "footprint": {
+              "max_abs": 7.152557373046875e-07,
+              "relative_l2": 9.772179820525365e-08
+            },
+            "ids": {
+              "mismatches": 0
+            },
+            "weights": {
+              "max_abs": 5.662441253662109e-07,
+              "relative_l2": 2.911788466714227e-07
+            },
+            "offsets": {
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 1.4311341566974052e-07
+            },
+            "grad_means3D": {
+              "max_abs": 4.284083843231201e-08,
+              "relative_l2": 5.118803558706298e-07
+            },
+            "grad_means2D": {
+              "max_abs": 2.1420419216156006e-08,
+              "relative_l2": 5.688019067287953e-07
+            },
+            "grad_colors_precomp": {
+              "max_abs": 3.4924596548080444e-10,
+              "relative_l2": 1.7897279462691703e-07
+            },
+            "grad_opacities": {
+              "max_abs": 3.725290298461914e-09,
+              "relative_l2": 1.617228841139586e-07
+            },
+            "grad_scales": {
+              "max_abs": 7.82310962677002e-08,
+              "relative_l2": 2.5121173210106566e-07
+            },
+            "grad_rotations": {
+              "max_abs": 2.421438694000244e-08,
+              "relative_l2": 2.3612295818100198e-07
+            }
+          },
+          "surfel": {
+            "color": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "alpha": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "normal": {
+              "max_abs": 2.9802322387695312e-08,
+              "relative_l2": 8.033889182235442e-08
+            },
+            "distortion": {
+              "max_abs": 0.0,
+              "relative_l2": null
+            },
+            "median_depth": {
+              "max_abs": 8.702278137207031e-06,
+              "relative_l2": 2.9705980293292844e-05
+            },
+            "projection": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "conic": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "footprint": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_means3D": {
+              "max_abs": 4.76837158203125e-07,
+              "relative_l2": 5.349582815880278e-05
+            },
+            "grad_means2D": {
+              "max_abs": 0.0,
+              "relative_l2": null
+            },
+            "grad_colors_precomp": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_opacities": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_scales": {
+              "max_abs": 1.210719347000122e-06,
+              "relative_l2": 3.45197443253599e-05
+            },
+            "grad_rotations": {
+              "max_abs": 2.4028122425079346e-07,
+              "relative_l2": 7.166018935923967e-06
+            }
+          },
+          "ssim_same": {
+            "value": {
+              "max_abs": 7.450580596923828e-09,
+              "relative_l2": 6.607886869805003e-08
+            },
+            "gradient": {
+              "max_abs": 1.280568540096283e-09,
+              "relative_l2": 2.501605833250138e-07
+            }
+          },
+          "ssim_valid": {
+            "value": {
+              "max_abs": 1.862645149230957e-09,
+              "relative_l2": 1.3749461708574108e-07
+            },
+            "gradient": {
+              "max_abs": 3.259629011154175e-09,
+              "relative_l2": 2.741502749617e-07
+            }
+          },
+          "knn_default": {
+            "distance": {
+              "max_abs": 2.3283064365386963e-10,
+              "relative_l2": 4.698481875042012e-08
+            }
+          },
+          "knn_morton": {
+            "distance": {
+              "max_abs": 2.3283064365386963e-10,
+              "relative_l2": 4.698481875042012e-08
+            }
+          }
+        }
+      },
+      "warp-cpu": {
+        "active_device": "cpu",
+        "median_ms": {
+          "standard": 1.48,
+          "standard_sh_cov_torch": 1.5671,
+          "standard_sh_cov_warp_radix": 1.5827,
+          "generated": 1.4924,
+          "mip": 1.5991,
+          "flow": 1.7584,
+          "surfel": 5.0916,
+          "ssim_same": 0.4071,
+          "ssim_valid": 0.2397,
+          "knn_default": 2.0343,
+          "knn_morton": 2.0755
+        },
+        "errors": {
+          "standard": {
+            "color": {
+              "max_abs": 3.5762786865234375e-07,
+              "relative_l2": 6.172387229760753e-08
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 9.5367431640625e-07,
+              "relative_l2": 1.4823410539556308e-07
+            },
+            "alpha": {
+              "max_abs": 4.76837158203125e-07,
+              "relative_l2": 1.4596645249892895e-07
+            },
+            "projection": {
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 1.1834462862737984e-08
+            },
+            "conic": {
+              "max_abs": 2.384185791015625e-07,
+              "relative_l2": 7.292509800688758e-08
+            },
+            "footprint": {
+              "max_abs": 4.76837158203125e-07,
+              "relative_l2": 5.967221856441846e-08
+            },
+            "grad_means3D": {
+              "max_abs": 1.6763806343078613e-08,
+              "relative_l2": 3.608763248786608e-07
+            },
+            "grad_means2D": {
+              "max_abs": 1.6763806343078613e-08,
+              "relative_l2": 4.916454307750433e-07
+            },
+            "grad_colors_precomp": {
+              "max_abs": 3.4924596548080444e-10,
+              "relative_l2": 1.5146468252699642e-07
+            },
+            "grad_opacities": {
+              "max_abs": 6.51925802230835e-09,
+              "relative_l2": 1.7373722874294755e-07
+            },
+            "grad_scales": {
+              "max_abs": 5.960464477539063e-08,
+              "relative_l2": 1.6908042222544576e-07
+            },
+            "grad_rotations": {
+              "max_abs": 1.862645149230957e-08,
+              "relative_l2": 1.777095537377367e-07
+            }
+          },
+          "standard_sh_cov_torch": {
+            "color": {
+              "max_abs": 4.76837158203125e-07,
+              "relative_l2": 9.32050989060678e-08
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 5.960464477539062e-07,
+              "relative_l2": 1.0966826197707712e-07
+            },
+            "alpha": {
+              "max_abs": 2.682209014892578e-07,
+              "relative_l2": 9.89340437953138e-08
+            },
+            "projection": {
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 1.1834462862737984e-08
+            },
+            "conic": {
+              "max_abs": 5.960464477539063e-08,
+              "relative_l2": 4.567002997587021e-08
+            },
+            "footprint": {
+              "max_abs": 2.384185791015625e-07,
+              "relative_l2": 1.2592430442960425e-08
+            },
+            "grad_means3D": {
+              "max_abs": 2.8638169169425964e-08,
+              "relative_l2": 2.6776870949504814e-07
+            },
+            "grad_means2D": {
+              "max_abs": 2.7939677238464355e-08,
+              "relative_l2": 3.902697746200086e-07
+            },
+            "grad_opacities": {
+              "max_abs": 9.313225746154785e-09,
+              "relative_l2": 1.9766904580305643e-07
+            },
+            "grad_cov3Ds_precomp": {
+              "max_abs": 1.1920928955078125e-07,
+              "relative_l2": 6.181420296434637e-08
+            },
+            "grad_sh": {
+              "max_abs": 4.656612873077393e-10,
+              "relative_l2": 2.0992682257191396e-07
+            }
+          },
+          "standard_sh_cov_warp_radix": {
+            "color": {
+              "max_abs": 4.76837158203125e-07,
+              "relative_l2": 9.32050989060678e-08
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 5.960464477539062e-07,
+              "relative_l2": 1.0966826197707712e-07
+            },
+            "alpha": {
+              "max_abs": 2.682209014892578e-07,
+              "relative_l2": 9.89340437953138e-08
+            },
+            "projection": {
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 1.1834462862737984e-08
+            },
+            "conic": {
+              "max_abs": 5.960464477539063e-08,
+              "relative_l2": 4.567002997587021e-08
+            },
+            "footprint": {
+              "max_abs": 2.384185791015625e-07,
+              "relative_l2": 1.2592430442960425e-08
+            },
+            "grad_means3D": {
+              "max_abs": 2.8638169169425964e-08,
+              "relative_l2": 2.6856968984821865e-07
+            },
+            "grad_means2D": {
+              "max_abs": 2.7939677238464355e-08,
+              "relative_l2": 3.9138071140353935e-07
+            },
+            "grad_opacities": {
+              "max_abs": 9.313225746154785e-09,
+              "relative_l2": 1.9766904580305643e-07
+            },
+            "grad_cov3Ds_precomp": {
+              "max_abs": 1.1920928955078125e-07,
+              "relative_l2": 6.181420296434637e-08
+            },
+            "grad_sh": {
+              "max_abs": 4.656612873077393e-10,
+              "relative_l2": 2.1539864738359062e-07
+            }
+          },
+          "generated": {
+            "color": {
+              "max_abs": 3.5762786865234375e-07,
+              "relative_l2": 6.172387229760753e-08
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 9.5367431640625e-07,
+              "relative_l2": 1.4823410539556308e-07
+            },
+            "alpha": {
+              "max_abs": 4.76837158203125e-07,
+              "relative_l2": 1.4596645249892895e-07
+            },
+            "projection": {
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 1.1834462862737984e-08
+            },
+            "conic": {
+              "max_abs": 2.384185791015625e-07,
+              "relative_l2": 7.292509800688758e-08
+            },
+            "footprint": {
+              "max_abs": 4.76837158203125e-07,
+              "relative_l2": 5.967221856441846e-08
+            },
+            "grad_means3D": {
+              "max_abs": 1.6763806343078613e-08,
+              "relative_l2": 3.6410637362633594e-07
+            },
+            "grad_means2D": {
+              "max_abs": 1.6763806343078613e-08,
+              "relative_l2": 4.963411008506996e-07
+            },
+            "grad_colors_precomp": {
+              "max_abs": 3.4924596548080444e-10,
+              "relative_l2": 1.5131532014620127e-07
+            },
+            "grad_opacities": {
+              "max_abs": 6.51925802230835e-09,
+              "relative_l2": 1.7373722874294755e-07
+            },
+            "grad_scales": {
+              "max_abs": 5.960464477539063e-08,
+              "relative_l2": 1.6908042222544576e-07
+            },
+            "grad_rotations": {
+              "max_abs": 1.862645149230957e-08,
+              "relative_l2": 1.777095537377367e-07
+            }
+          },
+          "mip": {
+            "color": {
+              "max_abs": 2.384185791015625e-07,
+              "relative_l2": 6.391656130478747e-08
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 4.76837158203125e-07,
+              "relative_l2": 1.106995002865367e-07
+            },
+            "alpha": {
+              "max_abs": 2.980232238769531e-07,
+              "relative_l2": 1.0495388617786636e-07
+            },
+            "projection": {
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 1.1834462862737984e-08
+            },
+            "conic": {
+              "max_abs": 8.940696716308594e-08,
+              "relative_l2": 3.859483589283662e-08
+            },
+            "footprint": {
+              "max_abs": 4.76837158203125e-07,
+              "relative_l2": 3.445272734716038e-08
+            },
+            "grad_means3D": {
+              "max_abs": 1.862645149230957e-08,
+              "relative_l2": 2.8234598898414105e-07
+            },
+            "grad_means2D": {
+              "max_abs": 2.0489096641540527e-08,
+              "relative_l2": 3.4271239007144873e-07
+            },
+            "grad_colors_precomp": {
+              "max_abs": 3.4924596548080444e-10,
+              "relative_l2": 1.52812348122198e-07
+            },
+            "grad_opacities": {
+              "max_abs": 9.313225746154785e-09,
+              "relative_l2": 1.807819401207804e-07
+            },
+            "grad_scales": {
+              "max_abs": 2.9802322387695312e-08,
+              "relative_l2": 8.220295423595808e-08
+            },
+            "grad_rotations": {
+              "max_abs": 1.1175870895385742e-08,
+              "relative_l2": 9.307899592654409e-08
+            }
+          },
+          "flow": {
+            "color": {
+              "max_abs": 3.5762786865234375e-07,
+              "relative_l2": 6.172387229760753e-08
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 9.5367431640625e-07,
+              "relative_l2": 1.4823410539556308e-07
+            },
+            "alpha": {
+              "max_abs": 4.76837158203125e-07,
+              "relative_l2": 1.4596645249892895e-07
+            },
+            "projection": {
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 1.1834462862737984e-08
+            },
+            "conic": {
+              "max_abs": 2.384185791015625e-07,
+              "relative_l2": 7.292509800688758e-08
+            },
+            "footprint": {
+              "max_abs": 4.76837158203125e-07,
+              "relative_l2": 5.967221856441846e-08
+            },
+            "ids": {
+              "mismatches": 0
+            },
+            "weights": {
+              "max_abs": 5.960464477539062e-07,
+              "relative_l2": 2.8524119210691257e-07
+            },
+            "offsets": {
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 1.4311341566974052e-07
+            },
+            "grad_means3D": {
+              "max_abs": 3.3527612686157227e-08,
+              "relative_l2": 4.34609981761308e-07
+            },
+            "grad_means2D": {
+              "max_abs": 1.6763806343078613e-08,
+              "relative_l2": 4.968466283920235e-07
+            },
+            "grad_colors_precomp": {
+              "max_abs": 3.4924596548080444e-10,
+              "relative_l2": 1.5131532014620127e-07
+            },
+            "grad_opacities": {
+              "max_abs": 6.51925802230835e-09,
+              "relative_l2": 1.7373722874294755e-07
+            },
+            "grad_scales": {
+              "max_abs": 7.450580596923828e-08,
+              "relative_l2": 1.8237148663292774e-07
+            },
+            "grad_rotations": {
+              "max_abs": 2.9802322387695312e-08,
+              "relative_l2": 1.9894531422062152e-07
+            }
+          },
+          "surfel": {
+            "color": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "radii": {
+              "mismatches": 0
+            },
+            "depth": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "alpha": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "normal": {
+              "max_abs": 2.9802322387695312e-08,
+              "relative_l2": 8.033889182235442e-08
+            },
+            "distortion": {
+              "max_abs": 0.0,
+              "relative_l2": null
+            },
+            "median_depth": {
+              "max_abs": 8.702278137207031e-06,
+              "relative_l2": 2.9705980293292844e-05
+            },
+            "projection": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "conic": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "footprint": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_means3D": {
+              "max_abs": 4.76837158203125e-07,
+              "relative_l2": 5.349582815880278e-05
+            },
+            "grad_means2D": {
+              "max_abs": 0.0,
+              "relative_l2": null
+            },
+            "grad_colors_precomp": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_opacities": {
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "grad_scales": {
+              "max_abs": 1.210719347000122e-06,
+              "relative_l2": 3.45197443253599e-05
+            },
+            "grad_rotations": {
+              "max_abs": 2.4028122425079346e-07,
+              "relative_l2": 7.166018935923967e-06
+            }
+          },
+          "ssim_same": {
+            "value": {
+              "max_abs": 7.450580596923828e-09,
+              "relative_l2": 6.607886869805003e-08
+            },
+            "gradient": {
+              "max_abs": 1.1641532182693481e-09,
+              "relative_l2": 2.1274008817167535e-07
+            }
+          },
+          "ssim_valid": {
+            "value": {
+              "max_abs": 1.7695128917694092e-08,
+              "relative_l2": 1.3061988623145404e-06
+            },
+            "gradient": {
+              "max_abs": 2.3283064365386963e-09,
+              "relative_l2": 2.3254801260968883e-07
+            }
+          },
+          "knn_default": {
+            "distance": {
+              "max_abs": 2.3283064365386963e-10,
+              "relative_l2": 3.0059660137315525e-08
+            }
+          },
+          "knn_morton": {
+            "distance": {
+              "max_abs": 2.3283064365386963e-10,
+              "relative_l2": 3.0059660137315525e-08
+            }
+          }
+        }
+      }
+    }
+  },
+  "cpu_only": {
+    "CUDA_VISIBLE_DEVICES": "-1",
+    "active_devices": {
+      "warp-cpu": "cpu",
+      "forge-cpu": "x64"
+    }
+  },
+  "native_cuda": {
+    "standard_sh0_cov0": {
+      "native_at_modifier_1": {
+        "color": {
+          "max_abs": 1.1026859283447266e-06,
+          "ref_max_abs": 0.8092959523200989,
+          "relative_l2": 3.422424980999807e-07,
+          "cosine": 0.9999999999999415
+        },
+        "radii": {
+          "mismatches": 0
+        },
+        "gradients": {
+          "means3D": {
+            "max_abs": 8.893013000488281e-05,
+            "ref_max_abs": 11.87623405456543,
+            "relative_l2": 2.912773998266185e-06,
+            "cosine": 0.9999999999957796
+          },
+          "means2D": {
+            "max_abs": 0.00016641616821289062,
+            "ref_max_abs": 22.07640838623047,
+            "relative_l2": 2.862148101121002e-06,
+            "cosine": 0.9999999999959415
+          },
+          "colors_precomp": {
+            "max_abs": 2.9802322387695312e-06,
+            "ref_max_abs": 1.4073160886764526,
+            "relative_l2": 1.5583025917444839e-06,
+            "cosine": 0.9999999999988062
+          },
+          "opacities": {
+            "max_abs": 3.0994415283203125e-06,
+            "ref_max_abs": 2.4668407440185547,
+            "relative_l2": 1.2941140746003374e-06,
+            "cosine": 0.9999999999991842
+          },
+          "scales": {
+            "max_abs": 1.0013580322265625e-05,
+            "ref_max_abs": 12.874281883239746,
+            "relative_l2": 1.0516807978701804e-06,
+            "cosine": 0.9999999999994522
+          },
+          "rotations": {
+            "max_abs": 1.8477439880371094e-06,
+            "ref_max_abs": 1.129531741142273,
+            "relative_l2": 1.2488024784711895e-06,
+            "cosine": 0.9999999999992217
+          }
+        }
+      }
+    },
+    "standard_sh1_cov0": {
+      "native_at_modifier_1": {
+        "color": {
+          "max_abs": 4.172325134277344e-06,
+          "ref_max_abs": 2.1749651432037354,
+          "relative_l2": 7.920344779481141e-07,
+          "cosine": 0.9999999999996899
+        },
+        "radii": {
+          "mismatches": 0
+        },
+        "gradients": {
+          "means3D": {
+            "max_abs": 0.000164031982421875,
+            "ref_max_abs": 59.315765380859375,
+            "relative_l2": 2.460040624685089e-06,
+            "cosine": 0.9999999999969842
+          },
+          "means2D": {
+            "max_abs": 0.00034332275390625,
+            "ref_max_abs": 120.0179214477539,
+            "relative_l2": 2.4396880239081447e-06,
+            "cosine": 0.9999999999970506
+          },
+          "sh": {
+            "max_abs": 1.7136335372924805e-06,
+            "ref_max_abs": 0.8881100416183472,
+            "relative_l2": 1.7046148562731527e-06,
+            "cosine": 0.9999999999985905
+          },
+          "opacities": {
+            "max_abs": 1.0713934898376465e-05,
+            "ref_max_abs": 5.0374274253845215,
+            "relative_l2": 1.8877938185379171e-06,
+            "cosine": 0.9999999999982541
+          },
+          "scales": {
+            "max_abs": 2.658367156982422e-05,
+            "ref_max_abs": 23.53063201904297,
+            "relative_l2": 1.858018872888169e-06,
+            "cosine": 0.999999999998276
+          },
+          "rotations": {
+            "max_abs": 4.157423973083496e-06,
+            "ref_max_abs": 1.890014410018921,
+            "relative_l2": 2.0125598336883454e-06,
+            "cosine": 0.9999999999979909
+          }
+        }
+      }
+    },
+    "ssim_same": {
+      "native_value": {
+        "max_abs": 0.0,
+        "ref_max_abs": 0.1499052494764328,
+        "relative_l2": 0.0,
+        "cosine": 1.0
+      },
+      "native_gradient": {
+        "max_abs": 8.149072527885437e-10,
+        "ref_max_abs": 0.0014717456651851535,
+        "relative_l2": 2.660895649193322e-07,
+        "cosine": 0.9999999999999647
+      }
+    },
+    "ssim_valid": {
+      "native_value": {
+        "max_abs": 1.862645149230957e-09,
+        "ref_max_abs": 0.02204420603811741,
+        "relative_l2": 8.44959054551655e-08,
+        "cosine": 1.0
+      },
+      "native_gradient": {
+        "max_abs": 2.3283064365386963e-09,
+        "ref_max_abs": 0.0033548111096024513,
+        "relative_l2": 2.8867667555036286e-07,
+        "cosine": 0.9999999999999586
+      }
+    },
+    "knn_morton": {
+      "native": {
+        "max_abs": 2.384185791015625e-07,
+        "ref_max_abs": 2.3874623775482178,
+        "relative_l2": 6.893570800451588e-08,
+        "cosine": 0.9999999999999978
+      }
+    },
+    "knn_sweep": {
+      "native": {
+        "max_abs": 2.384185791015625e-07,
+        "ref_max_abs": 2.3874623775482178,
+        "relative_l2": 6.893570800451588e-08,
+        "cosine": 0.9999999999999978
+      }
+    }
+  },
+  "knn_sweep_median_ms": {
+    "base": {
+      "cpu": {
+        "4096.volume": 2.3613,
+        "4096.plane": 14.5665,
+        "16384.volume": 10.4149,
+        "16384.plane": 75.5876
+      },
+      "cuda": {
+        "4096.volume": 0.3853,
+        "4096.plane": 0.8815,
+        "16384.volume": 0.6383,
+        "16384.plane": 2.8276
+      },
+      "vulkan": {
+        "4096.volume": 0.779,
+        "4096.plane": 1.2581,
+        "16384.volume": 2.1105,
+        "16384.plane": 4.4092
+      }
+    },
+    "axis": {
+      "cpu": {
+        "4096.volume": 1.2891,
+        "4096.plane": 0.7039,
+        "16384.volume": 5.3056,
+        "16384.plane": 2.4923
+      },
+      "cuda": {
+        "4096.volume": 0.3824,
+        "4096.plane": 0.323,
+        "16384.volume": 0.5648,
+        "16384.plane": 0.4
+      },
+      "vulkan": {
+        "4096.volume": 0.8201,
+        "4096.plane": 0.7525,
+        "16384.volume": 2.151,
+        "16384.plane": 1.966
+      }
+    }
+  },
+  "vulkan_raster_median_ms": {
+    "host2": [
+      {
+        "n": 512,
+        "pairs": 883,
+        "step": 4.4921,
+        "bin": 1.3463
+      },
+      {
+        "n": 4096,
+        "pairs": 13050,
+        "step": 8.0898,
+        "bin": 2.3209
+      },
+      {
+        "n": 8192,
+        "pairs": 39273,
+        "step": 14.0402,
+        "bin": 4.4853
+      },
+      {
+        "n": 12288,
+        "pairs": 69511,
+        "step": 20.3231,
+        "bin": 6.8669
+      },
+      {
+        "n": 16384,
+        "pairs": 107293,
+        "step": 26.0584,
+        "bin": 9.6224
+      }
+    ],
+    "native2": [
+      {
+        "n": 512,
+        "pairs": 883,
+        "step": 6.439,
+        "bin": 3.0496
+      },
+      {
+        "n": 4096,
+        "pairs": 13050,
+        "step": 9.1897,
+        "bin": 3.2469
+      },
+      {
+        "n": 8192,
+        "pairs": 39273,
+        "step": 13.5645,
+        "bin": 4.0057
+      },
+      {
+        "n": 12288,
+        "pairs": 69511,
+        "step": 17.4985,
+        "bin": 4.7109
+      },
+      {
+        "n": 16384,
+        "pairs": 107293,
+        "step": 21.9871,
+        "bin": 5.5447
+      }
+    ],
+    "native3": [
+      {
+        "n": 512,
+        "pairs": 883,
+        "step": 5.7917,
+        "bin": 2.7129
+      },
+      {
+        "n": 4096,
+        "pairs": 13050,
+        "step": 8.7896,
+        "bin": 2.9851
+      },
+      {
+        "n": 8192,
+        "pairs": 39273,
+        "step": 13.2761,
+        "bin": 3.8224
+      },
+      {
+        "n": 12288,
+        "pairs": 69511,
+        "step": 17.4725,
+        "bin": 4.6092
+      },
+      {
+        "n": 16384,
+        "pairs": 107293,
+        "step": 22.0661,
+        "bin": 5.6461
+      }
+    ],
+    "host3": [
+      {
+        "n": 512,
+        "pairs": 883,
+        "step": 4.5757,
+        "bin": 1.4653
+      },
+      {
+        "n": 4096,
+        "pairs": 13050,
+        "step": 7.9829,
+        "bin": 2.2938
+      },
+      {
+        "n": 8192,
+        "pairs": 39273,
+        "step": 14.2688,
+        "bin": 4.5968
+      },
+      {
+        "n": 12288,
+        "pairs": 69511,
+        "step": 20.0772,
+        "bin": 6.8784
+      },
+      {
+        "n": 16384,
+        "pairs": 107293,
+        "step": 26.2575,
+        "bin": 9.7152
+      }
+    ],
+    "auto": [
+      {
+        "n": 512,
+        "pairs": 883,
+        "step": 4.607,
+        "bin": 1.4722
+      },
+      {
+        "n": 4096,
+        "pairs": 13050,
+        "step": 8.1215,
+        "bin": 2.3163
+      },
+      {
+        "n": 8192,
+        "pairs": 39273,
+        "step": 13.8721,
+        "bin": 4.4177
+      },
+      {
+        "n": 12288,
+        "pairs": 69511,
+        "step": 17.6289,
+        "bin": 4.8717
+      },
+      {
+        "n": 16384,
+        "pairs": 107293,
+        "step": 22.1855,
+        "bin": 5.6383
+      }
+    ],
+    "final": [
+      {
+        "n": 512,
+        "pairs": 883,
+        "step": 3.9154,
+        "bin": 1.2147
+      },
+      {
+        "n": 4096,
+        "pairs": 13050,
+        "step": 9.158,
+        "bin": 2.6984
+      },
+      {
+        "n": 8192,
+        "pairs": 39273,
+        "step": 15.1089,
+        "bin": 4.8044
+      },
+      {
+        "n": 12288,
+        "pairs": 69511,
+        "step": 18.1553,
+        "bin": 4.8928
+      },
+      {
+        "n": 16384,
+        "pairs": 107293,
+        "step": 23.3702,
+        "bin": 6.2208
+      }
+    ]
+  },
+  "vulkan_parity_vs_host2": {
+    "512": {
+      "native2": {
+        "color": 0.0,
+        "radii": 0,
+        "grad_means3D": 4.656612873077393e-10,
+        "grad_means2D": 4.656612873077393e-10,
+        "grad_colors": 2.9103830456733704e-11,
+        "grad_opacities": 5.820766091346741e-11,
+        "grad_scales": 6.984919309616089e-10,
+        "grad_rotations": 1.0913936421275139e-11,
+        "ranges": 0,
+        "point_list": 0
+      },
+      "native3": {
+        "color": 0.0,
+        "radii": 0,
+        "grad_means3D": 9.313225746154785e-10,
+        "grad_means2D": 9.313225746154785e-10,
+        "grad_colors": 2.9103830456733704e-11,
+        "grad_opacities": 5.820766091346741e-11,
+        "grad_scales": 6.984919309616089e-10,
+        "grad_rotations": 7.275957614183426e-12,
+        "ranges": 0,
+        "point_list": 0
+      },
+      "host3": {
+        "color": 0.0,
+        "radii": 0,
+        "grad_means3D": 6.984919309616089e-10,
+        "grad_means2D": 6.984919309616089e-10,
+        "grad_colors": 2.9103830456733704e-11,
+        "grad_opacities": 5.820766091346741e-11,
+        "grad_scales": 6.984919309616089e-10,
+        "grad_rotations": 5.4569682106375694e-12,
+        "ranges": 0,
+        "point_list": 0
+      },
+      "auto": {
+        "color": 0.0,
+        "radii": 0,
+        "grad_means3D": 9.313225746154785e-10,
+        "grad_means2D": 9.313225746154785e-10,
+        "grad_colors": 2.9103830456733704e-11,
+        "grad_opacities": 2.9103830456733704e-11,
+        "grad_scales": 6.984919309616089e-10,
+        "grad_rotations": 7.275957614183426e-12,
+        "ranges": 0,
+        "point_list": 0
+      },
+      "final": {
+        "color": 0.0,
+        "radii": 0,
+        "grad_means3D": 1.1641532182693481e-09,
+        "grad_means2D": 1.1641532182693481e-09,
+        "grad_colors": 2.9103830456733704e-11,
+        "grad_opacities": 5.820766091346741e-11,
+        "grad_scales": 9.313225746154785e-10,
+        "grad_rotations": 1.0459189070388675e-11,
+        "ranges": 0,
+        "point_list": 0
+      }
+    },
+    "4096": {
+      "native2": {
+        "color": 0.0,
+        "radii": 0,
+        "grad_means3D": 1.0186340659856796e-09,
+        "grad_means2D": 1.0186340659856796e-09,
+        "grad_colors": 2.3283064365386963e-10,
+        "grad_opacities": 2.3283064365386963e-10,
+        "grad_scales": 9.313225746154785e-10,
+        "grad_rotations": 3.637978807091713e-11,
+        "ranges": 0,
+        "point_list": 0
+      },
+      "native3": {
+        "color": 0.0,
+        "radii": 0,
+        "grad_means3D": 9.313225746154785e-10,
+        "grad_means2D": 9.313225746154785e-10,
+        "grad_colors": 1.1641532182693481e-10,
+        "grad_opacities": 1.7462298274040222e-10,
+        "grad_scales": 1.862645149230957e-09,
+        "grad_rotations": 5.820766091346741e-11,
+        "ranges": 0,
+        "point_list": 0
+      },
+      "host3": {
+        "color": 0.0,
+        "radii": 0,
+        "grad_means3D": 9.89530235528946e-10,
+        "grad_means2D": 9.89530235528946e-10,
+        "grad_colors": 2.3283064365386963e-10,
+        "grad_opacities": 2.3283064365386963e-10,
+        "grad_scales": 1.862645149230957e-09,
+        "grad_rotations": 4.3655745685100555e-11,
+        "ranges": 0,
+        "point_list": 0
+      },
+      "auto": {
+        "color": 0.0,
+        "radii": 0,
+        "grad_means3D": 1.8335413187742233e-09,
+        "grad_means2D": 1.8335413187742233e-09,
+        "grad_colors": 2.3283064365386963e-10,
+        "grad_opacities": 1.1641532182693481e-10,
+        "grad_scales": 1.3969838619232178e-09,
+        "grad_rotations": 6.548361852765083e-11,
+        "ranges": 0,
+        "point_list": 0
+      },
+      "final": {
+        "color": 0.0,
+        "radii": 0,
+        "grad_means3D": 9.313225746154785e-10,
+        "grad_means2D": 9.313225746154785e-10,
+        "grad_colors": 1.1641532182693481e-10,
+        "grad_opacities": 1.7462298274040222e-10,
+        "grad_scales": 1.862645149230957e-09,
+        "grad_rotations": 4.3655745685100555e-11,
+        "ranges": 0,
+        "point_list": 0
+      }
+    },
+    "8192": {
+      "native2": {
+        "color": 0.0,
+        "radii": 0,
+        "grad_means3D": 1.5133991837501526e-09,
+        "grad_means2D": 1.5133991837501526e-09,
+        "grad_colors": 3.4924596548080444e-10,
+        "grad_opacities": 6.984919309616089e-10,
+        "grad_scales": 2.3283064365386963e-09,
+        "grad_rotations": 7.275957614183426e-11,
+        "ranges": 0,
+        "point_list": 0
+      },
+      "native3": {
+        "color": 0.0,
+        "radii": 0,
+        "grad_means3D": 1.5133991837501526e-09,
+        "grad_means2D": 1.5133991837501526e-09,
+        "grad_colors": 3.4924596548080444e-10,
+        "grad_opacities": 1.7462298274040222e-10,
+        "grad_scales": 3.725290298461914e-09,
+        "grad_rotations": 5.820766091346741e-11,
+        "ranges": 0,
+        "point_list": 0
+      },
+      "host3": {
+        "color": 0.0,
+        "radii": 0,
+        "grad_means3D": 1.5133991837501526e-09,
+        "grad_means2D": 1.5133991837501526e-09,
+        "grad_colors": 2.3283064365386963e-10,
+        "grad_opacities": 3.4924596548080444e-10,
+        "grad_scales": 1.862645149230957e-09,
+        "grad_rotations": 8.731149137020111e-11,
+        "ranges": 0,
+        "point_list": 0
+      },
+      "auto": {
+        "color": 0.0,
+        "radii": 0,
+        "grad_means3D": 1.7462298274040222e-09,
+        "grad_means2D": 1.7462298274040222e-09,
+        "grad_colors": 2.3283064365386963e-10,
+        "grad_opacities": 2.3283064365386963e-10,
+        "grad_scales": 2.3283064365386963e-09,
+        "grad_rotations": 7.275957614183426e-11,
+        "ranges": 0,
+        "point_list": 0
+      },
+      "final": {
+        "color": 0.0,
+        "radii": 0,
+        "grad_means3D": 2.444721758365631e-09,
+        "grad_means2D": 2.444721758365631e-09,
+        "grad_colors": 4.0745362639427185e-10,
+        "grad_opacities": 5.820766091346741e-10,
+        "grad_scales": 3.259629011154175e-09,
+        "grad_rotations": 8.731149137020111e-11,
+        "ranges": 0,
+        "point_list": 0
+      }
+    },
+    "12288": {
+      "native2": {
+        "color": 0.0,
+        "radii": 0,
+        "grad_means3D": 2.240994945168495e-09,
+        "grad_means2D": 2.270098775625229e-09,
+        "grad_colors": 2.3283064365386963e-10,
+        "grad_opacities": 3.4924596548080444e-10,
+        "grad_scales": 2.7939677238464355e-09,
+        "grad_rotations": 8.731149137020111e-11,
+        "ranges": 0,
+        "point_list": 0
+      },
+      "native3": {
+        "color": 0.0,
+        "radii": 0,
+        "grad_means3D": 1.0477378964424133e-09,
+        "grad_means2D": 1.0477378964424133e-09,
+        "grad_colors": 4.0745362639427185e-10,
+        "grad_opacities": 5.820766091346741e-10,
+        "grad_scales": 2.7939677238464355e-09,
+        "grad_rotations": 8.731149137020111e-11,
+        "ranges": 0,
+        "point_list": 0
+      },
+      "host3": {
+        "color": 0.0,
+        "radii": 0,
+        "grad_means3D": 1.6298145055770874e-09,
+        "grad_means2D": 1.6298145055770874e-09,
+        "grad_colors": 2.3283064365386963e-10,
+        "grad_opacities": 3.4924596548080444e-10,
+        "grad_scales": 2.7939677238464355e-09,
+        "grad_rotations": 8.731149137020111e-11,
+        "ranges": 0,
+        "point_list": 0
+      },
+      "auto": {
+        "color": 0.0,
+        "radii": 0,
+        "grad_means3D": 1.076841726899147e-09,
+        "grad_means2D": 1.076841726899147e-09,
+        "grad_colors": 3.4924596548080444e-10,
+        "grad_opacities": 4.656612873077393e-10,
+        "grad_scales": 2.7939677238464355e-09,
+        "grad_rotations": 1.1641532182693481e-10,
+        "ranges": 0,
+        "point_list": 0
+      },
+      "final": {
+        "color": 0.0,
+        "radii": 0,
+        "grad_means3D": 2.153683453798294e-09,
+        "grad_means2D": 2.153683453798294e-09,
+        "grad_colors": 4.0745362639427185e-10,
+        "grad_opacities": 2.3283064365386963e-10,
+        "grad_scales": 2.0954757928848267e-09,
+        "grad_rotations": 1.4551915228366852e-10,
+        "ranges": 0,
+        "point_list": 0
+      }
+    },
+    "16384": {
+      "native2": {
+        "color": 0.0,
+        "radii": 0,
+        "grad_means3D": 1.6298145055770874e-09,
+        "grad_means2D": 1.6298145055770874e-09,
+        "grad_colors": 5.820766091346741e-10,
+        "grad_opacities": 4.656612873077393e-10,
+        "grad_scales": 2.7939677238464355e-09,
+        "grad_rotations": 1.1641532182693481e-10,
+        "ranges": 0,
+        "point_list": 0
+      },
+      "native3": {
+        "color": 0.0,
+        "radii": 0,
+        "grad_means3D": 2.561137080192566e-09,
+        "grad_means2D": 2.444721758365631e-09,
+        "grad_colors": 5.820766091346741e-10,
+        "grad_opacities": 5.820766091346741e-10,
+        "grad_scales": 4.6566128730773926e-09,
+        "grad_rotations": 7.275957614183426e-11,
+        "ranges": 0,
+        "point_list": 0
+      },
+      "host3": {
+        "color": 0.0,
+        "radii": 0,
+        "grad_means3D": 2.7066562324762344e-09,
+        "grad_means2D": 2.7066562324762344e-09,
+        "grad_colors": 4.656612873077393e-10,
+        "grad_opacities": 3.4924596548080444e-10,
+        "grad_scales": 2.7939677238464355e-09,
+        "grad_rotations": 1.0186340659856796e-10,
+        "ranges": 0,
+        "point_list": 0
+      },
+      "auto": {
+        "color": 0.0,
+        "radii": 0,
+        "grad_means3D": 2.7939677238464355e-09,
+        "grad_means2D": 2.7939677238464355e-09,
+        "grad_colors": 3.4924596548080444e-10,
+        "grad_opacities": 2.9103830456733704e-10,
+        "grad_scales": 4.6566128730773926e-09,
+        "grad_rotations": 1.0186340659856796e-10,
+        "ranges": 0,
+        "point_list": 0
+      },
+      "final": {
+        "color": 0.0,
+        "radii": 0,
+        "grad_means3D": 2.9249349609017372e-09,
+        "grad_means2D": 2.9249349609017372e-09,
+        "grad_colors": 6.402842700481415e-10,
+        "grad_opacities": 8.149072527885437e-10,
+        "grad_scales": 4.6566128730773926e-09,
+        "grad_rotations": 1.3096723705530167e-10,
+        "ranges": 0,
+        "point_list": 0
+      }
+    }
+  },
+  "isolated_sort_median_ms": {
+    "cpu": {
+      "13050": {
+        "torch": 0.3871,
+        "native_with_io": 0.8273,
+        "prepared_sort_only": 0.335
+      },
+      "107293": {
+        "torch": 3.571,
+        "native_with_io": 4.4092,
+        "prepared_sort_only": 3.6624
+      }
+    },
+    "cuda": {
+      "13050": {
+        "torch": 0.1615,
+        "native_with_io": 0.6098,
+        "prepared_sort_only": 0.235
+      },
+      "107293": {
+        "torch": 0.1533,
+        "native_with_io": 0.5931,
+        "prepared_sort_only": 0.2325
+      }
+    },
+    "vulkan": {
+      "13050": {
+        "torch": 0.3838,
+        "native_with_io": 0.8875,
+        "prepared_sort_only": 0.3145
+      },
+      "107293": {
+        "torch": 3.4637,
+        "native_with_io": 2.6427,
+        "prepared_sort_only": 0.3063
+      }
+    }
+  },
+  "cuda_public_median_ms": {
+    "old-0": {
+      "submit_ms": 2.0501,
+      "stream_span_ms": 2.0729598999023438,
+      "wall_ms": 2.1114
+    },
+    "new-1": {
+      "submit_ms": 1.9834,
+      "stream_span_ms": 2.013535976409912,
+      "wall_ms": 2.0518
+    },
+    "new-2": {
+      "submit_ms": 1.6175,
+      "stream_span_ms": 1.6550719738006592,
+      "wall_ms": 1.6619
+    },
+    "old-3": {
+      "submit_ms": 2.1197,
+      "stream_span_ms": 2.1638400554656982,
+      "wall_ms": 2.1718
+    }
+  },
+  "nsys_main_kernel_median_us": {
+    "pixel": {
+      "render": 152.674,
+      "backward": 326.883
+    },
+    "warp32": {
+      "render": 45.92,
+      "backward": 100.929
+    }
+  },
+  "ncu_warp32_backward": {
+    "duration_us": 116.32,
+    "registers_per_thread": 94,
+    "waves_per_sm": 9.6,
+    "sm_throughput_percent": 16.74,
+    "l2_throughput_percent": 66.43,
+    "dram_throughput_percent": 0.37
+  }
+}

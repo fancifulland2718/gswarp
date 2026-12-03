@@ -1,4 +1,4 @@
-# Taichi-Forge CUDA 后端
+# Taichi-Forge 后端
 
 在本地分支 `exp/taichi-forge-backend` 中，`GSWARP_DSL=forge` 选择 Taichi-Forge。默认值为 `warp`。两种实现使用相同的 `gswarp.rasterize_gaussians`、`GaussianRasterizer`、`fused_ssim` 和 `distCUDA2` 入口。每次前向确定 Method Plan，反向沿用这次前向的实现和状态。
 
@@ -25,17 +25,17 @@ python benchmarks/dsl_microbench.py --dsl forge --repeats 20 --profile-gpu --out
 
 ## 实现和支持范围
 
-- **Standard 3DGS**。Forge kernels 处理可见性、投影、协方差变换、RGB 或 0–3 阶 SH、16×16 tile 展开、区间构建、颜色／深度／alpha 合成及手写反向。支持预计算协方差、尺度／四元数、屏幕坐标梯度代理和现有投影／conic 辅助输出。Torch CUDA 执行前缀和与稳定排序。一次读取 tile pair 总数用于分配变长缓冲。平深度按输入次序排序。
+- **Standard 3DGS**。Forge kernels 处理可见性、投影、协方差变换、RGB 或 0–3 阶 SH、16×16 tile 展开、区间构建、颜色／深度／alpha 合成及手写反向。支持预计算协方差、尺度／四元数、屏幕坐标梯度代理和现有投影／conic 辅助输出。Torch 在输入设备上计算前缀和并读取配对数以分配变长缓冲。常规路径用 Torch 稳定排序，大型 Vulkan 有序 tile 列表可用 Forge 原生稳定排序。相同深度保留输入次序。
 - **SSIM**。11-tap 可分离卷积支持 `same` 和 `valid`。训练模式保存当前图的导数，只向第一幅图像返回梯度。推理模式仅计算分数。
-- **KNN**。先按 x 轴排序，每个点双向扫描，利用轴向距离下界剪枝，输出三个最近邻的平均平方距离。重合点按不同点处理。排序后在单轴高度退化的分布上仍可能需要二次方数量的距离计算。
-- **资源与流**。Torch 拥有输入、输出及临时张量。连续张量的设备指针直接绑定到固定版本 Forge 的 external ndarray ABI。非连续输入在 GPU 上转为连续布局。普通 Forge kernel 在 CUDA legacy default stream 执行，调用方使用其他流时，通过事件双向排序，使用 `record_stream` 保护仍在执行的存储。每张 Autograd 图通过 `save_for_backward` 保存自己的 tensor state，支持多个活图和 `retain_graph=True`。
+- **KNN**。按跨度最大的坐标轴稳定排序，每个点双向扫描，利用轴向距离下界剪枝，输出三个最近邻的平均平方距离。重合点按不同点处理。大量相同坐标仍可导致二次复杂度。
+- **资源与流**。Torch 拥有公开输入、输出和 Autograd 保存的张量。CPU/CUDA 的连续张量借用原存储，非连续输入在输入设备转为连续布局。CUDA kernel 在 legacy default stream 执行，调用方使用其他流时，通过事件双向排序并用 `record_stream` 保护存储。Vulkan 经 external ndarray 暂存与回写，大型原生排序使用设备驻留的临时键值数组。每张 Autograd 图保存前向的执行目标和所需张量，支持多个活图和 `retain_graph=True`。
 - **方法与策略**。Generated 使用已有生成参数适配器并复用标准 3DGS 计算阶段，Mip 在有效投影上添加屏幕空间协方差滤波。Flow 支持逐像素前 K 个成功贡献者、权重、偏移和现有的梯度开关。2DGS 在两种选择下共享基线的 PyTorch surfel 实现，Forge 提供可见性入口。支持三种 tile 覆盖合同与三种排序配置。具体数据布局、分支和验证见[算子对应表](forge_operator_map.md)。
-- **设备**。支持 CUDA eager 模式的 `cuda:0`，可通过 `CUDA_VISIBLE_DEVICES` 选择物理设备。当前约束包括预滤波输入 `prefiltered=True` 和 CUDA Graph capture。
+- **设备**。Forge 支持 CPU、CUDA 和 Vulkan。CPU 和 Vulkan 接收 CPU 张量，CUDA eager 使用 `cuda:0`，可通过 `CUDA_VISIBLE_DEVICES` 选择物理设备。每个进程初始化一个 Forge 架构。当前约束包括预滤波输入 `prefiltered=True` 和 CUDA Graph capture。[选择设备与实测数据](forge_devices.md)
 - **精确 KNN 策略**。默认 `GSWARP_FORGE_KNN=sweep`，也可选择 `morton`，通过十位坐标交织、稳定排序、每 1,024 点的 AABB、种子半径及包围盒下界计算同一个三近邻距离。
 
 ## 全量算子对照
 
-本轮以 `7213e77` 为参照，为 42 个 Warp kernel 和 21 个 Warp func 建立对应关系。按模块列出的每项映射均指向具体 Forge 设备定义。两端的公开 API、前反向数值、工作区和稳态耗时见[全量对照报告](forge_parity.md)。
+以 `7213e77` 为参照，原有 42 个 Warp kernel 和 21 个 Warp func 均有 Forge 对应，后来添加的两个 Warp CPU 光栅 kernel 也已纳入。每项映射指向具体的设备定义。[逐项映射](forge_operator_map.md) · [CUDA 算子、资源与精度](forge_parity.md) · [跨设备验证](forge_devices.md)
 
 ## 第一阶段数值结果（f653d93）
 

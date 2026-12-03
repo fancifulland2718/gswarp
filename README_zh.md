@@ -2,7 +2,7 @@
 
 [English](README.md) · **中文**
 
-本分支支持用 `GSWARP_DSL=forge` 选择 Standard、Generated、Mip、Flow、SSIM 和精确 KNN 的 Taichi-Forge CUDA 实现。两端共享 PyTorch 的 2DGS surfel 实现。[安装与支持范围](docs/forge_backend.md) · [逐项算子对照](docs/forge_operator_map.md) · [CUDA 性能与精度](docs/forge_optimization.md)
+Warp 支持 CUDA 和 CPU。设置 `GSWARP_DSL=forge` 可为 Standard、Generated、Mip、Flow、SSIM 和精确 KNN 选择 Taichi-Forge，再用 `GSWARP_FORGE_ARCH=cpu`、`cuda` 或 `vulkan` 选择设备。Forge Vulkan 接收 CPU 张量并将数据传到 GPU。两种 DSL 共享 PyTorch 的 2DGS surfel 实现。[安装说明](docs/forge_backend.md) · [设备验证与性能](docs/forge_devices.md) · [逐项算子对照](docs/forge_operator_map.md)
 
 gswarp 是一个基于 **NVIDIA Warp** 的 3D Gaussian Splatting 加速后端，用纯 Python 重新实现了 3DGS 训练管线中的三个核心 CUDA 模块——光栅化器、SSIM 损失和 KNN 初始化。无需 C++/CUDA 编译，通过 pip 安装后即可直接替换原有 CUDA 实现。
 
@@ -56,6 +56,8 @@ stable 后端面向声明的最低 Warp 版本。可选 advanced 后端只有在
 ---
 
 ## 系统要求
+
+下表适用于 Warp CUDA 配置。本分支实测的 CPU 和 Forge 配置见[设备报告](docs/forge_devices.md)。
 
 | 组件 | 最低版本 |
 |------|---------|
