@@ -2,6 +2,8 @@
 
 实现位于 `c1dcde1`。标准 3DGS 和 Mip 在每次建图时记录 PyTorch 输入的求导需求，结合本次反传的输出梯度选择执行路径。只训练 SH 的收益来自缩短像素反向并跳过几何预处理反向。冻结 SH、训练位置等参数时，主要收益来自省去稠密的系数梯度。
 
+六类输入均参与训练时，已另外测量投影足迹、不可见粒子、每帧预筛选对公开光度步的影响，并与 Graphdeco CUDA 对照。[默认训练的性能分解](raster_visibility_cost.md)
+
 ## 使用边界
 
 在前向前对固定的叶张量设 `requires_grad_(False)`，或者对本次渲染传入分离的张量。只训练 SH 时，`means2D` 也可以冻结。需要屏幕梯度来做增密时，让 `means2D` 继续参与求导，像素反向就会保留足迹导数。只从优化器中移除参数不会修改张量的求导状态。在本机 PyTorch 2.7 上，建图时两个输入都启用求导，随后只把其中一个传给 `torch.autograd.grad`，自定义函数的 `ctx.needs_input_grad` 仍报告两项为真。[PyTorch 自定义反向约定](https://docs.pytorch.org/docs/2.7/notes/extending.html)
