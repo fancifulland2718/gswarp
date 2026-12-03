@@ -1,5 +1,7 @@
 # 同一张 RTX 5090 上的 Forge Vulkan 与 Forge CUDA
 
+下文记录改动前的诊断。分支随后实现了分桶与像素状态的跨前反向驻留，新的同卡对照同时测量公开接口和 CPU 端点。[驻留实现与复测](forge_vulkan_checkpoint.md)
+
 两个进程报告相同的物理设备 UUID `a69ec1380e308d1ee2994a0f2a2a6645`，驱动 610.88。以下实验只使用这张卡。公开 Vulkan 路径主要缺少能贯穿分桶、光栅、Torch 损失和反向传播的设备存储边界。设备具备 32-lane subgroup、shuffle、FP32 原子加和稳定排序。将 CUDA 的协作遍历移植到 Vulkan，只改善了部分驻留 kernel 的时间。[可复现基准](../benchmarks/forge_rtx5090_gap.py) · [原始数据](../benchmarks/results/forge-gap-rtx5090.json)
 
 ## 对齐计算和输入输出
@@ -53,11 +55,11 @@ Nsight Systems 在预热后的 12 帧上另行采集，计数包含范围末尾�
 ```powershell
 $env:TI_VISIBLE_DEVICE = '1'
 python benchmarks/forge_rtx5090_gap.py --arch cuda --route pixel --samples 13 --snapshot cuda-ref.pt --output cuda.json
-python benchmarks/forge_rtx5090_gap.py --arch vulkan --route pixel --samples 13 --reference cuda-ref.pt --output vk.json
-python benchmarks/forge_rtx5090_gap.py --arch vulkan --route cooperative --samples 13 --reference cuda-ref.pt --output vk-coop.json
+python benchmarks/forge_rtx5090_gap.py --arch vulkan --route pixel --io device --samples 13 --reference cuda-ref.pt --output vk.json
+python benchmarks/forge_rtx5090_gap.py --arch vulkan --route cooperative --io device --samples 13 --reference cuda-ref.pt --output vk-coop.json
 python benchmarks/forge_rtx5090_gap.py --arch cuda --route pixel --host-endpoints --reference cuda-ref.pt --output cuda-host.json
-python benchmarks/forge_rtx5090_gap.py --arch vulkan --route pixel --host-endpoints --reference cuda-ref.pt --output vk-host.json
-nsys profile --trace=vulkan,cuda,nvtx --capture-range=cudaProfilerApi --capture-range-end=stop --sample=none --cpuctxsw=none -o vk-trace python benchmarks/forge_rtx5090_gap.py --arch vulkan --route pixel --samples 2 --trace --output traced.json
+python benchmarks/forge_rtx5090_gap.py --arch vulkan --route pixel --io device --host-endpoints --reference cuda-ref.pt --output vk-host.json
+nsys profile --trace=vulkan,cuda,nvtx --capture-range=cudaProfilerApi --capture-range-end=stop --sample=none --cpuctxsw=none -o vk-trace python benchmarks/forge_rtx5090_gap.py --arch vulkan --route pixel --io device --samples 2 --trace --output traced.json
 ```
 
 Nsight 对 CUDA 使用 `--trace=cuda,nvtx --arch cuda --route cooperative`，其中后两项传给 Python 基准。导出 SQLite 后，时间窗口取 `NVTX_EVENTS.text='gswarp.traced_frames'`。分阶段的 CPU API 计数取完全位于对应 `gswarp.stage.*` 范围内的事件。

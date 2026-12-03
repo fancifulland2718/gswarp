@@ -1,0 +1,1114 @@
+{
+  "implementation_commit": "4a4a71b",
+  "python": "3.14.3",
+  "forge": "0.7.1 build 2 b9dafb2a",
+  "torch": "2.11.0+cu130",
+  "device": {
+    "api_version": 4211029,
+    "device_id": 11141,
+    "device_name": "NVIDIA GeForce RTX 5090",
+    "device_uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+    "driver_uuid": "8690f1c80a3f54999bf6ea2aee515602",
+    "driver_version": 2559967232,
+    "max_shared_memory_bytes": 49152,
+    "max_workgroup_invocations": 1024,
+    "max_workgroup_size_x": 1024,
+    "pipeline_cache_uuid": "51a3388a126ea8d9ef670dc3bf805afd",
+    "subgroup_operations": 2047,
+    "subgroup_size": 32,
+    "subgroup_stages": 16383,
+    "vendor_id": 4318
+  },
+  "driver": "610.88",
+  "points": 8192,
+  "height": 192,
+  "width": 192,
+  "pairs": 39780,
+  "spirv_caps": {
+    "subgroup_arithmetic": true,
+    "subgroup_ballot": true,
+    "subgroup_shuffle": true,
+    "subgroup_shuffle_relative": true,
+    "atomic_float_add": true
+  },
+  "sort_input_sha256": "60912e8fff5d4d367517022cf111f3b1b80a62bc38f09f84e527ad472df34cec",
+  "nsight_systems_version": "2026.1.2",
+  "vulkan_cuda_torch_import": "the current backend cannot import DLPack storage without copying",
+  "raster": "pixel",
+  "sort": "warp_radix",
+  "frames_per_sample": 4,
+  "unprofiled_runs": [
+    {
+      "arch": "cuda",
+      "io": "device",
+      "public_ms": [
+        2.06745,
+        1.8089,
+        2.045175,
+        1.845725,
+        1.958175,
+        1.7152,
+        1.65855,
+        2.00785,
+        1.8393,
+        1.799475,
+        1.680475
+      ],
+      "resident_four_ms": [
+        0.62225,
+        0.62425,
+        0.632975,
+        0.61445,
+        0.617725,
+        0.627725,
+        0.617925,
+        0.616175,
+        0.63815,
+        0.65935,
+        0.618275
+      ],
+      "gpu_before": "0 %, 2542 MHz"
+    },
+    {
+      "arch": "vulkan",
+      "io": "device",
+      "public_ms": [
+        8.903025,
+        9.52225,
+        8.820325,
+        8.7469,
+        8.64455,
+        8.488475,
+        8.392525,
+        8.3313,
+        8.29175,
+        8.734475,
+        8.287625
+      ],
+      "resident_four_ms": [
+        0.868275,
+        0.86725,
+        0.88095,
+        1.0451,
+        0.879625,
+        0.87815,
+        0.89205,
+        1.041875,
+        0.866275,
+        0.900375,
+        0.853625
+      ],
+      "gpu_before": "0 %, 2542 MHz"
+    },
+    {
+      "arch": "vulkan",
+      "io": "resident",
+      "public_ms": [
+        7.920525,
+        7.626175,
+        7.512225,
+        7.285075,
+        7.8527,
+        8.236975,
+        7.4554,
+        7.47555,
+        7.630625,
+        7.522825,
+        7.394925
+      ],
+      "resident_four_ms": [
+        0.909825,
+        0.874525,
+        0.895625,
+        0.95705,
+        0.86815,
+        0.87245,
+        0.854825,
+        0.8527,
+        0.849225,
+        0.87705,
+        0.896625
+      ],
+      "gpu_before": "0 %, 2542 MHz"
+    },
+    {
+      "arch": "vulkan",
+      "io": "resident",
+      "public_ms": [
+        7.98845,
+        7.71225,
+        8.094625,
+        7.650725,
+        7.837025,
+        8.1409,
+        8.072775,
+        7.754075,
+        8.31145,
+        7.79,
+        7.60935
+      ],
+      "resident_four_ms": [
+        0.907075,
+        0.86775,
+        0.8849,
+        0.910425,
+        0.94205,
+        0.8606,
+        0.853675,
+        0.871675,
+        0.9494,
+        0.9529,
+        1.002475
+      ],
+      "gpu_before": "0 %, 2542 MHz"
+    },
+    {
+      "arch": "vulkan",
+      "io": "device",
+      "public_ms": [
+        8.8853,
+        8.712475,
+        8.84045,
+        8.675475,
+        8.295275,
+        8.599625,
+        8.750275,
+        9.2288,
+        12.1436,
+        10.87685,
+        9.149175
+      ],
+      "resident_four_ms": [
+        0.9057,
+        0.9144,
+        1.066125,
+        0.917075,
+        0.893625,
+        0.90095,
+        0.911325,
+        0.96845,
+        0.919925,
+        0.904125,
+        1.0027
+      ],
+      "gpu_before": "0 %, 2542 MHz"
+    },
+    {
+      "arch": "cuda",
+      "io": "device",
+      "public_ms": [
+        1.856375,
+        1.9167,
+        1.5874,
+        1.947225,
+        2.028925,
+        1.879575,
+        1.829825,
+        1.618625,
+        1.9087,
+        1.55195,
+        2.0167
+      ],
+      "resident_four_ms": [
+        0.66685,
+        0.63625,
+        0.618975,
+        0.625175,
+        0.633725,
+        0.644725,
+        0.61825,
+        0.616675,
+        0.61995,
+        0.631775,
+        0.61775
+      ],
+      "gpu_before": "0 %, 2542 MHz"
+    }
+  ],
+  "vulkan_binding_ledger": {
+    "device": {
+      "external_bytes_by_kernel": [
+        [
+          "project",
+          458880
+        ],
+        [
+          "emit",
+          458752
+        ],
+        [
+          "export_ranges",
+          0
+        ],
+        [
+          "render",
+          712620
+        ],
+        [
+          "backward",
+          1520156
+        ],
+        [
+          "project_backward",
+          688256
+        ],
+        [
+          "covariance_backward",
+          229376
+        ]
+      ],
+      "readback_bytes_by_batch": [
+        688128,
+        160272,
+        1032192,
+        557056
+      ]
+    },
+    "resident": {
+      "external_bytes_by_kernel": [
+        [
+          "project",
+          458880
+        ],
+        [
+          "emit",
+          458752
+        ],
+        [
+          "export_ranges",
+          0
+        ],
+        [
+          "render",
+          393228
+        ],
+        [
+          "backward",
+          1064972
+        ],
+        [
+          "project_backward",
+          688256
+        ],
+        [
+          "covariance_backward",
+          229376
+        ]
+      ],
+      "readback_bytes_by_batch": [
+        688128,
+        737280,
+        557056
+      ]
+    }
+  },
+  "nsight_systems_12_frames": {
+    "device": {
+      "preprocess_stage": {
+        "vkQueueSubmit": {
+          "count": 24,
+          "wall_ms": 0.5044299999999999
+        },
+        "vkWaitForFences": {
+          "count": 21,
+          "wall_ms": 5.938292
+        }
+      },
+      "_build_binning_state": {
+        "vkQueueSubmit": {
+          "count": 48,
+          "wall_ms": 0.9671390000000002
+        },
+        "vkWaitForFences": {
+          "count": 48,
+          "wall_ms": 3.725705
+        }
+      },
+      "render_stage": {
+        "vkQueueSubmit": {
+          "count": 24,
+          "wall_ms": 0.47207899999999997
+        },
+        "vkWaitForFences": {
+          "count": 24,
+          "wall_ms": 9.802508
+        }
+      },
+      "rasterize_gaussians_backward_typed": {
+        "vkQueueSubmit": {
+          "count": 28,
+          "wall_ms": 0.5193669999999998
+        },
+        "vkWaitForFences": {
+          "count": 22,
+          "wall_ms": 6.52899
+        }
+      },
+      "other": {
+        "vkQueueSubmit": {
+          "count": 1,
+          "wall_ms": 0.017293
+        },
+        "vkWaitForFences": {
+          "count": 1,
+          "wall_ms": 0.049854
+        }
+      }
+    },
+    "resident": {
+      "preprocess_stage": {
+        "vkQueueSubmit": {
+          "count": 24,
+          "wall_ms": 0.470643
+        },
+        "vkWaitForFences": {
+          "count": 22,
+          "wall_ms": 6.061890000000002
+        }
+      },
+      "_build_binning_state": {
+        "vkQueueSubmit": {
+          "count": 24,
+          "wall_ms": 0.523975
+        },
+        "vkWaitForFences": {
+          "count": 24,
+          "wall_ms": 1.114023
+        }
+      },
+      "render_stage": {
+        "vkQueueSubmit": {
+          "count": 24,
+          "wall_ms": 0.388948
+        },
+        "vkWaitForFences": {
+          "count": 24,
+          "wall_ms": 9.150535999999999
+        }
+      },
+      "rasterize_gaussians_backward_typed": {
+        "vkQueueSubmit": {
+          "count": 24,
+          "wall_ms": 0.401701
+        },
+        "vkWaitForFences": {
+          "count": 24,
+          "wall_ms": 7.870973999999999
+        }
+      },
+      "other": {
+        "vkQueueSubmit": {
+          "count": 1,
+          "wall_ms": 0.018135
+        },
+        "vkWaitForFences": {
+          "count": 1,
+          "wall_ms": 0.0423
+        }
+      }
+    }
+  },
+  "dynamic_views": [
+    {
+      "io": "device",
+      "counts": [
+        14424,
+        39780,
+        20945,
+        92610
+      ],
+      "providers": {
+        "ordinary": {
+          "step_median_ms": 9.570975,
+          "bin_median_ms": 2.407325,
+          "integer_fields_exact": true,
+          "max_abs_across_outputs_and_gradients": 4.842877388000488e-08
+        },
+        "native": {
+          "step_median_ms": 8.984125,
+          "bin_median_ms": 1.4385,
+          "integer_fields_exact": true,
+          "max_abs_across_outputs_and_gradients": 4.470348358154297e-08
+        },
+        "prefix": {
+          "step_median_ms": 9.024025,
+          "bin_median_ms": 1.3427,
+          "integer_fields_exact": true,
+          "max_abs_across_outputs_and_gradients": 2.60770320892334e-08
+        }
+      }
+    },
+    {
+      "io": "resident",
+      "counts": [
+        14424,
+        39780,
+        20945,
+        92610
+      ],
+      "providers": {
+        "ordinary": {
+          "step_median_ms": 8.6247,
+          "bin_median_ms": 2.03125,
+          "integer_fields_exact": true,
+          "max_abs_across_outputs_and_gradients": 1.1175870895385742e-07
+        },
+        "native": {
+          "step_median_ms": 7.387175,
+          "bin_median_ms": 0.86025,
+          "integer_fields_exact": true,
+          "max_abs_across_outputs_and_gradients": 3.3527612686157227e-08
+        },
+        "prefix": {
+          "step_median_ms": 7.6374,
+          "bin_median_ms": 0.76835,
+          "integer_fields_exact": true,
+          "max_abs_across_outputs_and_gradients": 1.0803341865539551e-07
+        }
+      }
+    },
+    {
+      "io": "resident",
+      "counts": [
+        14424,
+        39780,
+        20945,
+        92610
+      ],
+      "providers": {
+        "ordinary": {
+          "step_median_ms": 8.764175,
+          "bin_median_ms": 2.04885,
+          "integer_fields_exact": true,
+          "max_abs_across_outputs_and_gradients": 5.21540641784668e-08
+        },
+        "native": {
+          "step_median_ms": 7.560725,
+          "bin_median_ms": 0.8212,
+          "integer_fields_exact": true,
+          "max_abs_across_outputs_and_gradients": 5.21540641784668e-08
+        },
+        "prefix": {
+          "step_median_ms": 7.32765,
+          "bin_median_ms": 0.74345,
+          "integer_fields_exact": true,
+          "max_abs_across_outputs_and_gradients": 5.21540641784668e-08
+        }
+      }
+    },
+    {
+      "io": "device",
+      "counts": [
+        14424,
+        39780,
+        20945,
+        92610
+      ],
+      "providers": {
+        "ordinary": {
+          "step_median_ms": 8.84955,
+          "bin_median_ms": 2.196775,
+          "integer_fields_exact": true,
+          "max_abs_across_outputs_and_gradients": 4.0978193283081055e-08
+        },
+        "native": {
+          "step_median_ms": 7.939325,
+          "bin_median_ms": 1.281275,
+          "integer_fields_exact": true,
+          "max_abs_across_outputs_and_gradients": 2.9802322387695312e-08
+        },
+        "prefix": {
+          "step_median_ms": 8.345775,
+          "bin_median_ms": 1.309075,
+          "integer_fields_exact": true,
+          "max_abs_across_outputs_and_gradients": 4.0978193283081055e-08
+        }
+      }
+    }
+  ],
+  "cuda_reference_errors": {
+    "color": {
+      "max_abs": 6.097555160522461e-05,
+      "relative_l2": 6.114010029031168e-07,
+      "outside_same_device_tolerance": 1,
+      "elements": 110592
+    },
+    "radii": {
+      "mismatches": 0
+    },
+    "depth": {
+      "max_abs": 7.867813110351562e-06,
+      "relative_l2": 3.2264577934018996e-07,
+      "outside_same_device_tolerance": 0,
+      "elements": 36864
+    },
+    "alpha": {
+      "max_abs": 1.9669532775878906e-06,
+      "relative_l2": 3.0077697162954373e-07,
+      "outside_same_device_tolerance": 0,
+      "elements": 36864
+    },
+    "proj_2D": {
+      "max_abs": 1.52587890625e-05,
+      "relative_l2": 4.5313938763220385e-08,
+      "outside_same_device_tolerance": 0,
+      "elements": 16384
+    },
+    "conic_2D": {
+      "max_abs": 0.0,
+      "relative_l2": 0.0,
+      "outside_same_device_tolerance": 0,
+      "elements": 24576
+    },
+    "conic_2D_inv": {
+      "max_abs": 0.0,
+      "relative_l2": 0.0,
+      "outside_same_device_tolerance": 0,
+      "elements": 24576
+    },
+    "grad_means3D": {
+      "max_abs": 3.9924998418428004e-08,
+      "relative_l2": 2.129301764332455e-06,
+      "outside_same_device_tolerance": 0,
+      "elements": 24576
+    },
+    "grad_means2D": {
+      "max_abs": 4.040157364215702e-08,
+      "relative_l2": 2.155389748446009e-06,
+      "outside_same_device_tolerance": 0,
+      "elements": 24576
+    },
+    "grad_colors_precomp": {
+      "max_abs": 1.4924808056093752e-09,
+      "relative_l2": 5.288348690533869e-07,
+      "outside_same_device_tolerance": 0,
+      "elements": 24576
+    },
+    "grad_opacities": {
+      "max_abs": 2.659362507984042e-09,
+      "relative_l2": 7.965546398530726e-07,
+      "outside_same_device_tolerance": 0,
+      "elements": 8192
+    },
+    "grad_scales": {
+      "max_abs": 9.516952559351921e-08,
+      "relative_l2": 1.1363447088200842e-06,
+      "outside_same_device_tolerance": 0,
+      "elements": 24576
+    },
+    "grad_rotations": {
+      "max_abs": 5.139213499205653e-10,
+      "relative_l2": 1.4519497761979992e-06,
+      "outside_same_device_tolerance": 0,
+      "elements": 32768
+    }
+  },
+  "parity_matrix": {
+    "reference": "warp-cuda",
+    "vulkan_uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+    "case_max_abs": {
+      "warp-cuda": {
+        "standard": 0.0,
+        "radius_boundary": 0.0,
+        "standard_sh_cov_torch": 0.0,
+        "standard_sh_cov_warp_radix": 0.0,
+        "generated": 0.0,
+        "mip": 0.0,
+        "flow": 0.0,
+        "surfel": 0.0,
+        "ssim_same": 0.0,
+        "ssim_valid": 0.0,
+        "knn_default": 0.0,
+        "knn_morton": 0.0
+      },
+      "forge-cuda-pixel": {
+        "standard": 3.814697265625e-06,
+        "radius_boundary": 5.960464477539063e-08,
+        "standard_sh_cov_torch": 9.5367431640625e-07,
+        "standard_sh_cov_warp_radix": 9.5367431640625e-07,
+        "generated": 3.814697265625e-06,
+        "mip": 3.814697265625e-06,
+        "flow": 3.814697265625e-06,
+        "surfel": 0.0,
+        "ssim_same": 7.450580596923828e-09,
+        "ssim_valid": 1.210719347000122e-08,
+        "knn_default": 2.3283064365386963e-10,
+        "knn_morton": 2.3283064365386963e-10
+      },
+      "forge-vulkan": {
+        "standard": 1.9073486328125e-06,
+        "radius_boundary": 5.960464477539063e-08,
+        "standard_sh_cov_torch": 1.9073486328125e-06,
+        "standard_sh_cov_warp_radix": 1.9073486328125e-06,
+        "generated": 1.9073486328125e-06,
+        "mip": 1.9073486328125e-06,
+        "flow": 1.9073486328125e-06,
+        "surfel": 8.702278137207031e-06,
+        "ssim_same": 7.450580596923828e-09,
+        "ssim_valid": 3.259629011154175e-09,
+        "knn_default": 2.3283064365386963e-10,
+        "knn_morton": 2.3283064365386963e-10
+      }
+    }
+  },
+  "auto_route_runs": [
+    {
+      "arch": "cuda",
+      "io": "device",
+      "raster_kernels": [
+        "gswarp._internal.backends.forge.tiles_warp32.render",
+        "gswarp._internal.backends.forge.tiles_warp32.backward"
+      ],
+      "public_ms": [
+        2.036725,
+        1.871425,
+        1.8823,
+        1.905425,
+        1.835375,
+        1.97195,
+        1.894025,
+        1.87195,
+        1.97355
+      ],
+      "resident_four_ms": [
+        0.595925,
+        0.609025,
+        0.651175,
+        0.6134,
+        0.573675,
+        0.5736,
+        0.55795,
+        0.56215,
+        0.5397
+      ]
+    },
+    {
+      "arch": "vulkan",
+      "io": "resident",
+      "raster_kernels": [
+        "gswarp._internal.backends.forge.tiles.render",
+        "gswarp._internal.backends.forge.tiles.backward"
+      ],
+      "public_ms": [
+        8.473575,
+        8.821025,
+        8.5175,
+        8.197925,
+        7.67395,
+        7.62125,
+        8.31525,
+        8.16285,
+        8.749
+      ],
+      "resident_four_ms": [
+        0.888625,
+        0.896925,
+        1.053425,
+        0.937575,
+        0.93285,
+        0.91035,
+        0.93355,
+        0.97685,
+        0.95605
+      ]
+    },
+    {
+      "arch": "vulkan",
+      "io": "resident",
+      "raster_kernels": [
+        "gswarp._internal.backends.forge.tiles.render",
+        "gswarp._internal.backends.forge.tiles.backward"
+      ],
+      "public_ms": [
+        8.1688,
+        7.88565,
+        7.443325,
+        7.6255,
+        7.390725,
+        8.24425,
+        7.3066,
+        7.221925,
+        7.554875
+      ],
+      "resident_four_ms": [
+        0.912275,
+        0.894675,
+        0.874,
+        1.049575,
+        1.070925,
+        0.94455,
+        0.92355,
+        0.9145,
+        1.020825
+      ]
+    },
+    {
+      "arch": "cuda",
+      "io": "device",
+      "raster_kernels": [
+        "gswarp._internal.backends.forge.tiles_warp32.render",
+        "gswarp._internal.backends.forge.tiles_warp32.backward"
+      ],
+      "public_ms": [
+        1.7188,
+        1.60615,
+        1.62045,
+        1.61305,
+        1.524125,
+        1.844,
+        1.7115,
+        1.65145,
+        1.615625
+      ],
+      "resident_four_ms": [
+        0.424725,
+        0.4271,
+        0.425275,
+        0.430125,
+        0.456125,
+        0.4278,
+        0.422875,
+        0.4233,
+        0.422625
+      ]
+    }
+  ],
+  "host_endpoint_runs": [
+    {
+      "arch": "cuda",
+      "io": "device",
+      "public_ms": [
+        1.60615,
+        1.63665,
+        1.684375,
+        1.670875,
+        1.6555,
+        1.63445,
+        1.6667,
+        1.935025,
+        1.8075
+      ],
+      "host_to_host_ms": [
+        3.146325,
+        3.12285,
+        2.961175,
+        3.128475,
+        2.960675,
+        3.05215,
+        3.020225,
+        3.126525,
+        3.195925
+      ],
+      "same_device_max_abs": {
+        "color": 0.0,
+        "radii": 0.0,
+        "depth": 0.0,
+        "alpha": 0.0,
+        "proj_2D": 0.0,
+        "conic_2D": 0.0,
+        "conic_2D_inv": 0.0,
+        "grad_means3D": 1.5133991837501526e-09,
+        "grad_means2D": 1.6298145055770874e-09,
+        "grad_colors_precomp": 4.656612873077393e-10,
+        "grad_opacities": 5.820766091346741e-10,
+        "grad_scales": 7.450580596923828e-09,
+        "grad_rotations": 1.1641532182693481e-10
+      },
+      "host_max_abs": {
+        "color": 0.0,
+        "radii": 0.0,
+        "depth": 0.0,
+        "alpha": 0.0,
+        "proj_2D": 0.0,
+        "conic_2D": 0.0,
+        "conic_2D_inv": 0.0,
+        "grad_means3D": 1.9354047253727913e-09,
+        "grad_means2D": 1.949956640601158e-09,
+        "grad_colors_precomp": 2.3283064365386963e-10,
+        "grad_opacities": 3.4924596548080444e-10,
+        "grad_scales": 7.450580596923828e-09,
+        "grad_rotations": 5.820766091346741e-11
+      }
+    },
+    {
+      "arch": "vulkan",
+      "io": "device",
+      "public_ms": [
+        8.729575,
+        8.699275,
+        8.708275,
+        8.885475,
+        8.9687,
+        8.520725,
+        8.587325,
+        8.653475,
+        8.579575
+      ],
+      "host_to_host_ms": [
+        9.10085,
+        8.759875,
+        8.873275,
+        8.96935,
+        9.614425,
+        8.6657,
+        8.71215,
+        8.599675,
+        8.8162
+      ],
+      "same_device_max_abs": {
+        "color": 0.0,
+        "radii": 0.0,
+        "depth": 0.0,
+        "alpha": 0.0,
+        "proj_2D": 0.0,
+        "conic_2D": 0.0,
+        "conic_2D_inv": 0.0,
+        "grad_means3D": 1.862645149230957e-09,
+        "grad_means2D": 1.862645149230957e-09,
+        "grad_colors_precomp": 2.9103830456733704e-10,
+        "grad_opacities": 2.9103830456733704e-10,
+        "grad_scales": 5.587935447692871e-09,
+        "grad_rotations": 8.731149137020111e-11
+      },
+      "host_max_abs": {
+        "color": 0.0,
+        "radii": 0.0,
+        "depth": 0.0,
+        "alpha": 0.0,
+        "proj_2D": 0.0,
+        "conic_2D": 0.0,
+        "conic_2D_inv": 0.0,
+        "grad_means3D": 1.6298145055770874e-09,
+        "grad_means2D": 1.6298145055770874e-09,
+        "grad_colors_precomp": 3.4924596548080444e-10,
+        "grad_opacities": 4.656612873077393e-10,
+        "grad_scales": 4.6566128730773926e-09,
+        "grad_rotations": 1.1641532182693481e-10
+      }
+    },
+    {
+      "arch": "vulkan",
+      "io": "resident",
+      "public_ms": [
+        7.894725,
+        7.7544,
+        7.816375,
+        8.01995,
+        7.999175,
+        7.53075,
+        7.99465,
+        7.491325,
+        7.8169
+      ],
+      "host_to_host_ms": [
+        7.83335,
+        7.9161,
+        7.9503,
+        8.270625,
+        8.249425,
+        8.0844,
+        7.548625,
+        7.8631,
+        7.777175
+      ],
+      "same_device_max_abs": {
+        "color": 0.0,
+        "radii": 0.0,
+        "depth": 0.0,
+        "alpha": 0.0,
+        "proj_2D": 0.0,
+        "conic_2D": 0.0,
+        "conic_2D_inv": 0.0,
+        "grad_means3D": 1.9208528101444244e-09,
+        "grad_means2D": 1.9208528101444244e-09,
+        "grad_colors_precomp": 4.0745362639427185e-10,
+        "grad_opacities": 4.656612873077393e-10,
+        "grad_scales": 5.587935447692871e-09,
+        "grad_rotations": 8.731149137020111e-11
+      },
+      "host_max_abs": {
+        "color": 0.0,
+        "radii": 0.0,
+        "depth": 0.0,
+        "alpha": 0.0,
+        "proj_2D": 0.0,
+        "conic_2D": 0.0,
+        "conic_2D_inv": 0.0,
+        "grad_means3D": 2.153683453798294e-09,
+        "grad_means2D": 2.153683453798294e-09,
+        "grad_colors_precomp": 3.4924596548080444e-10,
+        "grad_opacities": 4.656612873077393e-10,
+        "grad_scales": 4.6566128730773926e-09,
+        "grad_rotations": 1.6007106751203537e-10
+      }
+    },
+    {
+      "arch": "vulkan",
+      "io": "resident",
+      "public_ms": [
+        8.33275,
+        7.490475,
+        7.639475,
+        7.616475,
+        7.814975,
+        7.802575,
+        7.51235,
+        7.96345,
+        8.334625
+      ],
+      "host_to_host_ms": [
+        8.5857,
+        8.244925,
+        8.0368,
+        8.710825,
+        8.204925,
+        7.738675,
+        8.02275,
+        7.98715,
+        8.662775
+      ],
+      "same_device_max_abs": {
+        "color": 0.0,
+        "radii": 0.0,
+        "depth": 0.0,
+        "alpha": 0.0,
+        "proj_2D": 0.0,
+        "conic_2D": 0.0,
+        "conic_2D_inv": 0.0,
+        "grad_means3D": 2.7939677238464355e-09,
+        "grad_means2D": 2.7939677238464355e-09,
+        "grad_colors_precomp": 3.4924596548080444e-10,
+        "grad_opacities": 4.656612873077393e-10,
+        "grad_scales": 5.587935447692871e-09,
+        "grad_rotations": 2.4010660126805305e-10
+      },
+      "host_max_abs": {
+        "color": 0.0,
+        "radii": 0.0,
+        "depth": 0.0,
+        "alpha": 0.0,
+        "proj_2D": 0.0,
+        "conic_2D": 0.0,
+        "conic_2D_inv": 0.0,
+        "grad_means3D": 3.026798367500305e-09,
+        "grad_means2D": 3.026798367500305e-09,
+        "grad_colors_precomp": 2.9103830456733704e-10,
+        "grad_opacities": 3.4924596548080444e-10,
+        "grad_scales": 6.51925802230835e-09,
+        "grad_rotations": 1.6007106751203537e-10
+      }
+    },
+    {
+      "arch": "vulkan",
+      "io": "device",
+      "public_ms": [
+        10.488925,
+        9.953025,
+        10.303725,
+        10.488125,
+        10.2306,
+        10.0565,
+        10.3552,
+        9.7919,
+        9.1955
+      ],
+      "host_to_host_ms": [
+        10.262,
+        10.4225,
+        9.33375,
+        9.742425,
+        9.029475,
+        9.630375,
+        9.607075,
+        9.1486,
+        8.99695
+      ],
+      "same_device_max_abs": {
+        "color": 0.0,
+        "radii": 0.0,
+        "depth": 0.0,
+        "alpha": 0.0,
+        "proj_2D": 0.0,
+        "conic_2D": 0.0,
+        "conic_2D_inv": 0.0,
+        "grad_means3D": 2.7939677238464355e-09,
+        "grad_means2D": 2.7939677238464355e-09,
+        "grad_colors_precomp": 2.9103830456733704e-10,
+        "grad_opacities": 4.0745362639427185e-10,
+        "grad_scales": 4.6566128730773926e-09,
+        "grad_rotations": 5.820766091346741e-11
+      },
+      "host_max_abs": {
+        "color": 0.0,
+        "radii": 0.0,
+        "depth": 0.0,
+        "alpha": 0.0,
+        "proj_2D": 0.0,
+        "conic_2D": 0.0,
+        "conic_2D_inv": 0.0,
+        "grad_means3D": 4.6566128730773926e-09,
+        "grad_means2D": 4.6566128730773926e-09,
+        "grad_colors_precomp": 2.3283064365386963e-10,
+        "grad_opacities": 4.656612873077393e-10,
+        "grad_scales": 4.6566128730773926e-09,
+        "grad_rotations": 1.8917489796876907e-10
+      }
+    },
+    {
+      "arch": "cuda",
+      "io": "device",
+      "public_ms": [
+        1.640125,
+        1.827375,
+        1.5735,
+        1.8841,
+        1.9019,
+        1.793675,
+        1.613475,
+        1.56945,
+        1.678
+      ],
+      "host_to_host_ms": [
+        3.15465,
+        3.354725,
+        2.979225,
+        2.9832,
+        3.01025,
+        2.937575,
+        3.0623,
+        2.9841,
+        3.301825
+      ],
+      "same_device_max_abs": {
+        "color": 0.0,
+        "radii": 0.0,
+        "depth": 0.0,
+        "alpha": 0.0,
+        "proj_2D": 0.0,
+        "conic_2D": 0.0,
+        "conic_2D_inv": 0.0,
+        "grad_means3D": 1.3969838619232178e-09,
+        "grad_means2D": 1.3969838619232178e-09,
+        "grad_colors_precomp": 2.9103830456733704e-10,
+        "grad_opacities": 3.4924596548080444e-10,
+        "grad_scales": 7.450580596923828e-09,
+        "grad_rotations": 1.0186340659856796e-10
+      },
+      "host_max_abs": {
+        "color": 0.0,
+        "radii": 0.0,
+        "depth": 0.0,
+        "alpha": 0.0,
+        "proj_2D": 0.0,
+        "conic_2D": 0.0,
+        "conic_2D_inv": 0.0,
+        "grad_means3D": 1.862645149230957e-09,
+        "grad_means2D": 1.862645149230957e-09,
+        "grad_colors_precomp": 2.3283064365386963e-10,
+        "grad_opacities": 3.4924596548080444e-10,
+        "grad_scales": 4.6566128730773926e-09,
+        "grad_rotations": 7.275957614183426e-11
+      }
+    }
+  ]
+}

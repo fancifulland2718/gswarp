@@ -76,7 +76,8 @@ def binding_ledger(call, arch):
 
     def readback(batch, tensors):
         sizes = [t.nbytes for t in tensors if t.data_ptr() in batch.storage]
-        downloads.append(sizes)
+        if sizes:
+            downloads.append(sizes)
         return original_read(batch, tensors)
 
     with patch.object(runtime, "_submit_borrowed", submit), patch.object(vulkan_buffers, "_submit_borrowed", submit), \
@@ -262,8 +263,9 @@ def host_endpoints(host, config, device):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--arch", required=True, choices=("cuda", "vulkan"))
-    parser.add_argument("--route", required=True, choices=("pixel", "cooperative"))
+    parser.add_argument("--route", required=True, choices=("pixel", "cooperative", "auto"))
     parser.add_argument("--samples", type=int, default=9)
+    parser.add_argument("--io", choices=("device", "resident"), default="resident")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--snapshot", type=Path)
     parser.add_argument("--reference", type=Path)
@@ -273,7 +275,7 @@ def main():
     if args.samples < 1:
         parser.error("samples must be positive")
     os.environ.update(GSWARP_DSL="forge", GSWARP_FORGE_ARCH=args.arch, GSWARP_FORGE_VULKAN_SORT="auto",
-                      GSWARP_FORGE_VULKAN_IO="device",
+                      GSWARP_FORGE_VULKAN_IO=args.io,
                       GSWARP_FORGE_RASTER="pixel" if args.route == "pixel" else "auto")
     torch.set_num_threads(4)
     device = torch.device("cpu" if args.arch == "vulkan" else "cuda:0")
@@ -285,7 +287,7 @@ def main():
     uuid = facts["device_uuid"] if is_vk else ti.interop.current_cuda_device_uuid().hex()
     if "RTX 5090" not in facts["device_name"] or uuid.lower() != cuda_uuid:
         raise RuntimeError(f"Expected the same RTX 5090 for Forge and Torch, got {facts} / {cuda_uuid}")
-    report = {"arch": args.arch, "route": args.route, "uuid": uuid, "hardware": facts, "interop": interop_probe()}
+    report = {"arch": args.arch, "route": args.route, "io": args.io, "uuid": uuid, "hardware": facts, "interop": interop_probe()}
     with patch.object(scene, "DEVICE", torch.device("cpu")):
         host = scene._make_inputs(8192, 64)
         host_config = scene._settings(192, 192)._replace(binning_sort_mode="warp_radix", scale_modifier=2)
@@ -298,7 +300,7 @@ def main():
     def call():
         return step(data, settings)
 
-    with patch.dict(os.environ, GSWARP_FORGE_RASTER="pixel"):
+    with patch.dict(os.environ, GSWARP_FORGE_RASTER="pixel", GSWARP_FORGE_VULKAN_IO="device"):
         baseline = call()
     with ExitStack() as scope:
         if is_vk:
@@ -319,6 +321,7 @@ def main():
                                  ("shfl_sync_f32", subgroup_shuffle32), ("shfl_up_f32", subgroup_shuffle_up32)):
                 scope.enter_context(patch.object(ti.simt.warp, attr, target))
             scope.enter_context(patch.object(tiles, "raster_kernels", return_value=(tiles_warp32.render, tiles_warp32.backward)))
+        report["raster_kernels"] = [f"{k.__module__}.{k.__name__}" for k in tiles.raster_kernels()]
         result = call()
         report["same_device_max_abs"] = {k: compare(v, baseline[k]) for k, v in result.items()}
         if args.reference:
