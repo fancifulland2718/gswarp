@@ -121,9 +121,11 @@ class FusedSSIMCUDAContractTests(unittest.TestCase):
         generator = torch.Generator(device=DEVICE).manual_seed(11)
         image = torch.rand((1, 3, 16, 16), generator=generator, device=DEVICE)
         target = torch.rand((1, 3, 16, 16), generator=generator, device=DEVICE)
+        ready = torch.cuda.current_stream(DEVICE).record_event()
         expected = _single_gradient(image, target)
         stream = torch.cuda.Stream(device=DEVICE)
 
+        stream.wait_event(ready)
         with torch.cuda.stream(stream):
             actual = image.detach().clone().requires_grad_(True)
             fused_ssim(actual, target, train=True).backward()
@@ -137,11 +139,14 @@ class FusedSSIMCUDAContractTests(unittest.TestCase):
         target1 = torch.rand((1, 3, 16, 16), generator=generator, device=DEVICE)
         image2 = torch.rand((1, 3, 16, 16), generator=generator, device=DEVICE)
         target2 = torch.rand((1, 3, 16, 16), generator=generator, device=DEVICE)
+        ready = torch.cuda.current_stream(DEVICE).record_event()
         expected1 = _single_gradient(image1, target1)
         expected2 = _single_gradient(image2, target2)
         stream1 = torch.cuda.Stream(device=DEVICE)
         stream2 = torch.cuda.Stream(device=DEVICE)
 
+        stream1.wait_event(ready)
+        stream2.wait_event(ready)
         with torch.cuda.stream(stream1):
             actual1 = image1.detach().clone().requires_grad_(True)
             fused_ssim(actual1, target1, train=True).backward()
