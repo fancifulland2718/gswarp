@@ -15,7 +15,7 @@ from ...._tuning import (
     FAMILY_COMPUTE,
     FAMILY_WARP_SPECIALIZED,
 )
-from ...._stream import set_launch_params, torch_launch_array
+from ...._stream import TransientLaunchArrayScope, set_launch_params, torch_launch_array
 from ...coverage import (
     BASELINE_3DGS_COVERAGE,
     resolve_tile_coverage_mode_id,
@@ -366,14 +366,18 @@ def preprocess_gaussians(
           # preprocess outputs produced in a single kernel launch.
           visible_mask = torch.empty((point_count,), dtype=torch.bool, device=device)
           if point_count > 0:
+              # Keep full Warp views only for parameters forwarded to the adjoint.
+              # The command can retain the other descriptors after these tensors die.
+              transient = TransientLaunchArrayScope()
+              saved_array = torch_launch_array if backward_interop is not None else transient.array
               _e1_inp = [
-                  torch_launch_array(_prep(means3D), dtype=wp.vec3),
-                  torch_launch_array(_prep(scales), dtype=wp.vec3),
-                  torch_launch_array(_prep(rotations), dtype=wp.vec4),
+                  saved_array(_prep(means3D), dtype=wp.vec3),
+                  saved_array(_prep(scales), dtype=wp.vec3),
+                  saved_array(_prep(rotations), dtype=wp.vec4),
                   float(scale_modifier),
-                  torch_launch_array(_prep(opacities.reshape(-1)), dtype=wp.float32),
-                  torch_launch_array(_prep(viewmatrix).reshape(-1), dtype=wp.float32),
-                  torch_launch_array(_prep(projmatrix).reshape(-1), dtype=wp.float32),
+                  transient.array(_prep(opacities.reshape(-1)), dtype=wp.float32),
+                  saved_array(_prep(viewmatrix).reshape(-1), dtype=wp.float32),
+                  saved_array(_prep(projmatrix).reshape(-1), dtype=wp.float32),
                   float(tanfovx),
                   float(tanfovy),
                   float(focal_x),
@@ -385,16 +389,16 @@ def preprocess_gaussians(
                   int(coverage_mode),
               ]
               _e1_out = [
-                  torch_launch_array(cov3d_all.reshape(-1), dtype=wp.float32),
-                  torch_launch_array(visible_mask, dtype=wp.bool),
-                  torch_launch_array(depths, dtype=wp.float32),
-                  torch_launch_array(radii, dtype=wp.int32),
-                  torch_launch_array(proj_2d, dtype=wp.vec2),
-                  torch_launch_array(conic_2d, dtype=wp.vec3),
-                  torch_launch_array(conic_2d_inv, dtype=wp.vec3),
-                  torch_launch_array(points_xy_image, dtype=wp.vec2),
-                  torch_launch_array(tiles_touched, dtype=wp.int32),
-                  torch_launch_array(conic_opacity, dtype=wp.vec4),
+                  saved_array(cov3d_all.reshape(-1), dtype=wp.float32),
+                  transient.array(visible_mask, dtype=wp.bool),
+                  transient.array(depths, dtype=wp.float32),
+                  saved_array(radii, dtype=wp.int32),
+                  transient.array(proj_2d, dtype=wp.vec2),
+                  transient.array(conic_2d, dtype=wp.vec3),
+                  transient.array(conic_2d_inv, dtype=wp.vec3),
+                  transient.array(points_xy_image, dtype=wp.vec2),
+                  transient.array(tiles_touched, dtype=wp.int32),
+                  transient.array(conic_opacity, dtype=wp.vec4),
               ]
               _e1_key = (str(device), point_count)
               _e1_cmd = _C4_LAUNCH_CACHE_FWD_PREPROCESS.get(_e1_key)
