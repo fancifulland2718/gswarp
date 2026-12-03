@@ -156,11 +156,14 @@ def main():
     old = archived_module(args.baseline, "backward_ops")
     old._backward_render_tiles_warp32_kernel = archived_module(args.baseline, "backward_kernels")._backward_render_tiles_warp32_kernel
     old._C4_LAUNCH_CACHE_RENDER_BWD = {}
+    def prior_backward(*args, forward_state=None, input_grads=None):
+        return old._rasterize_gaussians_backward_python(*args, forward_state=forward_state)
+
     torch.set_num_threads(4)
     results = dict(torch=torch.__version__, warp=wp.__version__, device=torch.cuda.get_device_name(),
                    steps=args.steps, stages=args.stages, warmups=args.warmups, all_visible=args.all_visible, cases=[])
     for points in args.points:
-        results["cases"].append(measure(args, old._rasterize_gaussians_backward_python, points, clock_reader()))
+        results["cases"].append(measure(args, prior_backward, points, clock_reader()))
         args.output.write_text(json.dumps(results, indent=2) + "\n")
 
 

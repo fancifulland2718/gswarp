@@ -131,6 +131,76 @@ def _inputs(means3d: torch.Tensor, *, scales: torch.Tensor | None = None, covari
 
 @unittest.skipUnless(CUDA_AVAILABLE, "CUDA is required for Warp rasterizer tests")
 class RasterizerCUDAContractTests(unittest.TestCase):
+    def test_retained_graphs_keep_their_own_input_gradient_masks(self):
+        from gswarp._internal.backends.warp import backward_ops
+
+        settings = _settings(torch.tensor([0.1, 0.2, 0.3], device=DEVICE), image_size=19)._replace(sh_degree=3)
+        data = _inputs(torch.tensor([[0.2, -0.1, 2.0], [-0.1, 0.3, 2.4]], device=DEVICE))
+        data["colors_precomp"] = _empty()
+        data["sh"] = torch.linspace(-0.3, 0.5, 96, device=DEVICE).reshape(2, 16, 3)
+
+        def graph(name):
+            inputs = {k: v.detach().requires_grad_(k == name) for k, v in data.items()}
+            rgb = rasterize_standard(**inputs, raster_settings=settings)[0]
+            return rgb[1].sum(), inputs[name]
+
+        with patch.object(backward_ops.rasterize_gaussians_backward_typed, "accepts_input_grad_mask", False):
+            expected = [torch.autograd.grad(*graph(name))[0] for name in ("means3D", "sh")]
+        with torch.autograd.graph.save_on_cpu():
+            position = graph("means3D")
+            appearance = graph("sh")
+        for retain in (True, False):
+            for pair, reference in ((appearance, expected[1]), (position, expected[0])):
+                value, = torch.autograd.grad(*pair, retain_graph=retain)
+                torch.testing.assert_close(value, reference, rtol=2e-5, atol=3e-5)
+
+    def test_frozen_inputs_match_full_adjoint_on_side_stream(self):
+        from gswarp._internal.backends.warp import backward_ops
+
+        stream = torch.cuda.Stream(device=DEVICE)
+        with torch.cuda.stream(stream):
+            base = _settings(torch.tensor([0.1, 0.3, 0.2], device=DEVICE), image_size=19)
+            methods = [(rasterize_standard, base, "stable"),
+                       (rasterize_mip, MipGaussianRasterizationSettings(**base._asdict(), filter_variance=0.25), "stable")]
+            if "bounded_radix" in detect_warp_features().capabilities:
+                methods.append((rasterize_standard, base._replace(backward_mode="deterministic"), "advanced"))
+            cases = [
+                (3, ("sh",), "rgb"), (3, ("means3D",), "rgb"), (1, ("means3D",), "rgb"),
+                (0, ("means3D",), "rgb"), (1, ("sh",), "rgb"), (3, ("opacities",), "rgb"),
+                (3, ("means2D", "sh"), "rgb"), (3, ("scales", "rotations"), "rgb"),
+                (3, ("means3D", "scales", "rotations"), "depth"), (3, ("sh",), "depth"),
+                (3, ("opacities", "means2D"), "metadata"), (3, ("sh",), "metadata"),
+                (3, ("sh", "scales"), "mixed"), (0, ("colors_precomp",), "mixed"),
+                (0, ("cov3Ds_precomp",), "mixed"),
+            ]
+            for render, settings, backend in methods:
+                for degree, active, loss_name in cases:
+                    with self.subTest(backend=backend, method=render.__module__, active=active, loss=loss_name, degree=degree), patch.dict(os.environ, GSWARP_WARP_BACKEND=backend):
+                        points = torch.tensor([[0.3, 0.2, 2.1], [-0.2, 0.1, 2.4], [0.1, 0.2, -1.]], device=DEVICE)
+                        data = _inputs(points)
+                        if "cov3Ds_precomp" in active:
+                            data["scales"] = data["rotations"] = _empty()
+                            data["cov3Ds_precomp"] = torch.tensor([[.2, .02, .01, .15, 0, .1]], device=DEVICE).repeat(3, 1)
+                        elif "colors_precomp" not in active:
+                            data["colors_precomp"] = _empty()
+                            data["sh"] = torch.linspace(-0.35, 0.6, 3 * 16 * 6, device=DEVICE).view(3, 16, 6)[:, :, ::2]
+                        data = {k: v.detach().requires_grad_(k in active) for k, v in data.items()}
+                        leaves = tuple(data[k] for k in active)
+
+                        def evaluate():
+                            rgb, _, meta = render(**data, raster_settings=settings._replace(sh_degree=degree))
+                            sums = {"rgb": lambda: rgb[1].sum(), "depth": lambda: meta.depth.sum(),
+                                    "metadata": lambda: meta.proj_2D.sum() + meta.conic_2D_inv.sum(),
+                                    "mixed": lambda: rgb.sum() + meta.depth.sum() + meta.alpha.sum() + meta.conic_2D.sum()}
+                            return torch.autograd.grad(sums[loss_name](), leaves)
+
+                        with patch.object(backward_ops.rasterize_gaussians_backward_typed, "accepts_input_grad_mask", False):
+                            reference = evaluate()
+                        for actual, expected in zip(evaluate(), reference):
+                            self.assertTrue(torch.isfinite(actual).all())
+                            torch.testing.assert_close(actual, expected, rtol=2e-5, atol=3e-5)
+        stream.synchronize()
+
     def test_missing_output_gradients_match_explicit_zeros(self):
         self.addCleanup(set_compute_depth, get_compute_depth())
         set_compute_depth(True)

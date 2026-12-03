@@ -147,7 +147,8 @@ class _WarpRasterizeGaussians(torch.autograd.Function):
 
         try:
             grads = common.run_typed_backward(
-                plan, raster_settings, args, ctx.execution_options, state
+                plan, raster_settings, args, ctx.execution_options, state,
+                input_grads=ctx.needs_input_grad[1:9],
             )
         finally:
             # Arbitrary autograd context attributes are not released by PyTorch.

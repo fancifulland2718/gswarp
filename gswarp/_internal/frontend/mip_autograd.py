@@ -145,6 +145,7 @@ class _MipWarpRasterizeGaussians(torch.autograd.Function):
                 args,
                 ctx.execution_options,
                 state,
+                input_grads=ctx.needs_input_grad[1:9],
             )
         finally:
             ctx.forward_state = None

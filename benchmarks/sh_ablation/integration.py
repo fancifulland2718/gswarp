@@ -39,7 +39,8 @@ def archived_backward(baseline):
     ops = archived_module(baseline, "backward_ops")
     ops._backward_rgb_from_sh_v3_warp_kernel = kernels._backward_rgb_from_sh_v3_warp_kernel
 
-    def backward(means, camera, sh, degree, clamp, upstream, radii, interop=None):
+    def backward(means, camera, sh, degree, clamp, upstream, radii, interop=None, *, need_coefficients=True, need_position=True):
+        assert need_coefficients and need_position, "the archived SH ablation measures both derivatives"
         return ops._backward_rgb_from_sh_warp(means, camera, sh, degree, clamp, upstream, interop)
 
     return backward
