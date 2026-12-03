@@ -55,9 +55,8 @@ class _TileSortWorkspace:
         self.owners.enter_context(plan)
         return keys, ids, extent, plan
 
-    def sort_device_counts(self, p, nx, ny, checkpoint, retry):
-        from .vulkan_buffers import DeviceCountBins
-
+    def sort_projected(self, n, buffers, opacity, coverage_mode, nx, submit):
+        """Scan the per-point counts and sort the emitted active prefix on device."""
         program = ti.lang.impl.get_runtime().prog
         if self.closed or (self.program is not None and self.program is not program):
             raise RuntimeError("Open a new tile sort workspace after closing or resetting Forge")
@@ -65,12 +64,22 @@ class _TileSortWorkspace:
         if True not in self.plans:
             self.plans[True] = self._prepare(True)
         keys, values, extent, plan = self.plans[True]
-        buffers = p.buffers
-        n = len(buffers.radii)
         if self.scan is None or self.scan.sorting_length != n:
             self.scan = ti.algorithms.PrefixSumExecutor(n)
             self.ends = ti.ndarray(ti.i64, n)
         ends = self.ends
+        submit(tiles.copy_counts_to_i64, buffers.counts, ends)
+        self.scan.run(ends)
+        submit(tiles.emit_prefix, buffers.rect, ends, buffers.depth, buffers.proj_2d, buffers.conic_2d,
+               opacity, coverage_mode, nx, buffers.radii, False, True, keys, values, extent.state)
+        plan.run()
+        return keys, values, extent.state, ends
+
+    def sort_device_counts(self, p, nx, ny, checkpoint, retry):
+        from .vulkan_buffers import DeviceCountBins
+
+        program = ti.lang.impl.get_runtime().prog
+        buffers = p.buffers
         source = p.tile_checkpoint
         if source is not None and source.program is not program:
             # A reset materializes the host snapshot. Surface device loss before using it.
@@ -78,17 +87,13 @@ class _TileSortWorkspace:
             source = None
         if source is None:
             source = checkpoint
-        source.launch(tiles.copy_counts_to_i64, (buffers.counts, ends), ())
-        self.scan.run(ends)
-        emit_args = (buffers.rect, ends, buffers.depth, buffers.proj_2d, buffers.conic_2d, p.opacity,
-                     p.coverage_mode, nx, buffers.radii, False, True, keys, values, extent.state)
-        source.launch(tiles.emit_prefix, emit_args, ())
-        plan.run()
+        prefix = self.sort_projected(len(buffers.radii), buffers, p.opacity, p.coverage_mode, nx,
+                                     lambda kernel, *args: source.launch(kernel, args, ()))
         ids = buffers.radii.new_empty(self.capacity)
         ranges = buffers.radii.new_empty((nx * ny, 2))
         total = buffers.radii.new_empty(1, dtype=torch.int64)
         checkpoint.launch(tiles.export_prefix_ranges,
-                          (keys, values, extent.state, ends, ranges, ids, total),
+                          (*prefix, ranges, ids, total),
                           ("ranges_out", "sorted_ids", "total"), zero=("ranges_out",))
         return DeviceCountBins(nx, ny, ids, ranges, total, checkpoint, retry)
 
