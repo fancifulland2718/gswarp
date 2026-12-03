@@ -1,5 +1,7 @@
 # 像素何时可以退出同一批 tile 引用
 
+已用训练完成的 31.3 万和 206 万点云重放本页的前向改动，并与原生 Graphdeco rasterizer + CUDA fused-SSIM 对照。Lego 的主要差距落在像素反向；相同的梯度写回策略在 Truck 上收益反向。[真实点云、A/A 对照和两种反向消融](checkpoint_replay.md)
+
 本地提交 `09e196b` 修改了标准 3DGS 使用的协作渲染前向。一个 16×16 tile 的 256 个线程仍共同装入一批高斯。像素一旦达到原有透射率阈值，就退出这一批的内层循环；到了下一批，它仍参与整个线程块的结束投票和协作加载。这保留了共享内存同步点，也保留了排序、透明度递推、最后贡献者编号和全部反向导数。该改动同样适用于使用这一前向的 Mip 路径。[实现](../gswarp/_internal/backends/warp/render_kernels.py) · [跨三批引用的回归](../tests/test_rasterizer_cuda_contracts.py)
 
 ## 公开接口与 Graphdeco CUDA

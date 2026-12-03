@@ -75,7 +75,7 @@ def analyze(path):
                 name = "memset"
             activities[at].append((r["start"], r["end"], stage, name))
             intervals.append((r["start"], r["end"], at))
-            if suffix == "MEMCPY" and r["copyKind"] == 2 and r["bytes"] == 4:
+            if suffix == "MEMCPY" and r["copyKind"] == 2 and r["bytes"] in (4, 8):
                 count_reads[at].append((r, host))
     db.close()
     assert len(streams) == 1, f"single-stream measurement required, saw {streams}"

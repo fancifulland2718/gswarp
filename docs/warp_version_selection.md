@@ -1,5 +1,7 @@
 # gswarp 的 Warp 版本选择
 
+真实点云的后续对照覆盖 31.3 万和 206 万高斯，在 Warp 1.20 上复测了现有前向、两种反向候选、精确计数回读和完整原生 CUDA 光度基线。[已训练点云上的 Graphdeco 对照](checkpoint_replay.md)
+
 这里的 1.12 是 Warp 版本内的性能参照。跨实现比较使用同输入的 Graphdeco CUDA 3DGS。[原生 CUDA 前反向与分箱时间线](binning_readback.md)
 
 后续在 1.12 和 1.20 的标准 Rasterizer 上验证了按输出需求执行反向。300K 粒子部分可见和全部可见的对照涵盖光度训练步、几何 metadata 梯度及 Graphdeco 原生 CUDA。[按 loss 使用的输出执行反向](raster_unused_outputs.md)
