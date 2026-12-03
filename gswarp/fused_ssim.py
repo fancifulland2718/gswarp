@@ -312,7 +312,7 @@ class _SSIMPlanLease:
 
 def _training_plan_key(B, CH, H, W, C1, C2, padding, device):
     context = current_execution_context(device)
-    if context is None:
+    if context is None and device.type != "cpu":
         raise RuntimeError(
             "SSIM training plans require an active CUDA execution context"
         )
@@ -323,8 +323,8 @@ def _training_plan_key(B, CH, H, W, C1, C2, padding, device):
         get_tuned_block_dim("ssim_bwd_v", device),
     )
     key = (
-        str(context.device),
-        context.stream_handle,
+        str(device),
+        context.stream_handle if context else 0,
         B,
         CH,
         H,
@@ -334,7 +334,7 @@ def _training_plan_key(B, CH, H, W, C1, C2, padding, device):
         padding,
         *block_dims,
     )
-    return key, block_dims, context.warp_stream
+    return key, block_dims, context.warp_stream if context else None
 
 
 def _acquire_training_plan(B, CH, H, W, C1, C2, padding, device):
@@ -1164,8 +1164,8 @@ def _validate_fused_ssim_inputs(img1, img2, padding, train) -> None:
         raise ValueError("img1 and img2 must have shape (B, C, H, W)")
     if img1.shape != img2.shape:
         raise ValueError(f"img1 and img2 must have the same shape, got {tuple(img1.shape)} and {tuple(img2.shape)}")
-    if not img1.is_cuda or not img2.is_cuda or img1.device != img2.device:
-        raise ValueError("img1 and img2 must be on the same CUDA device")
+    if img1.device != img2.device or img1.device.type not in ("cpu", "cuda"):
+        raise ValueError("img1 and img2 must share a device supported by the selected DSL")
     if img1.dtype != torch.float32 or img2.dtype != torch.float32:
         raise ValueError("img1 and img2 must have dtype torch.float32")
     if padding not in _ALLOWED_PADDING:
@@ -1184,7 +1184,7 @@ def fused_ssim(img1, img2, padding="same", train=True):
     Parameters
     ----------
     img1, img2 : torch.Tensor
-        Shape ``(B, C, H, W)``, dtype ``float32``, on a CUDA device.
+        Shape ``(B, C, H, W)``, dtype ``float32``, on the same CPU or CUDA device.
     padding : str
         ``"same"`` (default) or ``"valid"``.
     train : bool
@@ -1202,6 +1202,11 @@ def fused_ssim(img1, img2, padding="same", train=True):
         return ForgeSSIM.apply(img1, img2, padding, train)
     C1 = 0.01 ** 2
     C2 = 0.03 ** 2
+    if img1.device.type == "cpu" and train and padding == "same":
+        # Reuse the scalar valid-window adjoint with a zero halo. Autograd
+        # crops the halo gradient back to the original first image.
+        img1, img2 = (torch.nn.functional.pad(t, (5, 5, 5, 5)) for t in (img1, img2))
+        padding = "valid"
     return FusedSSIMMap.apply(C1, C2, img1, img2, padding, train)
 
 

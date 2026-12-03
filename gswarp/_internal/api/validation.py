@@ -25,7 +25,7 @@ def _require_tensor(name: str, value: object) -> torch.Tensor:
     return value
 
 
-def _require_float32_cuda(name: str, value: torch.Tensor, device: torch.device) -> None:
+def _require_float32(name: str, value: torch.Tensor, device: torch.device) -> None:
     if value.device != device:
         raise ValueError(f"{name} must be on {device}, got {value.device}")
     if value.dtype != torch.float32:
@@ -58,18 +58,18 @@ def validate_rasterizer_inputs(
     means3D = _require_tensor("means3D", means3D)
     means2D = _require_tensor("means2D", means2D)
     opacities = _require_tensor("opacities", opacities)
-    if not means3D.is_cuda:
-        raise ValueError("means3D must be a CUDA tensor")
+    if means3D.device.type not in ("cpu", "cuda"):
+        raise ValueError("means3D must be on CPU or CUDA")
     device = means3D.device
-    _require_float32_cuda("means3D", means3D, device)
+    _require_float32("means3D", means3D, device)
     _require_shape("means3D", means3D, (None, 3))
 
     point_count = means3D.shape[0]
     if point_count > _INT32_MAX:
         raise ValueError("the Gaussian count must fit in a signed 32-bit index")
-    _require_float32_cuda("means2D", means2D, device)
+    _require_float32("means2D", means2D, device)
     _require_shape("means2D", means2D, (point_count, 3))
-    _require_float32_cuda("opacities", opacities, device)
+    _require_float32("opacities", opacities, device)
     if opacities.numel() != point_count:
         raise ValueError(
             f"opacities must contain one value per Gaussian ({point_count}), got {opacities.numel()}"
@@ -104,7 +104,7 @@ def validate_rasterizer_inputs(
         ("raster_settings.projmatrix", projmatrix, (4, 4)),
         ("raster_settings.campos", campos, (3,)),
     ):
-        _require_float32_cuda(name, value, device)
+        _require_float32(name, value, device)
         _require_shape(name, value, shape)
 
     optional = {
@@ -117,7 +117,7 @@ def validate_rasterizer_inputs(
     for name, value in optional.items():
         value = _require_tensor(name, value)
         if value.numel() != 0:
-            _require_float32_cuda(name, value, device)
+            _require_float32(name, value, device)
 
     has_sh = sh.numel() != 0
     has_colors = colors_precomp.numel() != 0

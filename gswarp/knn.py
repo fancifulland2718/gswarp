@@ -269,7 +269,7 @@ def _distCUDA2_impl(points: torch.Tensor, dsl="warp") -> torch.Tensor:
     Parameters
     ----------
     points : torch.Tensor
-        Shape ``(P, 3)``, dtype ``float32``, on a CUDA device.
+        Shape ``(P, 3)``, dtype ``float32``, on CPU or CUDA.
 
     Returns
     -------
@@ -290,8 +290,8 @@ def _distCUDA2_impl(points: torch.Tensor, dsl="warp") -> torch.Tensor:
         return torch.zeros((1,), dtype=torch.float32, device=device)
     if P < 4:
         raise ValueError("distCUDA2 requires at least 4 points to compute 3 nearest neighbours")
-    if not points.is_cuda:
-        raise ValueError("points must be on a CUDA device")
+    if points.device.type not in ("cpu", "cuda"):
+        raise ValueError("points must be on CPU or CUDA")
     if points.dtype != torch.float32:
         raise ValueError(f"points must have dtype torch.float32, got {points.dtype}")
     if not bool(torch.isfinite(points).all()):

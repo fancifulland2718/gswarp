@@ -100,8 +100,8 @@ def _validate(
     }
     if not all(isinstance(value, torch.Tensor) for value in tensors.values()):
         raise ValueError("2DGS inputs and camera settings must be torch tensors")
-    if not means3D.is_cuda or means3D.dtype != torch.float32 or means3D.ndim != 2 or means3D.shape[1] != 3:
-        raise ValueError("means3D must be a CUDA float32 tensor with shape (N, 3)")
+    if means3D.device.type not in ("cpu", "cuda") or means3D.dtype != torch.float32 or means3D.ndim != 2 or means3D.shape[1] != 3:
+        raise ValueError("means3D must be a float32 tensor with shape (N, 3)")
     count, device = means3D.shape[0], means3D.device
     for name, value, shape in (
         ("means2D", means2D, (count, 3)),
@@ -114,7 +114,7 @@ def _validate(
         ("raster_settings.campos", raster_settings.campos, (3,)),
     ):
         if value.device != device or value.dtype != torch.float32 or tuple(value.shape) != shape:
-            raise ValueError(f"{name} must be a CUDA float32 tensor with shape {shape}")
+            raise ValueError(f"{name} must be a float32 tensor with shape {shape} on {device}")
     has_sh, has_colors = sh.numel() != 0, colors_precomp.numel() != 0
     if count != 0 and has_sh == has_colors:
         raise ValueError("provide exactly one of sh or colors_precomp")

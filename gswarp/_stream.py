@@ -48,6 +48,7 @@ _ACTIVE_EXECUTION_CONTEXT: ContextVar[ExecutionContext | None] = ContextVar(
     "gswarp_active_execution_context", default=None
 )
 _STATE_LOCK = RLock()
+_CPU_SUBMISSION_LOCK = RLock()
 _DEVICE_SUBMISSION_LOCKS: dict[int, RLock] = {}
 _WARP_STREAMS: dict[tuple[int, int], wp.Stream] = {}
 _EXECUTION_CONTEXTS: dict[tuple[int, int], ExecutionContext] = {}
@@ -145,7 +146,8 @@ def submission_guard(
 
     torch_device = _normalize_cuda_device(device)
     if torch_device is None:
-        yield
+        with _CPU_SUBMISSION_LOCK:
+            yield
         return
     with _submission_lock(int(torch_device.index)):
         yield
@@ -159,7 +161,12 @@ def execution_context(
 
     resolved = _resolve_execution_context(device)
     if resolved is None:
-        yield None
+        with submission_guard(device):
+            token = _ACTIVE_EXECUTION_CONTEXT.set(None)
+            try:
+                yield None
+            finally:
+                _ACTIVE_EXECUTION_CONTEXT.reset(token)
         return
 
     lock = _submission_lock(resolved.device_index)

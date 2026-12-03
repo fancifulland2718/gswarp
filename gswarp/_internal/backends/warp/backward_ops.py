@@ -276,10 +276,16 @@ def _backward_render_tiles_warp(
             _wp_grad_color, _wp_grad_depth, _wp_grad_alpha,
             int(image_width), int(image_height), _grid_x, _num_tiles, _compute_depth_flag]
     _out = [_wp_grad_xy, _wp_grad_d, _wp_grad_co, _wp_grad_f]
+    kernel = _backward_render_tiles_warp32_kernel
+    if device.type == "cpu":
+        from .pixel_kernels import backward_pixels
+
+        kernel = backward_pixels
+        _dim = image_width * image_height
     _key = ("w32", str(device), _dim)
     _cmd = _C4_LAUNCH_CACHE_RENDER_BWD.get(_key)
     if _cmd is None:
-        _cmd = wp.launch(kernel=_backward_render_tiles_warp32_kernel, dim=_dim,
+        _cmd = wp.launch(kernel=kernel, dim=_dim,
                          inputs=_inp, outputs=_out, device=str(device), record_cmd=True,
                          block_dim=32)
         _C4_LAUNCH_CACHE_RENDER_BWD[_key] = _cmd

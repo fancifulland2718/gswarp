@@ -180,10 +180,16 @@ def _render_tiles_warp(preprocess_outputs, binning_state, feature_ptr, backgroun
             write_aux_flag, int(K)]
     _out = [_wp_out_color, _wp_out_depth, _wp_out_alpha, _wp_n_contrib,
             _wp_gs_per_pixel, _wp_weight_per_gs_pixel, _wp_x_mu]
+    kernel = _render_tiles_tiled256_warp_kernel
+    if device.type == "cpu":
+        from .pixel_kernels import render_pixels
+
+        kernel = render_pixels
+        _dim = image_width * image_height
     _key = (str(device), _dim, write_aux_flag, int(K))
     _cmd = _C4_LAUNCH_CACHE_FWD_RENDER_TILED256.get(_key)
     if _cmd is None:
-        _cmd = wp.launch(kernel=_render_tiles_tiled256_warp_kernel, dim=_dim,
+        _cmd = wp.launch(kernel=kernel, dim=_dim,
                          inputs=_inp, outputs=_out, device=str(device), record_cmd=True,
                          block_dim=256)
         _C4_LAUNCH_CACHE_FWD_RENDER_TILED256[_key] = _cmd

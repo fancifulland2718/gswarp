@@ -1,6 +1,6 @@
 # Warp–Forge operator correspondence
 
-The reference is the gswarp tree at `7213e77`. Each row names a decorated Warp definition and its Forge device implementation in `gswarp/_internal/backends/forge/`. The first two source modules are in `gswarp/`. The others are in `gswarp/_internal/backends/warp/`. A row can span multiple kernels or share a specialized kernel with another row. Intermediate buffers use each backend's own layout.
+The reference is the gswarp tree at `7213e77`. Each row names a decorated Warp definition and its Forge device implementation in `gswarp/_internal/backends/forge/`. The first two source modules are in `gswarp/`. The others are in `gswarp/_internal/backends/warp/`. The original 63 definitions are unchanged. Two additional Warp pixel kernels serve the CPU path. A row can span multiple kernels or share a specialized kernel with another row. Intermediate buffers use each backend's own layout.
 
 The source-inventory test checks both sides of every row. The CUDA tests exercise the numerical contracts separately: projected candidate masks/NDC/depth, masked packing, nine tile-list configurations, Flow auxiliaries and adjoints, native raster/SSIM/KNN comparisons, and the exact Morton search. 2DGS shares differentiable Torch geometry and has no registered Warp surfel kernels.
 
@@ -39,7 +39,7 @@ The source-inventory test checks both sides of every row. The CUDA tests exercis
 | `_fused_backward_preprocess_accumulate_warp_kernel` | `geometry.project_backward`, `geometry.covariance_backward`, `appearance.backward` | Projection, covariance, scale/rotation and SH chain |
 | `_backward_rgb_from_sh_v3_warp_kernel` | `appearance.backward` | Vector-coefficient SH adjoint |
 | `_backward_rgb_from_sh_warp_kernel` | `appearance.backward` | Flat coefficients viewed as RGB triples |
-| `_backward_render_tiles_warp32_kernel` | `tiles.backward` | Reverse pixel contributions |
+| `_backward_render_tiles_warp32_kernel` | `tiles.backward`, `tiles_warp32.backward` | Reverse pixel contributions |
 | `_backward_cov2d_warp_kernel` | `geometry.project_backward` | Covariance and its camera-position contribution |
 | `_backward_projected_means_warp_kernel` | `geometry.project_backward` | Projected-center and depth adjoints |
 | `_backward_cov3d_from_scale_rotation_warp_kernel` | `geometry.covariance_backward` | Scale and quaternion adjoints |
@@ -66,7 +66,7 @@ The source-inventory test checks both sides of every row. The CUDA tests exercis
 | Warp definition | Forge definitions | Contract |
 | --- | --- | --- |
 | `_fused_flow_grad_prep_warp_kernel` | `geometry.flow_gradients` | Combine render and metadata gradients before projection |
-| `_render_tiles_tiled256_warp_kernel` | `tiles.render` | First K accepted contributors, weights and offsets |
+| `_render_tiles_tiled256_warp_kernel` | `tiles.render`, `tiles_warp32.render` | First K accepted contributors, weights and offsets |
 
 ## gswarp/_internal/backends/warp/math_kernels.py
 
@@ -105,4 +105,12 @@ The source-inventory test checks both sides of every row. The CUDA tests exercis
 
 | Warp definition | Forge definitions | Contract |
 | --- | --- | --- |
-| `_render_tiles_tiled256_warp_kernel` | `tiles.render` | RGB, weighted depth, alpha and the last successful contribution |
+| `_render_tiles_tiled256_warp_kernel` | `tiles.render`, `tiles_warp32.render` | RGB, weighted depth, alpha and the last successful contribution |
+
+
+## gswarp/_internal/backends/warp/pixel_kernels.py
+
+| Warp definition | Forge definitions | Contract |
+| --- | --- | --- |
+| `render_pixels` | `tiles.render` | Ordered independent pixels and optional Flow contributors |
+| `backward_pixels` | `tiles.backward` | Per-pixel adjoint and accumulation into point gradients |
