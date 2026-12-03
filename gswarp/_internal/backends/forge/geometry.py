@@ -229,7 +229,11 @@ def project(
             valid_det = ti.abs(det) >= 1e-7 if ti.static(masked) else ti.abs(det) > 1e-7
             if valid_det:
                 mid = (a + c) * 0.5
-                radius = ti.ceil(3 * ti.sqrt(mid + ti.sqrt(ti.max(0.1, mid * mid - det))), ti.i32)
+                # For a symmetric 2x2 covariance, this discriminant avoids
+                # subtracting two nearly equal products before the radius ceil.
+                half_delta = (a - c) * 0.5
+                discriminant = half_delta * half_delta + b * b
+                radius = ti.ceil(3 * ti.sqrt(mid + ti.sqrt(ti.max(0.1, discriminant))), ti.i32)
                 bounds = tile_rect(center, vec2(radius), grid)
                 if bounds.z > bounds.x and bounds.w > bounds.y:
                     if variance > 0:

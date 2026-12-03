@@ -78,6 +78,22 @@ def operations(device):
 
     config = GaussianRasterizationSettings(**common)
     yield "standard", lambda: raster(rasterize_gaussians, config, inputs)
+    # Cropped from the dual-GPU binning fixture. Before ceil, the float64
+    # reference radius is 14.00000635; losing its fractional part drops a tile row.
+    boundary = {k: v[:1].detach() for k, v in inputs.items()}
+    boundary.update(
+        means3D=torch.tensor([[0.0611166358, -0.3168080151, 2.6775312424]], device=device),
+        scales=torch.tensor([[0.0619158633, 0.0637159869, 0.0909184888]], device=device),
+        rotations=torch.tensor([[1.0, 0.0, 0.0, 0.0]], device=device),
+        opacities=torch.tensor([[0.67810476]], device=device),
+    )
+    boundary_settings = config._replace(image_height=384, image_width=384)
+
+    def radius_boundary():
+        color, radii, _ = rasterize_gaussians(**boundary, raster_settings=boundary_settings)
+        return {"color": color, "radii": radii}
+
+    yield "radius_boundary", radius_boundary
     cov = torch.tensor([0.019, 0.001, -0.001, 0.016, 0.002, 0.01]).repeat(n, 1)
     sh_cov = inputs | {
         "scales": empty,
@@ -152,6 +168,8 @@ def run_case(target, repeats, directory):
     results, times = {}, {}
     for name, call in operations(device):
         out = call()
+        if name == "radius_boundary" and out["radii"].item() != 15:
+            raise AssertionError("The float64 boundary radius rounds up to 15")
         results[name] = {k: t.detach().cpu().clone() for k, t in out.items()}
         for _ in range(3):
             call()
