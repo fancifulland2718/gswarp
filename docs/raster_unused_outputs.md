@@ -2,6 +2,8 @@
 
 标准 3DGS 和 Mip 现在可将未参与 loss 的输出梯度传到 Warp 反向阶段。300K 粒子、800×800、SH3、Warp 1.20 的光度损失前反向，在 36,842 粒子可见时缩短 0.42 ms，全部可见时缩短 1.45 ms。只对投影和 conic 求导的任务有更大收益。实现位于 `0738933`，直接使用原来的公开接口。
 
+在此基础上，冻结输入的训练现在也能裁剪反向阶段。[按可训练参数选择导数](raster_input_grads.md)
+
 ## 执行路径
 
 PyTorch 默认在调用自定义 `Function.backward` 前，把未用输出的梯度实体化为零张量。过去即使 loss 只依赖 RGB，逐贡献者的反向仍会执行 alpha 递推；默认开启前向深度时，还会读取深度、做归约并累加深度梯度。前向是否要交付一个深度图，与当前 loss 是否对深度求导，是两个独立条件。[PyTorch 2.7 自定义 autograd 约定](https://docs.pytorch.org/docs/2.7/generated/torch.autograd.function.FunctionCtx.set_materialize_grads.html)

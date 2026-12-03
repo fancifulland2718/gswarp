@@ -193,6 +193,8 @@ A 256-thread block shares the position, conic, feature and depth for each batch.
 
 The default backward reduces contributions within each 32-thread block and uses vector tile atomics for XY, conic/opacity and RGB. In deterministic mode a whole pixel tile reduces each reference, followed by a fixed-order sum across tiles.
 
+Standard and Mip select backward work from the outputs used by the loss and the inputs that require gradients at forward time. For SH-only fitting, freeze the positions, the screen-space gradient proxy, opacity, scales or covariance, and rotations before rendering. Leave the screen-space proxy trainable when its gradient feeds densification. With frozen SH and trainable positions, the renderer still differentiates the SH viewing direction. On PyTorch 2.7, narrowing the list passed to `torch.autograd.grad` after rendering does not narrow this input mask. [Measurements and examples](raster_input_grads.md)
+
 ### 3. Sorting Differences
 
 **CUDA baseline** uses a single CUB `DeviceRadixSort` pass with a packed 64-bit key (`(tile_id << 32) | depth_bits`).

@@ -191,6 +191,8 @@ for j in range(batch_count):
 
 默认反向在 32 线程块内归约，XY、conic/opacity 和 RGB 已使用向量 tile 原子累加。可重复模式先由完整像素 tile 为每条引用产生一份贡献，再跨 tile 固定顺序求和。
 
+标准和 Mip 会结合 loss 使用的输出，以及前向时输入的 `requires_grad` 来选择反向路径。只拟合 SH 时，在渲染前冻结位置、屏幕空间梯度占位张量、透明度、尺度或协方差以及旋转。若增密需要屏幕空间梯度，则让 `means2D` 继续参与求导。冻结 SH、继续训练位置时，仍会计算颜色对观察方向的导数。在 PyTorch 2.7 中，前向后只缩短 `torch.autograd.grad` 的输入名单，仍会沿用建图时的输入掩码。[机制与实测](raster_input_grads.md)
+
 ### 3. 排序差异
 
 **CUDA 基线**使用单次 CUB `DeviceRadixSort`，键为 64 位打包格式（`(tile_id << 32) | depth_bits`）。
