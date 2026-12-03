@@ -98,7 +98,6 @@ if wp is not None:
                     my_depth = depths[my_id]
 
             # Broadcast each Gaussian payload once to all pixels in the tile.
-            t_id = wp.tile(my_id)
             t_xy = wp.tile(my_xy, preserve_type=True)
             t_co = wp.tile(my_co, preserve_type=True)
             t_feature = wp.tile(my_feature, preserve_type=True)
@@ -110,7 +109,6 @@ if wp is not None:
                 contributor = contributor + 1
 
                 if done == 0:
-                    coll_id = wp.tile_extract(t_id, j)
                     # 2A: extract vec2/vec4 directly
                     xy_j = wp.tile_extract(t_xy, j)
                     co_j = wp.tile_extract(t_co, j)
