@@ -55,6 +55,8 @@ For reproducible gradient comparisons on a fixed GPU and software build, select 
 
 Degree-2 and degree-3 SH backward now reads particle-major coefficients directly and skips particles with zero screen radius. On a 300K-particle SH3 workload this reduced peak additional Torch allocations within SH backward from 168 MiB to 58–59 MiB. [Integration measurements and Graphdeco comparison](docs/sh_backward_integration.md)
 
+RGB photometric training groups pixels in 8×4 rectangles and writes gradients directly when at most four pixels contribute to a Gaussian in a group. On an RTX 4060 Laptop with Warp 1.20, this reduced total time for 144 photometric steps by 8% on both Lego (313K Gaussians) and Truck (2.06M). [Repeated steps, native CUDA timings and workload limits](docs/pixel_adjoint_pipeline.md)
+
 ---
 
 ## Requirements

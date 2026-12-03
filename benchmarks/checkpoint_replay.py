@@ -24,8 +24,9 @@ from plyfile import PlyData
 
 from binning_readback import intervention, native_forward
 from gswarp.fused_ssim import fused_ssim
-from gswarp._internal.backends.warp import backward_kernels, backward_ops
+from gswarp._internal.backends.warp import backward_kernels
 from raster_visibility_cost import stage_markers
+from pixel_group_trials import GROUP_TRIALS, pixel_group_trial, replace_full_adjoint
 from sh_ablation.integration import clock_reader, timed_stage
 from sparse_forward import backend_3dgs, load_module, render_ops, variant
 from warp_versions import rasterizer, torch, wp
@@ -178,6 +179,8 @@ def diagnostics(report, views, forward, scope, data, loss_fn, seed, extra_modes)
     for i in sorted({0, len(views) // 2}):
         for objective in ("photo", "rgb_depth_alpha"):
             for mode in ("new", "aa", "weighted", *extra_modes):
+                if "rgb" in mode and objective == "rgb_depth_alpha":
+                    continue  # Trial specialization is only valid for an RGB cotangent.
                 with scope(mode):
                     im, _, aux = forward(i, mode)
                     if objective == "photo":
@@ -218,6 +221,10 @@ def main(args, folder):
     trials = {}
     if args.diagnostics or "weighted" in args.modes:
         trials["weighted"] = weighted_adjoint(folder), {}
+    baseline = args.adjoint_source.read_text(encoding="utf8") if args.adjoint_source else None
+    for name in set(args.modes).intersection(GROUP_TRIALS):
+        controls[name] = render_ops
+        trials[name] = pixel_group_trial(folder, name, baseline), {}
     if "pixel_atomics" in args.modes:
         trials["pixel_atomics"] = pixel_atomics(folder), {}
     lookup = [native_forward(args.cuda_package, data, v.settings) for v in views]
@@ -248,13 +255,11 @@ def main(args, folder):
                 stack.enter_context(patch.object(backend_3dgs, "_render_tiles_warp", module._render_tiles_warp))
             if mode in trials:
                 kernel_module, cache = trials[mode]
-                stack.enter_context(patch.object(backward_ops, "_backward_render_tiles_warp32_kernel",
-                                                 kernel_module._backward_render_tiles_warp32_kernel))
-                stack.enter_context(patch.object(backward_ops, "_C4_LAUNCH_CACHE_RENDER_BWD", cache))
+                stack.enter_context(replace_full_adjoint(kernel_module._backward_render_tiles_warp32_kernel, cache))
             yield
 
     if args.trace:
-        names = {"new": "gs", "weighted": "weighted", "pixel_atomics": "pixel_atomics", "native": "cuda"}
+        names = {**{name: name for name in GROUP_TRIALS}, "new": "gs", "weighted": "weighted", "pixel_atomics": "pixel_atomics", "native": "cuda"}
         for mode in args.modes:
             with scope(mode):
                 for i in range(len(views)):
@@ -326,15 +331,16 @@ def main(args, folder):
                     for i in images:
                         step(i, mode)
                 torch.cuda.synchronize()
-                elapsed = 1000 * (perf_counter()-start) / (len(images)*args.repeats)
+                total_ms = 1000 * (perf_counter() - start)
+                steps = len(images) * args.repeats
                 report["rows"].append(dict(block=block, position=position, mode=mode, order=images,
-                                           ms=elapsed, clocks=[before, clock()],
+                                           ms=total_ms / steps, steps=steps, total_ms=total_ms, clocks=[before, clock()],
                                            peak_allocated=torch.cuda.max_memory_allocated(),
                                            peak_reserved=torch.cuda.max_memory_reserved()))
         args.output.write_text(json.dumps(report, indent=2) + "\n")
         print("block", block, flush=True)
     if args.diagnostics:
-        extra_modes = ["pixel_atomics"] if "pixel_atomics" in args.modes else []
+        extra_modes = [name for name in args.modes if name in (*GROUP_TRIALS, "pixel_atomics")]
         diagnostics(report, views, forward, scope, data, loss_fn, args.seed, extra_modes)
         args.output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
 
@@ -350,16 +356,18 @@ if __name__ == "__main__":
     p.add_argument("--repeats", type=int, default=2)
     p.add_argument("--seed", type=int, default=301)
     p.add_argument("--raw-rgb", action="store_true", help="Use the raster outputs directly in the photometric loss.")
-    p.add_argument("--modes", nargs="+", choices=("old", "new", "aa", "weighted", "pixel_atomics", "new_cuda_ssim", "native", "native_warp_ssim"),
+    p.add_argument("--modes", nargs="+", choices=("old", "new", "aa", "weighted", "pixel_atomics", "new_cuda_ssim", "native", "native_warp_ssim", *GROUP_TRIALS),
                    default=("old", "new", "aa", "new_cuda_ssim", "native", "native_warp_ssim"))
     p.add_argument("--diagnostics", action="store_true", help="Record separate RGB raster stages and adjoint errors.")
+    p.add_argument("--adjoint-source", type=Path, help="Pre-extracted 7d880b9 backward_kernels.py for profiling trials.")
     p.add_argument("--isolated", action="store_true", help="Warm and time only one selected implementation in this process.")
     p.add_argument("--trace", action="store_true", help="Emit a warmed Nsight Systems capture of selected engines.")
     args = p.parse_args()
     if args.isolated and (len(args.modes) != 1 or args.diagnostics):
         p.error("--isolated requires one mode and excludes cross-engine diagnostics")
-    if args.trace and (args.isolated or args.diagnostics or set(args.modes) - {"new", "weighted", "pixel_atomics", "native"}):
-        p.error("--trace requires --modes drawn from new, weighted, pixel_atomics and native")
+    if args.trace and (args.isolated or args.diagnostics or set(args.modes) - {"new", "weighted", "pixel_atomics", "native", *GROUP_TRIALS}):
+        p.error("--trace supports new, weighted, pixel_atomics, native and the pixel-group trials, "
+                "and requires a separate run from --isolated or --diagnostics")
     if min(args.views, args.repeats, args.blocks, args.max_width) < 1:
         p.error("views, repeats, blocks and max-width must be positive")
     with tempfile.TemporaryDirectory() as folder:

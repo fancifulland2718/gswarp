@@ -55,6 +55,8 @@ Warp 1.20+ 下，standard 和 flow 3DGS 可设置 `GSWARP_WARP_BACKEND=advanced`
 
 二阶、三阶 SH 反向直接读取按粒子排列的系数，并跳过屏幕半径为零的粒子。300K 粒子的 SH3 测试中，SH 反向阶段相对入口的 Torch 显存分配峰值从 168 MiB 降到 58–59 MiB。[集成复测与 Graphdeco CUDA 对照](docs/sh_backward_integration.md)
 
+RGB 光度训练的反向将像素按 8×4 分组。若组内至多四个像素对同一高斯有贡献，命中的像素直接写回梯度。在 RTX 4060 Laptop、Warp 1.20 上，Lego（31.3 万粒子）与 Truck（206 万粒子）各 144 个光度步的累计时间均缩短约 8%。[连续光度步、原生 CUDA 对照与适用边界](docs/pixel_adjoint_pipeline.md)
+
 ---
 
 ## 系统要求

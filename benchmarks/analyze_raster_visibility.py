@@ -25,6 +25,46 @@ def forward_host_times(outer, children, item):
     return totals
 
 
+def pipeline_totals(ranges, activities):
+    """Sum single-stream activity over a contiguous sequence of warmed frames."""
+    jobs = defaultdict(lambda: defaultdict(dict))
+    marker_indices = defaultdict(list)
+    for i, marker in enumerate(ranges):
+        _, case, engine, iteration, phase = marker["text"].split("/")
+        key = f"{case}/{engine}"
+        jobs[key][int(iteration)][phase] = activities[i]
+        marker_indices[key].append(i)
+    results = {}
+    for key, frames in jobs.items():
+        indices = marker_indices[key]
+        if indices[-1] - indices[0] + 1 != len(indices):
+            raise ValueError(f"Interleaved workloads in {key}; measure one contiguous stream span per workload")
+        stages = defaultdict(list)
+        kernels = defaultdict(list)
+        spans = []
+        kept = sorted(frames)[1:]  # Same workload-switch warm-up as the phase report.
+        for index in kept:
+            if set(frames[index]) != {"forward", "loss", "backward"}:
+                raise ValueError(f"Incomplete photometric step in {key}, frame {index}")
+            for phase, ops in frames[index].items():
+                for start, end, stage, name in ops:
+                    group = "radix" if stage.startswith("radix_") else stage
+                    stages[f"{phase}/{group}"].append(end - start)
+                    kernels[f"{phase}/{name}"].append(end - start)
+                    spans.append((start, end))
+        spans.sort()
+        assert spans and all(a[1] <= b[0] for a, b in zip(spans, spans[1:]))
+        busy = sum(b - a for a, b in spans)
+        elapsed = spans[-1][1] - spans[0][0]
+        def counts(group):
+            return {k: {"calls": len(v), "total_ms": sum(v) / 1e6} for k, v in sorted(group.items())}
+
+        results[key] = dict(frames=len(kept), activities=len(spans), stream_span_ms=elapsed / 1e6,
+                            busy_ms=busy / 1e6, gap_ms=(elapsed - busy) / 1e6,
+                            stages=counts(stages), activity_names=counts(kernels))
+    return results
+
+
 def analyze(path):
     db = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
     db.row_factory = sqlite3.Row
@@ -132,6 +172,7 @@ def analyze(path):
                 row["count_read_ms"]["prefilter_stream_sync"] = (sync["end"] - sync["start"]) / 1e6
         summaries[f"{case}/{engine}/{phase}"].append(row)
     result = {}
+    pipelines = pipeline_totals(ranges, activities)
     for key, rows in summaries.items():
         rows = rows[1:]  # Drop first step after each workload switch.
         assert rows
@@ -142,7 +183,12 @@ def analyze(path):
                 continue
             group_names = set.union(*(set(x[f]) for x in rows))
             result[key][f] = {name: median(x[f].get(name, 0) for x in rows) for name in sorted(group_names)}
-    return dict(streams=sorted(streams), unmatched=dict(unmatched), phases=result)
+        if "count_read_ms" in rows[0]:
+            job, _ = key.rsplit("/", 1)
+            pipelines[job]["count_read_total_ms"] = {
+                name: sum(row["count_read_ms"][name] for row in rows) for name in rows[0]["count_read_ms"]
+            }
+    return dict(streams=sorted(streams), unmatched=dict(unmatched), phases=result, pipeline_totals=pipelines)
 
 
 if __name__ == "__main__":
