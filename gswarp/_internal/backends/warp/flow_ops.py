@@ -259,9 +259,11 @@ def _rasterize_gaussians_backward_python(*args: Any, forward_state=None):
 
         if cached_forward_state is not None:
             preprocess_outputs, binning_state, n_contrib = cached_forward_state
-            # Shallow copy to avoid mutating the cached dict
-            preprocess_outputs.radii = _radii
-            cov3d_all = preprocess_outputs.cov3d_all
+            backward_radii = _radii
+            cov3d_all = (
+                _cov3D_precomp if forward_state is not None and _cov3D_precomp.numel()
+                else preprocess_outputs.cov3d_all
+            )
         else:
             # Only the cov3d source differs between precomp and scale/rotation paths
             if _cov3D_precomp.numel() != 0:
@@ -286,6 +288,7 @@ def _rasterize_gaussians_backward_python(*args: Any, forward_state=None):
                 )
             # Build binning unconditionally 鈥?num_rendered (Python int) avoids
             # the host sync that bool((radii > 0).any()) would trigger.
+            backward_radii = preprocess_outputs.radii
             binning_state = _build_binning_state(preprocess_outputs, image_height, image_width)
             # Recover n_contrib from the saved img buffer instead of re-running
             # the full forward render (which allocates unused per-pixel outputs).
@@ -295,9 +298,7 @@ def _rasterize_gaussians_backward_python(*args: Any, forward_state=None):
             else:
                 n_contrib = None
 
-        # Unified: preprocess_gaussians already stores the correct rgb
-        # (colors_precomp when provided, SH-evaluated colors otherwise).
-        feature_ptr = preprocess_outputs.rgb
+        feature_ptr = _colors if forward_state is not None and _colors.numel() else preprocess_outputs.rgb
         # Always use the saved alpha tensor from forward.
         render_alpha = _alphas
         background_float = _background.to(dtype=torch.float32)
@@ -406,7 +407,7 @@ def _rasterize_gaussians_backward_python(*args: Any, forward_state=None):
                 _cov3d_flat = cov3d_all.contiguous().reshape(-1)
                 _e2_inp = [
                     wp.from_torch(means3D.contiguous(), dtype=wp.vec3),
-                    wp.from_torch(preprocess_outputs.radii.contiguous(), dtype=wp.int32),
+                    wp.from_torch(backward_radii.contiguous(), dtype=wp.int32),
                     wp.from_torch(_proj_flat, dtype=wp.float32),
                     wp.from_torch(_view_flat, dtype=wp.float32),
                     wp.from_torch(render_grad_points, dtype=wp.vec2),
@@ -447,7 +448,7 @@ def _rasterize_gaussians_backward_python(*args: Any, forward_state=None):
         else:
                 _grad_projected = _backward_projected_means_warp(
                     means3D,
-                    preprocess_outputs.radii,
+                    backward_radii,
                     _projmatrix,
                     _viewmatrix,
                     render_grad_points,
@@ -456,7 +457,7 @@ def _rasterize_gaussians_backward_python(*args: Any, forward_state=None):
                 )
                 _grad_means_cov, grad_cov_from_cov2d = _backward_cov2d_warp(
                     means3D,
-                    preprocess_outputs.radii,
+                    backward_radii,
                     cov3d_all,
                     _viewmatrix,
                     _tan_fovx,

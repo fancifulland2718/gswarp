@@ -48,6 +48,14 @@ from .backward_kernels import (
     _fused_backward_preprocess_accumulate_warp_kernel,
 )
 
+
+def _saved_launch_array(cached, tensor, dtype):
+    """Reuse a contiguous Warp view when it still describes the unpacked tensor."""
+    if tensor.is_contiguous() and tensor.data_ptr() == cached.ptr:
+        return cached
+    return torch_launch_array(tensor.contiguous(), dtype=dtype)
+
+
 def _backward_rgb_from_sh_warp(
     means3D,
     campos,
@@ -77,7 +85,7 @@ def _backward_rgb_from_sh_warp(
         )
         _w_clamped_forward = None
     else:
-        _w_means = backward_interop.means3d
+        _w_means = _saved_launch_array(backward_interop.means3d, means3D, wp.vec3)
         _w_campos = backward_interop.campos
         _w_clamped_forward = backward_interop.clamped
     _dynamic_scope = (
@@ -239,11 +247,11 @@ def _backward_render_tiles_warp(
         _wp_ranges = backward_interop.ranges
         _wp_point_list = backward_interop.point_list
         _wp_points_xy = backward_interop.points_xy
-        _wp_features = backward_interop.features
+        _wp_features = _saved_launch_array(backward_interop.features, feature_ptr.view(-1), wp.float32)
         _wp_depths = backward_interop.depths
         _wp_conic_opacity = backward_interop.conic_opacity
         _wp_bg = backward_interop.background
-        _wp_out_alpha = backward_interop.out_alpha
+        _wp_out_alpha = _saved_launch_array(backward_interop.out_alpha, out_alpha, wp.float32)
         _wp_n_contrib = backward_interop.n_contrib
     _dynamic_scope = (
         TransientLaunchArrayScope() if backward_interop is not None else None
@@ -441,9 +449,11 @@ def _rasterize_gaussians_backward_python(*args: Any, forward_state=None):
 
         if cached_forward_state is not None:
             preprocess_outputs, binning_state, n_contrib = cached_forward_state
-            # Shallow copy to avoid mutating the cached dict
-            preprocess_outputs.radii = _radii
-            cov3d_all = preprocess_outputs.cov3d_all
+            backward_radii = _radii
+            cov3d_all = (
+                _cov3D_precomp if forward_state is not None and _cov3D_precomp.numel()
+                else preprocess_outputs.cov3d_all
+            )
         else:
             # Only the cov3d source differs between precomp and scale/rotation paths
             if _cov3D_precomp.numel() != 0:
@@ -468,6 +478,7 @@ def _rasterize_gaussians_backward_python(*args: Any, forward_state=None):
                 )
             # Build binning unconditionally 鈥?num_rendered (Python int) avoids
             # the host sync that bool((radii > 0).any()) would trigger.
+            backward_radii = preprocess_outputs.radii
             binning_state = _build_binning_state(preprocess_outputs, image_height, image_width)
             # Recover n_contrib from the saved img buffer instead of re-running
             # the full forward render (which allocates unused per-pixel outputs).
@@ -478,9 +489,8 @@ def _rasterize_gaussians_backward_python(*args: Any, forward_state=None):
                 n_contrib = None
         cov2d_filter_variance = float(getattr(preprocess_outputs, "cov2d_filter_variance", 0.0))
 
-        # Unified: preprocess_gaussians already stores the correct rgb
-        # (colors_precomp when provided, SH-evaluated colors otherwise).
-        feature_ptr = preprocess_outputs.rgb
+        # Precomputed RGB is a user input that saved tensor hooks may have moved.
+        feature_ptr = _colors if forward_state is not None and _colors.numel() else preprocess_outputs.rgb
         # Always use the saved alpha tensor from forward.
         render_alpha = _alphas
         background_float = _background.to(dtype=torch.float32)
@@ -597,7 +607,7 @@ def _rasterize_gaussians_backward_python(*args: Any, forward_state=None):
                         means3D.contiguous(), dtype=wp.vec3
                     )
                     _w_radii = torch_launch_array(
-                        preprocess_outputs.radii.contiguous(), dtype=wp.int32
+                        backward_radii.contiguous(), dtype=wp.int32
                     )
                     _w_projmatrix = torch_launch_array(
                         _proj_flat, dtype=wp.float32
@@ -615,13 +625,13 @@ def _rasterize_gaussians_backward_python(*args: Any, forward_state=None):
                         _rotations.contiguous(), dtype=wp.vec4
                     )
                 else:
-                    _w_means3d = fused_preprocess_interop.means3d
-                    _w_radii = fused_preprocess_interop.radii
+                    _w_means3d = _saved_launch_array(fused_preprocess_interop.means3d, means3D, wp.vec3)
+                    _w_radii = _saved_launch_array(fused_preprocess_interop.radii, _radii, wp.int32)
                     _w_projmatrix = fused_preprocess_interop.projmatrix
                     _w_viewmatrix = fused_preprocess_interop.viewmatrix
                     _w_cov3d = fused_preprocess_interop.cov3d
-                    _w_scales = fused_preprocess_interop.scales
-                    _w_rotations = fused_preprocess_interop.rotations
+                    _w_scales = _saved_launch_array(fused_preprocess_interop.scales, _scales, wp.vec3)
+                    _w_rotations = _saved_launch_array(fused_preprocess_interop.rotations, _rotations, wp.vec4)
                 _dynamic_scope = (
                     TransientLaunchArrayScope()
                     if fused_preprocess_interop is not None
@@ -677,7 +687,7 @@ def _rasterize_gaussians_backward_python(*args: Any, forward_state=None):
         else:
                 _grad_projected = _backward_projected_means_warp(
                     means3D,
-                    preprocess_outputs.radii,
+                    backward_radii,
                     _projmatrix,
                     _viewmatrix,
                     render_grad_points,
@@ -686,7 +696,7 @@ def _rasterize_gaussians_backward_python(*args: Any, forward_state=None):
                 )
                 _grad_means_cov, grad_cov_from_cov2d = _backward_cov2d_warp(
                     means3D,
-                    preprocess_outputs.radii,
+                    backward_radii,
                     cov3d_all,
                     _viewmatrix,
                     _tan_fovx,

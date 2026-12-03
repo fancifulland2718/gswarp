@@ -34,6 +34,7 @@ from gswarp.rasterizer_flow import (
     clear_warp_caches as clear_flow_caches,
     rasterize_gaussians as rasterize_flow,
 )
+from gswarp.methods.mip_3dgs import MipGaussianRasterizationSettings, rasterize_gaussians as rasterize_mip
 from gswarp._internal.backends.warp.capabilities import detect_warp_features
 from gswarp._internal.backends.warp.memory import (
     _C4_LAUNCH_CACHE_BWD_FUSED_PREPROCESS,
@@ -130,6 +131,48 @@ def _inputs(means3d: torch.Tensor, *, scales: torch.Tensor | None = None, covari
 
 @unittest.skipUnless(CUDA_AVAILABLE, "CUDA is required for Warp rasterizer tests")
 class RasterizerCUDAContractTests(unittest.TestCase):
+    def test_saved_tensor_offload_restores_raster_inputs_and_outputs(self):
+        bg = torch.tensor([0.2, 0.1, 0.3], device=DEVICE)
+        standard = _settings(bg)
+        methods = (
+            (rasterize_standard, standard), (rasterize_flow, _settings(bg, flow=True)),
+            (rasterize_mip, MipGaussianRasterizationSettings(**standard._asdict(), filter_variance=0.25)),
+        )
+        for render, base in methods:
+            for use_covariance in (False, True):
+                with self.subTest(method=render.__module__, covariance=use_covariance):
+                    points = torch.tensor([[0.2, -0.1, 2.0], [-0.1, 0.2, 2.4]], device=DEVICE)
+                    data = _inputs(points)
+                    if use_covariance:
+                        data["scales"] = data["rotations"] = _empty()
+                        data["cov3Ds_precomp"] = torch.tensor(
+                            [[0.03, 0.001, 0.003, 0.012, 0.001, 0.045]], device=DEVICE
+                        ).repeat(2, 1)
+                    else:
+                        data["colors_precomp"] = _empty()
+                        data["sh"] = torch.arange(2 * 16 * 3, device=DEVICE).view(2, 16, 3) * 0.0003
+                    settings = base._replace(sh_degree=0 if use_covariance else 3)
+                    leaves = tuple(v.requires_grad_() for v in data.values() if v.numel())
+
+                    def make_loss():
+                        out = render(**data, raster_settings=settings)
+                        alpha = out[3] if render is rasterize_flow else out[2].alpha
+                        return out[0][0].sum() + alpha.sum() * 0.08, out[1], alpha
+
+                    expected = torch.autograd.grad(make_loss()[0], leaves)
+                    with torch.autograd.graph.save_on_cpu():
+                        loss, radii, alpha = make_loss()
+                    with torch.no_grad():
+                        points[:, 0].add_(0.3)
+                        data["scales"].mul_(2)
+                        data["rotations"].mul_(0.6)
+                        data["colors_precomp"].add_(0.4)
+                        data["cov3Ds_precomp"].mul_(2)
+                        radii.zero_()
+                        alpha.fill_(0.8)
+                    for actual, reference in zip(torch.autograd.grad(loss, leaves), expected):
+                        torch.testing.assert_close(actual, reference, rtol=2e-5, atol=2e-6)
+
     def test_strided_high_order_sh_gradients_match_directional_derivative(self):
         gen = torch.Generator(device=DEVICE).manual_seed(71)
         points = torch.tensor([[0.25, -0.1, 2.], [0.1, 0.3, -1.], [-0.3, 0.2, 2.4]], device=DEVICE)
