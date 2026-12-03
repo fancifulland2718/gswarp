@@ -106,35 +106,36 @@ if wp is not None:
             # ---- Inner loop: all 256 pixels process the batch ----
             batch_count = wp.min(256, n_gs - i * 256)
             for j in range(batch_count):
+                # A finished pixel still participates in the next cooperative load.
+                if done != 0:
+                    break
                 contributor = contributor + 1
+                # 2A: extract vec2/vec4 directly
+                xy_j = wp.tile_extract(t_xy, j)
+                co_j = wp.tile_extract(t_co, j)
 
-                if done == 0:
-                    # 2A: extract vec2/vec4 directly
-                    xy_j = wp.tile_extract(t_xy, j)
-                    co_j = wp.tile_extract(t_co, j)
+                d_x = xy_j[0] - pixf_x
+                d_y = xy_j[1] - pixf_y
+                power = -0.5 * (co_j[0] * d_x * d_x + co_j[2] * d_y * d_y) - co_j[1] * d_x * d_y
 
-                    d_x = xy_j[0] - pixf_x
-                    d_y = xy_j[1] - pixf_y
-                    power = -0.5 * (co_j[0] * d_x * d_x + co_j[2] * d_y * d_y) - co_j[1] * d_x * d_y
-
-                    if power <= 0.0:
-                        alpha = wp.min(float(0.99), co_j[3] * wp.exp(power))
-                        if alpha >= (1.0 / 255.0):
-                            test_T = T * (1.0 - alpha)
-                            if test_T < 0.0001:
-                                done = 1
-                            else:
-                                contribution = alpha * T
-                                feature_j = wp.tile_extract(t_feature, j)
-                                color0 = color0 + feature_j[0] * contribution
-                                color1 = color1 + feature_j[1] * contribution
-                                color2 = color2 + feature_j[2] * contribution
-                                weight = weight + contribution
-                                if compute_depth != 0:
-                                    depth_j = wp.tile_extract(t_depth, j)
-                                    depth_acc = depth_acc + depth_j * contribution
-                                T = test_T
-                                last_contributor = contributor
+                if power <= 0.0:
+                    alpha = wp.min(float(0.99), co_j[3] * wp.exp(power))
+                    if alpha >= (1.0 / 255.0):
+                        test_T = T * (1.0 - alpha)
+                        if test_T < 0.0001:
+                            done = 1
+                        else:
+                            contribution = alpha * T
+                            feature_j = wp.tile_extract(t_feature, j)
+                            color0 = color0 + feature_j[0] * contribution
+                            color1 = color1 + feature_j[1] * contribution
+                            color2 = color2 + feature_j[2] * contribution
+                            weight = weight + contribution
+                            if compute_depth != 0:
+                                depth_j = wp.tile_extract(t_depth, j)
+                                depth_acc = depth_acc + depth_j * contribution
+                            T = test_T
+                            last_contributor = contributor
 
         if inside != 0:
             n_contrib[pixel_id] = last_contributor

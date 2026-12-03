@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 import gc
+import math
 import os
 from threading import Barrier
 import unittest
@@ -131,6 +132,45 @@ def _inputs(means3d: torch.Tensor, *, scales: torch.Tensor | None = None, covari
 
 @unittest.skipUnless(CUDA_AVAILABLE, "CUDA is required for Warp rasterizer tests")
 class RasterizerCUDAContractTests(unittest.TestCase):
+    def test_mixed_termination_across_cooperative_batches(self):
+        count = 600
+        background = torch.tensor([0.31, 0.07, 0.19], device=DEVICE)
+        settings = _settings(background, image_size=15)._replace(image_height=13)
+        means = torch.tensor([[0., 0., 2.]], device=DEVICE).expand(count, -1).contiguous()
+        scales = torch.tensor([[0.66, 0.78, 0.5]], device=DEVICE).expand(count, -1).contiguous()
+        inputs = _inputs(means, scales=scales)
+        inputs["opacities"].fill_(0.5)
+        colors = inputs["colors_precomp"].requires_grad_()
+        self.addCleanup(set_compute_depth, get_compute_depth())
+        set_compute_depth(True)
+        rgb, _, meta = rasterize_standard(**inputs, raster_settings=settings)
+        state = rgb.grad_fn.forward_state
+        self.assertEqual(state.binning.num_rendered, count)
+
+        # Each pixel sees a constant alpha along its sorted list of 600 identical
+        # footprints. Its closed-form stop index is independent of GPU batching.
+        center = state.preprocess.points_xy_image[0].detach().cpu().double()
+        conic = state.preprocess.conic_opacity[0].detach().cpu().double()
+        y, x = torch.meshgrid(torch.arange(13), torch.arange(15), indexing="ij")
+        dx, dy = center[0] - x.double(), center[1] - y.double()
+        power = -0.5 * (conic[0] * dx.square() + conic[2] * dy.square()) - conic[1] * dx * dy
+        alpha = conic[3] * power.exp()
+        last = (math.log(1e-4) / torch.log1p(-alpha)).floor().clamp(max=count).int()
+        last[alpha < 1 / 255] = 0
+        for active in (last == 0, (last > 0) & (last < 256), (last > 256) & (last < 512), last == count):
+            self.assertTrue(active.any())
+        self.assertTrue(torch.equal(state.n_contrib.cpu().reshape_as(last), last))
+        transmittance = (1 - alpha).pow(last)
+        expected_rgb = 0.2 * (1 - transmittance) + background.cpu()[:, None, None] * transmittance
+        torch.testing.assert_close(rgb.detach().cpu(), expected_rgb.float(), atol=4e-6, rtol=4e-6)
+        torch.testing.assert_close(meta.depth.detach().cpu()[0], (2 * (1 - transmittance)).float(), atol=5e-6, rtol=5e-6)
+        torch.testing.assert_close(meta.alpha.detach().cpu()[0], (1 - transmittance).float(), atol=4e-6, rtol=4e-6)
+        grad, = torch.autograd.grad(rgb[0, 6, 7], colors)
+        # The centre accepts exactly 13 half-opacity contributions.
+        expected = torch.zeros_like(grad)
+        expected[:13, 0] = 0.5 ** torch.arange(1, 14, device=DEVICE)
+        torch.testing.assert_close(grad, expected, atol=1e-6, rtol=1e-6)
+
     def test_retained_graphs_keep_their_own_input_gradient_masks(self):
         from gswarp._internal.backends.warp import backward_ops
 
