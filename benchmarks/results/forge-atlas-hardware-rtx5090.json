@@ -1,0 +1,1667 @@
+{
+  "implementation": "95f7a40",
+  "device": "NVIDIA GeForce RTX 5090",
+  "uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+  "driver": "610.88",
+  "torch": "2.11.0+cu130",
+  "python": "3.14.3",
+  "forge": "d710abe01b5d1db8849e5e7772b568fe449be249",
+  "format_RGBA32F_optimal": [
+    "VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT",
+    "VK_FORMAT_FEATURE_STORAGE_IMAGE_BIT",
+    "VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BIT",
+    "VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BLEND_BIT",
+    "VK_FORMAT_FEATURE_BLIT_SRC_BIT",
+    "VK_FORMAT_FEATURE_BLIT_DST_BIT",
+    "VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_LINEAR_BIT",
+    "VK_FORMAT_FEATURE_TRANSFER_SRC_BIT",
+    "VK_FORMAT_FEATURE_TRANSFER_DST_BIT",
+    "VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_MINMAX_BIT"
+  ],
+  "features": {
+    "rayQuery": true,
+    "accelerationStructure": true,
+    "meshShader": true,
+    "taskShader": true,
+    "shaderBufferFloat32AtomicAdd": true,
+    "samplerFilterMinmax": true,
+    "fragmentShaderPixelInterlock": true,
+    "independentBlend": true,
+    "multiDrawIndirect": true
+  },
+  "subTexelPrecisionBits": 8,
+  "VK_EXT_conservative_rasterization": true,
+  "target": "lego/train/r_0.png",
+  "target_sha256": "90d5de8283795410d8ae8a432c9bd1c8b19605bdecab1c34dda6d593d93921e7",
+  "timing": {
+    "unit": "ms",
+    "wall": "device-resident or complete step as labelled, includes host launch and completion, 5 warmups + 31 shuffled balanced rounds",
+    "gpu": "separately instrumented whole-ticket time, 3 warmups + 31 shuffled rounds, exact interval, instrumentation changes execution path",
+    "process_summary": "one median per fresh process; matrix values are median of process medians",
+    "data_seed": 533,
+    "additional_view_seed": 3127
+  },
+  "processes": {
+    "uniform-a": {
+      "width": 128,
+      "height": 128,
+      "samples": 65536,
+      "distribution": "uniform",
+      "phase_bits": 5,
+      "filter_taps": 2,
+      "order_seed": 174,
+      "smi_prior_to_process": "0 %, P1, 2572 MHz",
+      "routes": {
+        "cuda": {
+          "output_max_abs": 3.8032885640859604e-07,
+          "gradient_max_abs": 1.3854387361789122e-06,
+          "mse_before": 0.5328031778335571,
+          "mse_after": 0.14826180040836334,
+          "trained_model_max_abs": 0.0,
+          "step_ms": 0.6495
+        },
+        "manual-atomic": {
+          "output_max_abs": 3.8032885640859604e-07,
+          "gradient_max_abs": 1.0391304385848343e-06,
+          "mse_before": 0.5328031778335571,
+          "mse_after": 0.14826180040836334,
+          "trained_model_max_abs": 1.0132789611816406e-06,
+          "step_ms": 1.3694
+        },
+        "texture-atomic": {
+          "single_sample_output_max_abs": 0.016183084808290005,
+          "output_max_abs": 4.0617305785417557e-07,
+          "gradient_max_abs": 1.1288502719253302e-06,
+          "mse_before": 0.5328031778335571,
+          "mse_after": 0.14826180040836334,
+          "trained_model_max_abs": 7.152557373046875e-07,
+          "step_ms": 1.4044
+        },
+        "manual-blend": {
+          "output_max_abs": 3.8032885640859604e-07,
+          "gradient_max_abs": 1.2763302947860211e-06,
+          "mse_before": 0.5328031778335571,
+          "mse_after": 0.14826180040836334,
+          "trained_model_max_abs": 9.5367431640625e-07,
+          "step_ms": 1.5979
+        },
+        "texture-blend": {
+          "single_sample_output_max_abs": 0.016183084808290005,
+          "output_max_abs": 4.0617305785417557e-07,
+          "gradient_max_abs": 1.2763302947860211e-06,
+          "mse_before": 0.5328031778335571,
+          "mse_after": 0.14826180040836334,
+          "trained_model_max_abs": 8.344650268554688e-07,
+          "step_ms": 1.6711
+        }
+      },
+      "resident_stage_ms": {
+        "manual-atomic/forward": 0.1848,
+        "manual-atomic/backward": 0.1751,
+        "texture-atomic/forward": 0.25,
+        "texture-atomic/backward": 0.1778,
+        "texture-atomic/cached_sample": 0.1828,
+        "manual-blend/forward": 0.2147,
+        "manual-blend/backward": 0.3347,
+        "texture-blend/forward": 0.2239,
+        "texture-blend/backward": 0.329,
+        "texture-blend/cached_sample": 0.204
+      }
+    },
+    "hot-a": {
+      "width": 128,
+      "height": 128,
+      "samples": 65536,
+      "distribution": "hot",
+      "phase_bits": 5,
+      "filter_taps": 2,
+      "order_seed": 174,
+      "smi_prior_to_process": "0 %, P1, 2542 MHz",
+      "routes": {
+        "cuda": {
+          "output_max_abs": 3.346940502524376e-07,
+          "gradient_max_abs": 5.902650423195155e-05,
+          "mse_before": 0.9191968441009521,
+          "mse_after": 0.30221107602119446,
+          "trained_model_max_abs": 0.0,
+          "step_ms": 0.6569
+        },
+        "manual-atomic": {
+          "output_max_abs": 3.49704350810498e-07,
+          "gradient_max_abs": 6.636591465536412e-05,
+          "mse_before": 0.9191968441009521,
+          "mse_after": 0.30221110582351685,
+          "trained_model_max_abs": 4.76837158203125e-07,
+          "step_ms": 1.417
+        },
+        "texture-atomic": {
+          "single_sample_output_max_abs": 0.011093542852904648,
+          "output_max_abs": 3.152963472530246e-07,
+          "gradient_max_abs": 5.529603288323415e-05,
+          "mse_before": 0.9191968441009521,
+          "mse_after": 0.30221110582351685,
+          "trained_model_max_abs": 5.364418029785156e-07,
+          "step_ms": 1.4564
+        },
+        "manual-blend": {
+          "output_max_abs": 3.49704350810498e-07,
+          "gradient_max_abs": 6.603511292269104e-05,
+          "mse_before": 0.9191968441009521,
+          "mse_after": 0.30221110582351685,
+          "trained_model_max_abs": 6.258487701416016e-07,
+          "step_ms": 1.6694
+        },
+        "texture-blend": {
+          "single_sample_output_max_abs": 0.011093542852904648,
+          "output_max_abs": 3.152963472530246e-07,
+          "gradient_max_abs": 6.603511292269104e-05,
+          "mse_before": 0.9191968441009521,
+          "mse_after": 0.30221110582351685,
+          "trained_model_max_abs": 5.960464477539062e-07,
+          "step_ms": 1.6894
+        }
+      },
+      "resident_stage_ms": {
+        "manual-atomic/forward": 0.1626,
+        "manual-atomic/backward": 0.2032,
+        "texture-atomic/forward": 0.2,
+        "texture-atomic/backward": 0.2115,
+        "texture-atomic/cached_sample": 0.167,
+        "manual-blend/forward": 0.1667,
+        "manual-blend/backward": 0.3802,
+        "texture-blend/forward": 0.198,
+        "texture-blend/backward": 0.3785,
+        "texture-blend/cached_sample": 0.1707
+      }
+    },
+    "hot-b": {
+      "width": 128,
+      "height": 128,
+      "samples": 65536,
+      "distribution": "hot",
+      "phase_bits": 5,
+      "filter_taps": 2,
+      "order_seed": 23,
+      "smi_prior_to_process": "0 %, P1, 2910 MHz",
+      "routes": {
+        "cuda": {
+          "output_max_abs": 3.346940502524376e-07,
+          "gradient_max_abs": 5.873652012411412e-05,
+          "mse_before": 0.9191968441009521,
+          "mse_after": 0.30221107602119446,
+          "trained_model_max_abs": 0.0,
+          "step_ms": 0.6255
+        },
+        "manual-atomic": {
+          "output_max_abs": 3.49704350810498e-07,
+          "gradient_max_abs": 6.855743663436442e-05,
+          "mse_before": 0.9191968441009521,
+          "mse_after": 0.30221110582351685,
+          "trained_model_max_abs": 6.258487701416016e-07,
+          "step_ms": 1.3923
+        },
+        "texture-atomic": {
+          "single_sample_output_max_abs": 0.011093542852904648,
+          "output_max_abs": 3.152963472530246e-07,
+          "gradient_max_abs": 7.308681821882601e-05,
+          "mse_before": 0.9191968441009521,
+          "mse_after": 0.30221110582351685,
+          "trained_model_max_abs": 5.960464477539062e-07,
+          "step_ms": 1.4537
+        },
+        "manual-blend": {
+          "output_max_abs": 3.49704350810498e-07,
+          "gradient_max_abs": 6.603511292269104e-05,
+          "mse_before": 0.9191968441009521,
+          "mse_after": 0.30221110582351685,
+          "trained_model_max_abs": 6.258487701416016e-07,
+          "step_ms": 1.6852
+        },
+        "texture-blend": {
+          "single_sample_output_max_abs": 0.011093542852904648,
+          "output_max_abs": 3.152963472530246e-07,
+          "gradient_max_abs": 6.603511292269104e-05,
+          "mse_before": 0.9191968441009521,
+          "mse_after": 0.30221110582351685,
+          "trained_model_max_abs": 5.960464477539062e-07,
+          "step_ms": 1.696
+        }
+      },
+      "resident_stage_ms": {
+        "manual-atomic/forward": 0.1608,
+        "manual-atomic/backward": 0.207,
+        "texture-atomic/forward": 0.1971,
+        "texture-atomic/backward": 0.2082,
+        "texture-atomic/cached_sample": 0.1881,
+        "manual-blend/forward": 0.169,
+        "manual-blend/backward": 0.3766,
+        "texture-blend/forward": 0.2059,
+        "texture-blend/backward": 0.3829,
+        "texture-blend/cached_sample": 0.1788
+      }
+    },
+    "uniform-b": {
+      "width": 128,
+      "height": 128,
+      "samples": 65536,
+      "distribution": "uniform",
+      "phase_bits": 5,
+      "filter_taps": 2,
+      "order_seed": 23,
+      "smi_prior_to_process": "0 %, P1, 2910 MHz",
+      "routes": {
+        "cuda": {
+          "output_max_abs": 3.8032885640859604e-07,
+          "gradient_max_abs": 1.4543984434567392e-06,
+          "mse_before": 0.5328031778335571,
+          "mse_after": 0.14826178550720215,
+          "trained_model_max_abs": 0.0,
+          "step_ms": 0.7054
+        },
+        "manual-atomic": {
+          "output_max_abs": 3.8032885640859604e-07,
+          "gradient_max_abs": 1.176165824290365e-06,
+          "mse_before": 0.5328031778335571,
+          "mse_after": 0.14826180040836334,
+          "trained_model_max_abs": 7.152557373046875e-07,
+          "step_ms": 1.3324
+        },
+        "texture-atomic": {
+          "single_sample_output_max_abs": 0.016183084808290005,
+          "output_max_abs": 4.0617305785417557e-07,
+          "gradient_max_abs": 1.329754013568163e-06,
+          "mse_before": 0.5328031778335571,
+          "mse_after": 0.14826180040836334,
+          "trained_model_max_abs": 5.960464477539062e-07,
+          "step_ms": 1.3838
+        },
+        "manual-blend": {
+          "output_max_abs": 3.8032885640859604e-07,
+          "gradient_max_abs": 1.2763302947860211e-06,
+          "mse_before": 0.5328031778335571,
+          "mse_after": 0.14826180040836334,
+          "trained_model_max_abs": 8.940696716308594e-07,
+          "step_ms": 1.6725
+        },
+        "texture-blend": {
+          "single_sample_output_max_abs": 0.016183084808290005,
+          "output_max_abs": 4.0617305785417557e-07,
+          "gradient_max_abs": 1.2763302947860211e-06,
+          "mse_before": 0.5328031778335571,
+          "mse_after": 0.14826180040836334,
+          "trained_model_max_abs": 7.450580596923828e-07,
+          "step_ms": 1.7144
+        }
+      },
+      "resident_stage_ms": {
+        "manual-atomic/forward": 0.1854,
+        "manual-atomic/backward": 0.1667,
+        "texture-atomic/forward": 0.2025,
+        "texture-atomic/backward": 0.1795,
+        "texture-atomic/cached_sample": 0.188,
+        "manual-blend/forward": 0.1768,
+        "manual-blend/backward": 0.3246,
+        "texture-blend/forward": 0.2145,
+        "texture-blend/backward": 0.317,
+        "texture-blend/cached_sample": 0.1852
+      }
+    },
+    "edge": {
+      "width": 97,
+      "height": 63,
+      "samples": 8193,
+      "distribution": "uniform",
+      "phase_bits": 8,
+      "filter_taps": 2,
+      "order_seed": 174,
+      "smi_prior_to_process": "0 %, P0, 2542 MHz",
+      "routes": {
+        "cuda": {
+          "output_max_abs": 1.845236329245381e-05,
+          "gradient_max_abs": 1.9769986354223335e-05,
+          "mse_before": 0.531949520111084,
+          "mse_after": 0.1378425806760788,
+          "trained_model_max_abs": 0.0,
+          "trained_model_rmse": 0.0,
+          "step_ms": 0.6508
+        },
+        "manual-atomic": {
+          "output_max_abs": 2.889764978419862e-07,
+          "gradient_max_abs": 4.068831467307632e-07,
+          "mse_before": 0.5319495797157288,
+          "mse_after": 0.13784261047840118,
+          "trained_model_max_abs": 0.00026094913482666016,
+          "trained_model_rmse": 2.804920313792536e-06,
+          "step_ms": 1.3059
+        },
+        "texture-atomic": {
+          "single_sample_output_max_abs": 0.014156152188661508,
+          "output_max_abs": 3.120876366224934e-07,
+          "gradient_max_abs": 4.43265661953518e-07,
+          "mse_before": 0.5319495797157288,
+          "mse_after": 0.13784259557724,
+          "trained_model_max_abs": 0.00026094913482666016,
+          "trained_model_rmse": 2.8048564217897365e-06,
+          "step_ms": 1.3132
+        },
+        "manual-blend": {
+          "output_max_abs": 2.889764978419862e-07,
+          "gradient_max_abs": 6.877286296003149e-07,
+          "mse_before": 0.5319495797157288,
+          "mse_after": 0.13784261047840118,
+          "trained_model_max_abs": 0.00026094913482666016,
+          "trained_model_rmse": 2.804110863507958e-06,
+          "step_ms": 1.5365
+        },
+        "texture-blend": {
+          "single_sample_output_max_abs": 0.014156152188661508,
+          "output_max_abs": 3.120876366224934e-07,
+          "gradient_max_abs": 6.877286296003149e-07,
+          "mse_before": 0.5319495797157288,
+          "mse_after": 0.13784261047840118,
+          "trained_model_max_abs": 0.00026094913482666016,
+          "trained_model_rmse": 2.804589485094766e-06,
+          "step_ms": 1.6233
+        }
+      },
+      "resident_stage_ms": {
+        "manual-atomic/forward": 0.1704,
+        "manual-atomic/backward": 0.1583,
+        "texture-atomic/forward": 0.2165,
+        "texture-atomic/backward": 0.1557,
+        "texture-atomic/cached_sample": 0.1963,
+        "manual-blend/forward": 0.1838,
+        "manual-blend/backward": 0.3079,
+        "texture-blend/forward": 0.2166,
+        "texture-blend/backward": 0.3067,
+        "texture-blend/cached_sample": 0.1857
+      }
+    },
+    "single": {
+      "width": 128,
+      "height": 128,
+      "samples": 65536,
+      "distribution": "uniform",
+      "phase_bits": 4,
+      "filter_taps": 1,
+      "order_seed": 174,
+      "smi_prior_to_process": "0 %, P1, 2910 MHz",
+      "routes": {
+        "cuda": {
+          "output_max_abs": 3.4563709050416946e-07,
+          "gradient_max_abs": 1.1834781616926193e-06,
+          "mse_before": 0.5341338515281677,
+          "mse_after": 0.14877334237098694,
+          "trained_model_max_abs": 0.0,
+          "trained_model_rmse": 0.0,
+          "step_ms": 0.6373
+        },
+        "manual-atomic": {
+          "output_max_abs": 3.7834979593753815e-07,
+          "gradient_max_abs": 1.4778925105929375e-06,
+          "mse_before": 0.5341339111328125,
+          "mse_after": 0.14877334237098694,
+          "trained_model_max_abs": 5.364418029785156e-07,
+          "trained_model_rmse": 4.4607237015270584e-08,
+          "step_ms": 1.3616
+        },
+        "texture-atomic": {
+          "single_sample_output_max_abs": 1.1926749721169472e-07,
+          "output_max_abs": 1.1926749721169472e-07,
+          "gradient_max_abs": 1.5862169675529003e-06,
+          "mse_before": 0.5341339111328125,
+          "mse_after": 0.14877334237098694,
+          "trained_model_max_abs": 7.152557373046875e-07,
+          "trained_model_rmse": 4.469787739935782e-08,
+          "step_ms": 1.4263
+        },
+        "manual-blend": {
+          "output_max_abs": 3.7834979593753815e-07,
+          "gradient_max_abs": 1.5847472241148353e-06,
+          "mse_before": 0.5341339111328125,
+          "mse_after": 0.14877334237098694,
+          "trained_model_max_abs": 7.152557373046875e-07,
+          "trained_model_rmse": 4.482554061269184e-08,
+          "step_ms": 1.6004
+        },
+        "texture-blend": {
+          "single_sample_output_max_abs": 1.1926749721169472e-07,
+          "output_max_abs": 1.1926749721169472e-07,
+          "gradient_max_abs": 1.5847472241148353e-06,
+          "mse_before": 0.5341339111328125,
+          "mse_after": 0.14877334237098694,
+          "trained_model_max_abs": 7.152557373046875e-07,
+          "trained_model_rmse": 4.4925517528326964e-08,
+          "step_ms": 1.679
+        }
+      },
+      "resident_stage_ms": {
+        "manual-atomic/forward": 0.1662,
+        "manual-atomic/backward": 0.165,
+        "texture-atomic/forward": 0.2196,
+        "texture-atomic/backward": 0.1616,
+        "texture-atomic/cached_sample": 0.1867,
+        "manual-blend/forward": 0.1941,
+        "manual-blend/backward": 0.3382,
+        "texture-blend/forward": 0.2139,
+        "texture-blend/backward": 0.3308,
+        "texture-blend/cached_sample": 0.1919
+      }
+    },
+    "large": {
+      "width": 512,
+      "height": 256,
+      "samples": 262144,
+      "distribution": "uniform",
+      "phase_bits": 5,
+      "filter_taps": 2,
+      "order_seed": 174,
+      "smi_prior_to_process": "0 %, P0, 2910 MHz",
+      "routes": {
+        "cuda": {
+          "output_max_abs": 3.9019505493342876e-07,
+          "gradient_max_abs": 9.687792044132948e-07,
+          "mse_before": 0.5319207906723022,
+          "mse_after": 0.14373159408569336,
+          "trained_model_max_abs": 0.0,
+          "trained_model_rmse": 0.0,
+          "step_ms": 0.6088
+        },
+        "manual-atomic": {
+          "output_max_abs": 3.9019505493342876e-07,
+          "gradient_max_abs": 9.176728781312704e-07,
+          "mse_before": 0.5319207906723022,
+          "mse_after": 0.14373159408569336,
+          "trained_model_max_abs": 5.960464477539062e-07,
+          "trained_model_rmse": 4.012587240254106e-08,
+          "step_ms": 1.3957
+        },
+        "texture-atomic": {
+          "single_sample_output_max_abs": 0.01691286521963775,
+          "output_max_abs": 3.6641722545027733e-07,
+          "gradient_max_abs": 9.374271030537784e-07,
+          "mse_before": 0.5319207906723022,
+          "mse_after": 0.14373159408569336,
+          "trained_model_max_abs": 7.152557373046875e-07,
+          "trained_model_rmse": 4.3607553124047627e-08,
+          "step_ms": 1.4802
+        },
+        "manual-blend": {
+          "output_max_abs": 3.9019505493342876e-07,
+          "gradient_max_abs": 8.803908713161945e-07,
+          "mse_before": 0.5319207906723022,
+          "mse_after": 0.14373159408569336,
+          "trained_model_max_abs": 7.152557373046875e-07,
+          "trained_model_rmse": 4.249402252298751e-08,
+          "step_ms": 1.6722
+        },
+        "texture-blend": {
+          "single_sample_output_max_abs": 0.01691286521963775,
+          "output_max_abs": 3.6641722545027733e-07,
+          "gradient_max_abs": 8.803908713161945e-07,
+          "mse_before": 0.5319207906723022,
+          "mse_after": 0.14373159408569336,
+          "trained_model_max_abs": 7.152557373046875e-07,
+          "trained_model_rmse": 4.485224636141538e-08,
+          "step_ms": 1.7261
+        }
+      },
+      "resident_stage_ms": {
+        "manual-atomic/forward": 0.2003,
+        "manual-atomic/backward": 0.2037,
+        "texture-atomic/forward": 0.2172,
+        "texture-atomic/backward": 0.2083,
+        "texture-atomic/cached_sample": 0.1778,
+        "manual-blend/forward": 0.1818,
+        "manual-blend/backward": 0.4064,
+        "texture-blend/forward": 0.2173,
+        "texture-blend/backward": 0.4051,
+        "texture-blend/cached_sample": 0.1825
+      }
+    },
+    "uniform-c": {
+      "width": 128,
+      "height": 128,
+      "samples": 65536,
+      "distribution": "uniform",
+      "phase_bits": 5,
+      "filter_taps": 2,
+      "order_seed": 4201,
+      "smi_prior_to_process": "0 %, P0, 2910 MHz",
+      "routes": {
+        "cuda": {
+          "output_max_abs": 3.8032885640859604e-07,
+          "gradient_max_abs": 9.823997970670462e-07,
+          "mse_before": 0.5328031778335571,
+          "mse_after": 0.14826178550720215,
+          "trained_model_max_abs": 0.0,
+          "trained_model_rmse": 0.0,
+          "step_ms": 0.7388
+        },
+        "manual-atomic": {
+          "output_max_abs": 3.8032885640859604e-07,
+          "gradient_max_abs": 1.117063220590353e-06,
+          "mse_before": 0.5328031778335571,
+          "mse_after": 0.14826180040836334,
+          "trained_model_max_abs": 7.748603820800781e-07,
+          "trained_model_rmse": 4.453811541793584e-08,
+          "step_ms": 1.5929
+        },
+        "texture-atomic": {
+          "single_sample_output_max_abs": 0.016183084808290005,
+          "output_max_abs": 4.0617305785417557e-07,
+          "gradient_max_abs": 9.36575816012919e-07,
+          "mse_before": 0.5328031778335571,
+          "mse_after": 0.14826180040836334,
+          "trained_model_max_abs": 7.748603820800781e-07,
+          "trained_model_rmse": 4.577074363965039e-08,
+          "step_ms": 1.6668
+        },
+        "manual-blend": {
+          "output_max_abs": 3.8032885640859604e-07,
+          "gradient_max_abs": 1.2763302947860211e-06,
+          "mse_before": 0.5328031778335571,
+          "mse_after": 0.14826180040836334,
+          "trained_model_max_abs": 1.0728836059570312e-06,
+          "trained_model_rmse": 4.491631955261255e-08,
+          "step_ms": 1.7675
+        },
+        "texture-blend": {
+          "single_sample_output_max_abs": 0.016183084808290005,
+          "output_max_abs": 4.0617305785417557e-07,
+          "gradient_max_abs": 1.2763302947860211e-06,
+          "mse_before": 0.5328031778335571,
+          "mse_after": 0.14826180040836334,
+          "trained_model_max_abs": 7.748603820800781e-07,
+          "trained_model_rmse": 4.586367907677413e-08,
+          "step_ms": 1.7127
+        }
+      },
+      "resident_stage_ms": {
+        "manual-atomic/forward": 0.1899,
+        "manual-atomic/backward": 0.1814,
+        "texture-atomic/forward": 0.2338,
+        "texture-atomic/backward": 0.1856,
+        "texture-atomic/cached_sample": 0.1962,
+        "manual-blend/forward": 0.206,
+        "manual-blend/backward": 0.3436,
+        "texture-blend/forward": 0.2298,
+        "texture-blend/backward": 0.3524,
+        "texture-blend/cached_sample": 0.208
+      }
+    },
+    "hot-c": {
+      "width": 128,
+      "height": 128,
+      "samples": 65536,
+      "distribution": "hot",
+      "phase_bits": 5,
+      "filter_taps": 2,
+      "order_seed": 4201,
+      "smi_prior_to_process": "10 %, P1, 2542 MHz",
+      "routes": {
+        "cuda": {
+          "output_max_abs": 3.346940502524376e-07,
+          "gradient_max_abs": 5.044692670708173e-05,
+          "mse_before": 0.9191968441009521,
+          "mse_after": 0.30221107602119446,
+          "trained_model_max_abs": 0.0,
+          "trained_model_rmse": 0.0,
+          "step_ms": 0.6808
+        },
+        "manual-atomic": {
+          "output_max_abs": 3.49704350810498e-07,
+          "gradient_max_abs": 6.357825927238991e-05,
+          "mse_before": 0.9191968441009521,
+          "mse_after": 0.30221110582351685,
+          "trained_model_max_abs": 6.556510925292969e-07,
+          "trained_model_rmse": 7.773810040134777e-09,
+          "step_ms": 1.3985
+        },
+        "texture-atomic": {
+          "single_sample_output_max_abs": 0.011093542852904648,
+          "output_max_abs": 3.152963472530246e-07,
+          "gradient_max_abs": 5.62497071996404e-05,
+          "mse_before": 0.9191968441009521,
+          "mse_after": 0.30221110582351685,
+          "trained_model_max_abs": 4.76837158203125e-07,
+          "trained_model_rmse": 7.974692906032033e-09,
+          "step_ms": 1.4774
+        },
+        "manual-blend": {
+          "output_max_abs": 3.49704350810498e-07,
+          "gradient_max_abs": 6.603511292269104e-05,
+          "mse_before": 0.9191968441009521,
+          "mse_after": 0.30221110582351685,
+          "trained_model_max_abs": 6.556510925292969e-07,
+          "trained_model_rmse": 8.354518854503112e-09,
+          "step_ms": 1.7018
+        },
+        "texture-blend": {
+          "single_sample_output_max_abs": 0.011093542852904648,
+          "output_max_abs": 3.152963472530246e-07,
+          "gradient_max_abs": 6.603511292269104e-05,
+          "mse_before": 0.9191968441009521,
+          "mse_after": 0.30221110582351685,
+          "trained_model_max_abs": 6.258487701416016e-07,
+          "trained_model_rmse": 7.943270929899882e-09,
+          "step_ms": 1.7548
+        }
+      },
+      "resident_stage_ms": {
+        "manual-atomic/forward": 0.1886,
+        "manual-atomic/backward": 0.2116,
+        "texture-atomic/forward": 0.2092,
+        "texture-atomic/backward": 0.2106,
+        "texture-atomic/cached_sample": 0.1906,
+        "manual-blend/forward": 0.1796,
+        "manual-blend/backward": 0.3977,
+        "texture-blend/forward": 0.2365,
+        "texture-blend/backward": 0.4136,
+        "texture-blend/cached_sample": 0.1804
+      }
+    },
+    "million": {
+      "width": 1024,
+      "height": 1024,
+      "samples": 1048576,
+      "distribution": "uniform",
+      "phase_bits": 5,
+      "filter_taps": 2,
+      "order_seed": 174,
+      "smi_prior_to_process": "0 %, P0, 2542 MHz",
+      "routes": {
+        "cuda": {
+          "output_max_abs": 4.184548743069172e-07,
+          "gradient_max_abs": 7.344642654061317e-07,
+          "mse_before": 0.5291673541069031,
+          "mse_after": 0.1386069506406784,
+          "trained_model_max_abs": 0.0,
+          "trained_model_rmse": 0.0,
+          "step_ms": 0.7606
+        },
+        "manual-atomic": {
+          "output_max_abs": 4.184548743069172e-07,
+          "gradient_max_abs": 7.777707651257515e-07,
+          "mse_before": 0.5291673541069031,
+          "mse_after": 0.1386069506406784,
+          "trained_model_max_abs": 7.152557373046875e-07,
+          "trained_model_rmse": 3.5474670312396483e-08,
+          "step_ms": 1.6239
+        },
+        "texture-atomic": {
+          "single_sample_output_max_abs": 0.018522914964705706,
+          "output_max_abs": 3.995373845100403e-07,
+          "gradient_max_abs": 7.777707651257515e-07,
+          "mse_before": 0.5291673541069031,
+          "mse_after": 0.1386069506406784,
+          "trained_model_max_abs": 7.152557373046875e-07,
+          "trained_model_rmse": 4.0939685419516536e-08,
+          "step_ms": 1.6497
+        },
+        "manual-blend": {
+          "output_max_abs": 4.184548743069172e-07,
+          "gradient_max_abs": 7.777707651257515e-07,
+          "mse_before": 0.5291673541069031,
+          "mse_after": 0.1386069506406784,
+          "trained_model_max_abs": 7.152557373046875e-07,
+          "trained_model_rmse": 3.660547776007661e-08,
+          "step_ms": 2.0637
+        },
+        "texture-blend": {
+          "single_sample_output_max_abs": 0.018522914964705706,
+          "output_max_abs": 3.995373845100403e-07,
+          "gradient_max_abs": 7.777707651257515e-07,
+          "mse_before": 0.5291673541069031,
+          "mse_after": 0.1386069506406784,
+          "trained_model_max_abs": 7.152557373046875e-07,
+          "trained_model_rmse": 4.142798104567191e-08,
+          "step_ms": 2.0445
+        }
+      },
+      "resident_stage_ms": {
+        "manual-atomic/forward": 0.2263,
+        "manual-atomic/backward": 0.3602,
+        "texture-atomic/forward": 0.2729,
+        "texture-atomic/backward": 0.3516,
+        "texture-atomic/cached_sample": 0.2064,
+        "manual-blend/forward": 0.2309,
+        "manual-blend/backward": 0.6986,
+        "texture-blend/forward": 0.2673,
+        "texture-blend/backward": 0.6937,
+        "texture-blend/cached_sample": 0.2225
+      }
+    },
+    "millionhot": {
+      "width": 1024,
+      "height": 1024,
+      "samples": 1048576,
+      "distribution": "hot",
+      "phase_bits": 5,
+      "filter_taps": 2,
+      "order_seed": 174,
+      "smi_prior_to_process": "0 %, P1, 2910 MHz",
+      "routes": {
+        "cuda": {
+          "output_max_abs": 3.9806764107197523e-07,
+          "gradient_max_abs": 2.9941284083179198e-05,
+          "mse_before": 0.8559888005256653,
+          "mse_after": 0.2660945653915405,
+          "trained_model_max_abs": 0.0,
+          "trained_model_rmse": 0.0,
+          "step_ms": 0.781
+        },
+        "manual-atomic": {
+          "output_max_abs": 3.9806764107197523e-07,
+          "gradient_max_abs": 2.8979496391912107e-05,
+          "mse_before": 0.8559888601303101,
+          "mse_after": 0.2660945653915405,
+          "trained_model_max_abs": 3.159046173095703e-06,
+          "trained_model_rmse": 5.3279500811243e-09,
+          "step_ms": 1.6579
+        },
+        "texture-atomic": {
+          "single_sample_output_max_abs": 0.015618158737197518,
+          "output_max_abs": 4.2602187022566795e-07,
+          "gradient_max_abs": 3.001440749272888e-05,
+          "mse_before": 0.8559888601303101,
+          "mse_after": 0.2660945653915405,
+          "trained_model_max_abs": 7.152557373046875e-07,
+          "trained_model_rmse": 5.096814525984428e-09,
+          "step_ms": 1.7092
+        },
+        "manual-blend": {
+          "output_max_abs": 3.9806764107197523e-07,
+          "gradient_max_abs": 3.204362957376361e-05,
+          "mse_before": 0.8559888601303101,
+          "mse_after": 0.2660945653915405,
+          "trained_model_max_abs": 1.7642974853515625e-05,
+          "trained_model_rmse": 1.0194671773433583e-08,
+          "step_ms": 2.0474
+        },
+        "texture-blend": {
+          "single_sample_output_max_abs": 0.015618158737197518,
+          "output_max_abs": 4.2602187022566795e-07,
+          "gradient_max_abs": 3.204362957376361e-05,
+          "mse_before": 0.8559888601303101,
+          "mse_after": 0.2660945653915405,
+          "trained_model_max_abs": 4.023313522338867e-05,
+          "trained_model_rmse": 2.040692415050671e-08,
+          "step_ms": 2.0911
+        }
+      },
+      "resident_stage_ms": {
+        "manual-atomic/forward": 0.2156,
+        "manual-atomic/backward": 0.3882,
+        "texture-atomic/forward": 0.2519,
+        "texture-atomic/backward": 0.3957,
+        "texture-atomic/cached_sample": 0.216,
+        "manual-blend/forward": 0.2224,
+        "manual-blend/backward": 0.6923,
+        "texture-blend/forward": 0.2606,
+        "texture-blend/backward": 0.701,
+        "texture-blend/cached_sample": 0.2172
+      }
+    },
+    "t64-a": {
+      "width": 128,
+      "height": 128,
+      "samples": 65536,
+      "distribution": "uniform",
+      "phase_bits": 5,
+      "filter_taps": 2,
+      "order_seed": 174,
+      "smi_prior_to_process": "0 %, P1, 2910 MHz",
+      "routes": {
+        "cuda": {
+          "output_max_abs": 3.8032885640859604e-07,
+          "gradient_max_abs": 1.145584974437952e-06,
+          "mse_before": 0.5328031778335571,
+          "mse_after": 0.14826178550720215,
+          "trained_model_max_abs": 0.0,
+          "trained_model_rmse": 0.0,
+          "step_ms": 0.6863
+        },
+        "manual-atomic": {
+          "output_max_abs": 3.8032885640859604e-07,
+          "gradient_max_abs": 1.3764947652816772e-06,
+          "mse_before": 0.5328031778335571,
+          "mse_after": 0.14826180040836334,
+          "trained_model_max_abs": 6.556510925292969e-07,
+          "trained_model_rmse": 4.4801439003094856e-08,
+          "step_ms": 1.38
+        },
+        "texture-atomic": {
+          "single_sample_output_max_abs": 0.016183084808290005,
+          "output_max_abs": 4.0617305785417557e-07,
+          "gradient_max_abs": 1.495682226959616e-06,
+          "mse_before": 0.5328031778335571,
+          "mse_after": 0.14826180040836334,
+          "trained_model_max_abs": 8.940696716308594e-07,
+          "trained_model_rmse": 4.5246935087561724e-08,
+          "step_ms": 1.3991
+        },
+        "manual-blend": {
+          "output_max_abs": 3.8032885640859604e-07,
+          "gradient_max_abs": 1.2763302947860211e-06,
+          "mse_before": 0.5328031778335571,
+          "mse_after": 0.14826180040836334,
+          "trained_model_max_abs": 1.1920928955078125e-06,
+          "trained_model_rmse": 4.5244650692666255e-08,
+          "step_ms": 1.6194
+        },
+        "texture-blend": {
+          "single_sample_output_max_abs": 0.016183084808290005,
+          "output_max_abs": 4.0617305785417557e-07,
+          "gradient_max_abs": 1.2763302947860211e-06,
+          "mse_before": 0.5328031778335571,
+          "mse_after": 0.14826180040836334,
+          "trained_model_max_abs": 7.748603820800781e-07,
+          "trained_model_rmse": 4.5965652617496744e-08,
+          "step_ms": 1.6636
+        }
+      },
+      "resident_stage_ms": {
+        "manual-atomic/forward": 0.1695,
+        "manual-atomic/backward": 0.1683,
+        "texture-atomic/forward": 0.2246,
+        "texture-atomic/backward": 0.168,
+        "texture-atomic/cached_sample": 0.1627,
+        "manual-blend/forward": 0.1669,
+        "manual-blend/backward": 0.3279,
+        "texture-blend/forward": 0.2158,
+        "texture-blend/backward": 0.3139,
+        "texture-blend/cached_sample": 0.1924
+      },
+      "instrumented_gpu_ms": {
+        "manual-blend/backward": 0.126656,
+        "manual-blend/forward": 0.009024,
+        "texture-atomic/cached_sample": 0.007552,
+        "manual-atomic/backward": 0.030496,
+        "texture-blend/backward": 0.124064,
+        "texture-atomic/forward": 0.011648,
+        "texture-atomic/backward": 0.030528,
+        "texture-blend/cached_sample": 0.008128,
+        "texture-blend/forward": 0.012,
+        "manual-atomic/forward": 0.008672
+      }
+    },
+    "t64-b": {
+      "width": 128,
+      "height": 128,
+      "samples": 65536,
+      "distribution": "uniform",
+      "phase_bits": 5,
+      "filter_taps": 2,
+      "order_seed": 23,
+      "smi_prior_to_process": "0 %, P1, 2542 MHz",
+      "routes": {
+        "cuda": {
+          "output_max_abs": 3.8032885640859604e-07,
+          "gradient_max_abs": 1.1657175491563976e-06,
+          "mse_before": 0.5328031778335571,
+          "mse_after": 0.14826178550720215,
+          "trained_model_max_abs": 0.0,
+          "trained_model_rmse": 0.0,
+          "step_ms": 0.6294
+        },
+        "manual-atomic": {
+          "output_max_abs": 3.8032885640859604e-07,
+          "gradient_max_abs": 1.117063220590353e-06,
+          "mse_before": 0.5328031778335571,
+          "mse_after": 0.14826180040836334,
+          "trained_model_max_abs": 7.152557373046875e-07,
+          "trained_model_rmse": 4.470742354101276e-08,
+          "step_ms": 1.3684
+        },
+        "texture-atomic": {
+          "single_sample_output_max_abs": 0.016183084808290005,
+          "output_max_abs": 4.0617305785417557e-07,
+          "gradient_max_abs": 1.232372596859932e-06,
+          "mse_before": 0.5328031778335571,
+          "mse_after": 0.14826180040836334,
+          "trained_model_max_abs": 1.0132789611816406e-06,
+          "trained_model_rmse": 4.583591461937431e-08,
+          "step_ms": 1.4331
+        },
+        "manual-blend": {
+          "output_max_abs": 3.8032885640859604e-07,
+          "gradient_max_abs": 1.2763302947860211e-06,
+          "mse_before": 0.5328031778335571,
+          "mse_after": 0.14826180040836334,
+          "trained_model_max_abs": 8.940696716308594e-07,
+          "trained_model_rmse": 4.498615879811041e-08,
+          "step_ms": 1.6543
+        },
+        "texture-blend": {
+          "single_sample_output_max_abs": 0.016183084808290005,
+          "output_max_abs": 4.0617305785417557e-07,
+          "gradient_max_abs": 1.2763302947860211e-06,
+          "mse_before": 0.5328031778335571,
+          "mse_after": 0.14826180040836334,
+          "trained_model_max_abs": 9.834766387939453e-07,
+          "trained_model_rmse": 4.5871704656974543e-08,
+          "step_ms": 1.6309
+        }
+      },
+      "resident_stage_ms": {
+        "manual-atomic/forward": 0.1762,
+        "manual-atomic/backward": 0.1656,
+        "texture-atomic/forward": 0.2197,
+        "texture-atomic/backward": 0.1702,
+        "texture-atomic/cached_sample": 0.1839,
+        "manual-blend/forward": 0.1879,
+        "manual-blend/backward": 0.3198,
+        "texture-blend/forward": 0.2136,
+        "texture-blend/backward": 0.3203,
+        "texture-blend/cached_sample": 0.1716
+      },
+      "instrumented_gpu_ms": {
+        "texture-blend/forward": 0.011904,
+        "texture-blend/backward": 0.127168,
+        "manual-blend/forward": 0.009184,
+        "manual-blend/backward": 0.127744,
+        "texture-atomic/backward": 0.03104,
+        "texture-atomic/forward": 0.01216,
+        "texture-blend/cached_sample": 0.008736,
+        "manual-atomic/forward": 0.009216,
+        "manual-atomic/backward": 0.030656,
+        "texture-atomic/cached_sample": 0.007616
+      }
+    },
+    "t64-c": {
+      "width": 128,
+      "height": 128,
+      "samples": 65536,
+      "distribution": "uniform",
+      "phase_bits": 5,
+      "filter_taps": 2,
+      "order_seed": 4201,
+      "smi_prior_to_process": "1 %, P0, 2910 MHz",
+      "routes": {
+        "cuda": {
+          "output_max_abs": 3.8032885640859604e-07,
+          "gradient_max_abs": 1.3854387361789122e-06,
+          "mse_before": 0.5328031778335571,
+          "mse_after": 0.14826178550720215,
+          "trained_model_max_abs": 0.0,
+          "trained_model_rmse": 0.0,
+          "step_ms": 0.6443
+        },
+        "manual-atomic": {
+          "output_max_abs": 3.8032885640859604e-07,
+          "gradient_max_abs": 1.3705575838685036e-06,
+          "mse_before": 0.5328031778335571,
+          "mse_after": 0.14826180040836334,
+          "trained_model_max_abs": 1.0132789611816406e-06,
+          "trained_model_rmse": 4.481662330135805e-08,
+          "step_ms": 1.3819
+        },
+        "texture-atomic": {
+          "single_sample_output_max_abs": 0.016183084808290005,
+          "output_max_abs": 4.0617305785417557e-07,
+          "gradient_max_abs": 1.0391304385848343e-06,
+          "mse_before": 0.5328031778335571,
+          "mse_after": 0.14826180040836334,
+          "trained_model_max_abs": 9.387731552124023e-07,
+          "trained_model_rmse": 4.585901081100019e-08,
+          "step_ms": 1.3582
+        },
+        "manual-blend": {
+          "output_max_abs": 3.8032885640859604e-07,
+          "gradient_max_abs": 1.2763302947860211e-06,
+          "mse_before": 0.5328031778335571,
+          "mse_after": 0.14826180040836334,
+          "trained_model_max_abs": 1.0132789611816406e-06,
+          "trained_model_rmse": 4.502264872030537e-08,
+          "step_ms": 1.5958
+        },
+        "texture-blend": {
+          "single_sample_output_max_abs": 0.016183084808290005,
+          "output_max_abs": 4.0617305785417557e-07,
+          "gradient_max_abs": 1.2763302947860211e-06,
+          "mse_before": 0.5328031778335571,
+          "mse_after": 0.14826180040836334,
+          "trained_model_max_abs": 7.152557373046875e-07,
+          "trained_model_rmse": 4.58218885057704e-08,
+          "step_ms": 1.6319
+        }
+      },
+      "resident_stage_ms": {
+        "manual-atomic/forward": 0.1747,
+        "manual-atomic/backward": 0.1664,
+        "texture-atomic/forward": 0.2286,
+        "texture-atomic/backward": 0.1692,
+        "texture-atomic/cached_sample": 0.1803,
+        "manual-blend/forward": 0.1776,
+        "manual-blend/backward": 0.3179,
+        "texture-blend/forward": 0.2034,
+        "texture-blend/backward": 0.3259,
+        "texture-blend/cached_sample": 0.164
+      },
+      "instrumented_gpu_ms": {
+        "texture-blend/cached_sample": 0.007904,
+        "manual-atomic/forward": 0.008864,
+        "manual-blend/backward": 0.132192,
+        "texture-atomic/cached_sample": 0.007392,
+        "manual-atomic/backward": 0.030432,
+        "texture-blend/backward": 0.126304,
+        "texture-atomic/forward": 0.011648,
+        "manual-blend/forward": 0.008992,
+        "texture-atomic/backward": 0.030592,
+        "texture-blend/forward": 0.011744
+      }
+    },
+    "t1m-a": {
+      "width": 1024,
+      "height": 1024,
+      "samples": 1048576,
+      "distribution": "uniform",
+      "phase_bits": 5,
+      "filter_taps": 2,
+      "order_seed": 174,
+      "smi_prior_to_process": "0 %, P0, 2542 MHz",
+      "routes": {
+        "cuda": {
+          "output_max_abs": 4.184548743069172e-07,
+          "gradient_max_abs": 7.344642654061317e-07,
+          "mse_before": 0.5291673541069031,
+          "mse_after": 0.1386069506406784,
+          "trained_model_max_abs": 0.0,
+          "trained_model_rmse": 0.0,
+          "step_ms": 0.7706
+        },
+        "manual-atomic": {
+          "output_max_abs": 4.184548743069172e-07,
+          "gradient_max_abs": 7.777707651257515e-07,
+          "mse_before": 0.5291673541069031,
+          "mse_after": 0.1386069506406784,
+          "trained_model_max_abs": 7.152557373046875e-07,
+          "trained_model_rmse": 3.548051097368443e-08,
+          "step_ms": 1.5779
+        },
+        "texture-atomic": {
+          "single_sample_output_max_abs": 0.018522914964705706,
+          "output_max_abs": 3.995373845100403e-07,
+          "gradient_max_abs": 7.777707651257515e-07,
+          "mse_before": 0.5291673541069031,
+          "mse_after": 0.1386069506406784,
+          "trained_model_max_abs": 8.642673492431641e-07,
+          "trained_model_rmse": 4.092791172638499e-08,
+          "step_ms": 1.6411
+        },
+        "manual-blend": {
+          "output_max_abs": 4.184548743069172e-07,
+          "gradient_max_abs": 7.777707651257515e-07,
+          "mse_before": 0.5291673541069031,
+          "mse_after": 0.1386069506406784,
+          "trained_model_max_abs": 7.152557373046875e-07,
+          "trained_model_rmse": 3.6606266462513304e-08,
+          "step_ms": 2.0305
+        },
+        "texture-blend": {
+          "single_sample_output_max_abs": 0.018522914964705706,
+          "output_max_abs": 3.995373845100403e-07,
+          "gradient_max_abs": 7.777707651257515e-07,
+          "mse_before": 0.5291673541069031,
+          "mse_after": 0.1386069506406784,
+          "trained_model_max_abs": 7.152557373046875e-07,
+          "trained_model_rmse": 4.142419740560399e-08,
+          "step_ms": 2.0895
+        }
+      },
+      "resident_stage_ms": {
+        "manual-atomic/forward": 0.225,
+        "manual-atomic/backward": 0.3457,
+        "texture-atomic/forward": 0.2513,
+        "texture-atomic/backward": 0.3511,
+        "texture-atomic/cached_sample": 0.2086,
+        "manual-blend/forward": 0.2267,
+        "manual-blend/backward": 0.7011,
+        "texture-blend/forward": 0.2608,
+        "texture-blend/backward": 0.7182,
+        "texture-blend/cached_sample": 0.2149
+      },
+      "instrumented_gpu_ms": {
+        "manual-blend/backward": 0.517024,
+        "manual-blend/forward": 0.047776,
+        "texture-atomic/cached_sample": 0.036864,
+        "manual-atomic/backward": 0.209216,
+        "texture-blend/backward": 0.514464,
+        "texture-atomic/forward": 0.051488,
+        "texture-atomic/backward": 0.208864,
+        "texture-blend/cached_sample": 0.037408,
+        "texture-blend/forward": 0.05056,
+        "manual-atomic/forward": 0.04672
+      }
+    },
+    "t1m-b": {
+      "width": 1024,
+      "height": 1024,
+      "samples": 1048576,
+      "distribution": "uniform",
+      "phase_bits": 5,
+      "filter_taps": 2,
+      "order_seed": 23,
+      "smi_prior_to_process": "0 %, P1, 2910 MHz",
+      "routes": {
+        "cuda": {
+          "output_max_abs": 4.184548743069172e-07,
+          "gradient_max_abs": 7.344642654061317e-07,
+          "mse_before": 0.5291673541069031,
+          "mse_after": 0.1386069506406784,
+          "trained_model_max_abs": 0.0,
+          "trained_model_rmse": 0.0,
+          "step_ms": 0.769
+        },
+        "manual-atomic": {
+          "output_max_abs": 4.184548743069172e-07,
+          "gradient_max_abs": 7.777707651257515e-07,
+          "mse_before": 0.5291673541069031,
+          "mse_after": 0.1386069506406784,
+          "trained_model_max_abs": 7.152557373046875e-07,
+          "trained_model_rmse": 3.5454878144491886e-08,
+          "step_ms": 1.5887
+        },
+        "texture-atomic": {
+          "single_sample_output_max_abs": 0.018522914964705706,
+          "output_max_abs": 3.995373845100403e-07,
+          "gradient_max_abs": 7.777707651257515e-07,
+          "mse_before": 0.5291673541069031,
+          "mse_after": 0.1386069506406784,
+          "trained_model_max_abs": 7.152557373046875e-07,
+          "trained_model_rmse": 4.0913079146776e-08,
+          "step_ms": 1.6459
+        },
+        "manual-blend": {
+          "output_max_abs": 4.184548743069172e-07,
+          "gradient_max_abs": 7.777707651257515e-07,
+          "mse_before": 0.5291673541069031,
+          "mse_after": 0.1386069506406784,
+          "trained_model_max_abs": 7.152557373046875e-07,
+          "trained_model_rmse": 3.6606529363325535e-08,
+          "step_ms": 2.0403
+        },
+        "texture-blend": {
+          "single_sample_output_max_abs": 0.018522914964705706,
+          "output_max_abs": 3.995373845100403e-07,
+          "gradient_max_abs": 7.777707651257515e-07,
+          "mse_before": 0.5291673541069031,
+          "mse_after": 0.1386069506406784,
+          "trained_model_max_abs": 7.152557373046875e-07,
+          "trained_model_rmse": 4.1415955109869174e-08,
+          "step_ms": 2.0702
+        }
+      },
+      "resident_stage_ms": {
+        "manual-atomic/forward": 0.2309,
+        "manual-atomic/backward": 0.3678,
+        "texture-atomic/forward": 0.2432,
+        "texture-atomic/backward": 0.3463,
+        "texture-atomic/cached_sample": 0.2072,
+        "manual-blend/forward": 0.2266,
+        "manual-blend/backward": 0.7195,
+        "texture-blend/forward": 0.2661,
+        "texture-blend/backward": 0.7059,
+        "texture-blend/cached_sample": 0.2104
+      },
+      "instrumented_gpu_ms": {
+        "texture-blend/forward": 0.050688,
+        "texture-blend/backward": 0.514912,
+        "manual-blend/forward": 0.048096,
+        "manual-blend/backward": 0.516448,
+        "texture-atomic/backward": 0.211072,
+        "texture-atomic/forward": 0.051008,
+        "texture-blend/cached_sample": 0.03648,
+        "manual-atomic/forward": 0.047776,
+        "manual-atomic/backward": 0.210848,
+        "texture-atomic/cached_sample": 0.03728
+      }
+    },
+    "t1m-c": {
+      "width": 1024,
+      "height": 1024,
+      "samples": 1048576,
+      "distribution": "uniform",
+      "phase_bits": 5,
+      "filter_taps": 2,
+      "order_seed": 4201,
+      "smi_prior_to_process": "0 %, P1, 2910 MHz",
+      "routes": {
+        "cuda": {
+          "output_max_abs": 4.184548743069172e-07,
+          "gradient_max_abs": 7.344642654061317e-07,
+          "mse_before": 0.5291673541069031,
+          "mse_after": 0.1386069506406784,
+          "trained_model_max_abs": 0.0,
+          "trained_model_rmse": 0.0,
+          "step_ms": 0.8067
+        },
+        "manual-atomic": {
+          "output_max_abs": 4.184548743069172e-07,
+          "gradient_max_abs": 7.777707651257515e-07,
+          "mse_before": 0.5291673541069031,
+          "mse_after": 0.1386069506406784,
+          "trained_model_max_abs": 7.152557373046875e-07,
+          "trained_model_rmse": 3.5484386984308e-08,
+          "step_ms": 1.6907
+        },
+        "texture-atomic": {
+          "single_sample_output_max_abs": 0.018522914964705706,
+          "output_max_abs": 3.995373845100403e-07,
+          "gradient_max_abs": 7.777707651257515e-07,
+          "mse_before": 0.5291673541069031,
+          "mse_after": 0.1386069506406784,
+          "trained_model_max_abs": 8.940696716308594e-07,
+          "trained_model_rmse": 4.092362715368836e-08,
+          "step_ms": 1.6967
+        },
+        "manual-blend": {
+          "output_max_abs": 4.184548743069172e-07,
+          "gradient_max_abs": 7.777707651257515e-07,
+          "mse_before": 0.5291673541069031,
+          "mse_after": 0.1386069506406784,
+          "trained_model_max_abs": 7.152557373046875e-07,
+          "trained_model_rmse": 3.65995305173783e-08,
+          "step_ms": 2.0997
+        },
+        "texture-blend": {
+          "single_sample_output_max_abs": 0.018522914964705706,
+          "output_max_abs": 3.995373845100403e-07,
+          "gradient_max_abs": 7.777707651257515e-07,
+          "mse_before": 0.5291673541069031,
+          "mse_after": 0.1386069506406784,
+          "trained_model_max_abs": 7.152557373046875e-07,
+          "trained_model_rmse": 4.140510512229412e-08,
+          "step_ms": 2.1121
+        }
+      },
+      "resident_stage_ms": {
+        "manual-atomic/forward": 0.226,
+        "manual-atomic/backward": 0.3603,
+        "texture-atomic/forward": 0.2604,
+        "texture-atomic/backward": 0.3616,
+        "texture-atomic/cached_sample": 0.2198,
+        "manual-blend/forward": 0.2304,
+        "manual-blend/backward": 0.696,
+        "texture-blend/forward": 0.2583,
+        "texture-blend/backward": 0.7094,
+        "texture-blend/cached_sample": 0.219
+      },
+      "instrumented_gpu_ms": {
+        "texture-blend/cached_sample": 0.037408,
+        "manual-atomic/forward": 0.048192,
+        "manual-blend/backward": 0.512288,
+        "texture-atomic/cached_sample": 0.037632,
+        "manual-atomic/backward": 0.210944,
+        "texture-blend/backward": 0.513472,
+        "texture-atomic/forward": 0.050944,
+        "manual-blend/forward": 0.048256,
+        "texture-atomic/backward": 0.210144,
+        "texture-blend/forward": 0.050784
+      }
+    },
+    "views64-a": {
+      "width": 128,
+      "height": 128,
+      "samples": 65536,
+      "distribution": "uniform",
+      "phase_bits": 5,
+      "filter_taps": 2,
+      "order_seed": 174,
+      "smi_prior_to_process": "0 %, P1, 2542 MHz",
+      "routes": {
+        "manual-atomic": {
+          "output_max_abs": 3.8032885640859604e-07,
+          "gradient_max_abs": 1.3764947652816772e-06,
+          "mse_before": 0.5328031778335571,
+          "mse_after": 0.14826180040836334,
+          "step_ms": 1.3837
+        }
+      },
+      "resident_stage_ms": {
+        "manual-atomic/forward": 0.1777,
+        "manual-atomic/backward": 0.1614
+      },
+      "instrumented_gpu_ms": {
+        "manual-atomic/backward": 0.030528,
+        "manual-atomic/forward": 0.008832
+      },
+      "shared_atlas": {
+        "views": 4,
+        "wall_ms": {
+          "manual": 0.2156,
+          "texture": 0.3167
+        },
+        "instrumented_gpu_ms": {
+          "texture": 0.021152,
+          "manual": 0.030912
+        },
+        "max_abs": {
+          "manual": 3.888271749019623e-07,
+          "texture": 4.0617305785417557e-07
+        }
+      }
+    },
+    "views64-b": {
+      "width": 128,
+      "height": 128,
+      "samples": 65536,
+      "distribution": "uniform",
+      "phase_bits": 5,
+      "filter_taps": 2,
+      "order_seed": 23,
+      "smi_prior_to_process": "0 %, P1, 2542 MHz",
+      "routes": {
+        "manual-atomic": {
+          "output_max_abs": 3.8032885640859604e-07,
+          "gradient_max_abs": 1.1697302397806197e-06,
+          "mse_before": 0.5328031778335571,
+          "mse_after": 0.14826180040836334,
+          "step_ms": 1.5211
+        }
+      },
+      "resident_stage_ms": {
+        "manual-atomic/forward": 0.1912,
+        "manual-atomic/backward": 0.1707
+      },
+      "instrumented_gpu_ms": {
+        "manual-atomic/forward": 0.008672,
+        "manual-atomic/backward": 0.030944
+      },
+      "shared_atlas": {
+        "views": 4,
+        "wall_ms": {
+          "manual": 0.1857,
+          "texture": 0.307
+        },
+        "instrumented_gpu_ms": {
+          "manual": 0.03072,
+          "texture": 0.021728
+        },
+        "max_abs": {
+          "manual": 3.888271749019623e-07,
+          "texture": 4.0617305785417557e-07
+        }
+      }
+    },
+    "views64-c": {
+      "width": 128,
+      "height": 128,
+      "samples": 65536,
+      "distribution": "uniform",
+      "phase_bits": 5,
+      "filter_taps": 2,
+      "order_seed": 4201,
+      "smi_prior_to_process": "0 %, P1, 2542 MHz",
+      "routes": {
+        "manual-atomic": {
+          "output_max_abs": 3.8032885640859604e-07,
+          "gradient_max_abs": 1.3764947652816772e-06,
+          "mse_before": 0.5328031778335571,
+          "mse_after": 0.14826180040836334,
+          "step_ms": 1.3811
+        }
+      },
+      "resident_stage_ms": {
+        "manual-atomic/forward": 0.1641,
+        "manual-atomic/backward": 0.1515
+      },
+      "instrumented_gpu_ms": {
+        "manual-atomic/forward": 0.008928,
+        "manual-atomic/backward": 0.03088
+      },
+      "shared_atlas": {
+        "views": 4,
+        "wall_ms": {
+          "manual": 0.1853,
+          "texture": 0.3328
+        },
+        "instrumented_gpu_ms": {
+          "manual": 0.030656,
+          "texture": 0.021696
+        },
+        "max_abs": {
+          "manual": 3.888271749019623e-07,
+          "texture": 4.0617305785417557e-07
+        }
+      }
+    },
+    "views1m-a": {
+      "width": 1024,
+      "height": 1024,
+      "samples": 1048576,
+      "distribution": "uniform",
+      "phase_bits": 5,
+      "filter_taps": 2,
+      "order_seed": 174,
+      "smi_prior_to_process": "0 %, P0, 2542 MHz",
+      "routes": {
+        "manual-atomic": {
+          "output_max_abs": 4.184548743069172e-07,
+          "gradient_max_abs": 7.777707651257515e-07,
+          "mse_before": 0.5291673541069031,
+          "mse_after": 0.1386069506406784,
+          "step_ms": 1.5935
+        }
+      },
+      "resident_stage_ms": {
+        "manual-atomic/forward": 0.2212,
+        "manual-atomic/backward": 0.3492
+      },
+      "instrumented_gpu_ms": {
+        "manual-atomic/backward": 0.205312,
+        "manual-atomic/forward": 0.041568
+      },
+      "shared_atlas": {
+        "views": 4,
+        "wall_ms": {
+          "manual": 0.4981,
+          "texture": 0.4086
+        },
+        "instrumented_gpu_ms": {
+          "texture": 0.130784,
+          "manual": 0.330304
+        },
+        "max_abs": {
+          "manual": 4.4783519115298986e-07,
+          "texture": 4.494795575737953e-07
+        }
+      }
+    },
+    "views1m-b": {
+      "width": 1024,
+      "height": 1024,
+      "samples": 1048576,
+      "distribution": "uniform",
+      "phase_bits": 5,
+      "filter_taps": 2,
+      "order_seed": 23,
+      "smi_prior_to_process": "0 %, P0, 2542 MHz",
+      "routes": {
+        "manual-atomic": {
+          "output_max_abs": 4.184548743069172e-07,
+          "gradient_max_abs": 7.777707651257515e-07,
+          "mse_before": 0.5291673541069031,
+          "mse_after": 0.1386069506406784,
+          "step_ms": 1.6317
+        }
+      },
+      "resident_stage_ms": {
+        "manual-atomic/forward": 0.2472,
+        "manual-atomic/backward": 0.3852
+      },
+      "instrumented_gpu_ms": {
+        "manual-atomic/forward": 0.041696,
+        "manual-atomic/backward": 0.204288
+      },
+      "shared_atlas": {
+        "views": 4,
+        "wall_ms": {
+          "manual": 0.5157,
+          "texture": 0.4325
+        },
+        "instrumented_gpu_ms": {
+          "manual": 0.332576,
+          "texture": 0.132096
+        },
+        "max_abs": {
+          "manual": 4.4783519115298986e-07,
+          "texture": 4.494795575737953e-07
+        }
+      }
+    },
+    "views1m-c": {
+      "width": 1024,
+      "height": 1024,
+      "samples": 1048576,
+      "distribution": "uniform",
+      "phase_bits": 5,
+      "filter_taps": 2,
+      "order_seed": 4201,
+      "smi_prior_to_process": "0 %, P1, 2542 MHz",
+      "routes": {
+        "manual-atomic": {
+          "output_max_abs": 4.184548743069172e-07,
+          "gradient_max_abs": 7.777707651257515e-07,
+          "mse_before": 0.5291673541069031,
+          "mse_after": 0.1386069506406784,
+          "step_ms": 1.6399
+        }
+      },
+      "resident_stage_ms": {
+        "manual-atomic/forward": 0.2273,
+        "manual-atomic/backward": 0.3508
+      },
+      "instrumented_gpu_ms": {
+        "manual-atomic/forward": 0.041472,
+        "manual-atomic/backward": 0.208032
+      },
+      "shared_atlas": {
+        "views": 4,
+        "wall_ms": {
+          "manual": 0.5067,
+          "texture": 0.4247
+        },
+        "instrumented_gpu_ms": {
+          "manual": 0.334272,
+          "texture": 0.131936
+        },
+        "max_abs": {
+          "manual": 4.4783519115298986e-07,
+          "texture": 4.494795575737953e-07
+        }
+      }
+    }
+  },
+  "profile": {
+    "nsys": "2026.1.2",
+    "scope": "one warmed texture-blend training step, uniform 65536 samples",
+    "cuda_external_wait": 4,
+    "cuda_external_signal": 4,
+    "cuda_DtoD_count": 5,
+    "cuda_DtoD_bytes": 3670016,
+    "vkQueueSubmit": 13,
+    "vkWaitForFences": 2,
+    "gpu_functional_unit_counters": false
+  },
+  "pixel_reference_check": {
+    "implementation": "e349bc4",
+    "width": 97,
+    "height": 63,
+    "samples": 8193,
+    "phase_bits": 8,
+    "cases": {
+      "edge-v2": {
+        "target": "r_0.png",
+        "updates": 36,
+        "routes": {
+          "cuda": {
+            "trained_model_max_abs": 0.0,
+            "trained_model_rmse": 0.0,
+            "gradient_max_abs": 1.9769986354223335e-05,
+            "output_max_abs": 1.845236329245381e-05,
+            "mse_after": 0.1378425806760788
+          },
+          "manual-atomic": {
+            "pixel_reference_trained_max_abs": 1.4603137969970703e-06,
+            "trained_model_max_abs": 0.00026094913482666016,
+            "trained_model_rmse": 2.8053852929588174e-06,
+            "gradient_max_abs": 4.068831467307632e-07,
+            "output_max_abs": 2.889764978419862e-07,
+            "mse_after": 0.13784261047840118
+          },
+          "texture-atomic": {
+            "pixel_reference_trained_max_abs": 2.250075340270996e-06,
+            "trained_model_max_abs": 0.00026094913482666016,
+            "trained_model_rmse": 2.80476842817734e-06,
+            "gradient_max_abs": 4.43265661953518e-07,
+            "output_max_abs": 3.120876366224934e-07,
+            "mse_after": 0.13784259557724
+          },
+          "manual-blend": {
+            "pixel_reference_trained_max_abs": 2.175569534301758e-06,
+            "trained_model_max_abs": 0.00026094913482666016,
+            "trained_model_rmse": 2.8046379156876355e-06,
+            "gradient_max_abs": 6.877286296003149e-07,
+            "output_max_abs": 2.889764978419862e-07,
+            "mse_after": 0.13784261047840118
+          },
+          "texture-blend": {
+            "pixel_reference_trained_max_abs": 2.205371856689453e-06,
+            "trained_model_max_abs": 0.00026094913482666016,
+            "trained_model_rmse": 2.8051119898009347e-06,
+            "gradient_max_abs": 6.877286296003149e-07,
+            "output_max_abs": 3.120876366224934e-07,
+            "mse_after": 0.13784261047840118
+          }
+        }
+      },
+      "smoke-synthetic": {
+        "target": "seeded",
+        "updates": 8,
+        "routes": {
+          "cuda": {
+            "trained_model_max_abs": 0.0,
+            "trained_model_rmse": 0.0,
+            "gradient_max_abs": 1.9769986354223335e-05,
+            "output_max_abs": 1.845236329245381e-05,
+            "mse_after": 0.5521019697189331
+          },
+          "manual-atomic": {
+            "pixel_reference_trained_max_abs": 1.1071562767028809e-05,
+            "trained_model_max_abs": 0.0011487901210784912,
+            "trained_model_rmse": 7.395779903163202e-06,
+            "gradient_max_abs": 4.068831467307632e-07,
+            "output_max_abs": 2.889764978419862e-07,
+            "mse_after": 0.5521020293235779
+          },
+          "texture-atomic": {
+            "pixel_reference_trained_max_abs": 3.7550926208496094e-05,
+            "trained_model_max_abs": 0.0011752694845199585,
+            "trained_model_rmse": 7.563963208667701e-06,
+            "gradient_max_abs": 4.43265661953518e-07,
+            "output_max_abs": 3.120876366224934e-07,
+            "mse_after": 0.5521020293235779
+          },
+          "manual-blend": {
+            "pixel_reference_trained_max_abs": 1.1071562767028809e-05,
+            "trained_model_max_abs": 0.0011487901210784912,
+            "trained_model_rmse": 7.395839929813519e-06,
+            "gradient_max_abs": 6.877286296003149e-07,
+            "output_max_abs": 2.889764978419862e-07,
+            "mse_after": 0.5521020293235779
+          },
+          "texture-blend": {
+            "pixel_reference_trained_max_abs": 1.3202428817749023e-05,
+            "trained_model_max_abs": 0.0011245161294937134,
+            "trained_model_rmse": 7.2414054557157215e-06,
+            "gradient_max_abs": 6.877286296003149e-07,
+            "output_max_abs": 3.120876366224934e-07,
+            "mse_after": 0.5521020293235779
+          }
+        }
+      }
+    }
+  }
+}

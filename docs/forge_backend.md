@@ -6,6 +6,8 @@
 
 可以用同一份带位姿的图像比较 Forge Vulkan、Forge CUDA 和 Warp CUDA 的多视图训练。选用 `forge-vulkan-cuda` 时，Vulkan 光栅把图像直接交给同卡的 Torch CUDA 损失和优化器。[训练示例、共享显存入口与 RTX 5090 实测](forge_multiview.md)
 
+可学习特征表实验比较了 Vulkan 纹理过滤、点光栅加法混合和 Torch CUDA，并测量了多组坐标共用特征表的收益范围。[RTX 5090 图形硬件与 CUDA 训练](forge_graphics_training.md)
+
 连续视图可以用 Forge 工作区复用 tile 排序计划。Vulkan 根据设备原生 FP32 原子加和 compute subgroup 能力选择光栅反向。[变长排序工作区](forge_dynamic_binning.md) · [硬件分流与 CUDA/Vulkan 整步对照](forge_raster_hardware.md)
 
 Vulkan 默认让每个前向持有自己的设备光栅状态，供 Autograd 反向直接消费。原生排序还能把点列表与 tile 区间留在设备上。Torch 仍拥有公开张量，使用 saved-tensor hooks 时可取得完整的张量检查点。[RTX 5090 同卡耗时、等待次数与 Forge 接口需求](forge_vulkan_checkpoint.md)
