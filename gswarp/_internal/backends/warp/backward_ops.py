@@ -54,7 +54,9 @@ from .backward_kernels import (
 
 def _saved_launch_array(cached, tensor, dtype):
     """Reuse a contiguous Warp view when it still describes the unpacked tensor."""
-    if tensor.is_contiguous() and tensor.data_ptr() == cached.ptr:
+    # A Warp array exposes ptr, its packed launch descriptor exposes data.
+    ptr = cached.ptr if isinstance(cached, wp.array) else cached.data
+    if tensor.is_contiguous() and tensor.data_ptr() == ptr:
         return cached
     return torch_launch_array(tensor.contiguous(), dtype=dtype)
 

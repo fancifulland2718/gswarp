@@ -366,10 +366,14 @@ def preprocess_gaussians(
           # preprocess outputs produced in a single kernel launch.
           visible_mask = torch.empty((point_count,), dtype=torch.bool, device=device)
           if point_count > 0:
-              # Keep full Warp views only for parameters forwarded to the adjoint.
-              # The command can retain the other descriptors after these tensors die.
+              # The reusable command only sees ownerless parameters. The seven
+              # operands consumed by backward live as long as this forward's state.
               transient = TransientLaunchArrayScope()
-              saved_array = torch_launch_array if backward_interop is not None else transient.array
+              if backward_interop is not None:
+                  backward_interop.projection_owners = TransientLaunchArrayScope()
+                  saved_array = backward_interop.projection_owners.array
+              else:
+                  saved_array = transient.array
               _e1_inp = [
                   saved_array(_prep(means3D), dtype=wp.vec3),
                   saved_array(_prep(scales), dtype=wp.vec3),

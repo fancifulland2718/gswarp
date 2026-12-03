@@ -1282,6 +1282,43 @@ class RasterizerCUDAContractTests(unittest.TestCase):
                     torch.testing.assert_close(value, reference, rtol=2e-4, atol=2e-6)
         stream.synchronize()
 
+    def test_strided_projection_inputs_survive_command_reuse(self):
+        settings = _settings(torch.zeros(3, device=DEVICE), image_size=23)
+        streams = [torch.cuda.Stream(device=DEVICE) for _ in range(2)]
+        for stream in streams:
+            stream.wait_stream(torch.cuda.current_stream())
+
+        def graph(i, *, strided):
+            def layout(t):
+                return torch.stack((t, -t), dim=-1)[..., 0] if strided else t
+
+            points = layout(torch.tensor([[0.2, -0.1, 2.2], [-0.15, 0.2, 2.5]], device=DEVICE) + i * 0.06)
+            data = _inputs(points.requires_grad_())
+            scales = torch.tensor([[0.18, 0.23, 0.31], [0.25, 0.17, 0.24]], device=DEVICE)
+            data["scales"] = layout(scales).requires_grad_()
+            data["rotations"] = layout(data["rotations"]).requires_grad_()
+            camera = settings.viewmatrix.clone()
+            camera[3, 0] = 0.25 * i
+            view = settings._replace(viewmatrix=layout(camera), projmatrix=layout(camera.clone()))
+            rgb, _, meta = rasterize_standard(**data, raster_settings=view)
+            loss = rgb.square().mean() + 0.002 * meta.proj_2D.sum()
+            return loss, (points, data["scales"], data["rotations"])
+
+        expected = [torch.autograd.grad(*graph(i, strided=False)) for i in range(2)]
+        graphs = []
+        for i, stream in enumerate(streams):
+            with torch.cuda.stream(stream):
+                graphs.append(graph(i, strided=True))
+                # Reuse recently freed small allocations on this stream before backward.
+                for shape in ((4, 4), (2, 3), (2, 4)):
+                    torch.empty(shape, device=DEVICE).fill_(float("nan"))
+        for i in (1, 0):
+            with torch.cuda.stream(streams[i]):
+                actual = torch.autograd.grad(*graphs[i])
+            torch.cuda.current_stream().wait_stream(streams[i])
+            for value, ref in zip(actual, expected[i]):
+                torch.testing.assert_close(value, ref, rtol=2e-5, atol=2e-6)
+
     def test_two_stream_forward_backward_matches_isolated_references(self) -> None:
         background = torch.zeros(3, dtype=torch.float32, device=DEVICE)
         settings = _settings(background)

@@ -1,11 +1,13 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, TYPE_CHECKING
 
 import torch
 
 from dataclasses import dataclass
 
+if TYPE_CHECKING:
+    from ...._stream import TransientLaunchArrayScope
 
 @dataclass(slots=True)
 class RenderBackwardInterop:
@@ -35,6 +37,7 @@ class PreprocessBackwardInterop:
     cov3d: Any | None = None
     campos: Any | None = None
     clamped: Any | None = None
+    projection_owners: TransientLaunchArrayScope | None = None
 
 
 @dataclass(slots=True)
