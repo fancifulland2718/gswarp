@@ -1,0 +1,396 @@
+{
+  "device": "NVIDIA GeForce RTX 5090",
+  "uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+  "gswarp": "325a8fb",
+  "forge": "252fc5e37",
+  "python": "3.14.3",
+  "size": [
+    800,
+    800
+  ],
+  "test_views": 200,
+  "timing_views": 16,
+  "timing_repeats": 5,
+  "cases": {
+    "chair-800-64-silhouette-30000": {
+      "points": 8192,
+      "step": 30000,
+      "checkpoint_sha256": "49af7e48ab4212b94c71968b00630122859c4b03cc249c480a15d6994c4d3b8c",
+      "test_data_sha256": "c656db6e5567db4e477baa260f186b4de6d0960dfdea709f06409effe7166750",
+      "metrics_200": {
+        "warp-cuda": {
+          "psnr": 27.52198028564453,
+          "ssim": 0.9095540046691895,
+          "foreground_psnr": 20.721921920776367,
+          "mae": 0.012871290557086468,
+          "silhouette_edge_psnr": 20.289413452148438
+        },
+        "forge-cuda": {
+          "psnr": 27.52198028564453,
+          "ssim": 0.9095540046691895,
+          "foreground_psnr": 20.7219181060791,
+          "mae": 0.01287129893898964,
+          "silhouette_edge_psnr": 20.28942108154297
+        },
+        "vulkan-tiled": {
+          "psnr": 27.52198028564453,
+          "ssim": 0.9095540046691895,
+          "foreground_psnr": 20.721921920776367,
+          "mae": 0.012871290557086468,
+          "silhouette_edge_psnr": 20.289413452148438
+        },
+        "vulkan-quad": {
+          "psnr": 27.521879196166992,
+          "ssim": 0.9095548391342163,
+          "foreground_psnr": 20.721820831298828,
+          "mae": 0.012871656566858292,
+          "silhouette_edge_psnr": 20.289403915405273
+        },
+        "vulkan-octagon": {
+          "psnr": 27.521879196166992,
+          "ssim": 0.9095548391342163,
+          "foreground_psnr": 20.721820831298828,
+          "mae": 0.012871656566858292,
+          "silhouette_edge_psnr": 20.289403915405273
+        }
+      },
+      "max_abs_per_view_quad_vs_tiled": {
+        "psnr": 0.000698089599609375,
+        "ssim": 7.808208465576172e-06,
+        "foreground_psnr": 0.00070953369140625,
+        "mae": 1.6102567315101624e-06,
+        "silhouette_edge_psnr": 0.0008602142333984375
+      },
+      "texture_vs_torch_on_quad": {
+        "max_abs_ssim_200": 2.855062484741211e-05,
+        "mean_abs_ssim_200": 2.5286078453063966e-05
+      },
+      "timing_view_sha256": "517144e868fc6ef7d9addfb3f4c1ad5146a83e71ad1ca6a9eabd1f011e548e41",
+      "order_seeds": [
+        64,
+        91,
+        33
+      ],
+      "vulkan_process_median_ms": [
+        {
+          "tiled": 2.75565,
+          "quad": 2.0054,
+          "octagon": 2.0288500000000003
+        },
+        {
+          "tiled": 2.1234,
+          "quad": 1.6204,
+          "octagon": 1.6902
+        },
+        {
+          "tiled": 1.8427,
+          "quad": 1.5851,
+          "octagon": 1.5885500000000001
+        }
+      ],
+      "vulkan_median_ms": {
+        "tiled": 2.1234,
+        "quad": 1.6204,
+        "octagon": 1.6902
+      },
+      "median_paired_tiled_speedup": {
+        "quad": 1.3104171809429772,
+        "octagon": 1.256301029463969
+      },
+      "cuda_process_median_ms": {
+        "warp-cuda": [
+          1.34095,
+          1.4591500000000002,
+          0.8271
+        ],
+        "forge-cuda": [
+          1.4530500000000002,
+          1.4374500000000001,
+          1.81825
+        ]
+      },
+      "cuda_median_ms": {
+        "warp-cuda": 1.34095,
+        "forge-cuda": 1.4530500000000002
+      },
+      "max_across_16_views_vs_tiled": {
+        "quad": {
+          "max": 0.009328633546829224,
+          "mae": 9.31854265218135e-06,
+          "rmse": 0.00010596014180919155
+        },
+        "octagon": {
+          "max": 0.009328633546829224,
+          "mae": 9.31854265218135e-06,
+          "rmse": 0.00010596014180919155
+        }
+      },
+      "wddm_warmed_residency_increment_mib": {
+        "tiled": 66.85546875,
+        "quad": 76.59765625,
+        "octagon": 76.59765625
+      },
+      "ssim_process_median_ms": [
+        {
+          "texture": 1.4936,
+          "torch": 1.23675
+        },
+        {
+          "texture": 0.7241500000000001,
+          "torch": 0.85485
+        },
+        {
+          "texture": 1.0108,
+          "torch": 0.9718
+        }
+      ]
+    },
+    "chair-800-large-64-silhouette-40000": {
+      "points": 65536,
+      "step": 40000,
+      "checkpoint_sha256": "e08a78bc519ccc1d63e839aadd9f5dc6b4fba8603f7d852910641cc1708be763",
+      "test_data_sha256": "c656db6e5567db4e477baa260f186b4de6d0960dfdea709f06409effe7166750",
+      "metrics_200": {
+        "warp-cuda": {
+          "psnr": 29.630571365356445,
+          "ssim": 0.9396037459373474,
+          "foreground_psnr": 22.874326705932617,
+          "mae": 0.009403199888765812,
+          "silhouette_edge_psnr": 23.032485961914062
+        },
+        "forge-cuda": {
+          "psnr": 29.630565643310547,
+          "ssim": 0.9396037459373474,
+          "foreground_psnr": 22.87432098388672,
+          "mae": 0.009403204545378685,
+          "silhouette_edge_psnr": 23.032485961914062
+        },
+        "vulkan-tiled": {
+          "psnr": 29.630571365356445,
+          "ssim": 0.9396037459373474,
+          "foreground_psnr": 22.874326705932617,
+          "mae": 0.009403201751410961,
+          "silhouette_edge_psnr": 23.032487869262695
+        },
+        "vulkan-quad": {
+          "psnr": 29.630495071411133,
+          "ssim": 0.9396040439605713,
+          "foreground_psnr": 22.874267578125,
+          "mae": 0.009403351694345474,
+          "silhouette_edge_psnr": 23.0324764251709
+        },
+        "vulkan-octagon": {
+          "psnr": 29.630495071411133,
+          "ssim": 0.9396040439605713,
+          "foreground_psnr": 22.874267578125,
+          "mae": 0.009403351694345474,
+          "silhouette_edge_psnr": 23.0324764251709
+        }
+      },
+      "max_abs_per_view_quad_vs_tiled": {
+        "psnr": 0.000576019287109375,
+        "ssim": 5.364418029785156e-06,
+        "foreground_psnr": 0.000652313232421875,
+        "mae": 2.591405063867569e-06,
+        "silhouette_edge_psnr": 0.00102996826171875
+      },
+      "texture_vs_torch_on_quad": {
+        "max_abs_ssim_200": 3.600120544433594e-05,
+        "mean_abs_ssim_200": 3.126680850982666e-05
+      },
+      "timing_view_sha256": "517144e868fc6ef7d9addfb3f4c1ad5146a83e71ad1ca6a9eabd1f011e548e41",
+      "order_seeds": [
+        64,
+        91,
+        33
+      ],
+      "vulkan_process_median_ms": [
+        {
+          "tiled": 2.57845,
+          "quad": 2.2378,
+          "octagon": 2.3297499999999998
+        },
+        {
+          "tiled": 2.3931,
+          "quad": 2.15875,
+          "octagon": 2.2348999999999997
+        },
+        {
+          "tiled": 4.08975,
+          "quad": 3.1506,
+          "octagon": 3.30725
+        }
+      ],
+      "vulkan_median_ms": {
+        "tiled": 2.57845,
+        "quad": 2.2378,
+        "octagon": 2.3297499999999998
+      },
+      "median_paired_tiled_speedup": {
+        "quad": 1.1522253999463759,
+        "octagon": 1.1067496512501342
+      },
+      "cuda_process_median_ms": {
+        "warp-cuda": [
+          0.9014,
+          0.90715,
+          0.9315
+        ],
+        "forge-cuda": [
+          1.94495,
+          3.21685,
+          2.6163
+        ]
+      },
+      "cuda_median_ms": {
+        "warp-cuda": 0.90715,
+        "forge-cuda": 2.6163
+      },
+      "max_across_16_views_vs_tiled": {
+        "quad": {
+          "max": 0.009568586945533752,
+          "mae": 8.448479093203787e-06,
+          "rmse": 8.43535817693919e-05
+        },
+        "octagon": {
+          "max": 0.009568586945533752,
+          "mae": 8.448479093203787e-06,
+          "rmse": 8.43535817693919e-05
+        }
+      },
+      "wddm_warmed_residency_increment_mib": {
+        "tiled": 149.25,
+        "quad": 87.73046875,
+        "octagon": 87.73046875
+      },
+      "ssim_process_median_ms": [
+        {
+          "texture": 0.60685,
+          "torch": 0.80745
+        },
+        {
+          "texture": 0.6780999999999999,
+          "torch": 0.8331500000000001
+        },
+        {
+          "texture": 0.63805,
+          "torch": 0.8361000000000001
+        }
+      ]
+    },
+    "lego-64-silhouette-30000": {
+      "points": 8192,
+      "step": 30000,
+      "checkpoint_sha256": "a3cf2be5270136be37e42cd332bbdbf37bb4f838ced06cf215618dd434900e0e",
+      "test_data_sha256": "58ec11936d728fdd5a962e2b1a3e5e234ef51dbfe61798c8f165fc9fa6ddce48",
+      "metrics_200": {
+        "warp-cuda": {
+          "psnr": 22.189062118530273,
+          "ssim": 0.8347650766372681,
+          "foreground_psnr": 16.983083724975586,
+          "mae": 0.02651360258460045,
+          "silhouette_edge_psnr": 13.276954650878906
+        },
+        "forge-cuda": {
+          "psnr": 22.189062118530273,
+          "ssim": 0.8347650766372681,
+          "foreground_psnr": 16.983081817626953,
+          "mae": 0.026513604447245598,
+          "silhouette_edge_psnr": 13.276952743530273
+        },
+        "vulkan-tiled": {
+          "psnr": 22.189064025878906,
+          "ssim": 0.8347650170326233,
+          "foreground_psnr": 16.98308563232422,
+          "mae": 0.02651359513401985,
+          "silhouette_edge_psnr": 13.276955604553223
+        },
+        "vulkan-quad": {
+          "psnr": 22.188833236694336,
+          "ssim": 0.8347674012184143,
+          "foreground_psnr": 16.982852935791016,
+          "mae": 0.026515640318393707,
+          "silhouette_edge_psnr": 13.276955604553223
+        },
+        "vulkan-octagon": {
+          "psnr": 22.188833236694336,
+          "ssim": 0.8347674012184143,
+          "foreground_psnr": 16.982852935791016,
+          "mae": 0.026515640318393707,
+          "silhouette_edge_psnr": 13.276955604553223
+        }
+      },
+      "max_abs_per_view_quad_vs_tiled": {
+        "psnr": 0.001087188720703125,
+        "ssim": 1.7881393432617188e-05,
+        "foreground_psnr": 0.00109100341796875,
+        "mae": 4.338100552558899e-06,
+        "silhouette_edge_psnr": 1.9073486328125e-05
+      },
+      "texture_vs_torch_on_quad": {
+        "max_abs_ssim_200": 2.777576446533203e-05,
+        "mean_abs_ssim_200": 1.904904842376709e-05
+      },
+      "timing_view_sha256": "a47cf27ed8e7770aeb40a635aff08a4c7676ee7b5dcb24342f20583e0d5232df",
+      "order_seeds": [
+        64,
+        91,
+        33
+      ],
+      "vulkan_process_median_ms": [
+        {
+          "tiled": 1.7729,
+          "quad": 1.46395,
+          "octagon": 1.47865
+        },
+        {
+          "tiled": 1.7583,
+          "quad": 1.4758,
+          "octagon": 1.5066000000000002
+        },
+        {
+          "tiled": 3.31465,
+          "quad": 2.3769,
+          "octagon": 2.31495
+        }
+      ],
+      "vulkan_median_ms": {
+        "tiled": 1.7729,
+        "quad": 1.4758,
+        "octagon": 1.5066000000000002
+      },
+      "median_paired_tiled_speedup": {
+        "quad": 1.211038628368455,
+        "octagon": 1.1989990870050382
+      },
+      "cuda_process_median_ms": {
+        "warp-cuda": [
+          0.7331,
+          0.7614000000000001,
+          0.83705
+        ],
+        "forge-cuda": [
+          1.3689,
+          1.8405,
+          1.3228
+        ]
+      },
+      "cuda_median_ms": {
+        "warp-cuda": 0.7614000000000001,
+        "forge-cuda": 1.3689
+      },
+      "max_across_16_views_vs_tiled": {
+        "quad": {
+          "max": 0.009984463453292847,
+          "mae": 1.3820107596984599e-05,
+          "rmse": 0.00015917071141302586
+        },
+        "octagon": {
+          "max": 0.009984463453292847,
+          "mae": 1.3820107596984599e-05,
+          "rmse": 0.00015917071141302586
+        }
+      }
+    }
+  }
+}

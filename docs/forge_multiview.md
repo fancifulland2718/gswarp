@@ -1,5 +1,7 @@
 # 用多视角图像拟合一份 3DGS 模型
 
+已有固定拓扑 RGB 检查点可以用 Vulkan 定向四边形或八边形生成留出图像，交给 Torch CUDA 计算指标。三个 800×800 检查点的图像误差、完整前向时间和显存见[硬件光栅评估](forge_graphics_evaluation.md)。
+
 [`examples/fit_multiview.py`](../examples/fit_multiview.py) 读取 NeRF Synthetic 的 `transforms_train.json`、`transforms_test.json` 和 RGB(A) 图像。它按 Blender 相机约定生成视图与投影矩阵，将透明背景合成白色，保持图像宽高比。默认从单位立方体内的 8192 个高斯出发，用多台相机的 RGB L1 损失共同训练位置、颜色、尺度、旋转和不透明度。模型采用固定点数和与视角无关的颜色，适合检查设备切换、梯度累积和断点续训。成熟训练器中的球谐外观、自适应增密和 L1/SSIM 损失可分别加入对照。[Graphdeco 参考实现](https://github.com/graphdeco-inria/gaussian-splatting) · [gsplat 训练器](https://github.com/nerfstudio-project/gsplat/blob/main/examples/simple_trainer.py)
 
 在装有本分支、Pillow、NumPy 和匹配的 Forge 运行时的 Python 3.14 环境中，从仓库根目录运行。每次使用一个新的输出目录。
