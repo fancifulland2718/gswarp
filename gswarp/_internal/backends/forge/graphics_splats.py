@@ -121,10 +121,10 @@ class _GraphicsView:
         xyz, rgb, opacity, scales, rotations = (b.ndarray for b in self.inputs)
         view, proj, _ = (b.ndarray for b in self.camera)
         w, h = camera.image_width, camera.image_height
-        # Candidate arrays and counts are unused in this projection specialization.
-        launch(geo.project, xyz, self.cov, scales, rotations, camera.scale_modifier, True, False, False,
-               self.radii, xyz, self.depth, opacity, view, proj, w, h, camera.tanfovx, camera.tanfovy, 0, 0.,
-               self.xy, self.inv, self.foot, self.depth, self.radii, self.rect, self.radii)
+        # Candidate inputs are unused when projecting all points.
+        launch(geo.project, xyz, self.cov, scales, rotations, camera.scale_modifier, True, False,
+               self.radii, xyz, self.depth, opacity, view, proj, w, h, camera.tanfovx, camera.tanfovy, 0.,
+               self.xy, self.inv, self.foot, self.depth, self.radii, self.rect)
         launch(_prepare, self.xy, self.inv, self.foot, self.depth, self.rect, rgb, opacity,
                self.records, self.keys, self.ids, w, h)
         self.sort.run()
