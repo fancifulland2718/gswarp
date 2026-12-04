@@ -8,7 +8,9 @@ import os
 import statistics
 import time
 from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
+from itertools import islice
 from pathlib import Path
 
 import numpy as np
@@ -27,13 +29,12 @@ def load_views(scene, split, limit, width, device, *, silhouettes=None, foregrou
     count = min(len(frames), limit)
     if not count:
         raise ValueError(f"No views in {split}")
-    views = []
-    for i in range(count):
-        frame = frames[i * len(frames) // count]
+    def decode(frame):
         path = scene / frame["file_path"]
         with Image.open(path if path.suffix else path.with_suffix(".png")) as image:
             height = max(1, round(width * image.height / image.width))
             rgba = image.convert("RGBA")
+            alpha = mask = None
             if silhouettes is not None:
                 has_alpha = "A" in image.getbands() or "transparency" in image.info
                 if require_alpha and not has_alpha:
@@ -41,9 +42,25 @@ def load_views(scene, split, limit, width, device, *, silhouettes=None, foregrou
                 alpha = np.array(rgba.getchannel("A")) if has_alpha else None
             if foreground is not None:
                 mask = np.array(rgba.getchannel("A").resize((width, height), Image.Resampling.BOX))
-                foreground.append(torch.from_numpy(mask > 0).to(device))
             rgb = Image.alpha_composite(Image.new("RGBA", rgba.size, "white"), rgba).convert("RGB")
             pixels = np.array(rgb.resize((width, height), Image.Resampling.LANCZOS))
+        return frame, height, pixels, alpha, mask
+
+    def decoded_frames():
+        # Bound native-resolution RGBA and mask storage while yielding in manifest order.
+        selected = (frames[i * len(frames) // count] for i in range(count))
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            pending = deque(pool.submit(decode, frame) for frame in islice(selected, 8))
+            for frame in selected:
+                yield pending.popleft().result()
+                pending.append(pool.submit(decode, frame))
+            for future in pending:
+                yield future.result()
+
+    views = []
+    for frame, height, pixels, alpha, mask in decoded_frames():
+        if foreground is not None:
+            foreground.append(torch.from_numpy(mask > 0).to(device))
         digest.update(pixels)
         target = torch.from_numpy(pixels).to(device=device, dtype=torch.float32).permute(2, 0, 1) / 255
         c2w = torch.tensor(frame["transform_matrix"], dtype=torch.float32)
@@ -310,10 +327,15 @@ def main():
     selection_ms = (time.perf_counter() - mask_start) * 1000
     params = {k: torch.nn.Parameter(v.to(device)) for k, v in initial.items()}
     rates = {"position": 0.002, "color": 0.035, "log_scale": 0.012, "rotation": 0.002, "opacity": 0.02}
-    optimizer = torch.optim.Adam([{"params": [p], "lr": rates[k]} for k, p in params.items()], eps=1e-8)
+    fused_adam = device.type == "cuda"
+    optimizer = torch.optim.Adam([{"params": [p], "lr": rates[k]} for k, p in params.items()],
+                                 eps=1e-8, fused=fused_adam, foreach=False)
     start = 0
     if saved:
-        optimizer.load_state_dict(saved["optimizer"])
+        # Adam chooses the step counter device from the incoming group at restore time.
+        state = saved["optimizer"]
+        groups = [dict(group, fused=fused_adam, foreach=False) for group in state["param_groups"]]
+        optimizer.load_state_dict(dict(state, param_groups=groups))
         if args.resume_lr_factor is not None:
             for group in optimizer.param_groups:
                 group["lr"] *= args.resume_lr_factor
