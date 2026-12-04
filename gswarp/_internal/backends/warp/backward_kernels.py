@@ -26,6 +26,7 @@ from .constants import (
     sh_c3_6,
 )
 from .math_kernels import _compute_alpha, _compute_power, _conic_denom2inv_wp, _dnormvdv_wp
+from .math_kernels import depth_feature, depth_feature_grad
 
 
 if wp is not None:
@@ -663,11 +664,11 @@ if wp is not None:
                         my_grad_feat = dchannel_dcolor * dL_dpixel
 
                         if compute_depth != 0:
-                            depth_value = depths[coll_id]
+                            depth_value = depth_feature(depths[coll_id], compute_depth)
                             accum_depth_rec = last_alpha * last_depth + (1.0 - last_alpha) * accum_depth_rec
                             last_depth = depth_value
                             dL_dopa = dL_dopa + (depth_value - accum_depth_rec) * dL_dpixel_depth
-                            my_grad_depth = dchannel_dcolor * dL_dpixel_depth
+                            my_grad_depth = depth_feature_grad(depth_value, compute_depth, dchannel_dcolor * dL_dpixel_depth)
 
                         accum_alpha_rec = last_alpha + (1.0 - last_alpha) * accum_alpha_rec
                         dL_dopa = dL_dopa + (1.0 - accum_alpha_rec) * dL_dalpha

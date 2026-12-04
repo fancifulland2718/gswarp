@@ -1,6 +1,6 @@
 # Warp–Forge operator correspondence
 
-The reference is the gswarp tree at `7213e77`. Each row names a decorated Warp definition and its Forge device implementation in `gswarp/_internal/backends/forge/`. The first two source modules are in `gswarp/`. The others are in `gswarp/_internal/backends/warp/`. The original 63 definitions are unchanged. Two additional Warp pixel kernels serve the CPU path. A row can span multiple kernels or share a specialized kernel with another row. Intermediate buffers use each backend's own layout.
+The table tracks the original 63 Warp definitions at `7213e77`, the two CPU pixel kernels and the two depth-channel functions. Each row names a decorated Warp definition and its Forge device implementation in `gswarp/_internal/backends/forge/`. A row can span multiple kernels or share a specialized kernel with another row. Intermediate buffers use each backend's own layout.
 
 The source-inventory test checks both sides of every row. The CUDA tests exercise the numerical contracts separately: projected candidate masks/NDC/depth, masked packing, nine tile-list configurations, Flow auxiliaries and adjoints, native raster/SSIM/KNN comparisons, and the exact Morton search. 2DGS shares differentiable Torch geometry and has no registered Warp surfel kernels.
 
@@ -74,6 +74,8 @@ The source-inventory test checks both sides of every row. The CUDA tests exercis
 | --- | --- | --- |
 | `_cov2d_from_scale_rotation_gram_wp` | `geometry.scale_rotation_factor`, `geometry.projected_gram`, `geometry.project` | Screen covariance including the diagonal low-pass term |
 | `_compute_power` | `tiles.power_at` | Conic quadratic exponent |
+| `depth_feature` | `tiles.depth_feature` | Per-contributor camera depth or reciprocal depth |
+| `depth_feature_grad` | `tiles.depth_feature_grad` | Direct camera-depth derivative of the selected channel |
 | `_compute_alpha` | `tiles.sample` | Opacity times Gaussian, capped at 0.99 |
 | `_ndc_to_pix_wp` | `geometry.ndc_to_pixel` | Pixel-center convention |
 | `_dnormvdv_wp` | `appearance.normalized_adjoint` | Normalization adjoint including its near-zero guard |

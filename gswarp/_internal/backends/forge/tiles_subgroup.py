@@ -2,7 +2,7 @@
 
 from .geometry import array, indices, pairs, points, scalars, vec2, vec3
 from .runtime import ti
-from .tiles import adjoint_terms, image_indices, pixels, sample
+from .tiles import adjoint_terms, depth_feature, depth_feature_grad, image_indices, pixels, sample
 
 
 @ti.func
@@ -81,13 +81,16 @@ def _make_backward(with_depth):
                         if valid:
                             trans /= 1 - a
                             local = grad_rgb.dot(rgb[i])
+                            point_grad_z = 0.0
                             if ti.static(with_depth):
-                                local += grad_z * z[i]
+                                value = depth_feature(z[i], depth_enabled)
+                                local += grad_z * value
+                                point_grad_z = depth_feature_grad(value, depth_enabled, grad_z)
                             local += grad_a
                             da = trans * (local - behind)
                             behind = a * local + (1 - a) * behind
                             center, dq, op, drgb, dz = adjoint_terms(
-                                a, g, trans, da, grad_rgb, grad_z, delta, q, w, h, opacity[i]
+                                a, g, trans, da, grad_rgb, point_grad_z, delta, q, w, h, opacity[i]
                             )
                         for axis in ti.static(range(2)):
                             center[axis] = group_sum(center[axis])

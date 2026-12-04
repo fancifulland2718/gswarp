@@ -168,7 +168,7 @@ def _render_tiles_warp(preprocess_outputs, binning_state, feature_ptr, backgroun
     _wp_gs_per_pixel = wp.from_torch(_gs_per_pixel_flat, dtype=wp.int32)
     _wp_weight_per_gs_pixel = wp.from_torch(_weight_per_gs_pixel_flat, dtype=wp.float32)
     _wp_x_mu = wp.from_torch(_x_mu_flat, dtype=wp.float32)
-    _compute_depth_flag = int(1 if _runtime.get_active_compute_depth() else 0)
+    _compute_depth_flag = _runtime.get_active_depth_mode()
     # T1: Tiled-256 cooperative forward render
     _grid_x_fwd = int(binning_state.grid_x)
     _grid_y_fwd = (image_height + BLOCK_Y - 1) // BLOCK_Y

@@ -148,6 +148,7 @@ class GaussianRasterizationSettings(NamedTuple):
     binning_sort_mode: str | None = None
     auto_tune: bool = True
     auto_tune_verbose: bool = True
+    depth_mode: str | None = None
 
 
 class GaussianRasterizer(nn.Module):

@@ -126,6 +126,12 @@ from gswarp import (
 | `meta.conic_2D` | 2D 协方差的 conic 表示 |
 | `meta.conic_2D_inv` | 2D conic 的逆 |
 
+接入 Graphdeco 的逆深度监督时，在 `GaussianRasterizationSettings` 设置
+`depth_mode="inverse"`，将 `meta.inverse_depth` 作为训练器的 `"depth"` 图。
+它与 RGB 一次合成，值为 `sum(T_i * alpha_i / z_i)`。默认的 `meta.depth`
+为 `sum(T_i * alpha_i * z_i)`。两者都按相机深度从近到远合成，背景为零。
+纯 RGB 训练可设 `depth_mode="none"`。显式模式覆盖该次前向及其反向的全局深度开关。
+
 ```python
 # 原版 CUDA（仅两个输出）：
 color, radii = rasterizer(means3D=..., means2D=..., ...)

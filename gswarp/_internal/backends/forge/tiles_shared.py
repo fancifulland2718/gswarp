@@ -2,7 +2,7 @@
 
 from .geometry import array, indices, pairs, points, scalars, vec2, vec3
 from .runtime import ti
-from .tiles import image_indices, pixels, record_flow, sample
+from .tiles import depth_feature, image_indices, pixels, record_flow, sample
 
 
 @ti.kernel
@@ -39,7 +39,7 @@ def render(
                         payload[axis + 6, lane] = rgb[i][axis]
                     payload[5, lane] = opacity[i]
                     if depth_enabled:
-                        payload[9, lane] = z[i]
+                        payload[9, lane] = depth_feature(z[i], depth_enabled)
                 ti.simt.block.sync()
                 if not done:
                     for j in range(count):

@@ -6,6 +6,7 @@ import torch
 import warp as wp
 
 from .constants import BLOCK_X, BLOCK_Y, NUM_CHANNELS
+from .math_kernels import depth_feature
 
 
 if wp is not None:
@@ -95,7 +96,7 @@ if wp is not None:
                     features_flat[feat_base + 2],
                 )
                 if compute_depth != 0:
-                    my_depth = depths[my_id]
+                    my_depth = depth_feature(depths[my_id], compute_depth)
 
             # Broadcast each Gaussian payload once to all pixels in the tile.
             t_id = wp.tile(my_id)

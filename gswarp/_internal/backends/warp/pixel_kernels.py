@@ -6,7 +6,7 @@
 import warp as wp
 
 from .constants import BLOCK_X, BLOCK_Y
-from .math_kernels import _compute_alpha, _compute_power
+from .math_kernels import _compute_alpha, _compute_power, depth_feature, depth_feature_grad
 
 
 @wp.kernel
@@ -58,7 +58,7 @@ def render_pixels(
                 )
                 alpha_sum += weight
                 if compute_depth:
-                    depth_sum += weight * depths[i]
+                    depth_sum += weight * depth_feature(depths[i], compute_depth)
                 if write_aux and accepted < top_k:
                     slot = accepted * plane + pixel
                     gs_per_pixel_flat[slot] = i
@@ -124,13 +124,15 @@ def backward_pixels(
                 rgb = wp.vec3(
                     features_flat[3 * i], features_flat[3 * i + 1], features_flat[3 * i + 2]
                 )
-                local = wp.dot(rgb, gc) + gz * depths[i] + ga
+                value = depth_feature(depths[i], compute_depth)
+                local = wp.dot(rgb, gc) + gz * value + ga
                 da = trans * (local - behind)
                 behind = a * local + (1.0 - a) * behind
                 g = wp.exp(power)
                 dp = -0.5 * q[3] * g * da
                 wp.atomic_add(grad_feature, i, trans * a * gc)
-                wp.atomic_add(grad_depths, i, trans * a * gz)
+                if compute_depth:
+                    wp.atomic_add(grad_depths, i, depth_feature_grad(value, compute_depth, trans * a * gz))
                 wp.atomic_add(
                     grad_conic_opacity, i, wp.vec4(dp * dx * dx, dp * dx * dy, dp * dy * dy, g * da)
                 )

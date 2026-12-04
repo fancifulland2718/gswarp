@@ -6,6 +6,7 @@ from .rasterizer import (  # noqa: F401
     # Core rasterizer types
     GaussianRasterizationSettings,
     GaussianRasterizer,
+    InverseDepthRasterizerMeta,
     RasterizerMeta,
     # Core functions
     rasterize_gaussians,

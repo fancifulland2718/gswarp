@@ -18,6 +18,20 @@ class RasterizerMeta(NamedTuple):
     conic_2D_inv: torch.Tensor
 
 
+class InverseDepthRasterizerMeta(NamedTuple):
+    """Standard outputs with the composited camera inverse depth requested by the caller."""
+
+    inverse_depth: torch.Tensor
+    alpha: torch.Tensor
+    proj_2D: torch.Tensor
+    conic_2D: torch.Tensor
+    conic_2D_inv: torch.Tensor
+
+
+def _meta_type(settings):
+    return InverseDepthRasterizerMeta if getattr(settings, "depth_mode", None) == "inverse" else RasterizerMeta
+
+
 def _backend():
     return common.backend_for(METHOD)
 
@@ -61,7 +75,7 @@ def rasterize_gaussians(
         cov3Ds_precomp,
         raster_settings,
     )
-    return common.adapt_outputs(plan, outputs, RasterizerMeta)
+    return common.adapt_outputs(plan, outputs, _meta_type(raster_settings))
 
 
 def get_backward_mode():
@@ -140,6 +154,7 @@ class GaussianRasterizationSettings(NamedTuple):
     binning_sort_mode: str | None = None
     auto_tune: bool = True
     auto_tune_verbose: bool = True
+    depth_mode: str | None = None
 
 
 class GaussianRasterizer(nn.Module):
@@ -188,6 +203,7 @@ __all__ = [
     "GaussianRasterizationSettings",
     "GaussianRasterizer",
     "RasterizerMeta",
+    "InverseDepthRasterizerMeta",
     "rasterize_gaussians",
     "initialize_runtime_tuning",
     "get_runtime_tuning_report",

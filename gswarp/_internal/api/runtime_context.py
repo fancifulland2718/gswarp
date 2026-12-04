@@ -7,6 +7,7 @@ from contextlib import contextmanager
 from gswarp._stream import execution_context
 from gswarp._internal.backends.warp.runtime import ExecutionOptions, execution_options
 from gswarp._internal.coverage import CoverageContract, resolve_tile_coverage_mode
+from gswarp._internal.depth import resolve_depth_mode
 
 
 def resolve_execution_options(
@@ -32,7 +33,7 @@ def resolve_execution_options(
         backward_mode=backend.get_backward_mode() if backward_mode is None else backward_mode,
         binning_sort_mode=backend.get_binning_sort_mode() if binning_sort_mode is None else binning_sort_mode,
         tile_coverage_mode=tile_coverage_mode,
-        compute_depth=backend.get_compute_depth(),
+        depth_mode=resolve_depth_mode(getattr(raster_settings, "depth_mode", None), backend.get_compute_depth()),
         auto_tune=bool(getattr(raster_settings, "auto_tune", True)),
         auto_tune_verbose=bool(getattr(raster_settings, "auto_tune_verbose", True)),
         compute_flow_aux=(backend.get_compute_flow_aux() if compute_flow_aux is None else bool(compute_flow_aux))

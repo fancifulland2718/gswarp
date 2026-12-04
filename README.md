@@ -126,6 +126,14 @@ from gswarp import (
 | `meta.conic_2D` | Conic representation of the 2D covariance |
 | `meta.conic_2D_inv` | Inverse of the 2D conic |
 
+For Graphdeco inverse-depth supervision, pass `depth_mode="inverse"` in
+`GaussianRasterizationSettings` and return `meta.inverse_depth` as the
+trainer's `"depth"` image. This composites `sum(T_i * alpha_i / z_i)`
+in the same pass as RGB. The default `meta.depth` composites
+`sum(T_i * alpha_i * z_i)`. Both use front-to-back camera depth ordering
+and have zero background. Use `depth_mode="none"` for RGB-only training.
+An explicit mode overrides `set_compute_depth` for that call and its backward.
+
 ```python
 # Original CUDA (two outputs only):
 color, radii = rasterizer(means3D=..., means2D=..., ...)

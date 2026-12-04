@@ -2,7 +2,7 @@
 
 from .geometry import array, indices, pairs, points, scalars, vec2, vec3
 from .runtime import ti
-from .tiles import accumulate_adjoint, image_indices, pixels, record_flow, sample
+from .tiles import accumulate_adjoint, depth_feature, depth_feature_grad, image_indices, pixels, record_flow, sample
 
 
 @ti.kernel
@@ -76,7 +76,7 @@ def render(
                         rgb_sum += contribution * rgb[point]
                         weight += contribution
                         if depth_enabled:
-                            depth_sum += contribution * z[point]
+                            depth_sum += contribution * depth_feature(z[point], depth_enabled)
                         end = base + source + 1
                     trans = next_trans
                     mask ^= lowest
@@ -131,6 +131,7 @@ def backward(
             for chunk in range((end - start + 31) // 32):
                 k = end - 1 - chunk * 32 - lane
                 i, a, g, local = 0, 0.0, 0.0, 0.0
+                value = 0.0
                 delta, q = vec2(0), vec3(0)
                 if k >= start:
                     i = ids[k]
@@ -138,7 +139,8 @@ def backward(
                     q = conic[i]
                     g, a = sample(delta, q, opacity[i])
                     if a >= 1 / 255:
-                        local = grad_rgb.dot(rgb[i]) + grad_z * z[i] + ga[0, y, x]
+                        value = depth_feature(z[i], depth_enabled)
+                        local = grad_rgb.dot(rgb[i]) + grad_z * value + ga[0, y, x]
                     else:
                         a = 0.0
                 product, bias = 1.0 - a, a * local
@@ -163,7 +165,7 @@ def backward(
                         before,
                         d_alpha,
                         grad_rgb,
-                        grad_z,
+                        depth_feature_grad(value, depth_enabled, grad_z),
                         delta,
                         q,
                         w,

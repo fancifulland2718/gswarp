@@ -45,6 +45,7 @@ class MipGaussianRasterizationSettings(NamedTuple):
     auto_tune: bool = True
     auto_tune_verbose: bool = True
     filter_variance: float = 0.3
+    depth_mode: str | None = None
 
 
 def _plan():
@@ -85,7 +86,7 @@ def rasterize_gaussians(
     filter_variance = float(raster_settings.filter_variance)
     if not math.isfinite(filter_variance) or filter_variance < 0.0:
         raise ValueError("filter_variance must be finite and non-negative")
-    from gswarp.rasterizer import RasterizerMeta
+    from gswarp.rasterizer import _meta_type
 
     plan = _plan()
     outputs = mip_autograd.rasterize_gaussians(
@@ -100,7 +101,7 @@ def rasterize_gaussians(
         cov3Ds_precomp,
         raster_settings,
     )
-    return common.adapt_outputs(plan, outputs, RasterizerMeta)
+    return common.adapt_outputs(plan, outputs, _meta_type(raster_settings))
 
 
 class MipGaussianRasterizer(nn.Module):

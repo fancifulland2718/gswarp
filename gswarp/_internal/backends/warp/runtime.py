@@ -51,11 +51,15 @@ class ExecutionOptions:
     backward_mode: str
     binning_sort_mode: str
     tile_coverage_mode: str
-    compute_depth: bool
+    depth_mode: int
     auto_tune: bool
     auto_tune_verbose: bool
     compute_flow_aux: bool | None = None
     execution_arch: str | None = None
+
+    @property
+    def compute_depth(self) -> bool:
+        return bool(self.depth_mode)
 
 
 _ACTIVE_EXECUTION_OPTIONS: ContextVar[ExecutionOptions | None] = ContextVar(
@@ -75,6 +79,11 @@ def execution_options(options: ExecutionOptions):
 def get_active_compute_depth() -> bool:
     options = _ACTIVE_EXECUTION_OPTIONS.get()
     return _COMPUTE_DEPTH if options is None else options.compute_depth
+
+
+def get_active_depth_mode() -> int:
+    options = _ACTIVE_EXECUTION_OPTIONS.get()
+    return int(_COMPUTE_DEPTH) if options is None else options.depth_mode
 
 
 def get_active_binning_sort_mode() -> str:
@@ -176,10 +185,9 @@ def get_compute_depth() -> bool:
 def set_compute_depth(enabled: bool) -> None:
     """Enable or disable per-pixel depth computation.
 
-    When disabled, forward render kernels skip depth accumulation and backward
-    kernels skip depth gradient computation.  This saves ~5-10% of total
-    iteration time for scenes that do not use depth in the loss (the common
-    case for truck, lego, etc.).  Can also be set via GSWARP_COMPUTE_DEPTH=0.
+    Sets the default for calls without an explicit depth_mode. When disabled,
+    those calls skip per-pixel depth accumulation and its adjoint.
+    Can also be set via GSWARP_COMPUTE_DEPTH=0.
     """
     global _COMPUTE_DEPTH
     _COMPUTE_DEPTH = bool(enabled)

@@ -6,7 +6,7 @@ from __future__ import annotations
 def pack_standard_outputs(outputs, meta_cls):
     color, radii, depth, alpha, proj_2D, conic_2D, conic_2D_inv = outputs
     meta = meta_cls(
-        depth=depth,
+        depth,
         alpha=alpha,
         proj_2D=proj_2D,
         conic_2D=conic_2D,

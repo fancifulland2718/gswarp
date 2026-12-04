@@ -4,6 +4,7 @@ from typing import Any
 
 import torch
 import warp as wp
+from ...depth import INVERSE_DEPTH
 
 from .constants import (
     BLOCK_X,
@@ -20,6 +21,18 @@ from .constants import (
 
 
 if wp is not None:
+
+    @wp.func
+    def depth_feature(z: float, mode: int):
+        if mode == INVERSE_DEPTH:
+            return 1.0 / z
+        return z
+
+    @wp.func
+    def depth_feature_grad(value: float, mode: int, grad: float):
+        if mode == INVERSE_DEPTH:
+            return -value * value * grad
+        return grad
 
     @wp.func
     def _cov2d_from_scale_rotation_gram_wp(

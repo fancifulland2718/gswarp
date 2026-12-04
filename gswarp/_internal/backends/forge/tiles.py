@@ -7,6 +7,7 @@ from functools import lru_cache
 import numpy as np
 import torch
 
+from ...depth import INVERSE_DEPTH
 from .coverage import band_interval, intersects, uses_bands
 from .geometry import array, indices, pairs, points, scalars, vec2, vec3
 from .runtime import active_arch, ti
@@ -386,6 +387,16 @@ def record_flow(
 
 
 @ti.func
+def depth_feature(z, mode):
+    return 1.0 / z if mode == INVERSE_DEPTH else z
+
+
+@ti.func
+def depth_feature_grad(value, mode, grad):
+    return -value * value * grad if mode == INVERSE_DEPTH else grad
+
+
+@ti.func
 def adjoint_terms(a, g, before, d_alpha, grad_rgb, grad_z, delta, q, w, h, opacity):
     d_power = opacity * g * d_alpha
     dx, dy = delta
@@ -508,7 +519,7 @@ def pixel_kernels(global_mode=None):
                     rgb_sum += (a * trans) * rgb[i]
                     weight += a * trans
                     if depth_enabled:
-                        depth_sum += (a * trans) * z[i]
+                        depth_sum += (a * trans) * depth_feature(z[i], depth_enabled)
                     trans = next_trans
                     end = k + 1
             for channel in ti.static(range(3)):
@@ -559,7 +570,8 @@ def pixel_kernels(global_mode=None):
                 g, a = sample(delta, conic[i], opacity[i])
                 if a >= 1 / 255:
                     trans /= 1 - a
-                    local = grad_rgb.dot(rgb[i]) + grad_z * z[i] + ga[0, y, x]
+                    value = depth_feature(z[i], depth_enabled)
+                    local = grad_rgb.dot(rgb[i]) + grad_z * value + ga[0, y, x]
                     d_alpha = trans * (local - behind)
                     behind = a * local + (1 - a) * behind
                     accumulate_adjoint(
@@ -569,7 +581,7 @@ def pixel_kernels(global_mode=None):
                         trans,
                         d_alpha,
                         grad_rgb,
-                        grad_z,
+                        depth_feature_grad(value, depth_enabled, grad_z),
                         delta,
                         conic[i],
                         w,

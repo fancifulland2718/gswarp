@@ -44,6 +44,11 @@ def _settings(**overrides):
 
 
 class RuntimeOptionsTests(unittest.TestCase):
+    def test_unknown_depth_mode(self) -> None:
+        with self.assertRaisesRegex(ValueError, "depth_mode"):
+            resolve_execution_options(_BackendDefaults(), _settings(depth_mode="normalized"),
+                                      coverage_contract=BASELINE_3DGS_COVERAGE)
+
     def test_settings_override_defaults_without_mutating_them(self) -> None:
         backend = _BackendDefaults()
         settings = _settings(binning_sort_mode="torch", auto_tune=False, auto_tune_verbose=False)

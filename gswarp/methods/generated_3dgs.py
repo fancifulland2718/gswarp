@@ -55,7 +55,7 @@ def rasterize_gaussians(
         raster_settings,
     )
     plan = _plan()
-    from gswarp.rasterizer import RasterizerMeta
+    from gswarp.rasterizer import _meta_type
     outputs = standard_autograd.rasterize_gaussians(
         plan,
         means3D,
@@ -68,7 +68,7 @@ def rasterize_gaussians(
         cov3Ds_precomp,
         raster_settings,
     )
-    return common.adapt_outputs(plan, outputs, RasterizerMeta)
+    return common.adapt_outputs(plan, outputs, _meta_type(raster_settings))
 
 
 class GeneratedGaussianRasterizer(nn.Module):
