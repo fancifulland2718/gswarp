@@ -557,7 +557,9 @@ def rasterize_gaussians_backward_typed(
             mode = resolve_tile_coverage_mode_id(get_active_tile_coverage_mode(), BASELINE_3DGS_COVERAGE)
             _, backward = tiles.pixel_kernels(mode)
         else:
-            _, backward = tiles.raster_kernels((ranges.shape[0], n, pair_count), backward_only=True)
+            _, backward = tiles.raster_kernels(
+                (ranges.shape[0], n, pair_count), backward_only=True, with_depth=get_active_compute_depth()
+            )
         args = (
             ranges,
             ids,

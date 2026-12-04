@@ -726,7 +726,7 @@ def last_raster_selection():
     return result
 
 
-def raster_kernels(workload=None, *, last_workload=False, backward_only=False):
+def raster_kernels(workload=None, *, last_workload=False, backward_only=False, with_depth=True):
     generation = ti.lang.impl.runtime_generation()
     if (last_workload and _last_selection is not None and _last_forward is not None
             and _last_selection[0] == _last_forward[0] == generation):
@@ -742,7 +742,7 @@ def raster_kernels(workload=None, *, last_workload=False, backward_only=False):
         primal = tiles_warp32.render
     if route in ("subgroup", "warp32_subgroup"):
         from . import tiles_subgroup
-        adjoint = tiles_subgroup.backward
+        adjoint = tiles_subgroup.backward if with_depth else tiles_subgroup.backward_no_depth
     elif route == "warp32":
         from . import tiles_warp32
         adjoint = tiles_warp32.backward

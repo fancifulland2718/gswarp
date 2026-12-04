@@ -107,8 +107,9 @@ class _Batch:
             self.center, self.conic, self.z = (ti.ndarray(d, n) for d in (ti.math.vec2, ti.math.vec3, ti.f32))
             self.zero_xy, self.zero_conic = ti.ndarray(ti.math.vec2, n), ti.ndarray(ti.math.vec3, n)
             _clear(self.zero_xy, self.zero_conic)
-            self.proxy, self.dm, self.ds, self.dq, self.dcov = (
-                ti.ndarray(d, n) for d in (ti.math.vec3, ti.math.vec3, ti.math.vec3, ti.math.vec4, geometry.vec6))
+            self.proxy, self.dcov = ti.ndarray(ti.math.vec3, n), ti.ndarray(geometry.vec6, n)
+            if len(sizes) > 1:
+                self.shape_scratch = tuple(ti.ndarray(d, n) for d in (ti.math.vec3, ti.math.vec3, ti.math.vec4))
             if adjoint_graph and len(sizes) == 1:
                 from .graph_adjoint import RGBAdjointGraph
 
@@ -156,7 +157,9 @@ class _Batch:
             # The first retry can size coverage records before the exact pair count is known.
             unbounded = overflow
         for view in self.views:
-            render, view.adjoint = tiles.raster_kernels((view.ranges.shape[0], len(params[0]), view.pair_count))
+            render, view.adjoint = tiles.raster_kernels(
+                (view.ranges.shape[0], len(params[0]), view.pair_count), with_depth=False
+            )
             view.raster(render, model)
         with ti.interop.torch_access([v.image for v in self.views], stream) as images:
             if targets is None:
@@ -191,23 +194,34 @@ class _Batch:
     def dispatch_backward(self, gradients, l1, submit, clear):
         xyz, rgb, op, scales, rot = (b.ndarray for b in self.inputs)
         dm, dc, do, ds, dq = (b.ndarray for b in self.grads)
-        clear(dm, dc, do, ds, dq)
+        single = len(self.views) == 1
+        # Projection and covariance overwrite every point, including culled points.
+        if single:
+            if not l1 and gradients[0] is None:
+                clear(dm, dc, do, ds, dq)
+                return
+            clear(dc, do, self.center, self.conic, self.z)
+        else:
+            clear(dm, dc, do, ds, dq)
+        mean, scale, rotation = (dm, ds, dq) if single else self.shape_scratch
         for i in reversed(range(len(self.views))):
             if not l1 and gradients[i] is None:
                 continue
             v = self.views[i]
             c = v.settings
             view, proj, bg = v.camera_arrays
-            clear(self.center, self.conic, self.z)
+            if not single:
+                clear(self.center, self.conic, self.z)
             submit(v.adjoint, v.ranges, v.ids, v.proj_2d, v.conic_2d, op, rgb, v.depth, bg, 0,
                    v.trans, v.last, v.image.ndarray, v.zero_image, v.zero_image,
                    self.center, self.conic, do, dc, self.z)
             submit(geometry.project_backward, xyz, v.cov, view, proj, c.tanfovx, c.tanfovy,
                    c.image_width / (2 * c.tanfovx), c.image_height / (2 * c.tanfovy),
                    v.radii, v.footprint, self.center, self.zero_xy, self.z, self.conic,
-                   self.zero_conic, self.zero_conic, 0, self.proxy, self.dm, self.dcov)
-            submit(geometry.covariance_backward, scales, rot, c.scale_modifier, self.dcov, self.ds, self.dq)
-            submit(_add_shape_gradients, self.dm, self.ds, self.dq, dm, ds, dq)
+                   self.zero_conic, self.zero_conic, 0, self.proxy, mean, self.dcov)
+            submit(geometry.covariance_backward, scales, rot, c.scale_modifier, self.dcov, scale, rotation)
+            if not single:
+                submit(_add_shape_gradients, mean, scale, rotation, dm, ds, dq)
 
 
 class _Lease:
