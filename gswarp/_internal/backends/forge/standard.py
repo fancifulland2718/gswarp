@@ -284,26 +284,30 @@ def _build_binning_state(p, height, width):
     return _build_known_size_bins(p, nx, ny, sort)
 
 
-def _prepare_coverage(p, rect):
+def _prepare_coverage(p, rect, capacity=None):
     sizes = rect.new_empty(len(rect), dtype=torch.int64)
     if not len(rect):
         return sizes, rect.new_empty((1, 2)), sizes
     launch(tiles.record_sizes, rect, p.coverage_mode, sizes)
     record_ends = sizes.cumsum(0)
-    record_count = int(record_ends[-1])
-    if record_count > 2**31 - 1:
-        raise OverflowError("tile coverage record count exceeds int32 indexing")
-    records = rect.new_empty((max(1, record_count), 2))
-    declared = p.buffers.counts if isinstance(p, Projected) else p.counts
-    launch(tiles.build_coverage, rect, p.proj_2d, p.conic_2d, p.opacity, p.coverage_mode,
-           record_ends, records, sizes, declared if declared is not None else record_ends, declared is not None)
+    if capacity is None:
+        capacity = int(record_ends[-1])
+    records = _count_coverage(p, rect, record_ends, sizes, capacity)
     return record_ends, records, sizes
 
 
-def _build_known_size_bins(p, nx, ny, sort):
-    ordered = sort == "warp_depth_stable_tile"
-    rect, order = p.rect, p.radii
-    record_ends, records, counts = _prepare_coverage(p, rect)
+def _count_coverage(p, rect, record_ends, counts, capacity):
+    if capacity > 2**31 - 1:
+        raise OverflowError("tile coverage record count exceeds int32 indexing")
+    records = rect.new_empty((max(1, capacity), 2))
+    declared = p.buffers.counts if isinstance(p, Projected) else p.counts
+    launch(tiles.build_coverage, rect, p.proj_2d, p.conic_2d, p.opacity, p.coverage_mode,
+           record_ends, records, counts, declared if declared is not None else record_ends, declared is not None)
+    return records
+
+
+def _pair_prefix(p, counts, ordered):
+    order = p.radii
     if ordered and counts.device.type == "cpu":
         permutation = p.depth.view(torch.int32).argsort(stable=True)
         order, counts = permutation.int(), counts.index_select(0, permutation)
@@ -313,9 +317,25 @@ def _build_known_size_bins(p, nx, ny, sort):
         launch(tiles.depth_payload, p.depth, counts, depth_keys, payload)
         order, counts = torch.empty_like(order), torch.empty_like(counts)
         launch(tiles.unpack_payload, payload, depth_keys.argsort(stable=True), order, counts)
-    ends = counts.cumsum(0, dtype=torch.int64)
-    # One scalar read sizes the variable-length pair buffers.
-    count = int(ends[-1]) if len(ends) else 0
+    return order, counts.cumsum(0, dtype=torch.int64)
+
+
+def _build_known_size_bins(p, nx, ny, sort):
+    ordered = sort == "warp_depth_stable_tile"
+    rect = p.rect
+    # Try bounded scratch first on CUDA. The kernel reports record demand safely
+    # on overflow. Read it alongside the pair extent before touching the list.
+    capacity = min(2 * len(rect), 1 << 20) if rect.is_cuda and len(rect) else None
+    record_ends, records, counts = _prepare_coverage(p, rect, capacity)
+    order, ends = _pair_prefix(p, counts, ordered)
+    if capacity is not None:
+        required, count = torch.stack((record_ends[-1], ends[-1])).tolist()
+        if required > capacity:
+            records = _count_coverage(p, rect, record_ends, counts, required)
+            order, ends = _pair_prefix(p, counts, ordered)
+            count = int(ends[-1])
+    else:
+        count = int(ends[-1]) if len(ends) else 0
     if count > 2**31 - 1:
         raise OverflowError("tile pair count exceeds int32 indexing or supplied counts disagree with coverage")
     ids = rect.new_empty(count)

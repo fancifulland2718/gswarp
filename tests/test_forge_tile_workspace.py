@@ -35,6 +35,13 @@ class TileWorkspaceTests(unittest.TestCase):
             p.counts = torch.tensor([65, 80], dtype=torch.int32, device=device)
             with self.assertRaises(OverflowError):
                 standard._build_known_size_bins(p, 8, 40, "warp_radix")
+            # Two long sweeps exceed the initial four coverage records on CUDA.
+            p.rect[:] = torch.tensor([0, 0, 8, 40], device=device)
+            p.counts[:] = 320
+            p.depth[:] = torch.tensor([2., 1.], device=device)
+            for mode in ("warp_radix", "warp_depth_stable_tile"):
+                bins = standard._build_known_size_bins(p, 8, 40, mode)
+                self.assertEqual(bins.point_list.tolist(), [1, 0] * 320)
 
     def test_counts_ties_fallback_and_scope(self):
         from gswarp._internal.backends.forge import standard
