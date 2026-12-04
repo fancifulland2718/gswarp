@@ -101,7 +101,7 @@ def _settings(height: int, width: int) -> GaussianRasterizationSettings:
         prefiltered=False,
         auto_tune=False,
         auto_tune_verbose=False,
-        binning_sort_mode="torch" if selected_dsl() == "forge" else "warp_depth_stable_tile",
+        binning_sort_mode=None if selected_dsl() == "forge" else "warp_depth_stable_tile",
     )
 
 

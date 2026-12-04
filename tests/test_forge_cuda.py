@@ -68,6 +68,19 @@ def gradients(outputs, inputs, weights):
     "requires Forge and CUDA",
 )
 class ForgeCUDA(unittest.TestCase):
+    def test_default_tile_sort_uses_native_radix(self):
+        from gswarp._internal.backends.forge import tiles
+
+        data, config = scene(count=47), settings()
+        with dsl("forge"), patch.object(tiles, "native_tile_sort", wraps=tiles.native_tile_sort) as native:
+            _, actual = render(data, config)
+            native.assert_called_once()
+            self.assertTrue(native.call_args.kwargs["packed"])
+            _, reference = render(data, config._replace(binning_sort_mode="torch"))
+            native.assert_called_once()
+        for got, want in zip(actual, reference, strict=True):
+            torch.testing.assert_close(got, want, rtol=0, atol=0)
+
     def test_standard_outputs_and_gradients(self):
         s = settings()
         # Nontrivial camera rotation, perspective division, hidden points and edge tiles.

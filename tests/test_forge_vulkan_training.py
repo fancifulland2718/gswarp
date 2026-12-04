@@ -90,7 +90,7 @@ def worker():
         compilers.append(dxc)
     for compiler in compilers:
         with VulkanRGBTraining(1, adjoint_graph=True, sort_compiler_path=compiler) as replay, \
-                VulkanRGBTraining(1) as eager:
+                VulkanRGBTraining(1, sort_provider="prefix") as eager:
             def result(renderer, cam):
                 value = renderer.l1_loss([cam], gpu_targets[:1], *params)
                 return (value.detach(), *torch.autograd.grad(value, params))
@@ -100,8 +100,9 @@ def worker():
             for cam in (camera, zoom, camera):
                 compare(result(replay, cam), [x.cpu() for x in result(eager, cam)])
             assert replay.idle.adjoint_replay.graphs
-            if compiler is not None:
-                assert replay.sorter.graph_sort is not None
+            assert replay.sorter.graph_sort is not None
+            assert replay.sorter.graph_sort.compiler_path == compiler
+            assert eager.sorter.graph_sort is None
             # Two forwards can have distinct view-owned outputs backed by one sort workspace.
             a = replay.l1_loss([camera], gpu_targets[:1], *params)
             b = replay.l1_loss([zoom], gpu_targets[:1], *params)
@@ -114,7 +115,7 @@ def worker():
     from gswarp._internal.backends.forge.tile_workspace import _TileSortWorkspace
 
     events = []
-    readback, sort = ti.interop.readback_batch, _TileSortWorkspace.sort_projected_prefix
+    readback, sort = ti.interop.readback_batch, _TileSortWorkspace.sort_training_view
 
     def observe_count(sources):
         ticket = readback(sources)
@@ -127,12 +128,12 @@ def worker():
 
         return Count()
 
-    def sort_prefix(*args):
+    def sort_view(*args):
         events.append("sort")
         return sort(*args)
 
     with VulkanRGBTraining(1) as renderer, patch.object(ti.interop, "readback_batch", observe_count), \
-            patch.object(_TileSortWorkspace, "sort_projected_prefix", sort_prefix), torch.no_grad():
+            patch.object(_TileSortWorkspace, "sort_training_view", sort_view), torch.no_grad():
         compare(renderer.render(cams[:1], *params), images[:1])
         assert renderer.sorter.capacity > 1
         assert events == ["issue", "sort", "consume"] * (len(events) // 3) and len(events) >= 6
@@ -159,6 +160,19 @@ def worker():
         blank = renderer.render(cams[:1], hidden, *params[1:])[0]
         torch.testing.assert_close(blank, cams[0].bg[:, None, None].expand_as(blank))
         assert all(not torch.count_nonzero(g) for g in torch.autograd.grad(blank.sum(), params[1:]))
+        # All depths coincide. Every tile must retain the original emission order,
+        # even after replaying the same capacity with fewer or zero live pairs.
+        tied = params[0].detach().clone()
+        tied[:, 2] = 2.5
+        with torch.no_grad():
+            for xyz in (tied, hidden, tied):
+                renderer.render(cams[:1], xyz, *params[1:])
+                view = renderer.idle.views[0]
+                ids, ranges = view.ids.to_numpy(), view.ranges.to_numpy()
+                assert int(ranges.max()) > 1 if xyz is tied else int(ranges.max()) == 0
+                for begin, end in ranges:
+                    ordered = ids[begin:end]
+                    assert (ordered[1:] > ordered[:-1]).all()
 
     with VulkanRGBTraining(32) as renderer:
         empty = [p[:0].detach().requires_grad_() for p in params]

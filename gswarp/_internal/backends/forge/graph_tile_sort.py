@@ -1,4 +1,4 @@
-"""Replay a packed tile-key sort using Forge Graph and FidelityFX's u32 sorter."""
+"""Replay packed tile emission, stable radix sorting, and range export."""
 
 from contextlib import ExitStack
 
@@ -46,14 +46,10 @@ class GraphTileSort:
     def __init__(self, capacity, compiler_path):
         self.packed = ti.ndarray(ti.i64, capacity)
         self.point_ids = ti.ndarray(ti.u32, capacity)
-        self.keys = ti.ndarray(ti.u32, capacity)
-        self.order = ti.ndarray(ti.u32, capacity)
+        self.compiler_path = compiler_path
         self.extent = ti.DeviceExtent(capacity)
         self.binding = self.inputs = None
         with ExitStack() as owners:
-            sort = owners.enter_context(ti.hardware.sort.VulkanParallelSortPlan(
-                self.keys, self.order, compiler_path=compiler_path, fuse_prefix=True))
-            record = sort.record(keys="keys", values="order")
             builder = ti.graph.GraphBuilder()
             kinds = ti.graph.ArgKind
             types = dict(rect=ti.math.ivec4, ends=ti.i64, depth=ti.f32, record_ends=ti.i64,
@@ -67,12 +63,26 @@ class GraphTileSort:
 
             dispatch(tiles.emit_prefix, "rect ends depth record_ends records mode nx radii packed point_ids extent",
                      ordered=False, packed=True)
-            dispatch(depth_keys, "packed extent keys order")
-            builder.append_native(record, admission="auto")
-            dispatch(tile_keys, "packed point_ids extent keys order")
-            builder.append_native(record, admission="auto")
+            if compiler_path is None:
+                sort = owners.enter_context(ti.algorithms.prepare_sort(self.packed, self.point_ids))
+                dispatch(tiles.pad_radix_tail, "packed point_ids extent", packed=True)
+                builder.append_native(sort.record(persistent=sort.report()["persistent_recording_available"]),
+                                      admission="auto")
+            else:
+                self.keys = ti.ndarray(ti.u32, capacity)
+                self.order = ti.ndarray(ti.u32, capacity)
+                sort = owners.enter_context(ti.hardware.sort.VulkanParallelSortPlan(
+                    self.keys, self.order, compiler_path=compiler_path, fuse_prefix=True))
+                record = sort.record(keys="keys", values="order")
+                dispatch(depth_keys, "packed extent keys order")
+                builder.append_native(record, admission="auto")
+                dispatch(tile_keys, "packed point_ids extent keys order")
+                builder.append_native(record, admission="auto")
             dispatch(clear_ranges, "ranges")
-            dispatch(export_tiles, "keys order extent ranges dest")
+            if compiler_path is None:
+                dispatch(tiles.export_sorted_prefix, "packed point_ids extent ranges dest")
+            else:
+                dispatch(export_tiles, "keys order extent ranges dest")
             self.graph = builder.compile()
             owners.callback(self.graph.close)
             self.owners = owners.pop_all()
@@ -82,11 +92,13 @@ class GraphTileSort:
         # separate output arrays while their backward passes are outstanding.
         inputs = (view.rect, view.ids, workspace.ends, mode)
         if inputs != self.inputs:
-            self.binding = self.graph.bind(dict(
+            bindings = dict(
                 rect=view.rect, ends=workspace.ends, depth=view.depth, record_ends=workspace.record_ends,
                 records=workspace.records, mode=mode, nx=view.nx, radii=view.radii, packed=self.packed,
-                point_ids=self.point_ids, extent=self.extent.state, keys=self.keys, order=self.order,
-                ranges=view.ranges, dest=view.ids))
+                point_ids=self.point_ids, extent=self.extent.state, ranges=view.ranges, dest=view.ids)
+            if self.compiler_path is not None:
+                bindings.update(keys=self.keys, order=self.order)
+            self.binding = self.graph.bind(bindings)
             self.inputs = inputs
         self.graph.run(self.binding)
 

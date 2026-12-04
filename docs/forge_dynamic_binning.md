@@ -18,6 +18,7 @@ with tile_sort_workspace(100_000, provider="fidelityfx", compiler_path=dxc_path)
 | `prefix` | 发射 kernel 从前缀和的最后一项取得配对总数，写入 `DeviceExtent`。Forge 的 `prepare_sort(..., count=extent)` 在设备读取长度，稳定归并有效键与点 ID。支持 32 位 tile 键与 64 位打包键。 | CPU、CUDA、Vulkan |
 | `device_prefix` | Vulkan 驻留模式配合 `warp_radix` 或 `auto` 时，投影矩形及每点计数保留在设备端，设备扫描产生偏移和有效配对数，排序、tile 区间和光栅化直接消费设备结果。其他配置沿用 `prefix`。 | RTX 5090 Vulkan |
 | `native`（工作区默认值） | 保持固定数组绑定，用最大键填充当前帧的空尾部，复用 `PreparedSortPlan` 排序整个容量。 | CPU、CUDA、Vulkan |
+| `device_native` | 在设备上取得有效长度，用哨兵填充尾部，执行原生稳定基数排序并只写出有效区间。CUDA 默认流可将计数回读和排序重叠。 | RTX 5090 CUDA、Vulkan |
 | `fidelityfx` | 复用 `ti.hardware.sort.VulkanParallelSortPlan` 的融合前缀计划。固定容量、无符号 32 位键及 payload，使用相同的尾部填充。 | RTX 5090 Vulkan、Radeon 核显 Vulkan |
 
 作用域内按需创建计划，每种实际使用的键宽至多一个。已知配对数的路径对空帧跳过排序，对超容量帧使用原有分桶路径，并为每个前向分配确切长度的点列表。FidelityFX 遇到 64 位打包键也沿用原有路径。作用域退出时完成在途工作并释放计划。多个前向可以按任意顺序反向。

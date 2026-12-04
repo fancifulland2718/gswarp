@@ -196,6 +196,8 @@ def main():
     parser.add_argument("--steps", type=int, default=64, help="Additional optimizer updates")
     parser.add_argument("--seed", type=int, default=64)
     parser.add_argument("--pair-capacity", type=int, default=131072)
+    parser.add_argument("--forge-sort", choices=("native", "prefix"),
+                        help="Forge tile sorting provider (default: native radix)")
     parser.add_argument("--vulkan-sort-dxc", type=Path,
                         help="Use a FidelityFX sort Graph for single-view Vulkan CUDA training (SPIR-V DXC path)")
     parser.add_argument("--vulkan-adjoint-graph", action="store_true",
@@ -228,6 +230,8 @@ def main():
                                                or args.resume_lr_factor <= 0):
         parser.error("resume-lr-factor requires --resume and a positive finite factor")
     shared = args.backend == "forge-vulkan-cuda"
+    if args.forge_sort and (args.backend == "warp-cuda" or args.vulkan_sort_dxc):
+        parser.error("--forge-sort requires a Forge backend and is exclusive with --vulkan-sort-dxc")
     if (args.vulkan_sort_dxc or args.vulkan_adjoint_graph) and not shared:
         parser.error("Vulkan training Graph options require --backend forge-vulkan-cuda")
     if args.cuda_device_count and args.backend != "forge-cuda":
@@ -246,13 +250,15 @@ def main():
         from gswarp.forge import tile_sort_workspace
 
         ti.init(arch=getattr(ti, arch), enable_fallback=False)
-        provider = "device_prefix" if arch == "vulkan" or args.cuda_device_count else "prefix"
         if shared:
             from gswarp.forge import VulkanRGBTraining
 
             interop = scope = VulkanRGBTraining(args.pair_capacity, sort_compiler_path=args.vulkan_sort_dxc,
-                                               adjoint_graph=args.vulkan_adjoint_graph)
+                                               adjoint_graph=args.vulkan_adjoint_graph, sort_provider=args.forge_sort)
         else:
+            provider = args.forge_sort or "native"
+            if arch == "vulkan" or args.cuda_device_count:
+                provider = "device_" + provider
             scope = tile_sort_workspace(args.pair_capacity, provider=provider)
         if arch == "vulkan":
             diag = ti.lang.impl.get_runtime().prog._vulkan_runtime_diagnostics()

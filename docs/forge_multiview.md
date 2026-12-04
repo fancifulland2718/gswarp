@@ -4,13 +4,24 @@
 
 不同排序在同一份配对键、完整分桶和续训中的对照见 [RTX 5090 瓦片排序实测](forge_tile_sort_comparison.md)。
 
+Forge CUDA 和 Vulkan 的训练入口默认使用原生稳定基数排序，按 64 位的瓦片与深度组合键排列点 ID。工作区复用固定容量计划，尾部填充最大键，只导出有效区间。Vulkan 共享显存入口将配对发射、填充、原生排序及区间写出录入同一张 Graph，单视图和多视图都可使用。两端可用 `--forge-sort prefix` 显式选择前缀归并，Python 共享显存入口对应 `VulkanRGBTraining(capacity, sort_provider="prefix")`。
+
+从 Chair 第 40,000 步恢复，在同一张 RTX 5090 上用 65,536 个点、800×800、每步单视图、294,912 个配对槽位续训 1,000 步。直接运行训练器，用默认参数与 `--forge-sort prefix` 正反序各测一次。两个数字依次为正序和反序的训练墙钟，完整进程包含两次 200 视图评估与保存。
+
+| 训练后端 | 默认原生排序，s | 前缀归并，s | 完整进程均值，原生 / 归并，s |
+| --- | ---: | ---: | ---: |
+| Forge CUDA | 2.805 / 3.008 | 2.918 / 2.844 | 11.04 / 11.12 |
+| Forge Vulkan + Torch CUDA | 3.714 / 3.851 | 3.595 / 3.734 | 12.94 / 13.09 |
+
+这八次训练的留出 PSNR 为 29.64351–29.64380 dB。CUDA 两轮训练耗时的排名互换。Vulkan 原生路径两轮均多用约 0.12 s。
+
 在 `forge-vulkan-cuda` 上，Torch CUDA 消费 RGB、计算 L1 并更新参数。Vulkan 端的两个 Graph 可以分别启用。
 
 - `--vulkan-adjoint-graph` 将 Vulkan 梯度缓冲清零、光栅反向、投影反向、协方差反向与参数梯度累加录入 Forge Graph。单视图 L1 反向重放已绑定的 Graph，切换相机内参或配对缓冲时重新绑定。多视图累积和任意 Torch 图像损失使用原有反向入口。
 - `--vulkan-sort-dxc PATH` 指定可输出 SPIR-V 的 DXC。对于需要检查容量的单视图，Graph 录入配对发射、两次 FidelityFX Parallel Sort 和 tile 区间写出。先按深度位排序，再按 tile 稳定排序，可保持原有 64 位键及相等键的顺序。固定容量的外部计划随工作区扩容重建。扫描生成的 64 位计数在排序前提交回读，到检查溢出时才消费。
 - `--cuda-device-count` 用于 `forge-cuda`。默认 CUDA 流先把两个真实计数异步复制到固定页内存，继续提交带有效长度的排序和区间写出，再等待该次复制的事件。容量不足会重试。其他流沿用已有的流间排序。这个选项适合已掌握配对数上界的工作负载。
 
-在 Python 中，相应入口为 `VulkanRGBTraining(pair_capacity, adjoint_graph=True, sort_compiler_path=dxc)` 和 `tile_sort_workspace(pair_capacity, provider="device_prefix")`。训练器默认并行解码、按输入清单顺序上传相机和图像，并在 CUDA 设备上使用 fused Adam，包括恢复旧优化器状态。
+在 Python 中，FidelityFX 与反向 Graph 的组合入口为 `VulkanRGBTraining(pair_capacity, adjoint_graph=True, sort_compiler_path=dxc)`。CUDA 延后读取计数并使用原生排序时可用 `tile_sort_workspace(pair_capacity, provider="device_native")`。训练器默认并行解码、按输入清单顺序上传相机和图像，并在 CUDA 设备上使用 fused Adam，包括恢复旧优化器状态。
 
 **RTX 5090 上的 Chair 续训。** 从第 40,000 步检查点恢复，固定 65,536 个高斯，800×800，每步一张训练图，训练前后各评估全部 200 张测试图。下表的两项时间分别来自正序和反序独立进程。基线已经使用并行解码、fused Adam 和 Vulkan 提前回读。容量均为 294,912 个配对槽位。
 

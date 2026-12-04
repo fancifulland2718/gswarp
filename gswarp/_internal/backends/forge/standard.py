@@ -209,7 +209,7 @@ def preprocess_stage(inputs, *, candidates=None, variance=0.0):
             *candidates,
         )
     workspace = current_tile_sort_workspace()
-    keep_projection = (workspace is not None and workspace.provider == "device_prefix"
+    keep_projection = (workspace is not None and workspace.device_count
                        and get_active_binning_sort_mode() in ("warp_radix", "auto"))
     outputs = (
         (("cov",) if from_scales else ()) + ("xy", "inverse", "footprint", "z", "radii", "rect")
@@ -275,7 +275,7 @@ def _build_binning_state(p, height, width):
         order = p.depth.view(torch.int32)[visible].argsort(stable=True)
         return GlobalDepthOrder(bounds, visible[order].int())
     workspace = current_tile_sort_workspace()
-    if workspace is not None and workspace.provider == "device_prefix" and sort in ("warp_radix", "auto"):
+    if workspace is not None and workspace.device_count and sort in ("warp_radix", "auto"):
         if p.opacity.is_cuda and len(p.rect) and torch.cuda.current_stream(p.opacity.device).cuda_stream == 0:
             # Using the same capacity for records and pairs makes emit_prefix's
             # overflow guard reject incomplete coverage before indexing records.
@@ -368,7 +368,7 @@ def _build_known_size_bins(p, nx, ny, sort):
         sorted_on_device = workspace is not None and workspace.sort(
             emit_args, ids, ranges, packed=not ordered, checkpoint=checkpoint,
         )
-        if not sorted_on_device and ids.device.type == "cpu" and tiles.use_native_tile_sort(count, packed=not ordered):
+        if not sorted_on_device and tiles.use_native_tile_sort(count, packed=not ordered, torch_mode=sort == "torch"):
             if workspace is None:
                 checkpoint = VulkanRasterCheckpoint.for_device(ids.device)
             tiles.native_tile_sort(emit_args, ids, ranges, packed=not ordered, checkpoint=checkpoint)
@@ -645,7 +645,7 @@ def get_backward_mode():
     return "manual"
 
 
-_sort_mode = "torch"
+_sort_mode = "auto"
 _coverage_mode = "auto"
 _SORT_MODES = {"torch", "warp_radix", "warp_depth_stable_tile", "global_depth", "auto"}
 
@@ -722,7 +722,10 @@ def get_runtime_tuning_report(device=None):
         if arch == ti.vulkan:
             report["hardware"] = tiles.vulkan_raster_caps()
             report["native_sort_available"] = program.vulkan_radix_sort_available()
-            report["sort_min_pairs"] = tiles.native_sort_thresholds(report["hardware"])
+            policy = tiles.vulkan_sort_policy(get_binning_sort_mode() == "torch")
+            report["sort_policy"] = policy
+            report["sort_min_pairs"] = (tiles.native_sort_thresholds(report["hardware"]) if policy == "auto"
+                                        else dict.fromkeys(("packed", "ordered"), None if policy == "host" else 1))
             report["output_storage"] = io_mode()
         elif arch == ti.cuda:
             report["hardware"] = dict(program._cuda_device_identity())

@@ -68,6 +68,11 @@ class DeviceTests(unittest.TestCase):
             prog = runtime.return_value.prog
             prog.config.return_value.arch = tiles.ti.vulkan
             prog.vulkan_radix_sort_available.return_value = True
+            with patch.dict("os.environ", clear=True):
+                self.assertTrue(tiles.use_native_tile_sort(1, packed=True))
+                prog.vulkan_radix_sort_available.return_value = False
+                self.assertFalse(tiles.use_native_tile_sort(1, packed=True))
+                prog.vulkan_radix_sort_available.return_value = True
             with patch.dict("os.environ", GSWARP_FORGE_VULKAN_SORT="auto"):
                 for packed, start in (
                     (True, tiles.NATIVE_PACKED_MIN_PAIRS),

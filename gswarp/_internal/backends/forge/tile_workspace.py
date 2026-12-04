@@ -2,6 +2,7 @@
 
 from contextlib import ExitStack, contextmanager
 from contextvars import ContextVar
+from functools import partial
 
 import torch
 
@@ -28,6 +29,7 @@ class _TileSortWorkspace:
     def __init__(self, capacity, provider, compiler_path):
         self.capacity = capacity
         self.provider = provider
+        self.device_count = provider in ("device_native", "device_prefix")
         self.compiler_path = compiler_path
         self.program = None
         self.plans = {}
@@ -55,9 +57,32 @@ class _TileSortWorkspace:
             extent = ti.DeviceExtent(self.capacity)
             plan = ti.algorithms.prepare_sort(keys, ids, count=extent)
         else:
-            plan = ti.algorithms.PreparedSortPlan(keys, ids)
+            plan = self.owners.enter_context(ti.algorithms.PreparedSortPlan(keys, ids))
+            persistent = plan.report()["persistent_recording_available"]
+            # emit_prefix publishes the length in the same dispatch that writes
+            # the keys, including when Torch already knows the output shape.
+            if self.device_count or persistent:
+                extent = ti.DeviceExtent(self.capacity)
+            if persistent:
+                builder = ti.graph.GraphBuilder()
+                bindings = {"keys": keys, "ids": ids, "extent": extent.state}
+                arrays = [ti.graph.Arg(ti.graph.ArgKind.NDARRAY, name, buf.dtype, ndim=1)
+                          for name, buf in bindings.items()]
+                builder.dispatch(tiles.pad_radix_tail, *arrays, template_args={"packed": packed})
+                builder.append_native(plan.record(persistent=True), admission="auto")
+                graph = builder.compile()
+                self.owners.callback(graph.close)
+                return keys, ids, extent, partial(graph.run, graph.bind(bindings))
+            if extent is None:
+                return keys, ids, extent, plan.run
+
+            def run():
+                tiles.pad_radix_tail(keys, ids, extent.state, packed)
+                plan.run()
+
+            return keys, ids, extent, run
         self.owners.enter_context(plan)
-        return keys, ids, extent, plan
+        return keys, ids, extent, plan.run
 
     def scan_projected(self, n, buffers, opacity, coverage_mode, submit):
         """Find exact coverage and pair extents before dispatching any sort work."""
@@ -87,11 +112,11 @@ class _TileSortWorkspace:
         return self.plans[True]
 
     def sort_projected_prefix(self, buffers, coverage_mode, nx, submit):
-        keys, values, extent, plan = self._packed_prefix_plan()
+        keys, values, extent, run = self._packed_prefix_plan()
         ends = self.ends
         submit(tiles.emit_prefix, buffers.rect, ends, buffers.depth, self.record_ends, self.records,
                coverage_mode, nx, buffers.radii, False, True, keys, values, extent.state)
-        plan.run()
+        run()
         return keys, values, extent.state, ends
 
     def sort_cuda_prefix(self, projected, ends, record_ends, records, nx, ny):
@@ -100,7 +125,7 @@ class _TileSortWorkspace:
         if self.closed or (self.program is not None and self.program is not program):
             raise RuntimeError("Open a new tile sort workspace after closing or resetting Forge")
         self.program = program
-        keys, values, extent, plan = self._packed_prefix_plan()
+        keys, values, extent, run = self._packed_prefix_plan()
         rect = projected.rect
         if self.host_counts is None:
             self.host_counts = torch.empty(2, dtype=torch.int64, device="cpu", pin_memory=True)
@@ -111,7 +136,7 @@ class _TileSortWorkspace:
         ranges = rect.new_zeros((nx * ny, 2))
         launch(tiles.emit_prefix, rect, ends, projected.depth, record_ends, records, projected.coverage_mode,
                nx, projected.radii, False, True, keys, values, extent.state)
-        plan.run()
+        run()
         launch(tiles.export_sorted_prefix, keys, values, extent.state, ranges, ids)
         self.count_ready.synchronize()
         required, count = self.host_counts.tolist()
@@ -163,14 +188,14 @@ class _TileSortWorkspace:
         self.program = program
         if packed not in self.plans:
             self.plans[packed] = self._prepare(packed)
-        keys, values, extent, plan = self.plans[packed]
+        keys, values, extent, run = self.plans[packed]
         if extent is not None:
             launch(tiles.emit_prefix, *emit_args, packed, keys, values, extent.state)
         else:
             launch(tiles.emit, *emit_args, packed, keys, values)
             if len(ids) < self.capacity:
                 pad_tile_pairs(keys, values, len(ids), packed)
-        plan.run()
+        run()
         if checkpoint is None:
             launch(tiles.export_ranges, keys, values, packed, ranges, ids)
         else:
@@ -199,17 +224,19 @@ def tile_sort_workspace(capacity, *, provider="native", compiler_path=None):
 
     capacity bounds the number of point/tile pairs per plan. Larger views use
     the ordinary binning path. Native and prefix plans accept both key widths.
-    device_prefix keeps projected counts on the GPU for packed keys with
+    device_native pads the unused tail and sorts the full range with native
+    radix. device_prefix sorts only the live prefix by merging. Both keep
+    projected counts on the GPU for packed keys with
     resident Vulkan outputs. On the default CUDA stream it overlaps the exact
     count observation with a capacity-bounded packed sort. Oversized CUDA
-    views retry at their exact size. Other configurations use the prefix plan.
+    views retry at their exact size.
     FidelityFX accepts the 32-bit warp_depth_stable_tile mode on Vulkan and
     requires an explicit SPIR-V-capable DXC. Exit before resetting Forge.
     """
     if type(capacity) is not int or not 0 < capacity <= 2**31 - 1:
         raise ValueError("capacity must be a positive int32 number of tile pairs")
-    if provider not in ("native", "prefix", "device_prefix", "fidelityfx"):
-        raise ValueError("provider must be native, prefix, device_prefix or fidelityfx")
+    if provider not in ("native", "device_native", "prefix", "device_prefix", "fidelityfx"):
+        raise ValueError("provider must be native, device_native, prefix, device_prefix or fidelityfx")
     if (provider == "fidelityfx") != (compiler_path is not None):
         raise ValueError("Only the fidelityfx provider requires compiler_path")
     workspace = _TileSortWorkspace(capacity, provider, compiler_path)

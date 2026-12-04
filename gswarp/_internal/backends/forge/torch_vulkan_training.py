@@ -63,12 +63,14 @@ class _View:
             self.ids = ti.ndarray(ti.i32, sorter.capacity)
         ends = sorter.scan_projected(self.radii.shape[0], self, opacity, mode, launch)
         ticket = None
-        if read_count_early:
+        native_graph = sorter.provider == "device_native" and sorter.compiler_path is None
+        if read_count_early or (native_graph and self.radii.shape[0] * self.ranges.shape[0] > sorter.capacity):
             launch(tiles.publish_pair_count, ends, self.total)
+        if read_count_early:
             ticket = ti.interop.readback_batch((self.total,))
-            if sorter.compiler_path is not None:
-                sorter.sort_training_view(self, mode)
-                return ticket
+        if native_graph or (read_count_early and sorter.compiler_path is not None):
+            sorter.sort_training_view(self, mode)
+            return ticket
         prefix = sorter.sort_projected_prefix(self, mode, self.nx, launch)
         _clear(self.ranges)
         if read_count_early:
@@ -260,10 +262,12 @@ class VulkanRGBTraining:
     wxyz rotation. Each live batch owns its forward state until backward.
     adjoint_graph replays the single-view L1 backward pass. Passing a SPIR-V
     DXC as sort_compiler_path enables FidelityFX Graph sorting on single views
-    whose pair count must be checked. Plans are prepared per capacity.
+    whose pair count must be checked. The default uses native packed radix
+    sorting. sort_provider="prefix" selects the device-count merge plan.
     """
 
-    def __init__(self, pair_capacity, *, coverage="auto", sort_compiler_path=None, adjoint_graph=False):
+    def __init__(self, pair_capacity, *, coverage="auto", sort_compiler_path=None, adjoint_graph=False,
+                 sort_provider=None):
         if type(pair_capacity) is not int or not 0 < pair_capacity <= 2**31 - 1:
             raise ValueError("pair_capacity must be a positive int32")
         self.program = ti.lang.impl.get_runtime().prog
@@ -274,7 +278,11 @@ class VulkanRGBTraining:
             raise RuntimeError("Vulkan CUDA external memory and grouped semaphore handoffs are required")
         self.coverage = resolve_tile_coverage_mode_id(coverage, BASELINE_3DGS_COVERAGE)
         self.adjoint_graph = adjoint_graph
-        self.sorter = _TileSortWorkspace(pair_capacity, "device_prefix", sort_compiler_path)
+        if sort_provider not in (None, "native", "prefix") or (sort_provider and sort_compiler_path is not None):
+            raise ValueError("Choose native, prefix, or a FidelityFX compiler path")
+        # The optional SDK route retains its prefix fallback for multi-view batches.
+        provider = sort_provider or ("prefix" if sort_compiler_path is not None else "native")
+        self.sorter = _TileSortWorkspace(pair_capacity, "device_" + provider, sort_compiler_path)
         self.idle = None
         self.closed = False
 
@@ -286,7 +294,7 @@ class VulkanRGBTraining:
         if required > 2**31 - 1:
             raise OverflowError("tile pair count exceeds int32 indexing")
         self.sorter.close()
-        self.sorter = _TileSortWorkspace(required, "device_prefix", self.sorter.compiler_path)
+        self.sorter = _TileSortWorkspace(required, self.sorter.provider, self.sorter.compiler_path)
 
     def acquire(self, xyz, cameras):
         self.check_program()

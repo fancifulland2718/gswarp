@@ -259,11 +259,30 @@ def publish_pair_count(ends: longs, total: longs):
     total[0] = ends[ends.shape[0] - 1]
 
 
-def use_native_tile_sort(count, *, packed):
+@ti.kernel
+def pad_radix_tail(keys: array(ndim=1), ids: array(ti.u32, ndim=1), extent: indices, packed: ti.template()):
+    for i in range(ti.device_extent_count(extent), keys.shape[0]):
+        if ti.static(packed):
+            keys[i] = ti.i64(0x7fff_ffff_ffff_ffff)
+        else:
+            keys[i] = ti.u32(0xffff_ffff)
+        ids[i] = 0
+
+
+def vulkan_sort_policy(torch_mode=False):
+    # The explicit legacy "torch" mode retains its Vulkan host/device crossover.
+    return os.environ.get("GSWARP_FORGE_VULKAN_SORT", "auto" if torch_mode else "prefer_native")
+
+
+def use_native_tile_sort(count, *, packed, torch_mode=False):
     program = ti.lang.impl.get_runtime().prog
+    if program.config().arch == ti.cuda:
+        return not torch_mode and program.cuda_device_radix_sort_available()
     if program.config().arch != ti.vulkan:
         return False
-    mode = os.environ.get("GSWARP_FORGE_VULKAN_SORT", "auto")
+    mode = vulkan_sort_policy(torch_mode)
+    if mode == "prefer_native":
+        return program.vulkan_radix_sort_available()
     if mode == "host":
         return False
     if mode == "auto":
@@ -273,7 +292,7 @@ def use_native_tile_sort(count, *, packed):
         threshold = thresholds["packed" if packed else "ordered"]
         return count >= threshold and program.vulkan_radix_sort_available()
     if mode != "native":
-        raise ValueError("GSWARP_FORGE_VULKAN_SORT must be auto, host or native")
+        raise ValueError("GSWARP_FORGE_VULKAN_SORT must be prefer_native, auto, host or native")
     if not program.vulkan_radix_sort_available():
         raise RuntimeError("Native Vulkan radix sort is unavailable on the active Forge device")
     return True

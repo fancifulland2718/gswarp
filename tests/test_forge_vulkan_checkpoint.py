@@ -16,7 +16,7 @@ class VulkanCheckpointTests(unittest.TestCase):
     def test_autograd_lifetime(self):
         env = dict(os.environ, GSWARP_DSL="forge", GSWARP_FORGE_ARCH="vulkan",
                    GSWARP_FORGE_VULKAN_IO="resident", GSWARP_FORGE_RASTER="pixel")
-        for provider in ("native", "device_prefix"):
+        for provider in ("native", "device_native", "device_prefix"):
             with self.subTest(provider=provider):
                 worker = subprocess.run([sys.executable, __file__, "--worker", provider], env=env,
                                         capture_output=True, text=True)
@@ -102,7 +102,7 @@ def check_lifetime(provider):
     refs = [weakref.ref(frame[0].grad_fn.device_checkpoint) for frame in frames]
     for ref in refs:
         assert len(ref().storage) == 2 and len(ref().parent.storage) == 2
-        if provider == "device_prefix":
+        if provider in ("device_native", "device_prefix"):
             cov, depth = ref().projection_args
             assert set(ref().projection.storage) == {cov.data_ptr(), depth.data_ptr()}
     check(1, frames[1], retain=True)

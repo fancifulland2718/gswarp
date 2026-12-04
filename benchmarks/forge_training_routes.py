@@ -22,7 +22,7 @@ def check_load(arch, views, model, *, forward_only=False):
 
     base = "device" if forward_only else ("warp32" if arch == "cuda" else "pixel")
     candidate = "shared" if forward_only else "subgroup"
-    scope = VulkanRGBTraining(131072) if arch == "vulkan" else tile_sort_workspace(131072, provider="prefix")
+    scope = VulkanRGBTraining(131072) if arch == "vulkan" else tile_sort_workspace(131072)
 
     def evaluate(route, camera, target, *, collect_image=False):
         os.environ["GSWARP_DSL"] = "warp" if route == "warp" else "forge"

@@ -4,7 +4,7 @@
 
 ## 执行路径
 
-下表的两个配对数是通用阈值。RTX 5090 现按本卡交错测量的结果，在 32,768 个打包键或 98,304 个有序 tile 键时开始选择原生 radix。[分流依据与复现方法](forge_raster_hardware.md)
+普通 Forge CUDA 与 Vulkan 分桶在设备支持时默认使用原生基数排序，小视图也走这条路径。下表的配对数适用于 Vulkan 无工作区的显式 `GSWARP_FORGE_VULKAN_SORT=auto` 阈值策略。在该策略下，RTX 5090 从 32,768 个打包键或 98,304 个有序 tile 键开始选择原生 radix。[分流依据与复现方法](forge_raster_hardware.md)
 
 | 操作 | 当前实现及选择条件 |
 | --- | --- |

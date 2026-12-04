@@ -67,7 +67,7 @@ class TileWorkspaceTests(unittest.TestCase):
         with execution_context(device, execution_arch=name):
             providers = [("native", None), ("prefix", None)]
             if arch == ti.cuda:
-                providers.append(("device_prefix", None))
+                providers.extend([("device_prefix", None), ("device_native", None)])
             if arch == ti.vulkan and (dxc := shutil.which("dxc")):
                 providers.append(("fidelityfx", dxc))
             for provider, compiler in providers:
@@ -119,7 +119,7 @@ class TileWorkspaceTests(unittest.TestCase):
                 refs = [render(d, cfg) for d, cfg in zip((a, b), configs)]
                 grads = [torch.autograd.grad(out[0].mean(), parameters(d))
                          for (_, out), d in zip(refs, (a, b))]
-            for provider in ("native", "prefix", "device_prefix"):
+            for provider in ("native", "device_native", "prefix", "device_prefix"):
                 with dsl("forge"), tile_sort_workspace(2048, provider=provider):
                     outputs = [render(d, cfg) for d, cfg in zip((a, b), configs)]
                 for j in (1, 0):
