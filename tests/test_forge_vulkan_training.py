@@ -85,6 +85,33 @@ def worker():
         compare(torch.autograd.grad(scalar, params), ref_l1)
     other.synchronize()
 
+    # A single unknown count can be observed before sorting, including on retry.
+    from gswarp._internal.backends.forge.tile_workspace import _TileSortWorkspace
+
+    events = []
+    readback, sort = ti.interop.readback_batch, _TileSortWorkspace.sort_projected_prefix
+
+    def observe_count(sources):
+        ticket = readback(sources)
+        events.append("issue")
+
+        class Count:
+            def wait(self):
+                events.append("consume")
+                return ticket.wait()
+
+        return Count()
+
+    def sort_prefix(*args):
+        events.append("sort")
+        return sort(*args)
+
+    with VulkanRGBTraining(1) as renderer, patch.object(ti.interop, "readback_batch", observe_count), \
+            patch.object(_TileSortWorkspace, "sort_projected_prefix", sort_prefix), torch.no_grad():
+        compare(renderer.render(cams[:1], *params), images[:1])
+        assert renderer.sorter.capacity > 1
+        assert events == ["issue", "sort", "consume"] * (len(events) // 3) and len(events) >= 6
+
     # A mathematical upper bound removes even the pair-count host observation.
     # Reuse one batch on a different stream; the only crossings are model and
     # cameras, pixels, then the five parameter gradients.

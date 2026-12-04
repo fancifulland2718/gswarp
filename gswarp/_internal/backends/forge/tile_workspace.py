@@ -57,15 +57,14 @@ class _TileSortWorkspace:
         self.owners.enter_context(plan)
         return keys, ids, extent, plan
 
-    def sort_projected(self, n, buffers, opacity, coverage_mode, nx, submit):
-        """Scan the per-point counts and sort the emitted active prefix on device."""
+    def scan_projected(self, n, buffers, opacity, coverage_mode, submit):
+        """Find exact coverage and pair extents before dispatching any sort work."""
         program = ti.lang.impl.get_runtime().prog
         if self.closed or (self.program is not None and self.program is not program):
             raise RuntimeError("Open a new tile sort workspace after closing or resetting Forge")
         self.program = program
         if True not in self.plans:
             self.plans[True] = self._prepare(True)
-        keys, values, extent, plan = self.plans[True]
         if self.scan is None or self.scan.sorting_length != n:
             self.scan = ti.algorithms.PrefixSumExecutor(n)
             self.ends = ti.ndarray(ti.i64, n)
@@ -80,6 +79,11 @@ class _TileSortWorkspace:
                coverage_mode, self.record_ends, self.records, ends,
                declared if declared is not None else self.record_ends, declared is not None)
         self.scan.run(ends)
+        return ends
+
+    def sort_projected_prefix(self, buffers, coverage_mode, nx, submit):
+        keys, values, extent, plan = self.plans[True]
+        ends = self.ends
         submit(tiles.emit_prefix, buffers.rect, ends, buffers.depth, self.record_ends, self.records,
                coverage_mode, nx, buffers.radii, False, True, keys, values, extent.state)
         plan.run()
@@ -97,8 +101,11 @@ class _TileSortWorkspace:
             source = None
         if source is None:
             source = checkpoint
-        prefix = self.sort_projected(len(buffers.radii), buffers, p.opacity, p.coverage_mode, nx,
-                                     lambda kernel, *args: source.launch(kernel, args, ()))
+        def submit(kernel, *args):
+            source.launch(kernel, args, ())
+
+        self.scan_projected(len(buffers.radii), buffers, p.opacity, p.coverage_mode, submit)
+        prefix = self.sort_projected_prefix(buffers, p.coverage_mode, nx, submit)
         ids = buffers.radii.new_empty(self.capacity)
         ranges = buffers.radii.new_empty((nx * ny, 2))
         total = buffers.radii.new_empty(1, dtype=torch.int64)

@@ -231,15 +231,32 @@ def export_ranges(
         mark_range(k, sorted_ids.shape[0], keys, packed, ranges_out)
 
 
+@ti.func
+def write_prefix_ranges(keys: ti.template(), ids: ti.template(), extent: ti.template(),
+                        ranges_out: ti.template(), sorted_ids: ti.template()):
+    for k in range(ti.device_extent_count(extent)):
+        sorted_ids[k] = ti.cast(ids[k], ti.i32)
+        mark_range(k, ti.device_extent_count(extent), keys, True, ranges_out)
+
+
 @ti.kernel
 def export_prefix_ranges(
     keys: longs, ids: array(ti.u32, ndim=1), extent: indices, ends: longs,
     ranges_out: array(ti.math.ivec2, ndim=1), sorted_ids: indices, total: longs,
 ):
     total[0] = ends[ends.shape[0] - 1]
-    for k in range(ti.device_extent_count(extent)):
-        sorted_ids[k] = ti.cast(ids[k], ti.i32)
-        mark_range(k, ti.device_extent_count(extent), keys, True, ranges_out)
+    write_prefix_ranges(keys, ids, extent, ranges_out, sorted_ids)
+
+
+@ti.kernel
+def export_sorted_prefix(keys: longs, ids: array(ti.u32, ndim=1), extent: indices,
+                         ranges_out: array(ti.math.ivec2, ndim=1), sorted_ids: indices):
+    write_prefix_ranges(keys, ids, extent, ranges_out, sorted_ids)
+
+
+@ti.kernel
+def publish_pair_count(ends: longs, total: longs):
+    total[0] = ends[ends.shape[0] - 1]
 
 
 def use_native_tile_sort(count, *, packed):

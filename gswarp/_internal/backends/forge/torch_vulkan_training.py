@@ -58,12 +58,21 @@ class _View:
                c.tanfovx, c.tanfovy, 0., self.proj_2d, self.conic_2d, self.footprint,
                self.depth, self.radii, self.rect)
 
-    def bin(self, sorter, opacity, mode):
+    def bin(self, sorter, opacity, mode, read_count_early=False):
         if self.ids.shape[0] < sorter.capacity:
             self.ids = ti.ndarray(ti.i32, sorter.capacity)
-        prefix = sorter.sort_projected(self.radii.shape[0], self, opacity, mode, self.nx, launch)
+        ends = sorter.scan_projected(self.radii.shape[0], self, opacity, mode, launch)
+        ticket = None
+        if read_count_early:
+            launch(tiles.publish_pair_count, ends, self.total)
+            ticket = ti.interop.readback_batch((self.total,))
+        prefix = sorter.sort_projected_prefix(self, mode, self.nx, launch)
         _clear(self.ranges)
-        launch(tiles.export_prefix_ranges, *prefix, self.ranges, self.ids, self.total)
+        if read_count_early:
+            launch(tiles.export_sorted_prefix, *prefix[:3], self.ranges, self.ids)
+        else:
+            launch(tiles.export_prefix_ranges, *prefix, self.ranges, self.ids, self.total)
+        return ticket
 
     @property
     def camera_arrays(self):
@@ -111,15 +120,19 @@ class _Batch:
                 source.record_stream(stream)
                 dest.copy_(source)
         model = tuple(b.ndarray for b in self.inputs)
+        unbounded = [v for v in self.views if v.radii.shape[0] * v.ranges.shape[0] > workspace.sorter.capacity]
+        early = len(self.views) == 1 and bool(unbounded)
+        ticket = None
         for view in self.views:
             view.pair_count = None
             view.project(model)
-            view.bin(workspace.sorter, model[2], workspace.coverage)
+            ticket = view.bin(workspace.sorter, model[2], workspace.coverage, early)
         # The bounded emit kernel skips all writes on overflow. Check the exact
         # 64-bit totals together, then re-emit only the views that did not fit.
-        unbounded = [v for v in self.views if v.radii.shape[0] * v.ranges.shape[0] > workspace.sorter.capacity]
         while unbounded:
-            totals = ti.interop.readback_batch([v.total for v in unbounded]).wait()
+            if ticket is None:
+                ticket = ti.interop.readback_batch([v.total for v in unbounded])
+            totals = ticket.wait()
             for view, total in zip(unbounded, totals, strict=True):
                 view.pair_count = int(total[0])
             overflow = [v for v, total in zip(unbounded, totals, strict=True)
@@ -128,7 +141,7 @@ class _Batch:
                 break
             workspace.grow(max(int(t[0]) for t in totals))
             for view in overflow:
-                view.bin(workspace.sorter, model[2], workspace.coverage)
+                ticket = view.bin(workspace.sorter, model[2], workspace.coverage, early)
             # The first retry can size coverage records before the exact pair count is known.
             unbounded = overflow
         for view in self.views:
