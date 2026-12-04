@@ -7,6 +7,7 @@ import math
 import os
 import statistics
 import time
+from collections import deque
 from contextlib import nullcontext
 from pathlib import Path
 
@@ -182,6 +183,8 @@ def main():
     parser.add_argument("--resume-lr-factor", type=float,
                         help="Multiply restored Adam learning rates once at the start of this segment")
     parser.add_argument("--profile-step", type=int, help="Capture this one-based update with Nsight Systems")
+    parser.add_argument("--fence-steps", action="store_true",
+                        help="Measure isolated completed updates by waiting for the device after each step")
     parser.add_argument("--seed-selection", choices=("auto", "all", "silhouette", "matched-random"), default="auto",
                         help="Auto selects silhouettes for an oversampled fixed budget with usable training alpha")
     parser.add_argument("--seed-cap", type=int, help="Keep at most this many seeds, in original candidate order")
@@ -235,10 +238,10 @@ def main():
         identity = {"name": props.name, "uuid": cuda_uuid}
 
     def fence():
-        if dsl == "forge":
-            ti.sync()
         if device.type == "cuda":
-            torch.cuda.synchronize(device)
+            torch.cuda.current_stream(device).synchronize()
+        else:
+            ti.sync()
 
     set_compute_depth(False)
     begin = time.perf_counter()
@@ -316,13 +319,20 @@ def main():
                 group["lr"] *= args.resume_lr_factor
         start = saved["step"]
     args.output.mkdir(exist_ok=False, parents=True)
-    samples, history = [], []
+    samples, history, loss_blocks = [], [], []
+    stream_timing = device.type == "cuda" and not args.fence_steps
+    boundaries = []
+    event_blocks = deque()
     with scope:
         before, _ = evaluate(params, test, interop, foreground, args.batch)
+        if stream_timing:
+            boundaries.append(torch.cuda.Event(enable_timing=True))
+            boundaries[0].record()
+        train_start = time.perf_counter()
         for step in range(start, start + args.steps):
-            fence()
             capture = step - start + 1 == args.profile_step
             if capture:
+                fence()
                 torch.cuda.cudart().cudaProfilerStart()
             tick = time.perf_counter_ns()
             optimizer.zero_grad(set_to_none=True)
@@ -335,11 +345,38 @@ def main():
                 loss = interop.l1_loss(cameras, targets, *model)
             loss.backward()
             optimizer.step()
-            fence()
-            samples.append((time.perf_counter_ns() - tick) / 1e6)
+            if stream_timing:
+                boundary = torch.cuda.Event(enable_timing=True)
+                boundary.record()
+                boundaries.append(boundary)
+                if len(boundaries) == 1025:
+                    event_blocks.append(boundaries)
+                    boundaries = [boundary]
+                    while event_blocks and event_blocks[0][-1].query():
+                        completed = event_blocks.popleft()
+                        samples.extend(a.elapsed_time(b) for a, b in zip(completed, completed[1:]))
+            if args.fence_steps or capture:
+                fence()
+            if not stream_timing:
+                samples.append((time.perf_counter_ns() - tick) / 1e6)
             if capture:
                 torch.cuda.cudart().cudaProfilerStop()
-            history.append(loss.detach().item())
+            history.append(loss.detach())
+            if len(history) == 1024:
+                loss_blocks.append(torch.stack(history))
+                history.clear()
+        # The one loss transfer also completes the CUDA stream events, including
+        # Vulkan work handed back to Torch via the interop semaphore.
+        if history:
+            loss_blocks.append(torch.stack(history))
+        losses = loss_blocks[0] if len(loss_blocks) == 1 else torch.cat(loss_blocks)
+        history = losses.cpu().tolist()
+        train_wall_s = time.perf_counter() - train_start
+        if stream_timing:
+            event_blocks.append(boundaries)
+            while event_blocks:
+                completed = event_blocks.popleft()
+                samples.extend(a.elapsed_time(b) for a, b in zip(completed, completed[1:]))
         after, image = evaluate(params, test, interop, foreground, args.batch)
     torch.save({"config": config, "step": start + args.steps, "model": {k: p.detach() for k, p in params.items()},
                 "optimizer": optimizer.state_dict(), "selection": selection}, args.output / "model.pt")
@@ -353,7 +390,8 @@ def main():
               "gaussians": len(params["position"]), "selection_ms": selection_ms,
               "learning_rates": {k: group["lr"] for k, group in zip(params, optimizer.param_groups, strict=True)},
               "load_train_eval_save_s": time.perf_counter() - begin,
-              "step_ms": samples, "steady_median_ms": statistics.median(steady),
+              "step_timing": "cuda_stream_interval" if stream_timing else "host_completed_update",
+              "train_wall_s": train_wall_s, "step_ms": samples, "steady_median_ms": statistics.median(steady),
               "train_l1": history}
     (args.output / "metrics.json").write_text(json.dumps(report, indent=2) + "\n")
     print(f"{args.backend}: {before['psnr']:.2f} -> {after['psnr']:.2f} dB, {statistics.median(steady):.2f} ms/update")
