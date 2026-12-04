@@ -74,6 +74,8 @@ class _RasterizeGaussians(torch.autograd.Function):
 
         result, execution_options = common.run_typed_forward(plan, raster_settings, args)
 
+        if means3D.is_cuda and "optional_output_grads" in plan.capabilities:
+            ctx.set_materialize_grads(False)
         ctx.plan = plan
         ctx.raster_settings = raster_settings
         ctx.execution_options = execution_options

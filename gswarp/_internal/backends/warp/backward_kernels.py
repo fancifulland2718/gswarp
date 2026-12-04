@@ -536,176 +536,213 @@ if wp is not None:
         )
         grad_means[tid] = _dnormvdv_wp(dir_orig, dL_ddir)
 
-    @wp.kernel
-    def _backward_render_tiles_warp32_kernel(
-        ranges_flat: wp.array(dtype=wp.int32),
-        point_list: wp.array(dtype=wp.int32),
-        points_xy_image: wp.array(dtype=wp.vec2),
-        features_flat: wp.array(dtype=wp.float32),
-        depths: wp.array(dtype=wp.float32),
-        conic_opacity: wp.array(dtype=wp.vec4),
-        background: wp.array(dtype=wp.float32),
-        out_alpha_flat: wp.array(dtype=wp.float32),
-        n_contrib: wp.array(dtype=wp.int32),
-        grad_color_flat: wp.array(dtype=wp.float32),
-        grad_depth_flat: wp.array(dtype=wp.float32),
-        grad_alpha_flat: wp.array(dtype=wp.float32),
-        image_width: wp.int32,
-        image_height: wp.int32,
-        grid_x: wp.int32,
-        num_tiles: wp.int32,
-        compute_depth: wp.int32,
-        grad_points_xy: wp.array(dtype=wp.vec2),
-        grad_depths: wp.array(dtype=wp.float32),
-        grad_conic_opacity: wp.array(dtype=wp.vec4),
-        grad_feature: wp.array(dtype=wp.vec3),
-    ):
-        tid = wp.tid()
-        block_id = tid // _BLOCK_PIXELS_C
-        local_id = tid % _BLOCK_PIXELS_C
+    _COUNT_RGB_HITS = """
+#ifdef __CUDA_ARCH__
+    return __popc(__ballot_sync(0xffffffffu, hit != 0));
+#else
+    return hit;
+#endif
+"""
 
-        if block_id >= num_tiles:
-            return
+    @wp.func_native(_COUNT_RGB_HITS)
+    def _count_rgb_hits(hit: wp.int32) -> wp.int32:
+        ...
 
-        tile_x = block_id % grid_x
-        tile_y = block_id // grid_x
-        pix_x = tile_x * BLOCK_X + (local_id % BLOCK_X)
-        pix_y = tile_y * BLOCK_Y + (local_id // BLOCK_X)
-        total_pixels = image_width * image_height
+    def _make_render_adjoint(rgb_only):
+        @wp.kernel(module="unique", enable_backward=False)
+        def _backward_render_tiles_warp32_kernel(
+            ranges_flat: wp.array(dtype=wp.int32),
+            point_list: wp.array(dtype=wp.int32),
+            points_xy_image: wp.array(dtype=wp.vec2),
+            features_flat: wp.array(dtype=wp.float32),
+            depths: wp.array(dtype=wp.float32),
+            conic_opacity: wp.array(dtype=wp.vec4),
+            background: wp.array(dtype=wp.float32),
+            out_alpha_flat: wp.array(dtype=wp.float32),
+            n_contrib: wp.array(dtype=wp.int32),
+            grad_color_flat: wp.array(dtype=wp.float32),
+            grad_depth_flat: wp.array(dtype=wp.float32),
+            grad_alpha_flat: wp.array(dtype=wp.float32),
+            image_width: wp.int32,
+            image_height: wp.int32,
+            grid_x: wp.int32,
+            num_tiles: wp.int32,
+            compute_depth: wp.int32,
+            grad_points_xy: wp.array(dtype=wp.vec2),
+            grad_depths: wp.array(dtype=wp.float32),
+            grad_conic_opacity: wp.array(dtype=wp.vec4),
+            grad_feature: wp.array(dtype=wp.vec3),
+        ):
+            tid = wp.tid()
+            block_id = tid // _BLOCK_PIXELS_C
+            local_id = tid % _BLOCK_PIXELS_C
 
-        inside = int(0)
-        if pix_x < image_width and pix_y < image_height:
-            inside = 1
-        pixel_id = pix_y * image_width + pix_x
+            if block_id >= num_tiles:
+                return
 
-        start = ranges_flat[block_id * 2]
-        end = ranges_flat[block_id * 2 + 1]
-        n_gs = end - start
+            tile_x = block_id % grid_x
+            tile_y = block_id // grid_x
+            if wp.static(rgb_only):
+                # Each 32-thread block covers an 8x4 rectangle inside the tile.
+                group = local_id // 32
+                lane = local_id % 32
+                pix_x = tile_x * BLOCK_X + (group % 2) * 8 + lane % 8
+                pix_y = tile_y * BLOCK_Y + (group // 2) * 4 + lane // 8
+            else:
+                pix_x = tile_x * BLOCK_X + (local_id % BLOCK_X)
+                pix_y = tile_y * BLOCK_Y + (local_id // BLOCK_X)
+            total_pixels = image_width * image_height
 
-        last_contributor = int(0)
-        if inside != 0 and n_gs > 0:
-            last_contributor = n_contrib[pixel_id]
+            inside = int(0)
+            if pix_x < image_width and pix_y < image_height:
+                inside = 1
+            pixel_id = pix_y * image_width + pix_x
 
-        # Resolve the warp loop bound before loading gradients and recurrence
-        # state so groups with no contributors exit after one reduction.
-        t_lc = wp.tile(last_contributor)
-        t_max_lc = wp.tile_reduce(wp.max, t_lc)
-        warp_max_lc = wp.tile_extract(t_max_lc, 0)
-        if warp_max_lc == 0:
-            return
+            start = ranges_flat[block_id * 2]
+            end = ranges_flat[block_id * 2 + 1]
+            n_gs = end - start
 
-        T_final = float(0.0)
-        T = float(0.0)
-        ddelx_dx = 0.5 * float(image_width)
-        ddely_dy = 0.5 * float(image_height)
-        pixf_x = float(pix_x)
-        pixf_y = float(pix_y)
-        dL_dpixel = wp.vec3(0.0, 0.0, 0.0)
-        dL_dpixel_depth = float(0.0)
-        dL_dalpha = float(0.0)
-        bg_dot = float(0.0)
+            last_contributor = int(0)
+            if inside != 0 and n_gs > 0:
+                last_contributor = n_contrib[pixel_id]
 
-        if inside != 0 and n_gs > 0:
-            T_final = 1.0 - out_alpha_flat[pixel_id]
-            T = T_final
-            dL_dpixel = wp.vec3(
-                grad_color_flat[pixel_id],
-                grad_color_flat[total_pixels + pixel_id],
-                grad_color_flat[2 * total_pixels + pixel_id],
-            )
-            if compute_depth != 0:
-                dL_dpixel_depth = grad_depth_flat[pixel_id]
-            dL_dalpha = grad_alpha_flat[pixel_id]
-            bg = wp.vec3(background[0], background[1], background[2])
-            bg_dot = wp.dot(bg, dL_dpixel)
+            # Resolve the warp loop bound before loading gradients and recurrence
+            # state so groups with no contributors exit after one reduction.
+            t_lc = wp.tile(last_contributor)
+            t_max_lc = wp.tile_reduce(wp.max, t_lc)
+            warp_max_lc = wp.tile_extract(t_max_lc, 0)
+            if warp_max_lc == 0:
+                return
 
-        accum_rec = wp.vec3(0.0, 0.0, 0.0)
-        accum_depth_rec = float(0.0)
-        accum_alpha_rec = float(0.0)
-        last_alpha = float(0.0)
-        last_color = wp.vec3(0.0, 0.0, 0.0)
-        last_depth = float(0.0)
+            T_final = float(0.0)
+            T = float(0.0)
+            ddelx_dx = 0.5 * float(image_width)
+            ddely_dy = 0.5 * float(image_height)
+            pixf_x = float(pix_x)
+            pixf_y = float(pix_y)
+            dL_dpixel = wp.vec3(0.0, 0.0, 0.0)
+            dL_dpixel_depth = float(0.0)
+            dL_dalpha = float(0.0)
+            bg_dot = float(0.0)
 
-        for step in range(warp_max_lc):
-            pos = warp_max_lc - step - 1
-            coll_id = point_list[start + pos]
+            if inside != 0 and n_gs > 0:
+                T_final = 1.0 - out_alpha_flat[pixel_id]
+                T = T_final
+                dL_dpixel = wp.vec3(
+                    grad_color_flat[pixel_id],
+                    grad_color_flat[total_pixels + pixel_id],
+                    grad_color_flat[2 * total_pixels + pixel_id],
+                )
+                if not wp.static(rgb_only) and compute_depth != 0:
+                    dL_dpixel_depth = grad_depth_flat[pixel_id]
+                if wp.static(not rgb_only):
+                    dL_dalpha = grad_alpha_flat[pixel_id]
+                bg = wp.vec3(background[0], background[1], background[2])
+                bg_dot = wp.dot(bg, dL_dpixel)
 
-            my_grad_feat = wp.vec3(0.0, 0.0, 0.0)
-            my_grad_depth = float(0.0)
-            my_grad_xy = wp.vec2(0.0, 0.0)
-            my_grad_co = wp.vec4(0.0, 0.0, 0.0, 0.0)
-            has_contribution = int(0)
+            accum_rec = wp.vec3(0.0, 0.0, 0.0)
+            accum_depth_rec = float(0.0)
+            accum_alpha_rec = float(0.0)
+            last_alpha = float(0.0)
+            last_color = wp.vec3(0.0, 0.0, 0.0)
+            last_depth = float(0.0)
 
-            if inside != 0 and pos < last_contributor:
-                xy = points_xy_image[coll_id]
-                con_o = conic_opacity[coll_id]
-                d_x = xy[0] - pixf_x
-                d_y = xy[1] - pixf_y
-                power = _compute_power(con_o, d_x, d_y)
+            for step in range(warp_max_lc):
+                pos = warp_max_lc - step - 1
+                coll_id = point_list[start + pos]
 
-                if power <= 0.0:
-                    G = wp.exp(power)
-                    alpha = _compute_alpha(con_o, power)
-                    if alpha >= (1.0 / 255.0):
-                        has_contribution = 1
-                        one_minus_alpha = wp.max(1.0 - alpha, ONE_MINUS_ALPHA_MIN)
-                        T = T / one_minus_alpha
-                        dchannel_dcolor = alpha * T
+                my_grad_feat = wp.vec3(0.0, 0.0, 0.0)
+                my_grad_depth = float(0.0)
+                my_grad_xy = wp.vec2(0.0, 0.0)
+                my_grad_co = wp.vec4(0.0, 0.0, 0.0, 0.0)
+                has_contribution = int(0)
 
-                        feature_base = coll_id * NUM_CHANNELS
-                        color = wp.vec3(
-                            features_flat[feature_base + 0],
-                            features_flat[feature_base + 1],
-                            features_flat[feature_base + 2],
-                        )
-                        accum_rec = last_alpha * last_color + (1.0 - last_alpha) * accum_rec
-                        last_color = color
-                        dL_dopa = wp.dot(color - accum_rec, dL_dpixel)
-                        my_grad_feat = dchannel_dcolor * dL_dpixel
+                if inside != 0 and pos < last_contributor:
+                    xy = points_xy_image[coll_id]
+                    con_o = conic_opacity[coll_id]
+                    d_x = xy[0] - pixf_x
+                    d_y = xy[1] - pixf_y
+                    power = _compute_power(con_o, d_x, d_y)
 
-                        if compute_depth != 0:
-                            depth_value = depth_feature(depths[coll_id], compute_depth)
-                            accum_depth_rec = last_alpha * last_depth + (1.0 - last_alpha) * accum_depth_rec
-                            last_depth = depth_value
-                            dL_dopa = dL_dopa + (depth_value - accum_depth_rec) * dL_dpixel_depth
-                            my_grad_depth = depth_feature_grad(depth_value, compute_depth, dchannel_dcolor * dL_dpixel_depth)
+                    if power <= 0.0:
+                        G = wp.exp(power)
+                        alpha = _compute_alpha(con_o, power)
+                        if alpha >= (1.0 / 255.0):
+                            has_contribution = 1
+                            one_minus_alpha = wp.max(1.0 - alpha, ONE_MINUS_ALPHA_MIN)
+                            T = T / one_minus_alpha
+                            dchannel_dcolor = alpha * T
 
-                        accum_alpha_rec = last_alpha + (1.0 - last_alpha) * accum_alpha_rec
-                        dL_dopa = dL_dopa + (1.0 - accum_alpha_rec) * dL_dalpha
-                        dL_dopa = dL_dopa * T
-                        last_alpha = alpha
-                        dL_dopa = dL_dopa + (-T_final / one_minus_alpha) * bg_dot
+                            feature_base = coll_id * NUM_CHANNELS
+                            color = wp.vec3(
+                                features_flat[feature_base + 0],
+                                features_flat[feature_base + 1],
+                                features_flat[feature_base + 2],
+                            )
+                            accum_rec = last_alpha * last_color + (1.0 - last_alpha) * accum_rec
+                            last_color = color
+                            dL_dopa = wp.dot(color - accum_rec, dL_dpixel)
+                            my_grad_feat = dchannel_dcolor * dL_dpixel
 
-                        dL_dG = con_o[3] * dL_dopa
-                        gdx = G * d_x
-                        gdy = G * d_y
-                        dG_ddelx = -gdx * con_o[0] - gdy * con_o[1]
-                        dG_ddely = -gdy * con_o[2] - gdx * con_o[1]
+                            if not wp.static(rgb_only) and compute_depth != 0:
+                                depth_value = depth_feature(depths[coll_id], compute_depth)
+                                accum_depth_rec = last_alpha * last_depth + (1.0 - last_alpha) * accum_depth_rec
+                                last_depth = depth_value
+                                dL_dopa = dL_dopa + (depth_value - accum_depth_rec) * dL_dpixel_depth
+                                my_grad_depth = depth_feature_grad(depth_value, compute_depth, dchannel_dcolor * dL_dpixel_depth)
 
-                        my_grad_xy = wp.vec2(dL_dG * dG_ddelx * ddelx_dx, dL_dG * dG_ddely * ddely_dy)
-                        my_grad_co = wp.vec4(-0.5 * gdx * d_x * dL_dG, -0.5 * gdx * d_y * dL_dG, -0.5 * gdy * d_y * dL_dG, G * dL_dopa)
+                            if wp.static(not rgb_only):
+                                accum_alpha_rec = last_alpha + (1.0 - last_alpha) * accum_alpha_rec
+                                dL_dopa = dL_dopa + (1.0 - accum_alpha_rec) * dL_dalpha
+                            dL_dopa = dL_dopa * T
+                            last_alpha = alpha
+                            dL_dopa = dL_dopa + (-T_final / one_minus_alpha) * bg_dot
 
-            t_has_contribution = wp.tile(has_contribution)
-            s_has_contribution = wp.tile_sum(t_has_contribution)
-            if wp.tile_extract(s_has_contribution, 0) > 0:
-                # The vote is warp-uniform. Contributor steps with no valid
-                # footprint skip three vector reductions and zero atomics.
-                t_feat = wp.tile(my_grad_feat, preserve_type=True)
-                s_feat = wp.tile_reduce(wp.add, t_feat)
-                wp.tile_atomic_add(grad_feature, s_feat, offset=coll_id)
+                            dL_dG = con_o[3] * dL_dopa
+                            gdx = G * d_x
+                            gdy = G * d_y
+                            dG_ddelx = -gdx * con_o[0] - gdy * con_o[1]
+                            dG_ddely = -gdy * con_o[2] - gdx * con_o[1]
 
-                if compute_depth != 0:
-                    t_depth = wp.tile(my_grad_depth)
-                    s_depth = wp.tile_sum(t_depth)
-                    wp.tile_atomic_add(grad_depths, s_depth, offset=coll_id)
+                            my_grad_xy = wp.vec2(dL_dG * dG_ddelx * ddelx_dx, dL_dG * dG_ddely * ddely_dy)
+                            my_grad_co = wp.vec4(-0.5 * gdx * d_x * dL_dG, -0.5 * gdx * d_y * dL_dG, -0.5 * gdy * d_y * dL_dG, G * dL_dopa)
 
-                t_xy = wp.tile(my_grad_xy, preserve_type=True)
-                s_xy = wp.tile_reduce(wp.add, t_xy)
-                wp.tile_atomic_add(grad_points_xy, s_xy, offset=coll_id)
+                if wp.static(rgb_only):
+                    # One full warp per 8x4 group. All lanes reach the vote
+                    # at every step, including out-of-image lanes with hit=0.
+                    contributors = _count_rgb_hits(has_contribution)
+                    if contributors <= 4:
+                        if has_contribution != 0:
+                            wp.atomic_add(grad_feature, coll_id, my_grad_feat)
+                            wp.atomic_add(grad_points_xy, coll_id, my_grad_xy)
+                            wp.atomic_add(grad_conic_opacity, coll_id, my_grad_co)
+                        continue
+                else:
+                    contributors = wp.tile_extract(wp.tile_sum(wp.tile(has_contribution)), 0)
+                if contributors > 0:
+                    # The vote is warp-uniform. Contributor steps with no valid
+                    # footprint skip three vector reductions and zero atomics.
+                    t_feat = wp.tile(my_grad_feat, preserve_type=True)
+                    s_feat = wp.tile_reduce(wp.add, t_feat)
+                    wp.tile_atomic_add(grad_feature, s_feat, offset=coll_id)
 
-                t_co = wp.tile(my_grad_co, preserve_type=True)
-                s_co = wp.tile_reduce(wp.add, t_co)
-                wp.tile_atomic_add(grad_conic_opacity, s_co, offset=coll_id)
+                    if not wp.static(rgb_only) and compute_depth != 0:
+                        t_depth = wp.tile(my_grad_depth)
+                        s_depth = wp.tile_sum(t_depth)
+                        wp.tile_atomic_add(grad_depths, s_depth, offset=coll_id)
+
+                    t_xy = wp.tile(my_grad_xy, preserve_type=True)
+                    s_xy = wp.tile_reduce(wp.add, t_xy)
+                    wp.tile_atomic_add(grad_points_xy, s_xy, offset=coll_id)
+
+                    t_co = wp.tile(my_grad_co, preserve_type=True)
+                    s_co = wp.tile_reduce(wp.add, t_co)
+                    wp.tile_atomic_add(grad_conic_opacity, s_co, offset=coll_id)
+
+        return _backward_render_tiles_warp32_kernel
+
+    _backward_render_tiles_warp32_kernel = _make_render_adjoint(False)
+    _backward_render_rgb_kernel = _make_render_adjoint(True)
 
     @wp.kernel
     def _backward_cov2d_warp_kernel(

@@ -40,7 +40,7 @@ from .render_ops import _render_tiles_warp
 from .backward_ops import rasterize_gaussians_backward, rasterize_gaussians_backward_typed
 from .state import ForwardResult, ForwardState, RenderStageResult, StandardBackwardInterop
 
-BACKEND_CAPABILITIES = frozenset({"stable_warp", "typed_forward", "typed_backward", "mark_visible"})
+BACKEND_CAPABILITIES = frozenset({"stable_warp", "optional_output_grads", "typed_forward", "typed_backward", "mark_visible"})
 
 
 def empty_forward_stage(inputs) -> ForwardResult:

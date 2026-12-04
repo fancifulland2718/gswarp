@@ -32,6 +32,7 @@ from gswarp.rasterizer_flow import (
     clear_warp_caches as clear_flow_caches,
     rasterize_gaussians as rasterize_flow,
 )
+from gswarp._internal.backends.warp.backward_kernels import _count_rgb_hits
 from gswarp._internal.backends.warp.memory import (
     _C4_LAUNCH_CACHE_BWD_FUSED_PREPROCESS,
     _C4_LAUNCH_CACHE_RENDER_BWD,
@@ -48,6 +49,12 @@ from gswarp._internal.backends.warp.preprocess_ops import preprocess_gaussians
 
 CUDA_AVAILABLE = torch.cuda.is_available()
 DEVICE = torch.device("cuda:0")
+
+
+@wp.kernel(enable_backward=False)
+def _rgb_hit_counts(hits: wp.array(dtype=wp.int32), counts: wp.array(dtype=wp.int32)):
+    lane = wp.tid()
+    counts[lane] = _count_rgb_hits(hits[lane])
 
 
 @wp.kernel
@@ -127,6 +134,44 @@ def _inputs(means3d: torch.Tensor, *, scales: torch.Tensor | None = None, covari
 
 @unittest.skipUnless(CUDA_AVAILABLE, "CUDA is required for Warp rasterizer tests")
 class RasterizerCUDAContractTests(unittest.TestCase):
+    def test_rgb_write_threshold_counts_every_lane(self):
+        # Include lane 31 and the exact boundary between direct and reduced writes.
+        masks = [0, 1 << 31, 0x80010009, 0xC0010009, 0xFFFFFFFE, 0xFFFFFFFF]
+        hits = torch.tensor([[int(mask >> i & 1) for i in range(32)] for mask in masks],
+                            dtype=torch.int32, device=DEVICE)
+        counts = torch.empty_like(hits)
+        wp.launch(_rgb_hit_counts, dim=hits.numel(), block_dim=32,
+                  inputs=[wp.from_torch(hits.flatten())], outputs=[wp.from_torch(counts.flatten())],
+                  stream=wp.stream_from_torch(torch.cuda.current_stream(DEVICE)))
+        expected = hits.sum(dim=1, keepdim=True, dtype=hits.dtype).expand_as(counts)
+        torch.testing.assert_close(counts, expected, atol=0, rtol=0)
+
+    def test_rgb_and_auxiliary_adjoints_on_one_live_graph(self):
+        self.addCleanup(set_compute_depth, get_compute_depth())
+        set_compute_depth(True)
+        settings = _settings(torch.tensor([0.05, 0.1, 0.3], device=DEVICE), image_size=31)._replace(image_height=19)
+        data = _inputs(torch.tensor([[0.0, 0.0, 2.0]], device=DEVICE))
+        color = data["colors_precomp"].requires_grad_()
+        opacity = data["opacities"].requires_grad_()
+        # An odd rectangular frame exercises partial tiles. Vary the cotangent
+        # across pixels so exchanging or omitting lanes changes the derivatives.
+        generator = torch.Generator(device=DEVICE).manual_seed(617)
+        weights = torch.rand((19, 31), device=DEVICE, generator=generator)
+        rgb, _, aux = rasterize_standard(**data, raster_settings=settings)
+        mass = (weights * aux.alpha.detach()).sum()
+        color_loss = (rgb[0] * weights).sum()
+        for include_aux in (False, True, False):
+            loss = color_loss
+            opacity_factor = color[0, 0].detach() - settings.bg[0]
+            if include_aux:
+                loss = loss + ((aux.depth + aux.alpha) * weights).sum()
+                opacity_factor = opacity_factor + data["means3D"][0, 2] + 1.0
+            dc, da = torch.autograd.grad(loss, (color, opacity), retain_graph=True)
+            expected_color = torch.zeros_like(color)
+            expected_color[0, 0] = mass
+            torch.testing.assert_close(dc, expected_color, atol=2e-5, rtol=3e-5)
+            torch.testing.assert_close(da, mass * opacity_factor / opacity.detach(), atol=2e-5, rtol=3e-5)
+
     def test_depth_disable_preserves_color_and_returns_zero_depth(self) -> None:
         background = torch.tensor(
             [0.1, 0.2, 0.3], dtype=torch.float32, device=DEVICE

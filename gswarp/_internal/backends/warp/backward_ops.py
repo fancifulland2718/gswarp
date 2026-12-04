@@ -41,6 +41,7 @@ from .backward_kernels import (
     _backward_cov2d_warp_kernel,
     _backward_cov3d_from_scale_rotation_warp_kernel,
     _backward_projected_means_warp_kernel,
+    _backward_render_rgb_kernel,
     _backward_render_tiles_warp32_kernel,
     _backward_rgb_from_sh_v3_warp_kernel,
     _backward_rgb_from_sh_warp_kernel,
@@ -223,8 +224,17 @@ def _backward_render_tiles_warp(
     n_contrib = n_contrib.to(dtype=torch.int32, device=device).reshape(-1)
 
     grad_color = grad_color.contiguous().reshape(-1)
-    grad_depth = grad_depth.contiguous().reshape(-1)
-    grad_alpha = grad_alpha.contiguous().reshape(-1)
+    rgb_only = device.type == "cuda" and grad_depth is None and grad_alpha is None
+    if rgb_only:
+        # The specialization never reads these slots. Reuse a live descriptor.
+        grad_depth = grad_alpha = grad_color
+    else:
+        if grad_depth is None:
+            grad_depth = out_alpha.new_zeros(out_alpha.shape)
+        if grad_alpha is None:
+            grad_alpha = out_alpha.new_zeros(out_alpha.shape)
+        grad_depth = grad_depth.contiguous().reshape(-1)
+        grad_alpha = grad_alpha.contiguous().reshape(-1)
 
     # W1: Smart dispatch 鈥?warp32 for high density, non-tiled for low density
     _grid_x = int(binning_state.grid_x)
@@ -276,13 +286,13 @@ def _backward_render_tiles_warp(
             _wp_grad_color, _wp_grad_depth, _wp_grad_alpha,
             int(image_width), int(image_height), _grid_x, _num_tiles, _compute_depth_flag]
     _out = [_wp_grad_xy, _wp_grad_d, _wp_grad_co, _wp_grad_f]
-    kernel = _backward_render_tiles_warp32_kernel
+    kernel = _backward_render_rgb_kernel if rgb_only else _backward_render_tiles_warp32_kernel
     if device.type == "cpu":
         from .pixel_kernels import backward_pixels
 
         kernel = backward_pixels
         _dim = image_width * image_height
-    _key = ("w32", str(device), _dim)
+    _key = (kernel, str(device), _dim)
     _cmd = _C4_LAUNCH_CACHE_RENDER_BWD.get(_key)
     if _cmd is None:
         _cmd = wp.launch(kernel=kernel, dim=_dim,
@@ -426,6 +436,8 @@ def _rasterize_gaussians_backward_python(*args: Any, forward_state=None):
             grad_rotations = torch.zeros_like(_rotations)
             return grad_means2D, grad_colors, grad_opacities, grad_means3D, grad_cov3D, grad_sh, grad_scales, grad_rotations
 
+        if grad_color is None:
+            grad_color = means3D.new_zeros((3, *_alphas.shape[-2:]))
         image_height = grad_color.shape[1]
         image_width = grad_color.shape[2]
         if forward_state is None:
@@ -528,9 +540,9 @@ def _rasterize_gaussians_backward_python(*args: Any, forward_state=None):
             render_grad_feature = torch.zeros((point_count, NUM_CHANNELS), dtype=torch.float32, device=device)
 
 
-        grad_proj_2d_active = grad_proj_2D
-        grad_conic_2d_active = grad_conic_2D
-        grad_conic_2d_inv_active = grad_conic_2D_inv
+        grad_proj_2d_active = grad_proj_2D if grad_proj_2D is not None else means3D.new_zeros((point_count, 2))
+        grad_conic_2d_active = grad_conic_2D if grad_conic_2D is not None else means3D.new_zeros((point_count, 3))
+        grad_conic_2d_inv_active = grad_conic_2D_inv if grad_conic_2D_inv is not None else means3D.new_zeros((point_count, 3))
 
         focal_x = image_width / (2.0 * _tan_fovx)
         focal_y = image_height / (2.0 * _tan_fovy)

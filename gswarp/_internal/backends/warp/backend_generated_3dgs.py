@@ -5,15 +5,7 @@ from .backend_3dgs import *  # noqa: F403
 from .backend_3dgs import _build_binning_state
 
 
-BACKEND_CAPABILITIES = frozenset(
-    {
-        "stable_warp",
-        "typed_forward",
-        "typed_backward",
-        "mark_visible",
-        "generated_3dgs",
-    }
-)
+BACKEND_CAPABILITIES = _base.BACKEND_CAPABILITIES | {"generated_3dgs"}
 
 
 def __getattr__(name):
