@@ -553,6 +553,18 @@ if wp is not None:
         )
         grad_means[tid] = _dnormvdv_wp(dir_orig, dL_ddir)
 
+    _COUNT_RGB_HITS = """
+#ifdef __CUDA_ARCH__
+    return __popc(__ballot_sync(0xffffffffu, hit != 0));
+#else
+    return hit;
+#endif
+"""
+
+    @wp.func_native(_COUNT_RGB_HITS)
+    def _count_rgb_hits(hit: wp.int32) -> wp.int32:
+        ...
+
     @lru_cache(maxsize=None)
     def _render_adjoint_kernel(write_footprint, write_features, rgb_only=False):
         @wp.kernel(module="unique", enable_backward=False)
@@ -719,18 +731,18 @@ if wp is not None:
                                 my_grad_xy = wp.vec2(dL_dG * dG_ddelx * ddelx_dx, dL_dG * dG_ddely * ddely_dy)
                                 my_grad_co = wp.vec4(-0.5 * gdx * d_x * dL_dG, -0.5 * gdx * d_y * dL_dG, -0.5 * gdy * d_y * dL_dG, G * dL_dopa)
 
-                t_has_contribution = wp.tile(has_contribution)
-                s_has_contribution = wp.tile_sum(t_has_contribution)
-                contributors = wp.tile_extract(s_has_contribution, 0)
                 if wp.static(rgb_only):
-                    # The count is block-uniform. A few active pixels can
-                    # write directly and skip all three vector reductions.
+                    # One full warp per 8x4 group. All lanes reach the vote
+                    # at every step, including out-of-image lanes with hit=0.
+                    contributors = _count_rgb_hits(has_contribution)
                     if contributors <= 4:
                         if has_contribution != 0:
                             wp.atomic_add(grad_feature, coll_id, my_grad_feat)
                             wp.atomic_add(grad_points_xy, coll_id, my_grad_xy)
                             wp.atomic_add(grad_conic_opacity, coll_id, my_grad_co)
                         continue
+                else:
+                    contributors = wp.tile_extract(wp.tile_sum(wp.tile(has_contribution)), 0)
                 if contributors > 0:
                     # The vote is warp-uniform. Contributor steps with no valid
                     # footprint skip three vector reductions and zero atomics.

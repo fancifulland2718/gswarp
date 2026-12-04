@@ -24,12 +24,15 @@ from plyfile import PlyData
 
 from binning_readback import intervention, native_forward
 from gswarp.fused_ssim import fused_ssim
-from gswarp._internal.backends.warp import backward_kernels
+from gswarp._internal.backends.warp import backward_kernels, backward_ops
 from raster_visibility_cost import stage_markers
 from pixel_group_trials import GROUP_TRIALS, pixel_group_trial, replace_full_adjoint
 from sh_ablation.integration import clock_reader, timed_stage
 from sparse_forward import backend_3dgs, load_module, render_ops, variant
 from warp_versions import rasterizer, torch, wp
+
+
+PIXEL_TRIALS = (*GROUP_TRIALS, "pixel_atomics", "rgb_tile_vote")
 
 
 @dataclass
@@ -150,7 +153,8 @@ def pixel_atomics(folder):
     # Graphdeco writes from each contributing pixel. Isolate that choice
     # while keeping gswarp's footprint, traversal and gradient buffers.
     source = Path(backward_kernels.__file__).read_text(encoding="utf8")
-    start = source.index("                t_has_contribution = wp.tile(has_contribution)")
+    loop = source.index("            for step in range(warp_max_lc)")
+    start = source.index("                if wp.static(rgb_only):", loop)
     end = source.index("        return _backward_render_tiles_warp32_kernel", start)
     writes = """                if has_contribution != 0:
                     destination = start + pos if per_reference != 0 else coll_id
@@ -234,6 +238,15 @@ def main(args, folder):
         trials[name] = pixel_group_trial(folder, name, baseline), {}
     if "pixel_atomics" in args.modes:
         trials["pixel_atomics"] = pixel_atomics(folder), {}
+    if "rgb_tile_vote" in args.modes:
+        controls["rgb_tile_vote"] = render_ops
+        source = Path(backward_kernels.__file__).read_text(encoding="utf8")
+        vote = "contributors = _count_rgb_hits(has_contribution)"
+        assert source.count(vote) == 1
+        tile_count = "contributors = wp.tile_extract(wp.tile_sum(wp.tile(has_contribution)), 0)"
+        source = source.replace(vote, tile_count)
+        tile_vote = load_module(folder, "rgb_tile_vote", source)._backward_render_tiles_rgb_kernel
+        tile_vote_cache = {}
     lookup = [native_forward(args.cuda_package, data, v.settings) for v in views]
     report = dict(checkpoint=args.checkpoint.name, iteration=args.iteration, particles=len(data["means3D"]),
                   warp=wp.__version__, torch=torch.__version__, gpu=torch.cuda.get_device_name(),
@@ -263,10 +276,13 @@ def main(args, folder):
             if mode in trials:
                 kernel_module, cache = trials[mode]
                 stack.enter_context(replace_full_adjoint(kernel_module._backward_render_tiles_warp32_kernel, cache))
+            if mode == "rgb_tile_vote":
+                stack.enter_context(patch.multiple(backward_ops, _backward_render_tiles_rgb_kernel=tile_vote,
+                                                   _C4_LAUNCH_CACHE_RENDER_BWD=tile_vote_cache))
             yield
 
     if args.trace:
-        names = {**{name: name for name in GROUP_TRIALS}, "new": "gs", "weighted": "weighted", "pixel_atomics": "pixel_atomics", "native": "cuda"}
+        names = {**{name: name for name in PIXEL_TRIALS}, "new": "gs", "weighted": "weighted", "native": "cuda"}
         for mode in args.modes:
             with scope(mode):
                 for i in range(len(views)):
@@ -347,7 +363,7 @@ def main(args, folder):
         args.output.write_text(json.dumps(report, indent=2) + "\n")
         print("block", block, flush=True)
     if args.diagnostics:
-        extra_modes = [name for name in args.modes if name in (*GROUP_TRIALS, "pixel_atomics")]
+        extra_modes = [name for name in args.modes if name in PIXEL_TRIALS]
         diagnostics(report, views, forward, scope, data, loss_fn, args.seed, extra_modes)
         args.output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
 
@@ -363,7 +379,7 @@ if __name__ == "__main__":
     p.add_argument("--repeats", type=int, default=2)
     p.add_argument("--seed", type=int, default=301)
     p.add_argument("--raw-rgb", action="store_true", help="Use the raster outputs directly in the photometric loss.")
-    p.add_argument("--modes", nargs="+", choices=("old", "new", "aa", "weighted", "pixel_atomics", "new_cuda_ssim", "native", "native_warp_ssim", *GROUP_TRIALS),
+    p.add_argument("--modes", nargs="+", choices=("old", "new", "aa", "weighted", "new_cuda_ssim", "native", "native_warp_ssim", *PIXEL_TRIALS),
                    default=("old", "new", "aa", "new_cuda_ssim", "native", "native_warp_ssim"))
     p.add_argument("--diagnostics", action="store_true", help="Record separate RGB raster stages and adjoint errors.")
     p.add_argument("--adjoint-source", type=Path, help="Pre-extracted 7d880b9 backward_kernels.py for profiling trials.")
@@ -372,8 +388,8 @@ if __name__ == "__main__":
     args = p.parse_args()
     if args.isolated and (len(args.modes) != 1 or args.diagnostics):
         p.error("--isolated requires one mode and excludes cross-engine diagnostics")
-    if args.trace and (args.isolated or args.diagnostics or set(args.modes) - {"new", "weighted", "pixel_atomics", "native", *GROUP_TRIALS}):
-        p.error("--trace supports new, weighted, pixel_atomics, native and the pixel-group trials, "
+    if args.trace and (args.isolated or args.diagnostics or set(args.modes) - {"new", "weighted", "native", *PIXEL_TRIALS}):
+        p.error("--trace supports new, weighted, native and the pixel-adjoint trials, "
                 "and requires a separate run from --isolated or --diagnostics")
     if min(args.views, args.repeats, args.blocks, args.max_width) < 1:
         p.error("views, repeats, blocks and max-width must be positive")

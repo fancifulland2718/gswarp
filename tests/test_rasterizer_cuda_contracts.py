@@ -36,6 +36,7 @@ from gswarp.rasterizer_flow import (
     rasterize_gaussians as rasterize_flow,
 )
 from gswarp.methods.mip_3dgs import MipGaussianRasterizationSettings, rasterize_gaussians as rasterize_mip
+from gswarp._internal.backends.warp.backward_kernels import _count_rgb_hits
 from gswarp._internal.backends.warp.capabilities import detect_warp_features
 from gswarp._internal.backends.warp.memory import (
     _C4_LAUNCH_CACHE_BWD_FUSED_PREPROCESS,
@@ -53,6 +54,12 @@ from gswarp._internal.backends.warp.preprocess_ops import preprocess_gaussians
 
 CUDA_AVAILABLE = torch.cuda.is_available()
 DEVICE = torch.device("cuda:0")
+
+
+@wp.kernel(enable_backward=False)
+def _rgb_hit_counts(hits: wp.array(dtype=wp.int32), counts: wp.array(dtype=wp.int32)):
+    lane = wp.tid()
+    counts[lane] = _count_rgb_hits(hits[lane])
 
 
 @wp.kernel
@@ -132,6 +139,18 @@ def _inputs(means3d: torch.Tensor, *, scales: torch.Tensor | None = None, covari
 
 @unittest.skipUnless(CUDA_AVAILABLE, "CUDA is required for Warp rasterizer tests")
 class RasterizerCUDAContractTests(unittest.TestCase):
+    def test_rgb_write_threshold_counts_every_lane(self):
+        # Include lane 31 and the exact boundary between direct and reduced writes.
+        masks = [0, 1 << 31, 0x80010009, 0xC0010009, 0xFFFFFFFE, 0xFFFFFFFF]
+        hits = torch.tensor([[int(mask >> i & 1) for i in range(32)] for mask in masks],
+                            dtype=torch.int32, device=DEVICE)
+        counts = torch.empty_like(hits)
+        wp.launch(_rgb_hit_counts, dim=hits.numel(), block_dim=32,
+                  inputs=[wp.from_torch(hits.flatten())], outputs=[wp.from_torch(counts.flatten())],
+                  stream=wp.stream_from_torch(torch.cuda.current_stream(DEVICE)))
+        expected = hits.sum(dim=1, keepdim=True, dtype=hits.dtype).expand_as(counts)
+        torch.testing.assert_close(counts, expected, atol=0, rtol=0)
+
     def test_rgb_and_auxiliary_adjoints_on_one_live_graph(self):
         self.addCleanup(set_compute_depth, get_compute_depth())
         set_compute_depth(True)
