@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 import sys
 import unittest
+from contextlib import contextmanager
 from unittest.mock import patch
 
 
@@ -113,9 +114,26 @@ def worker():
 
     # A single unknown count can be observed before sorting, including on retry.
     from gswarp._internal.backends.forge.tile_workspace import _TileSortWorkspace
+    from gswarp._internal.backends.forge.torch_vulkan_training import _View
 
     events = []
-    readback, sort = ti.interop.readback_batch, _TileSortWorkspace.sort_training_view
+    transfers_at_wait = []
+    transfers = []
+    acquired = set()
+    torch_access = ti.interop.torch_access
+    readback, sort, raster = ti.interop.readback_batch, _TileSortWorkspace.sort_training_view, _View.raster
+
+    @contextmanager
+    def observe_access(buffers, stream):
+        with torch_access(buffers, stream) as tensors:
+            outputs = {id(b) for b in buffers} if len(buffers) in (1, 2) else set()
+            acquired.update(outputs)
+            if outputs:
+                transfers.append(len(outputs))
+            try:
+                yield tensors
+            finally:
+                acquired.difference_update(outputs)
 
     def observe_count(sources):
         ticket = readback(sources)
@@ -124,6 +142,8 @@ def worker():
         class Count:
             def wait(self):
                 events.append("consume")
+                assert not acquired
+                transfers_at_wait.append(tuple(transfers))
                 return ticket.wait()
 
         return Count()
@@ -132,11 +152,100 @@ def worker():
         events.append("sort")
         return sort(*args)
 
+    def raster_view(view, kernel, model):
+        assert id(view.image) not in acquired
+        events.append(("raster", view.nx, kernel))
+        return raster(view, kernel, model)
+
     with VulkanRGBTraining(1) as renderer, patch.object(ti.interop, "readback_batch", observe_count), \
-            patch.object(_TileSortWorkspace, "sort_training_view", sort_view), torch.no_grad():
+            patch.object(_TileSortWorkspace, "sort_training_view", sort_view), \
+            patch.object(_View, "raster", raster_view), patch.object(ti.interop, "torch_access", observe_access), \
+            torch.no_grad():
+        hidden = params[0].detach().clone()
+        hidden[:, 2] = -10
+        blank = renderer.render(cams[:1], hidden, *params[1:])[0]
+        torch.testing.assert_close(blank, cams[0].bg[:, None, None].expand_as(blank))
+        assert events[:3] == ["issue", "sort", "consume"] and len(events) == 4
+        assert transfers_at_wait == [()]
+        pixel = events[-1]
+        events.clear()
+        transfers.clear()
         compare(renderer.render(cams[:1], *params), images[:1])
         assert renderer.sorter.capacity > 1
-        assert events == ["issue", "sort", "consume"] * (len(events) // 3) and len(events) >= 6
+        assert events[:4] == ["issue", "sort", pixel, "consume"]
+        assert events[4:-1] == ["issue", "sort", "consume"] * ((len(events) - 5) // 3)
+        assert len(events) >= 8 and events[-1] == pixel
+        assert all(t == (1,) for t in transfers_at_wait[1:]) and transfers == [1, 1]
+        events.clear()
+        transfers.clear()
+        compare(renderer.render(cams[:1], *params), images[:1])
+        assert events == ["issue", "sort", pixel, "consume"]
+        assert transfers_at_wait[-1] == (1,) and transfers == [1]
+        with patch.dict(os.environ, GSWARP_FORGE_FORWARD="shared"):
+            events.clear()
+            transfers.clear()
+            compare(renderer.render(cams[:1], *params), images[:1])
+            shared = events[-1]
+            assert shared != pixel and events == ["issue", "sort", pixel, "consume", shared]
+            assert transfers_at_wait[-1] == (1,) and transfers == [1, 1]
+            events.clear()
+            transfers.clear()
+            compare(renderer.render(cams[:1], *params), images[:1])
+            assert events == ["issue", "sort", "consume", shared]
+            assert transfers_at_wait[-1] == () and not acquired
+        for choice, expected in (
+            ("pixel", ["issue", "sort", shared, "consume", pixel]),
+            ("shared", ["issue", "sort", "consume", shared]),
+            ("pixel", ["issue", "sort", "consume", pixel]),
+        ):
+            events.clear()
+            with patch.dict(os.environ, GSWARP_FORGE_FORWARD=choice):
+                compare(renderer.render(cams[:1], *params), images[:1])
+            assert events == expected
+        compare(renderer.render(cams[:1], *params), images[:1])
+        transfers.clear()
+        with patch.object(ti.interop.ReadbackTicket, "wait", side_effect=RuntimeError("failed count")):
+            with unittest.TestCase().assertRaisesRegex(RuntimeError, "failed count"):
+                renderer.render(cams[:1], *params)
+        assert transfers == [1] and not acquired
+        compare(renderer.render(cams[:1], *params), images[:1])
+
+    # Only the larger view needs a count. The smaller view can finish on the
+    # cold frame too. Both sorts and a single grouped snapshot precede the wait.
+    with VulkanRGBTraining(500) as renderer, patch.object(ti.interop, "readback_batch", observe_count), \
+            patch.object(_TileSortWorkspace, "sort_training_view", sort_view), \
+            patch.object(_View, "raster", raster_view), patch.object(ti.interop, "torch_access", observe_access):
+        events.clear()
+        transfers.clear()
+        value = renderer.l1_loss(cams, gpu_targets, *params)
+        assert [e if isinstance(e, str) else e[:2] for e in events] == [
+            "issue", "sort", "sort", ("raster", 2), "consume", ("raster", 3)]
+        compare(torch.autograd.grad(value, params), ref_l1)
+        assert transfers_at_wait[-1] == ()
+        events.clear()
+        transfers.clear()
+        value = renderer.l1_loss(cams, gpu_targets, *params)
+        assert [e if isinstance(e, str) else e[:2] for e in events] == [
+            "issue", "sort", "sort", ("raster", 3), ("raster", 2), "consume"]
+        compare(torch.autograd.grad(value, params), ref_l1)
+        assert transfers_at_wait[-1] == (2,) and transfers == [2] and not acquired
+
+        # Redo the larger view after CUDA already signed both private images.
+        # The smaller view retains its own loss and its half-weighted adjoint.
+        kernels = _View.kernels
+
+        def change_one(view, count):
+            if view.nx == 3:
+                with patch.dict(os.environ, GSWARP_FORGE_FORWARD="shared"):
+                    return kernels(view, count)
+            return kernels(view, count)
+
+        transfers.clear()
+        with patch.object(_View, "kernels", change_one):
+            value = renderer.l1_loss(cams, gpu_targets, *params)
+            torch.testing.assert_close(value.cpu(), loss, atol=2e-6, rtol=1e-5)
+            compare(torch.autograd.grad(value, params), ref_l1)
+        assert transfers_at_wait[-1] == (2,) and transfers == [2, 1]
 
     # A mathematical upper bound removes even the pair-count host observation.
     # Reuse one batch on a different stream; the only crossings are model and

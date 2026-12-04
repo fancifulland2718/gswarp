@@ -42,6 +42,8 @@ class _View:
         self.ids = ti.ndarray(ti.i32, capacity)
         self.ranges = ti.ndarray(ti.math.ivec2, self.nx * ((height + 15) // 16))
         self.total = ti.ndarray(ti.i64, 1)
+        self.previous_forward = None
+        self.forward_hint = None
         self.last = ti.ndarray(ti.i32, (height, width))
         self.trans = ti.ndarray(ti.f32, (1, height, width))
         self.depth_image = ti.ndarray(ti.f32, self.trans.shape)
@@ -58,26 +60,30 @@ class _View:
                c.tanfovx, c.tanfovy, 0., self.proj_2d, self.conic_2d, self.footprint,
                self.depth, self.radii, self.rect)
 
-    def bin(self, sorter, opacity, mode, read_count_early=False):
+    def bin(self, sorter, opacity, mode, checked_views, single_view):
         if self.ids.shape[0] < sorter.capacity:
             self.ids = ti.ndarray(ti.i32, sorter.capacity)
         ends = sorter.scan_projected(self.radii.shape[0], self, opacity, mode, launch)
         ticket = None
         native_graph = sorter.provider == "device_native" and sorter.compiler_path is None
-        if read_count_early or (native_graph and self.radii.shape[0] * self.ranges.shape[0] > sorter.capacity):
+        snapshot = bool(checked_views) and self is checked_views[-1]
+        if snapshot or (native_graph and self in checked_views):
             launch(tiles.publish_pair_count, ends, self.total)
-        if read_count_early:
-            ticket = ti.interop.readback_batch((self.total,))
-        if native_graph or (read_count_early and sorter.compiler_path is not None):
+        if snapshot:
+            ticket = ti.interop.readback_batch(tuple(v.total for v in checked_views))
+        if native_graph or (single_view and snapshot and sorter.compiler_path is not None):
             sorter.sort_training_view(self, mode)
             return ticket
         prefix = sorter.sort_projected_prefix(self, mode, self.nx, self.ranges.shape[0], launch)
         _clear(self.ranges)
-        if read_count_early:
+        if snapshot:
             launch(tiles.export_sorted_prefix, *prefix[:3], self.ranges, self.ids)
         else:
             launch(tiles.export_prefix_ranges, *prefix, self.ranges, self.ids, self.total)
         return ticket
+
+    def kernels(self, pair_count):
+        return tiles.raster_kernels((self.ranges.shape[0], self.radii.shape[0], pair_count), with_depth=False)
 
     @property
     def camera_arrays(self):
@@ -132,49 +138,82 @@ class _Batch:
                 source.record_stream(stream)
                 dest.copy_(source)
         model = tuple(b.ndarray for b in self.inputs)
-        unbounded = [v for v in self.views if v.radii.shape[0] * v.ranges.shape[0] > workspace.sorter.capacity]
-        early = len(self.views) == 1 and bool(unbounded)
-        ticket = None
-        for view in self.views:
-            view.pair_count = None
-            view.project(model)
-            ticket = view.bin(workspace.sorter, model[2], workspace.coverage, early)
-        # The bounded emit kernel skips all writes on overflow. Check the exact
-        # 64-bit totals together, then re-emit only the views that did not fit.
-        while unbounded:
-            if ticket is None:
-                ticket = ti.interop.readback_batch([v.total for v in unbounded])
-            totals = ticket.wait()
-            for view, total in zip(unbounded, totals, strict=True):
-                view.pair_count = int(total[0])
-            overflow = [v for v, total in zip(unbounded, totals, strict=True)
-                        if int(total[0]) > workspace.sorter.capacity]
-            if not overflow:
-                break
-            workspace.grow(max(int(t[0]) for t in totals))
-            for view in overflow:
-                ticket = view.bin(workspace.sorter, model[2], workspace.coverage, early)
-            # The first retry can size coverage records before the exact pair count is known.
-            unbounded = overflow
-        for view in self.views:
-            render, view.adjoint = tiles.raster_kernels(
-                (view.ranges.shape[0], len(params[0]), view.pair_count), with_depth=False
-            )
-            view.raster(render, model)
-        with ti.interop.torch_access([v.image for v in self.views], stream) as images:
+        targets_by_view = None if targets is None else dict(zip(self.views, targets, strict=True))
+        parts = self._render_views(workspace, model, stream, targets_by_view)
+        ordered = tuple(parts[v] for v in self.views)
+        if targets is None:
+            return ordered
+        return torch.stack(ordered).mean()
+
+    def _consume(self, views, targets, stream):
+        with ti.interop.torch_access([v.image for v in views], stream) as images:
             if targets is None:
                 # Returned tensors may outlive or be mutated independently of the workspace.
-                return tuple(image.clone() for image in images)
-            losses = []
-            for image, target in zip(images, targets, strict=True):
+                return {v: image.clone() for v, image in zip(views, images, strict=True)}
+            losses = {}
+            for view, image in zip(views, images, strict=True):
+                target = targets[view]
                 target.record_stream(stream)
                 residual = image - target
-                losses.append(residual.abs().mean())
+                losses[view] = residual.abs().mean()
                 # The Vulkan adjoint consumes the same allocation. Torch's L1
                 # subgradient at zero is zero. No pixel buffer leaves the scope.
                 torch.sign(residual, out=image)
-                image.mul_(1.0 / (len(images) * image.numel()))
-            return torch.stack(losses).mean()
+                image.mul_(1.0 / (len(self.views) * image.numel()))
+            return losses
+
+    def _render_views(self, workspace, model, stream, targets):
+        checked = [v for v in self.views if v.radii.shape[0] * v.ranges.shape[0] > workspace.sorter.capacity]
+        single = len(self.views) == 1
+        ticket = None
+        for view in self.views:
+            view.project(model)
+            snapshot = view.bin(workspace.sorter, model[2], workspace.coverage, checked, single)
+            if snapshot is not None:
+                ticket = snapshot
+
+        submitted = {}
+        counts = {}
+        parts = {}
+        if ticket is not None:
+            # Sorting produces bounded ranges even on overflow. Only this batch
+            # can see its raster outputs until the count and kernel are verified.
+            for view in self.views:
+                render = view.forward_hint if view in checked else view.kernels(None)[0]
+                if render is not None:
+                    view.raster(render, model)
+                    submitted[view] = render
+            if len(submitted) == len(self.views):
+                # The normal grouped handoff submits pending Vulkan commands.
+                # These CUDA results and adjoint buffers stay private until validation.
+                parts = self._consume(self.views, targets, stream)
+
+        while ticket is not None:
+            for view, total in zip(checked, ticket.wait(), strict=True):
+                counts[view] = int(total[0])
+            checked = [v for v in checked if counts[v] > workspace.sorter.capacity]
+            if not checked:
+                break
+            workspace.grow(max(counts[v] for v in checked))
+            for view in checked:
+                submitted.pop(view, None)
+                parts.pop(view, None)
+                ticket = view.bin(workspace.sorter, model[2], workspace.coverage, checked, single)
+
+        for view in self.views:
+            render, view.adjoint = view.kernels(counts.get(view))
+            early = submitted.get(view)
+            if early is not render:
+                parts.pop(view, None)
+                view.raster(render, model)
+            # After a change, wait for consecutive matching routes. Alternating
+            # views of the same dimensions would otherwise redo every other frame.
+            view.forward_hint = render if view.previous_forward is None or view.previous_forward is render else None
+            view.previous_forward = render
+        missing = [v for v in self.views if v not in parts]
+        if missing:
+            parts.update(self._consume(missing, targets, stream))
+        return parts
 
     def backward(self, gradients, l1):
         stream = torch.cuda.current_stream(self.key[2])
