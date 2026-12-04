@@ -85,6 +85,31 @@ def worker():
         compare(torch.autograd.grad(scalar, params), ref_l1)
     other.synchronize()
 
+    compilers = [None]
+    if dxc := os.environ.get("TI_TEST_PARALLEL_SORT_DXC"):
+        compilers.append(dxc)
+    for compiler in compilers:
+        with VulkanRGBTraining(1, adjoint_graph=True, sort_compiler_path=compiler) as replay, \
+                VulkanRGBTraining(1) as eager:
+            def result(renderer, cam):
+                value = renderer.l1_loss([cam], gpu_targets[:1], *params)
+                return (value.detach(), *torch.autograd.grad(value, params))
+
+            camera = cams[0]
+            zoom = camera._replace(tanfovx=camera.tanfovx * 0.8, scale_modifier=1.5)
+            for cam in (camera, zoom, camera):
+                compare(result(replay, cam), [x.cpu() for x in result(eager, cam)])
+            assert replay.idle.adjoint_replay.graphs
+            if compiler is not None:
+                assert replay.sorter.graph_sort is not None
+            # Two forwards can have distinct view-owned outputs backed by one sort workspace.
+            a = replay.l1_loss([camera], gpu_targets[:1], *params)
+            b = replay.l1_loss([zoom], gpu_targets[:1], *params)
+            wanted = result(eager, camera)[1:]
+            compare(torch.autograd.grad(a, params), [x.cpu() for x in wanted])
+            wanted = result(eager, zoom)[1:]
+            compare(torch.autograd.grad(b, params), [x.cpu() for x in wanted])
+
     # A single unknown count can be observed before sorting, including on retry.
     from gswarp._internal.backends.forge.tile_workspace import _TileSortWorkspace
 

@@ -31,6 +31,7 @@ class _TileSortWorkspace:
         self.compiler_path = compiler_path
         self.program = None
         self.plans = {}
+        self.graph_sort = None
         self.scan = None
         self.ends = None
         self.record_ends = None
@@ -63,8 +64,6 @@ class _TileSortWorkspace:
         if self.closed or (self.program is not None and self.program is not program):
             raise RuntimeError("Open a new tile sort workspace after closing or resetting Forge")
         self.program = program
-        if True not in self.plans:
-            self.plans[True] = self._prepare(True)
         if self.scan is None or self.scan.sorting_length != n:
             self.scan = ti.algorithms.PrefixSumExecutor(n)
             self.ends = ti.ndarray(ti.i64, n)
@@ -82,12 +81,22 @@ class _TileSortWorkspace:
         return ends
 
     def sort_projected_prefix(self, buffers, coverage_mode, nx, submit):
+        if True not in self.plans:
+            self.plans[True] = self._prepare(True)
         keys, values, extent, plan = self.plans[True]
         ends = self.ends
         submit(tiles.emit_prefix, buffers.rect, ends, buffers.depth, self.record_ends, self.records,
                coverage_mode, nx, buffers.radii, False, True, keys, values, extent.state)
         plan.run()
         return keys, values, extent.state, ends
+
+    def sort_training_view(self, view, mode):
+        from .graph_tile_sort import GraphTileSort
+
+        if self.graph_sort is None:
+            self.graph_sort = GraphTileSort(self.capacity, self.compiler_path)
+            self.owners.callback(self.graph_sort.close)
+        self.graph_sort.run(self, view, mode)
 
     def sort_device_counts(self, p, nx, ny, checkpoint, retry):
         from .vulkan_buffers import DeviceCountBins
@@ -142,12 +151,13 @@ class _TileSortWorkspace:
     def close(self):
         with _lock:
             try:
-                if self.plans and ti.lang.impl.get_runtime().prog is self.program:
+                if self.program is not None and ti.lang.impl.get_runtime().prog is self.program:
                     ti.sync()
             finally:
                 self.closed = True
                 self.owners.close()
                 self.plans.clear()
+                self.graph_sort = None
                 self.scan = None
                 self.ends = self.record_ends = self.records = None
                 self.program = None

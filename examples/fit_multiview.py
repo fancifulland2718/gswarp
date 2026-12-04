@@ -196,6 +196,10 @@ def main():
     parser.add_argument("--steps", type=int, default=64, help="Additional optimizer updates")
     parser.add_argument("--seed", type=int, default=64)
     parser.add_argument("--pair-capacity", type=int, default=131072)
+    parser.add_argument("--vulkan-sort-dxc", type=Path,
+                        help="Use a FidelityFX sort Graph for single-view Vulkan CUDA training (SPIR-V DXC path)")
+    parser.add_argument("--vulkan-adjoint-graph", action="store_true",
+                        help="Replay single-view RGB L1 gradients and Vulkan buffer clears in a Forge Graph")
     parser.add_argument("--resume", type=Path, help="Restore model, Adam moments and camera cursor")
     parser.add_argument("--resume-lr-factor", type=float,
                         help="Multiply restored Adam learning rates once at the start of this segment")
@@ -222,6 +226,8 @@ def main():
                                                or args.resume_lr_factor <= 0):
         parser.error("resume-lr-factor requires --resume and a positive finite factor")
     shared = args.backend == "forge-vulkan-cuda"
+    if (args.vulkan_sort_dxc or args.vulkan_adjoint_graph) and not shared:
+        parser.error("Vulkan training Graph options require --backend forge-vulkan-cuda")
     dsl, arch = args.backend.split("-")[:2]
     os.environ.update(GSWARP_DSL=dsl, GSWARP_FORGE_ARCH=arch)
     from gswarp.rasterizer import set_compute_depth
@@ -240,7 +246,8 @@ def main():
         if shared:
             from gswarp.forge import VulkanRGBTraining
 
-            interop = scope = VulkanRGBTraining(args.pair_capacity)
+            interop = scope = VulkanRGBTraining(args.pair_capacity, sort_compiler_path=args.vulkan_sort_dxc,
+                                               adjoint_graph=args.vulkan_adjoint_graph)
         else:
             scope = tile_sort_workspace(args.pair_capacity, provider=provider)
         if arch == "vulkan":

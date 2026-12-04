@@ -66,6 +66,9 @@ class _View:
         if read_count_early:
             launch(tiles.publish_pair_count, ends, self.total)
             ticket = ti.interop.readback_batch((self.total,))
+            if sorter.compiler_path is not None:
+                sorter.sort_training_view(self, mode)
+                return ticket
         prefix = sorter.sort_projected_prefix(self, mode, self.nx, launch)
         _clear(self.ranges)
         if read_count_early:
@@ -86,9 +89,10 @@ class _View:
 
 
 class _Batch:
-    def __init__(self, n, sizes, capacity, device):
+    def __init__(self, n, sizes, capacity, device, adjoint_graph=False):
         self.key = n, sizes, device
         self.owners = ExitStack()
+        self.adjoint_replay = None
 
         def shared(dtype, shape):
             return self.owners.enter_context(ti.interop.TorchVulkanBuffer(dtype, shape, device=device))
@@ -103,6 +107,11 @@ class _Batch:
             _clear(self.zero_xy, self.zero_conic)
             self.proxy, self.dm, self.ds, self.dq, self.dcov = (
                 ti.ndarray(d, n) for d in (ti.math.vec3, ti.math.vec3, ti.math.vec3, ti.math.vec4, geometry.vec6))
+            if adjoint_graph and len(sizes) == 1:
+                from .graph_adjoint import RGBAdjointGraph
+
+                self.adjoint_replay = RGBAdjointGraph()
+                self.owners.callback(self.adjoint_replay.close)
         except BaseException:
             self.owners.close()
             raise
@@ -170,27 +179,33 @@ class _Batch:
                     if grad is not None:
                         grad.record_stream(stream)
                         image.copy_(grad)
+        if l1 and self.adjoint_replay is not None:
+            self.adjoint_replay.run(self, gradients)
+        else:
+            self.dispatch_backward(gradients, l1, launch, _clear)
+        with ti.interop.torch_access(self.grads, stream) as values:
+            return tuple(v * gradients[0] if l1 else v.clone() for v in values)
+
+    def dispatch_backward(self, gradients, l1, submit, clear):
         xyz, rgb, op, scales, rot = (b.ndarray for b in self.inputs)
         dm, dc, do, ds, dq = (b.ndarray for b in self.grads)
-        _clear(dm, dc, do, ds, dq)
+        clear(dm, dc, do, ds, dq)
         for i in reversed(range(len(self.views))):
             if not l1 and gradients[i] is None:
                 continue
             v = self.views[i]
             c = v.settings
             view, proj, bg = v.camera_arrays
-            _clear(self.center, self.conic, self.z)
-            launch(v.adjoint, v.ranges, v.ids, v.proj_2d, v.conic_2d, op, rgb, v.depth, bg, 0,
+            clear(self.center, self.conic, self.z)
+            submit(v.adjoint, v.ranges, v.ids, v.proj_2d, v.conic_2d, op, rgb, v.depth, bg, 0,
                    v.trans, v.last, v.image.ndarray, v.zero_image, v.zero_image,
                    self.center, self.conic, do, dc, self.z)
-            launch(geometry.project_backward, xyz, v.cov, view, proj, c.tanfovx, c.tanfovy,
+            submit(geometry.project_backward, xyz, v.cov, view, proj, c.tanfovx, c.tanfovy,
                    c.image_width / (2 * c.tanfovx), c.image_height / (2 * c.tanfovy),
                    v.radii, v.footprint, self.center, self.zero_xy, self.z, self.conic,
                    self.zero_conic, self.zero_conic, 0, self.proxy, self.dm, self.dcov)
-            launch(geometry.covariance_backward, scales, rot, c.scale_modifier, self.dcov, self.ds, self.dq)
-            launch(_add_shape_gradients, self.dm, self.ds, self.dq, dm, ds, dq)
-        with ti.interop.torch_access(self.grads, stream) as values:
-            return tuple(v * gradients[0] if l1 else v.clone() for v in values)
+            submit(geometry.covariance_backward, scales, rot, c.scale_modifier, self.dcov, self.ds, self.dq)
+            submit(_add_shape_gradients, self.dm, self.ds, self.dq, dm, ds, dq)
 
 
 class _Lease:
@@ -243,9 +258,12 @@ class VulkanRGBTraining:
 
     Inputs are FP32 position, activated RGB, opacity, scales and normalized
     wxyz rotation. Each live batch owns its forward state until backward.
+    adjoint_graph replays the single-view L1 backward pass. Passing a SPIR-V
+    DXC as sort_compiler_path enables FidelityFX Graph sorting on single views
+    whose pair count must be checked. Plans are prepared per capacity.
     """
 
-    def __init__(self, pair_capacity, *, coverage="auto"):
+    def __init__(self, pair_capacity, *, coverage="auto", sort_compiler_path=None, adjoint_graph=False):
         if type(pair_capacity) is not int or not 0 < pair_capacity <= 2**31 - 1:
             raise ValueError("pair_capacity must be a positive int32")
         self.program = ti.lang.impl.get_runtime().prog
@@ -255,7 +273,8 @@ class VulkanRGBTraining:
         if not (caps.get("candidate") and caps.get("grouped_access")):
             raise RuntimeError("Vulkan CUDA external memory and grouped semaphore handoffs are required")
         self.coverage = resolve_tile_coverage_mode_id(coverage, BASELINE_3DGS_COVERAGE)
-        self.sorter = _TileSortWorkspace(pair_capacity, "device_prefix", None)
+        self.adjoint_graph = adjoint_graph
+        self.sorter = _TileSortWorkspace(pair_capacity, "device_prefix", sort_compiler_path)
         self.idle = None
         self.closed = False
 
@@ -267,7 +286,7 @@ class VulkanRGBTraining:
         if required > 2**31 - 1:
             raise OverflowError("tile pair count exceeds int32 indexing")
         self.sorter.close()
-        self.sorter = _TileSortWorkspace(required, "device_prefix", None)
+        self.sorter = _TileSortWorkspace(required, "device_prefix", self.sorter.compiler_path)
 
     def acquire(self, xyz, cameras):
         self.check_program()
@@ -281,7 +300,7 @@ class VulkanRGBTraining:
             if self.idle is not None:
                 self.idle.owners.close()
                 self.idle = None
-            batch = _Batch(len(xyz), sizes, self.sorter.capacity, xyz.device)
+            batch = _Batch(len(xyz), sizes, self.sorter.capacity, xyz.device, self.adjoint_graph)
         return _Lease(self, batch)
 
     def _apply(self, cameras, targets, params):
