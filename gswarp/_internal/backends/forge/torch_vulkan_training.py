@@ -71,7 +71,7 @@ class _View:
         if native_graph or (read_count_early and sorter.compiler_path is not None):
             sorter.sort_training_view(self, mode)
             return ticket
-        prefix = sorter.sort_projected_prefix(self, mode, self.nx, launch)
+        prefix = sorter.sort_projected_prefix(self, mode, self.nx, self.ranges.shape[0], launch)
         _clear(self.ranges)
         if read_count_early:
             launch(tiles.export_sorted_prefix, *prefix[:3], self.ranges, self.ids)

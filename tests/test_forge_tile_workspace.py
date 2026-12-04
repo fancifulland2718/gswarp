@@ -100,7 +100,20 @@ class TileWorkspaceTests(unittest.TestCase):
                                 self.assertEqual(bins.point_list.tolist(), expected)
                                 self.assertEqual(bins.ranges.tolist(), bounds)
                     layouts = {False} if provider == "fidelityfx" else {True, False}
-                    self.assertEqual(set(workspace.plans), layouts)
+                    self.assertEqual({packed for packed, _ in workspace.plans}, layouts)
+                    if provider in ("native", "device_native"):
+                        # Reuse the same capacity across bit-width changes. The
+                        # last valid tile and its equal-depth pairs precede padding.
+                        with patch.object(standard, "get_active_binning_sort_mode", return_value="warp_radix"):
+                            for tile_count in (4, 9, 4):
+                                last = tile_count - 1
+                                p.rect[:] = torch.tensor([[last, 0, tile_count, 1], [0, 0, 1, 1],
+                                                          [last, 0, tile_count, 1]], device=device)
+                                p.counts[:] = 1
+                                p.depth[:] = 1.
+                                bins = standard._build_binning_state(p, 16, tile_count * 16)
+                                self.assertEqual(bins.point_list.tolist(), [1, 0, 2])
+                                self.assertEqual(bins.ranges[-1].tolist(), [1, 3])
                 self.assertTrue(workspace.closed)
                 self.assertFalse(workspace.plans)
 

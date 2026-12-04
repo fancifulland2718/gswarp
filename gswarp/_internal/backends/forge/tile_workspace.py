@@ -34,6 +34,7 @@ class _TileSortWorkspace:
         self.program = None
         self.plans = {}
         self.graph_sort = None
+        self.graph_sorts = {}
         self.host_counts = self.count_ready = None
         self.scan = None
         self.ends = None
@@ -42,7 +43,7 @@ class _TileSortWorkspace:
         self.owners = ExitStack()
         self.closed = False
 
-    def _prepare(self, packed):
+    def _prepare(self, packed, end_bit):
         hardware = self.provider == "fidelityfx"
         if hardware and active_arch() != ti.vulkan:
             raise ValueError("FidelityFX tile sorting requires Forge Vulkan")
@@ -57,7 +58,7 @@ class _TileSortWorkspace:
             extent = ti.DeviceExtent(self.capacity)
             plan = ti.algorithms.prepare_sort(keys, ids, count=extent)
         else:
-            plan = self.owners.enter_context(ti.algorithms.PreparedSortPlan(keys, ids))
+            plan = self.owners.enter_context(tiles.prepare_tile_sort(keys, ids, end_bit))
             persistent = plan.report()["persistent_recording_available"]
             # emit_prefix publishes the length in the same dispatch that writes
             # the keys, including when Torch already knows the output shape.
@@ -106,13 +107,15 @@ class _TileSortWorkspace:
         self.scan.run(ends)
         return ends
 
-    def _packed_prefix_plan(self):
-        if True not in self.plans:
-            self.plans[True] = self._prepare(True)
-        return self.plans[True]
+    def _plan(self, packed, tile_count):
+        end_bit = tiles.tile_sort_end_bit(packed, tile_count) if self.provider in ("native", "device_native") else None
+        key = (packed, end_bit)
+        if key not in self.plans:
+            self.plans[key] = self._prepare(packed, end_bit)
+        return self.plans[key]
 
-    def sort_projected_prefix(self, buffers, coverage_mode, nx, submit):
-        keys, values, extent, run = self._packed_prefix_plan()
+    def sort_projected_prefix(self, buffers, coverage_mode, nx, tile_count, submit):
+        keys, values, extent, run = self._plan(True, tile_count)
         ends = self.ends
         submit(tiles.emit_prefix, buffers.rect, ends, buffers.depth, self.record_ends, self.records,
                coverage_mode, nx, buffers.radii, False, True, keys, values, extent.state)
@@ -125,7 +128,7 @@ class _TileSortWorkspace:
         if self.closed or (self.program is not None and self.program is not program):
             raise RuntimeError("Open a new tile sort workspace after closing or resetting Forge")
         self.program = program
-        keys, values, extent, run = self._packed_prefix_plan()
+        keys, values, extent, run = self._plan(True, nx * ny)
         rect = projected.rect
         if self.host_counts is None:
             self.host_counts = torch.empty(2, dtype=torch.int64, device="cpu", pin_memory=True)
@@ -147,9 +150,12 @@ class _TileSortWorkspace:
     def sort_training_view(self, view, mode):
         from .graph_tile_sort import GraphTileSort
 
-        if self.graph_sort is None:
-            self.graph_sort = GraphTileSort(self.capacity, self.compiler_path)
-            self.owners.callback(self.graph_sort.close)
+        bits = tiles.tile_sort_end_bit(True, view.ranges.shape[0]) if self.compiler_path is None else None
+        if bits not in self.graph_sorts:
+            graph = GraphTileSort(self.capacity, self.compiler_path, bits)
+            self.owners.callback(graph.close)
+            self.graph_sorts[bits] = graph
+        self.graph_sort = self.graph_sorts[bits]
         self.graph_sort.run(self, view, mode)
 
     def sort_device_counts(self, p, nx, ny, checkpoint, retry):
@@ -168,7 +174,7 @@ class _TileSortWorkspace:
             source.launch(kernel, args, ())
 
         self.scan_projected(len(buffers.radii), buffers, p.opacity, p.coverage_mode, submit)
-        prefix = self.sort_projected_prefix(buffers, p.coverage_mode, nx, submit)
+        prefix = self.sort_projected_prefix(buffers, p.coverage_mode, nx, nx * ny, submit)
         ids = buffers.radii.new_empty(self.capacity)
         ranges = buffers.radii.new_empty((nx * ny, 2))
         total = buffers.radii.new_empty(1, dtype=torch.int64)
@@ -186,9 +192,7 @@ class _TileSortWorkspace:
         if self.program is not None and self.program is not program:
             raise RuntimeError("Open a new tile sort workspace after resetting Forge")
         self.program = program
-        if packed not in self.plans:
-            self.plans[packed] = self._prepare(packed)
-        keys, values, extent, run = self.plans[packed]
+        keys, values, extent, run = self._plan(packed, ranges.shape[0])
         if extent is not None:
             launch(tiles.emit_prefix, *emit_args, packed, keys, values, extent.state)
         else:
@@ -211,6 +215,7 @@ class _TileSortWorkspace:
                 self.closed = True
                 self.owners.close()
                 self.plans.clear()
+                self.graph_sorts.clear()
                 self.graph_sort = None
                 self.host_counts = self.count_ready = None
                 self.scan = None

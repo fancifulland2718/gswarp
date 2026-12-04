@@ -298,6 +298,19 @@ def use_native_tile_sort(count, *, packed, torch_mode=False):
     return True
 
 
+def tile_sort_end_bit(packed, tile_count):
+    # Keep a distinct all-ones tile code for padding even at powers of two.
+    if packed and getattr(ti.algorithms.PreparedSortPlan, "supports_bit_range", False):
+        return min(64, 32 + int(tile_count).bit_length())
+    return None
+
+
+def prepare_tile_sort(keys, values, end_bit):
+    if end_bit is None:
+        return ti.algorithms.PreparedSortPlan(keys, values)
+    return ti.algorithms.PreparedSortPlan(keys, values, end_bit=end_bit)
+
+
 def native_tile_sort(emit_args, ids, ranges, *, packed, checkpoint=None):
     # Scratch belongs to this sort. The exported arrays belong to this forward.
     keys = ti.ndarray(ti.i64 if packed else ti.i32, len(ids))
@@ -305,7 +318,8 @@ def native_tile_sort(emit_args, ids, ranges, *, packed, checkpoint=None):
     from .runtime import launch
 
     launch(emit, *emit_args, packed, keys, values)
-    with ti.algorithms.PreparedSortPlan(keys, values) as plan:
+    bits = tile_sort_end_bit(packed, ranges.shape[0])
+    with prepare_tile_sort(keys, values, bits) as plan:
         plan.run()
         export_tile_list(keys, values, packed, ranges, ids, checkpoint)
 

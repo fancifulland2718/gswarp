@@ -43,7 +43,7 @@ def export_tiles(keys: u32s, order: u32s, extent: tiles.indices, ranges: tile_ra
 
 
 class GraphTileSort:
-    def __init__(self, capacity, compiler_path):
+    def __init__(self, capacity, compiler_path, end_bit=None):
         self.packed = ti.ndarray(ti.i64, capacity)
         self.point_ids = ti.ndarray(ti.u32, capacity)
         self.compiler_path = compiler_path
@@ -64,7 +64,7 @@ class GraphTileSort:
             dispatch(tiles.emit_prefix, "rect ends depth record_ends records mode nx radii packed point_ids extent",
                      ordered=False, packed=True)
             if compiler_path is None:
-                sort = owners.enter_context(ti.algorithms.prepare_sort(self.packed, self.point_ids))
+                sort = owners.enter_context(tiles.prepare_tile_sort(self.packed, self.point_ids, end_bit))
                 dispatch(tiles.pad_radix_tail, "packed point_ids extent", packed=True)
                 builder.append_native(sort.record(persistent=sort.report()["persistent_recording_available"]),
                                       admission="auto")
