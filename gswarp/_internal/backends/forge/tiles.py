@@ -567,38 +567,94 @@ def native_sort_thresholds(caps):
     return {"packed": NATIVE_PACKED_MIN_PAIRS, "ordered": NATIVE_ORDERED_MIN_PAIRS}
 
 
-def select_raster(mode, arch, caps=None):
-    if mode not in ("auto", "pixel", "subgroup"):
-        raise ValueError("GSWARP_FORGE_RASTER must be auto, pixel or subgroup")
+@lru_cache(maxsize=1)
+def _cuda_raster_caps(generation):
+    return dict(ti.lang.impl.get_runtime().prog._cuda_device_identity())
+
+
+# Measured RTX 5090 workload classes (power-of-two ceilings for tile count,
+# Gaussian count and mean pairs per tile). An unknown class keeps the device default.
+_grouped_5090 = frozenset({(1024, 65536, 256), (1024, 4096, 16),
+                           (4096, 65536, 128), (4096, 4096, 8)})
+_last_selection = None
+
+
+def _workload_key(workload):
+    if workload is None:
+        return None
+    tiles, points, pairs = workload
+    if pairs is None or min(tiles, points, pairs) <= 0:
+        return None
+    return tuple(1 << (v - 1).bit_length() for v in (tiles, points, (pairs + tiles - 1) // tiles))
+
+
+def select_raster(mode, arch, caps=None, workload=None):
+    if mode not in ("auto", "pixel", "warp32", "subgroup"):
+        raise ValueError("GSWARP_FORGE_RASTER must be auto, pixel, warp32 or subgroup")
     if mode == "pixel":
         return "pixel"
+    if mode == "warp32":
+        if arch != ti.cuda:
+            raise ValueError("warp32 raster requires CUDA")
+        return "warp32"
+    if arch == ti.cuda:
+        measured = (caps is not None and caps.get("device_name") == "NVIDIA GeForce RTX 5090"
+                    and caps.get("device_compute_capability") == 120)
+        if mode == "subgroup" or (measured and _workload_key(workload) in _grouped_5090):
+            return "warp32_subgroup"
+        return "warp32"
     capable = (arch == ti.vulkan and caps is not None and caps["subgroup_basic"]
                and caps["subgroup_arithmetic"] and caps["workgroup_limit"] >= 256)
     if mode == "subgroup":
         if not capable:
             raise ValueError("subgroup raster requires Vulkan compute subgroup arithmetic and 256 threads per block")
         return "subgroup"
-    if arch == ti.cuda:
-        return "warp32"
-    if capable and not caps["native_f32_atomic_add"]:
-        return "subgroup"
+    if capable:
+        measured = (caps.get("vendor_id"), caps.get("device_id"), caps.get("subgroup_size")) == (0x10de, 0x2b85, 32)
+        if not caps["native_f32_atomic_add"] or (measured and _workload_key(workload) in _grouped_5090):
+            return "subgroup"
     return "pixel"
 
 
-def raster_route():
+def raster_route(workload=None):
+    global _last_selection
     arch = active_arch()
     mode = os.environ.get("GSWARP_FORGE_RASTER", "auto")
-    caps = _vulkan_raster_caps(ti.lang.impl.runtime_generation()) if arch == ti.vulkan else None
-    return select_raster(mode, arch, caps)
+    generation = ti.lang.impl.runtime_generation()
+    caps = None
+    if arch == ti.vulkan:
+        caps = _vulkan_raster_caps(generation)
+    elif arch == ti.cuda and workload is not None:
+        caps = _cuda_raster_caps(generation)
+    route = select_raster(mode, arch, caps, workload)
+    if workload is not None:
+        source = "override" if mode != "auto" else "device_default"
+        if mode == "auto" and route != select_raster(mode, arch, caps):
+            source = "measured_workload"
+        _last_selection = generation, mode, workload, route, source
+    return route
 
 
-def raster_kernels():
-    route = raster_route()
+def last_raster_selection():
+    if _last_selection is None or _last_selection[0] != ti.lang.impl.runtime_generation():
+        return None
+    _, mode, workload, route, source = _last_selection
+    tiles, points, pairs = workload
+    return dict(mode=mode, tiles=tiles, gaussians=points, pairs=pairs, route=route, source=source,
+                workload_class=_workload_key(workload))
+
+
+def raster_kernels(workload=None, *, last_workload=False):
+    if last_workload and _last_selection is not None and _last_selection[0] == ti.lang.impl.runtime_generation():
+        workload = _last_selection[2]
+    route = raster_route(workload)
     if route == "subgroup":
         from . import tiles_subgroup
         return render, tiles_subgroup.backward
-    if route == "warp32":
+    if route in ("warp32", "warp32_subgroup"):
         from . import tiles_warp32
-
+        if route == "warp32_subgroup":
+            from . import tiles_subgroup
+            return tiles_warp32.render, tiles_subgroup.backward
         return tiles_warp32.render, tiles_warp32.backward
     return render, backward

@@ -44,7 +44,7 @@ def resident_args(kernel, args):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--arch", required=True, choices=("cuda", "vulkan", "cpu"))
-    ap.add_argument("--mode", choices=("auto", "pixel", "subgroup"), default="auto")
+    ap.add_argument("--mode", choices=("auto", "pixel", "warp32", "subgroup"), default="auto")
     ap.add_argument("--io", choices=("external", "device"), default="device")
     ap.add_argument("--output", type=Path, required=True)
     ap.add_argument("--points", type=int, default=8192)
@@ -86,7 +86,7 @@ def main():
     fence(device)
     with torch.cuda.nvtx.range("gswarp.public_steps") if args.nvtx else nullcontext():
         wall = [measure(call, device, 4) for _ in range(args.samples)]
-    render, adjoint = tiles.raster_kernels()
+    render, adjoint = tiles.raster_kernels(last_workload=True)
     saved = {}
     spans = defaultdict(list)
     original = runtime._submit_borrowed

@@ -5,6 +5,44 @@ from .runtime import ti
 from .tiles import adjoint_terms, image_indices, pixels, sample
 
 
+@ti.func
+def group_max(value):
+    if ti.static(ti.lang.impl.current_cfg().arch == ti.cuda):
+        for level in ti.static(range(5)):
+            other = ti.simt.warp.shfl_xor_i32(ti.u32(0xffffffff), value, 1 << level)
+            value = ti.max(value, other)
+    else:
+        value = ti.simt.subgroup.reduce_max(value)
+    return value
+
+
+@ti.func
+def group_sum(value):
+    # Only the elected lane consumes the sum.
+    if ti.static(ti.lang.impl.current_cfg().arch == ti.cuda):
+        for level in ti.static(range(5)):
+            value += ti.simt.warp.shfl_down_f32(ti.u32(0xffffffff), value, 1 << level)
+    else:
+        value = ti.simt.subgroup.reduce_add(value)
+    return value
+
+
+@ti.func
+def group_any(valid):
+    if ti.static(ti.lang.impl.current_cfg().arch == ti.cuda):
+        return ti.simt.warp.any_nonzero(ti.u32(0xffffffff), ti.cast(valid, ti.i32))
+    else:
+        return ti.simt.subgroup.reduce_max(ti.cast(valid, ti.i32))
+
+
+@ti.func
+def group_leader(slot):
+    if ti.static(ti.lang.impl.current_cfg().arch == ti.cuda):
+        return slot % 32 == 0
+    else:
+        return ti.simt.subgroup.elect()
+
+
 @ti.kernel
 def backward(
     ranges_in: array(ti.math.ivec2, ndim=1), ids: indices, xy: pairs, conic: points,
@@ -29,14 +67,14 @@ def backward(
                 grad_z = gz[0, y, x] if depth_enabled else 0.0
                 grad_a = ga[0, y, x]
                 behind = vec3(bg[0], bg[1], bg[2]).dot(grad_rgb)
-            group_end = ti.simt.subgroup.reduce_max(end)
+            group_end = group_max(end)
             for j in range(group_end - start):
                 k = group_end - 1 - j
                 i = ids[k]
                 delta, q = xy[i] - vec2(x, y), conic[i]
                 g, a = sample(delta, q, opacity[i])
                 valid = k < end and a >= 1 / 255
-                if ti.simt.subgroup.reduce_max(ti.cast(valid, ti.i32)):
+                if group_any(valid):
                     center, dq, op, drgb, dz = vec2(0), vec3(0), 0.0, vec3(0), 0.0
                     if valid:
                         trans /= 1 - a
@@ -47,13 +85,13 @@ def backward(
                             a, g, trans, da, grad_rgb, grad_z, delta, q, w, h, opacity[i]
                         )
                     for axis in ti.static(range(2)):
-                        center[axis] = ti.simt.subgroup.reduce_add(center[axis])
+                        center[axis] = group_sum(center[axis])
                     for axis in ti.static(range(3)):
-                        dq[axis] = ti.simt.subgroup.reduce_add(dq[axis])
-                        drgb[axis] = ti.simt.subgroup.reduce_add(drgb[axis])
-                    op = ti.simt.subgroup.reduce_add(op)
-                    dz = ti.simt.subgroup.reduce_add(dz)
-                    if ti.simt.subgroup.elect():
+                        dq[axis] = group_sum(dq[axis])
+                        drgb[axis] = group_sum(drgb[axis])
+                    op = group_sum(op)
+                    dz = group_sum(dz)
+                    if group_leader(slot):
                         g_xy[i] += center
                         g_conic[i] += dq
                         g_opacity[i] += op

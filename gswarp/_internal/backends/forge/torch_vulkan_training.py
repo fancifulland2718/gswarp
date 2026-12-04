@@ -112,6 +112,7 @@ class _Batch:
                 dest.copy_(source)
         model = tuple(b.ndarray for b in self.inputs)
         for view in self.views:
+            view.pair_count = None
             view.project(model)
             view.bin(workspace.sorter, model[2], workspace.coverage)
         # The bounded emit kernel skips all writes on overflow. Check the exact
@@ -119,6 +120,8 @@ class _Batch:
         unbounded = [v for v in self.views if v.radii.shape[0] * v.ranges.shape[0] > workspace.sorter.capacity]
         while unbounded:
             totals = ti.interop.readback_batch([v.total for v in unbounded]).wait()
+            for view, total in zip(unbounded, totals, strict=True):
+                view.pair_count = int(total[0])
             overflow = [v for v, total in zip(unbounded, totals, strict=True)
                         if int(total[0]) > workspace.sorter.capacity]
             if not overflow:
@@ -128,8 +131,8 @@ class _Batch:
                 view.bin(workspace.sorter, model[2], workspace.coverage)
             # The first retry can size coverage records before the exact pair count is known.
             unbounded = overflow
-        render, self.adjoint = tiles.raster_kernels()
         for view in self.views:
+            render, view.adjoint = tiles.raster_kernels((view.ranges.shape[0], len(params[0]), view.pair_count))
             view.raster(render, model)
         with ti.interop.torch_access([v.image for v in self.views], stream) as images:
             if targets is None:
@@ -164,7 +167,7 @@ class _Batch:
             c = v.settings
             view, proj, bg = v.camera_arrays
             _clear(self.center, self.conic, self.z)
-            launch(self.adjoint, v.ranges, v.ids, v.proj_2d, v.conic_2d, op, rgb, v.depth, bg, 0,
+            launch(v.adjoint, v.ranges, v.ids, v.proj_2d, v.conic_2d, op, rgb, v.depth, bg, 0,
                    v.trans, v.last, v.image.ndarray, v.zero_image, v.zero_image,
                    self.center, self.conic, do, dc, self.z)
             launch(geometry.project_backward, xyz, v.cov, view, proj, c.tanfovx, c.tanfovy,

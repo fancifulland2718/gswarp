@@ -322,8 +322,8 @@ def main():
                                  ("shfl_sync_f32", subgroup_shuffle32), ("shfl_up_f32", subgroup_shuffle_up32)):
                 scope.enter_context(patch.object(ti.simt.warp, attr, target))
             scope.enter_context(patch.object(tiles, "raster_kernels", return_value=(tiles_warp32.render, tiles_warp32.backward)))
-        report["raster_kernels"] = [f"{k.__module__}.{k.__name__}" for k in tiles.raster_kernels()]
         result = call()
+        report["raster_kernels"] = [f"{k.__module__}.{k.__name__}" for k in tiles.raster_kernels(last_workload=True)]
         report["same_device_max_abs"] = {k: compare(v, baseline[k]) for k, v in result.items()}
         if args.reference:
             reference = torch.load(args.reference, map_location="cpu", weights_only=True)
@@ -344,7 +344,7 @@ def main():
                 host_call()
             report["host_to_host_ms"] = [measure(host_call, device, 4) for _ in range(args.samples)]
         report["ledger"] = binding_ledger(call, args.arch)
-        kernels = (*tiles.raster_kernels(), geometry.project_backward, geometry.covariance_backward)
+        kernels = (*tiles.raster_kernels(last_workload=True), geometry.project_backward, geometry.covariance_backward)
         captured = capture_chain(call, (*kernels, tiles.emit))
         report["pairs"] = captured[kernels[0]]["ids"].numel()
         report["pixel_threshold"] = pixel_threshold(captured[kernels[0]], 64, 129)

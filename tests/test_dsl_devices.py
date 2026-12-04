@@ -32,6 +32,25 @@ class DeviceTests(unittest.TestCase):
         self.assertEqual(tiles.select_raster("auto", tiles.ti.cpu), "pixel")
 
     @unittest.skipUnless(importlib.util.find_spec("taichi_forge"), "Forge is optional")
+    def test_raster_profile_requires_matching_device_and_known_workload(self):
+        from gswarp._internal.backends.forge import tiles
+
+        cuda = dict(device_name="NVIDIA GeForce RTX 5090", device_compute_capability=120)
+        vk = dict(vendor_id=0x10de, device_id=0x2b85, subgroup_size=32, subgroup_basic=True,
+                  subgroup_arithmetic=True, workgroup_limit=1024, native_f32_atomic_add=True)
+        large, small = (2500, 65536, 260000), (100, 65536, 85000)
+        for arch, caps, base, grouped in ((tiles.ti.cuda, cuda, "warp32", "warp32_subgroup"),
+                                          (tiles.ti.vulkan, vk, "pixel", "subgroup")):
+            for work in (large, (1024, 65536, 180000), (1024, 4096, 12000), (2500, 4096, 17500)):
+                self.assertEqual(tiles.select_raster("auto", arch, caps, work), grouped)
+            for work in (small, (2500, 65536, None), (2500, 65536, 0), (2500, 65536, 1000)):
+                self.assertEqual(tiles.select_raster("auto", arch, caps, work), base)
+            self.assertEqual(tiles.select_raster(base, arch, caps, large), base)
+        self.assertEqual(tiles.select_raster("auto", tiles.ti.cuda, cuda | {"device_name": "other"}, large), "warp32")
+        self.assertEqual(tiles.select_raster("auto", tiles.ti.vulkan, vk | {"device_id": 0}, large), "pixel")
+        self.assertEqual(tiles.select_raster("auto", tiles.ti.vulkan, vk | {"subgroup_basic": False}, large), "pixel")
+
+    @unittest.skipUnless(importlib.util.find_spec("taichi_forge"), "Forge is optional")
     def test_vulkan_sort_requires_provider_and_uses_key_width_threshold(self):
         from gswarp._internal.backends.forge import tiles
 

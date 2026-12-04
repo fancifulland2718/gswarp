@@ -486,7 +486,7 @@ def rasterize_gaussians_backward_typed(
     degree,
     camera,
     _geom,
-    _count,
+    pair_count,
     _bins,
     _img,
     alpha,
@@ -525,7 +525,7 @@ def rasterize_gaussians_backward_typed(
             mode = resolve_tile_coverage_mode_id(get_active_tile_coverage_mode(), BASELINE_3DGS_COVERAGE)
             _, backward = tiles.pixel_kernels(mode)
         else:
-            _, backward = tiles.raster_kernels()
+            _, backward = tiles.raster_kernels((ranges.shape[0], n, pair_count))
         args = (
             ranges,
             ids,
@@ -686,7 +686,7 @@ def get_runtime_tuning_report(device=None):
     if program is not None:
         arch = program.config().arch
         raster = "global_pixel" if get_binning_sort_mode() == "global_depth" else tiles.raster_route()
-        report.update(active_arch=arch.name, raster=raster)
+        report.update(active_arch=arch.name, raster=raster, last_raster_selection=tiles.last_raster_selection())
         if arch == ti.vulkan:
             report["hardware"] = tiles.vulkan_raster_caps()
             report["native_sort_available"] = program.vulkan_radix_sort_available()
