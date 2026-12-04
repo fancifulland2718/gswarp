@@ -1,0 +1,241 @@
+{
+  "revisions": {
+    "gswarp_base": "b66784ba97cbfeb69c9e24c6359f864edc356fa6",
+    "gswarp_candidate": "aa07191430331a7c972556c5aaabddf6ab93df6b",
+    "forge_source": "a3862f84bdc7d868c2f00dca34a5ebe5640e07c2",
+    "forge_runtime_banner": "0.7.1 / b2980019",
+    "python": "3.14.3"
+  },
+  "device": {
+    "name": "NVIDIA GeForce RTX 5090",
+    "uuid": "a69ec1380e308d1ee2994a0f2a2a6645"
+  },
+  "scene": "NeRF Synthetic Chair, 100 training cameras, 8 held-out cameras, seed 64",
+  "backend": "forge-vulkan-cuda, native radix sort, Torch fused Adam",
+  "host": "Ryzen 9 9950X with concurrent CPU workloads. Timed runs pinned only the benchmark's submitting thread to logical processor 20 at above-normal thread priority.",
+  "cases": {
+    "800": {
+      "width": 800,
+      "batch": 1,
+      "gaussians": 65536,
+      "pair_capacity": 294912,
+      "start_step": 40000,
+      "adjoint_graph": true,
+      "within_process": [
+        {
+          "base": {
+            "median_ms": 4.33371,
+            "mean_ms": 5.22672
+          },
+          "early_handoff": {
+            "median_ms": 4.13133,
+            "mean_ms": 4.85307
+          },
+          "early_consumption": {
+            "median_ms": 3.85374,
+            "mean_ms": 4.67224
+          }
+        },
+        {
+          "base": {
+            "median_ms": 3.82989,
+            "mean_ms": 4.83175
+          },
+          "early_handoff": {
+            "median_ms": 4.10173,
+            "mean_ms": 4.89595
+          },
+          "early_consumption": {
+            "median_ms": 3.55016,
+            "mean_ms": 4.42396
+          }
+        }
+      ],
+      "independent_process": [
+        {
+          "route": "base",
+          "hot_ms": 4.61248,
+          "train_s": 5.43198,
+          "process_s": 16.66532,
+          "heldout_psnr": 29.724384,
+          "heldout_ssim": 0.94078189
+        },
+        {
+          "route": "candidate",
+          "hot_ms": 5.32493,
+          "train_s": 5.78433,
+          "process_s": 14.96365,
+          "heldout_psnr": 29.724468,
+          "heldout_ssim": 0.94078088
+        },
+        {
+          "route": "candidate",
+          "hot_ms": 4.72419,
+          "train_s": 5.28129,
+          "process_s": 14.57114,
+          "heldout_psnr": 29.724838,
+          "heldout_ssim": 0.94078439
+        },
+        {
+          "route": "base",
+          "hot_ms": 5.29718,
+          "train_s": 5.68895,
+          "process_s": 15.22182,
+          "heldout_psnr": 29.72436,
+          "heldout_ssim": 0.94078183
+        }
+      ]
+    },
+    "400k": {
+      "width": 800,
+      "batch": 1,
+      "gaussians": 65536,
+      "pair_capacity": 400000,
+      "start_step": 40000,
+      "adjoint_graph": true,
+      "within_process": [
+        {
+          "base": {
+            "median_ms": 6.85538,
+            "mean_ms": 7.17228
+          },
+          "early_handoff": {
+            "median_ms": 6.75416,
+            "mean_ms": 7.23291
+          },
+          "early_consumption": {
+            "median_ms": 7.12542,
+            "mean_ms": 7.7359
+          }
+        },
+        {
+          "base": {
+            "median_ms": 3.43765,
+            "mean_ms": 4.17356
+          },
+          "early_handoff": {
+            "median_ms": 3.34002,
+            "mean_ms": 4.10793
+          },
+          "early_consumption": {
+            "median_ms": 3.29941,
+            "mean_ms": 4.19661
+          }
+        }
+      ]
+    },
+    "multi": {
+      "width": 192,
+      "batch": 4,
+      "gaussians": 8192,
+      "pair_capacity": 32768,
+      "start_step": 30000,
+      "adjoint_graph": false,
+      "within_process": [
+        {
+          "base": {
+            "median_ms": 13.7312,
+            "mean_ms": 14.0912
+          },
+          "early_handoff": {
+            "median_ms": 14.02114,
+            "mean_ms": 14.2326
+          },
+          "early_consumption": {
+            "median_ms": 13.86336,
+            "mean_ms": 14.0607
+          }
+        },
+        {
+          "base": {
+            "median_ms": 9.53037,
+            "mean_ms": 10.18729
+          },
+          "early_handoff": {
+            "median_ms": 9.4684,
+            "mean_ms": 10.37162
+          },
+          "early_consumption": {
+            "median_ms": 8.86565,
+            "mean_ms": 9.87911
+          }
+        }
+      ],
+      "independent_process": [
+        {
+          "route": "base",
+          "hot_ms": 9.73494,
+          "train_s": 10.0652,
+          "process_s": 18.77322,
+          "heldout_psnr": 32.573139,
+          "heldout_ssim": 0.97410524
+        },
+        {
+          "route": "candidate",
+          "hot_ms": 9.48899,
+          "train_s": 10.02912,
+          "process_s": 18.12007,
+          "heldout_psnr": 32.553131,
+          "heldout_ssim": 0.97399771
+        },
+        {
+          "route": "candidate",
+          "hot_ms": 9.31146,
+          "train_s": 9.80054,
+          "process_s": 18.27417,
+          "heldout_psnr": 32.579216,
+          "heldout_ssim": 0.9741146
+        },
+        {
+          "route": "base",
+          "hot_ms": 9.19597,
+          "train_s": 9.68189,
+          "process_s": 17.43788,
+          "heldout_psnr": 32.588932,
+          "heldout_ssim": 0.97401983
+        }
+      ]
+    }
+  },
+  "within_process_method": "Two fresh processes per case. Each continued one training trajectory for 2400 steps. In each 96-step cycle, 16 consecutive steps per block used A/B/C/C/B/A or C/A/B/B/A. A is baseline, B queues raster and transfers ownership before validation, C also enqueues private Torch consumption. Each renderer had a separate reusable workspace. Discard the first 96 steps, then summarize complete CUDA stream update intervals, including backward and Adam. Each mode has 768 measured steps per process.",
+  "independent_process_method": "For two cases, separate 1000-step continuations from one checkpoint, in base/candidate/candidate/base order. Hot step is the median after the first 5 steps. Training wall ends after loss readback. Process time includes interpreter startup, load, both evaluations, save and exit.",
+  "nsight_method": "Nsight Systems 2026.1.2, independent 800-square runs, 294912 slots. CUDA profiler captured steps 12 through 43. NVTX brackets the host count validation and raster enqueue. Match the first vkQueueSubmit on the calling thread after raster enqueue to Vulkan GPU timestamps by context and correlation ID. CUDA kernels match launch calls from the same thread between raster enqueue return and count validation. Timing covers only the trace. Driver counters cover all 48 forwards.",
+  "nsight": {
+    "base": {
+      "frames": 32,
+      "vulkan_gpu_frames_matched": 12,
+      "validation_median_us": 42.57,
+      "raster_submit_gpu_started_before_validation": 0,
+      "raster_submit_gpu_done_before_validation": 0,
+      "raster_submit_gpu_started_before_validation_returned": 0,
+      "raster_submit_gpu_intersects_validation": 0,
+      "early_cuda_kernel_launches": 0,
+      "frames_early_cuda_kernel_started_before_validation_returned": 0,
+      "frames_early_cuda_kernel_intersects_validation": 0,
+      "total_queue_submits_per_forward_histogram": {
+        "9": 48
+      },
+      "queue_submits_between_sort_return_and_validation_histogram": {
+        "0": 48
+      }
+    },
+    "candidate": {
+      "frames": 32,
+      "vulkan_gpu_frames_matched": 12,
+      "validation_median_us": 30.38,
+      "raster_submit_gpu_started_before_validation": 9,
+      "raster_submit_gpu_done_before_validation": 8,
+      "raster_submit_gpu_started_before_validation_returned": 9,
+      "raster_submit_gpu_intersects_validation": 1,
+      "early_cuda_kernel_launches": 160,
+      "frames_early_cuda_kernel_started_before_validation_returned": 14,
+      "frames_early_cuda_kernel_intersects_validation": 5,
+      "total_queue_submits_per_forward_histogram": {
+        "9": 48
+      },
+      "queue_submits_between_sort_return_and_validation_histogram": {
+        "3": 48
+      }
+    }
+  }
+}
