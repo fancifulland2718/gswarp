@@ -180,7 +180,7 @@ def check_device_count(forward):
                 assert len(publish) == 8 and expected_ptrs <= {t.data_ptr() for t in publish}
                 if capacity >= count:
                     assert sum(bool(batch) for batch in observed) == 1
-                    assert len(proj.tile_checkpoint.storage) == 2
+                    assert len(proj.tile_checkpoint.storage) == 1  # Only the integer rectangle remains private.
                     assert len(proj.backward_checkpoint.storage) == 2
                 torch.testing.assert_close(color, reference, atol=0, rtol=0)
                 torch.testing.assert_close(bins.point_list, ordinary.point_list, atol=0, rtol=0)

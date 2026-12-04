@@ -50,7 +50,7 @@ The source-inventory test checks both sides of every row. The CUDA tests exercis
 | --- | --- | --- |
 | `_prepare_depth_sort_payload_warp_kernel` | `tiles.depth_payload` | Depth and stable point/count payload on CUDA. Host tensors use a signed depth-bit view. |
 | `_unpack_depth_sort_payload_warp_kernel` | `tiles.unpack_payload` | Restore sorted point IDs and counts. Host tensors gather the counts directly. |
-| `_recount_covered_tiles_warp_kernel` | `geometry.snug_rect`, `coverage.count`, `tiles.emit` | Count or reconstruct accepted tiles from the filtered conic |
+| `_recount_covered_tiles_warp_kernel` | `geometry.snug_rect`, `tiles.build_coverage`, `tiles.emit` | Store the accepted integer spans or mask and emit from the same records |
 | `_emit_tile_ids_for_coverage_wp` | `tiles.emit_pair`, `tiles.emit` | Unpacked tile-ID emission |
 | `_emit_packed_keys_for_coverage_wp` | `tiles.emit_pair`, `tiles.emit` | Fused tile/depth key emission |
 | `_gather_i32_by_index_warp_kernel` | `tiles.gather_ids` | Gather int32 values by sorted permutation |
@@ -85,7 +85,7 @@ The source-inventory test checks both sides of every row. The CUDA tests exercis
 | `_conic_q_wp` | `coverage.quadratic` | Symmetric quadratic form |
 | `_conic_rect_intersects_tile_wp` | `coverage.intersects` | Minimum over pixel-center tile bounds |
 | `_accutile_band_interval_wp` | `coverage.band_interval` | Band boundaries and ellipse extrema |
-| `_count_covered_tiles_wp` | `coverage.count` | Count accepted tiles in shorter-axis sweep or conic rectangle |
+| `_count_covered_tiles_wp` | `tiles.build_coverage` | Count the accepted tiles while storing the coverage decisions |
 | `_preprocess_rect_visible_wp` | `geometry.in_grid`, `geometry.ndc_to_pixel` | Conservative rectangle visibility |
 
 ## gswarp/_internal/backends/warp/preprocess_kernels.py

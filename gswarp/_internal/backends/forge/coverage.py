@@ -62,26 +62,3 @@ def band_interval(point, conic, threshold, row, begin, end):
 @ti.func
 def uses_bands(area, mode):
     return area > 1 and (mode == 1 or (mode == 2 and area > 64))
-
-
-@ti.func
-def count(point, conic, threshold, rect, mode):
-    sx, sy = rect.z - rect.x, rect.w - rect.y
-    area = sx * sy
-    n = area
-    if uses_bands(area, mode):
-        n = 0
-        if sy <= sx:
-            for row in range(rect.y, rect.w):
-                span = band_interval(point, conic, threshold, row, rect.x, rect.z)
-                n += ti.max(0, span.y - span.x)
-        else:
-            for col in range(rect.x, rect.z):
-                span = band_interval(point.yx, conic.zyx, threshold, col, rect.y, rect.w)
-                n += ti.max(0, span.y - span.x)
-    elif area > 1 and mode == 2:
-        n = 0
-        for row in range(rect.y, rect.w):
-            for col in range(rect.x, rect.z):
-                n += ti.cast(intersects(point, conic, threshold, ti.Vector([col, row])), ti.i32)
-    return n

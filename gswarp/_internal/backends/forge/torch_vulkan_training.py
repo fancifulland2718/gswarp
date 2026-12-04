@@ -39,7 +39,6 @@ class _View:
         self.footprint = ti.ndarray(ti.math.vec3, n)
         self.depth = ti.ndarray(ti.f32, n)
         self.rect = ti.ndarray(ti.math.ivec4, n)
-        self.counts = ti.ndarray(ti.i32, n)
         self.ids = ti.ndarray(ti.i32, capacity)
         self.ranges = ti.ndarray(ti.math.ivec2, self.nx * ((height + 15) // 16))
         self.total = ti.ndarray(ti.i64, 1)
@@ -50,14 +49,14 @@ class _View:
         self.zero_image = ti.ndarray(ti.f32, self.trans.shape)
         _clear(self.zero_image)
 
-    def project(self, model, mode):
+    def project(self, model):
         xyz, _, opacity, scales, rotation = model
         view, proj, _ = self.camera_arrays
         c = self.settings
-        launch(geometry.project, xyz, self.cov, scales, rotation, c.scale_modifier, True, False, True,
+        launch(geometry.project, xyz, self.cov, scales, rotation, c.scale_modifier, True, False,
                self.radii, xyz, self.depth, opacity, view, proj, c.image_width, c.image_height,
-               c.tanfovx, c.tanfovy, mode, 0., self.proj_2d, self.conic_2d, self.footprint,
-               self.depth, self.radii, self.rect, self.counts)
+               c.tanfovx, c.tanfovy, 0., self.proj_2d, self.conic_2d, self.footprint,
+               self.depth, self.radii, self.rect)
 
     def bin(self, sorter, opacity, mode):
         if self.ids.shape[0] < sorter.capacity:
@@ -113,20 +112,22 @@ class _Batch:
                 dest.copy_(source)
         model = tuple(b.ndarray for b in self.inputs)
         for view in self.views:
-            view.project(model, workspace.coverage)
+            view.project(model)
             view.bin(workspace.sorter, model[2], workspace.coverage)
         # The bounded emit kernel skips all writes on overflow. Check the exact
         # 64-bit totals together, then re-emit only the views that did not fit.
         unbounded = [v for v in self.views if v.radii.shape[0] * v.ranges.shape[0] > workspace.sorter.capacity]
-        if unbounded:
+        while unbounded:
             totals = ti.interop.readback_batch([v.total for v in unbounded]).wait()
-            required = max(int(t[0]) for t in totals)
-            if required > workspace.sorter.capacity:
-                capacity = workspace.sorter.capacity
-                workspace.grow(required)
-                for view, total in zip(unbounded, totals, strict=True):
-                    if int(total[0]) > capacity:
-                        view.bin(workspace.sorter, model[2], workspace.coverage)
+            overflow = [v for v, total in zip(unbounded, totals, strict=True)
+                        if int(total[0]) > workspace.sorter.capacity]
+            if not overflow:
+                break
+            workspace.grow(max(int(t[0]) for t in totals))
+            for view in overflow:
+                view.bin(workspace.sorter, model[2], workspace.coverage)
+            # The first retry can size coverage records before the exact pair count is known.
+            unbounded = overflow
         render, self.adjoint = tiles.raster_kernels()
         for view in self.views:
             view.raster(render, model)

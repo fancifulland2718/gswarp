@@ -78,6 +78,7 @@ class Projected:
     buffers: ProjectionBuffers
     opacity: torch.Tensor
     coverage_mode: int
+    tiled: bool = True
     raw_rgb: torch.Tensor | None = None
     features: torch.Tensor | None = None
     tile_checkpoint: VulkanRasterCheckpoint | None = None
@@ -93,7 +94,16 @@ class Projected:
     conic_2d = _observable("conic_2d")
     conic_2d_inv = _observable("conic_2d_inv")
     rect = _observable("rect")
-    counts = _observable("counts")
+    @property
+    def counts(self):
+        if self.tiled and self.buffers.counts is None:
+            _, _, counts = _prepare_coverage(self, self.rect)
+            self.buffers.counts = counts.int()
+        return self.buffers.counts
+
+    @counts.setter
+    def counts(self, value):
+        self.buffers.counts = value
 
 
 @dataclass
@@ -173,12 +183,13 @@ def preprocess_stage(inputs, *, candidates=None, variance=0.0):
         m.new_empty((n, 3)),
         m.new_empty(n),
         m.new_empty((n, 4), dtype=torch.int32),
-        m.new_empty(n, dtype=torch.int32) if count_tiles else None,
+        None,
     )
     p = Projected(
         buffers,
         inputs.opacities.reshape(-1),
         resolve_tile_coverage_mode_id(get_active_tile_coverage_mode(), BASELINE_3DGS_COVERAGE),
+        tiled=count_tiles,
     )
     if not from_scales and candidates is None:
         candidates = (torch.empty_like(buffers.radii), m.new_empty((n, 3)), torch.empty_like(buffers.depth))
@@ -202,7 +213,6 @@ def preprocess_stage(inputs, *, candidates=None, variance=0.0):
                        and get_active_binning_sort_mode() in ("warp_radix", "auto"))
     outputs = (
         (("cov",) if from_scales else ()) + ("xy", "inverse", "footprint", "z", "radii", "rect")
-        + (("counts",) if count_tiles else ())
     )
     p.tile_checkpoint = publish(
         geometry.project,
@@ -213,7 +223,6 @@ def preprocess_stage(inputs, *, candidates=None, variance=0.0):
         inputs.scale_modifier,
         from_scales,
         candidates is not None,
-        count_tiles,
         *(candidates if candidates is not None else (buffers.radii, m, buffers.depth)),
         inputs.opacities.reshape(-1),
         inputs.viewmatrix,
@@ -222,7 +231,6 @@ def preprocess_stage(inputs, *, candidates=None, variance=0.0):
         inputs.image_height,
         inputs.tan_fovx,
         inputs.tan_fovy,
-        p.coverage_mode,
         variance,
         buffers.proj_2d,
         buffers.conic_2d,
@@ -230,7 +238,6 @@ def preprocess_stage(inputs, *, candidates=None, variance=0.0):
         buffers.depth,
         buffers.radii,
         buffers.rect,
-        buffers.counts if count_tiles else buffers.radii,
         outputs=outputs,
         retain=outputs if keep_projection else (),
     )
@@ -277,36 +284,50 @@ def _build_binning_state(p, height, width):
     return _build_known_size_bins(p, nx, ny, sort)
 
 
+def _prepare_coverage(p, rect):
+    sizes = rect.new_empty(len(rect), dtype=torch.int64)
+    if not len(rect):
+        return sizes, rect.new_empty((1, 2)), sizes
+    launch(tiles.record_sizes, rect, p.coverage_mode, sizes)
+    record_ends = sizes.cumsum(0)
+    record_count = int(record_ends[-1])
+    if record_count > 2**31 - 1:
+        raise OverflowError("tile coverage record count exceeds int32 indexing")
+    records = rect.new_empty((max(1, record_count), 2))
+    declared = p.buffers.counts if isinstance(p, Projected) else p.counts
+    launch(tiles.build_coverage, rect, p.proj_2d, p.conic_2d, p.opacity, p.coverage_mode,
+           record_ends, records, sizes, declared if declared is not None else record_ends, declared is not None)
+    return record_ends, records, sizes
+
+
 def _build_known_size_bins(p, nx, ny, sort):
     ordered = sort == "warp_depth_stable_tile"
-    counts, order = p.counts, p.radii
+    rect, order = p.rect, p.radii
+    record_ends, records, counts = _prepare_coverage(p, rect)
     if ordered and counts.device.type == "cpu":
-        # Identical signed depth bits and stable ties; all inputs are already
-        # on the host, including when Torch stages external Vulkan arrays.
         permutation = p.depth.view(torch.int32).argsort(stable=True)
         order, counts = permutation.int(), counts.index_select(0, permutation)
     elif ordered:
-        depth_keys = torch.empty_like(counts)
-        payload = counts.new_empty(counts.shape, dtype=torch.int64)
+        depth_keys = torch.empty_like(order)
+        payload = torch.empty_like(counts)
         launch(tiles.depth_payload, p.depth, counts, depth_keys, payload)
-        order, counts = torch.empty_like(counts), torch.empty_like(counts)
+        order, counts = torch.empty_like(order), torch.empty_like(counts)
         launch(tiles.unpack_payload, payload, depth_keys.argsort(stable=True), order, counts)
     ends = counts.cumsum(0, dtype=torch.int64)
     # One scalar read sizes the variable-length pair buffers.
-    count = int(ends[-1])
+    count = int(ends[-1]) if len(ends) else 0
     if count > 2**31 - 1:
-        raise OverflowError("tile pair count exceeds int32 indexing")
-    ids = p.counts.new_empty(count)
-    ranges = p.counts.new_zeros((nx * ny, 2))
+        raise OverflowError("tile pair count exceeds int32 indexing or supplied counts disagree with coverage")
+    ids = rect.new_empty(count)
+    ranges = rect.new_zeros((nx * ny, 2))
     if count:
         packed = sort == "warp_radix" or sort == "auto"
         emit_args = (
-            p.rect,
+            rect,
             ends,
             p.depth,
-            p.proj_2d,
-            p.conic_2d,
-            p.opacity,
+            record_ends,
+            records,
             p.coverage_mode,
             nx,
             order,

@@ -11,6 +11,31 @@ import torch
 
 @unittest.skipUnless(importlib.util.find_spec("taichi_forge"), "requires Forge")
 class TileWorkspaceTests(unittest.TestCase):
+    def test_emission_consumes_integer_coverage_and_rejects_stale_counts(self):
+        from gswarp._internal.backends.forge import standard
+        from gswarp._internal.backends.forge.runtime import execution_context, ti
+
+        program = ti.lang.impl.get_runtime().prog
+        arch = program.config().arch if program else (ti.cuda if torch.cuda.is_available() else ti.cpu)
+        device = torch.device("cuda:0" if arch == ti.cuda else "cpu")
+        name = {ti.cuda: "cuda", ti.vulkan: "vulkan", ti.cpu: "cpu"}[arch]
+        with execution_context(device, execution_arch=name):
+            # Exercise both words of the 64-tile mask and a transposed sweep.
+            p = SimpleNamespace(
+                rect=torch.tensor([[0, 0, 8, 8], [1, 0, 3, 40]], device=device, dtype=torch.int32),
+                proj_2d=torch.zeros(2, 2, device=device), conic_2d=torch.zeros(2, 3, device=device),
+                opacity=torch.ones(2, device=device), depth=torch.tensor([1., 2.], device=device),
+                radii=torch.ones(2, device=device, dtype=torch.int32), coverage_mode=2, counts=None,
+            )
+            bins = standard._build_known_size_bins(p, 8, 40, "warp_radix")
+            self.assertEqual(torch.bincount(bins.point_list.long()).tolist(), [64, 80])
+            for tile, (a, b) in enumerate(bins.ranges.tolist()):
+                expected = ([0] if tile // 8 < 8 else []) + ([1] if tile % 8 in (1, 2) else [])
+                self.assertEqual(bins.point_list[a:b].tolist(), expected)
+            p.counts = torch.tensor([65, 80], dtype=torch.int32, device=device)
+            with self.assertRaises(OverflowError):
+                standard._build_known_size_bins(p, 8, 40, "warp_radix")
+
     def test_counts_ties_fallback_and_scope(self):
         from gswarp._internal.backends.forge import standard
         from gswarp._internal.backends.forge.runtime import execution_context, ti

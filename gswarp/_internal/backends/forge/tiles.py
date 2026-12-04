@@ -21,17 +21,19 @@ image_indices = array(ti.i32, ndim=2)
 
 
 @ti.kernel
-def depth_payload(z: scalars, counts: indices, depths: indices, payload: longs):
+def depth_payload(z: scalars, counts: longs, depths: indices, payload: longs):
     for i in counts:
         depths[i] = ti.bit_cast(z[i], ti.i32)
-        payload[i] = (ti.cast(counts[i], ti.i64) << 32) | i
+        # Preserve an oversized count through sorting for the int32 total check.
+        count = ti.min(counts[i], ti.i64(1) << 31)
+        payload[i] = (count << 32) | i
 
 
 @ti.kernel
-def unpack_payload(payload: longs, order: longs, points_out: indices, counts_out: indices):
+def unpack_payload(payload: longs, order: longs, points_out: indices, counts_out: longs):
     for i in order:
-        value = payload[order[i]]
-        points_out[i], counts_out[i] = ti.cast(value, ti.i32), ti.cast(value >> 32, ti.i32)
+        value = ti.cast(payload[order[i]], ti.u64)
+        points_out[i], counts_out[i] = ti.cast(value, ti.i32), ti.cast(value >> 32, ti.i64)
 
 
 @ti.func
@@ -51,18 +53,78 @@ def emit_pair(
 
 
 @ti.func
-def emit_rows(
-    rect: ti.template(), ends: ti.template(), z: ti.template(), xy: ti.template(),
-    conic: ti.template(), opacity: ti.template(), mode, nx, order: ti.template(),
-    ordered: ti.template(), packed: ti.template(), keys: ti.template(), ids: ti.template(),
-    publish: ti.template(), extent: ti.template(),
-):
+def coverage_records(r, mode):
+    sx, sy = r.z - r.x, r.w - r.y
+    area = ti.i64(sx) * sy
+    size = 0
+    if uses_bands(area, mode):
+        size = ti.min(sx, sy)
+    elif area > 1 and mode == 2:
+        size = 1  # Up to 64 exact tile predicates in one bit mask.
+    return size
+
+
+@ti.kernel
+def record_sizes(rect: array(ti.math.ivec4, ndim=1), mode: ti.i32, sizes: longs):
+    for i in rect:
+        sizes[i] = coverage_records(rect[i], mode)
+
+
+@ti.kernel
+def build_coverage(rect: array(ti.math.ivec4, ndim=1), xy: pairs, conic: points,
+                   opacity: scalars, mode: ti.i32, record_ends: longs,
+                   records: array(ti.math.ivec2, ndim=1), counts: longs,
+                   declared: array(ndim=1), validate: ti.template()):
+    """Count from the same integer decisions that the emit kernels will consume."""
+    for i in rect:
+        r = rect[i]
+        sx, sy = r.z - r.x, r.w - r.y
+        area = ti.i64(sx) * sy
+        count = area
+        first = ti.i64(0)
+        if i > 0:
+            first = record_ends[i - 1]
+        if record_ends[rect.shape[0] - 1] > records.shape[0]:
+            # The bounded device plan publishes scratch demand and retries
+            # before consuming any partial coverage or touching the pair list.
+            count = record_ends[i] - first
+        elif record_ends[i] > first:
+            threshold = 2 * ti.log(ti.max(255 * opacity[i], 1.0))
+            count = ti.i64(0)
+            if uses_bands(area, mode):
+                across = sy <= sx
+                point = xy[i] if across else xy[i].yx
+                q = conic[i] if across else conic[i].zyx
+                u0, u1, v0 = r.x, r.z, r.y
+                if not across:
+                    u0, u1, v0 = r.y, r.w, r.x
+                for j in range(ti.min(sx, sy)):
+                    span = band_interval(point, q, threshold, v0 + j, u0, u1)
+                    records[first + j] = span
+                    count += ti.max(0, span.y - span.x)
+            else:
+                mask = ti.Vector([ti.u32(0), ti.u32(0)])
+                for j in range(ti.i32(area)):
+                    if intersects(xy[i], conic[i], threshold, r.xy + ti.Vector([j % sx, j // sx])):
+                        mask[j // 32] |= ti.u32(1) << (j % 32)
+                        count += 1
+                records[first] = ti.cast(mask, ti.i32)
+        if ti.static(validate):
+            if record_ends[rect.shape[0] - 1] <= records.shape[0] and count != declared[i]:
+                # An externally supplied count cannot safely index this coverage.
+                count = ti.i64(1) << 31
+        counts[i] = count
+
+
+@ti.func
+def emit_rows(rect: ti.template(), ends: ti.template(), z: ti.template(),
+              record_ends: ti.template(), records: ti.template(), mode, nx, order: ti.template(),
+              ordered: ti.template(), packed: ti.template(), keys: ti.template(), ids: ti.template(),
+              publish: ti.template(), extent: ti.template()):
     for j in range(rect.shape[0]):
         if ti.static(publish):
             total = ends[rect.shape[0] - 1]
             if j == rect.shape[0] - 1:
-                # Check the 64-bit total before narrowing. All rows must skip
-                # emission on overflow, including those before the last row.
                 n = ti.cast(total, ti.i32) if 0 <= total <= keys.shape[0] else -1
                 ti.device_extent_publish(extent, keys.shape[0], n)
             if total < 0 or total > keys.shape[0]:
@@ -74,53 +136,47 @@ def emit_rows(
         pos = ti.i64(0)
         if j > 0:
             pos = ends[j - 1]
-        threshold = 2 * ti.log(ti.max(255 * opacity[i], 1.0))
         sx, sy = r.z - r.x, r.w - r.y
-        area = sx * sy
+        area = ti.i64(sx) * sy
+        first = ti.i64(0)
+        if i > 0:
+            first = record_ends[i - 1]
         if uses_bands(area, mode):
             across = sy <= sx
-            point = xy[i] if across else xy[i].yx
-            q = conic[i] if across else conic[i].zyx
-            u0, u1, v0, v1 = r.x, r.z, r.y, r.w
-            if not across:
-                u0, u1, v0, v1 = r.y, r.w, r.x, r.z
-            for v in range(v0, v1):
-                span = band_interval(point, q, threshold, v, u0, u1)
+            for row in range(ti.min(sx, sy)):
+                span = records[first + row]
                 for u in range(span.x, span.y):
-                    tile = v * nx + u if across else u * nx + v
+                    tile = (r.y + row) * nx + u if across else u * nx + r.x + row
+                    emit_pair(pos, i, tile, z[i], packed, keys, ids)
+                    pos += 1
+        elif mode == 2 and area > 1:
+            mask = ti.cast(records[first], ti.u32)
+            for bit in range(ti.i32(area)):
+                if mask[bit // 32] & (ti.u32(1) << (bit % 32)):
+                    tile = (r.y + bit // sx) * nx + r.x + bit % sx
                     emit_pair(pos, i, tile, z[i], packed, keys, ids)
                     pos += 1
         else:
             for y in range(r.y, r.w):
                 for x in range(r.x, r.z):
-                    if (
-                        area <= 1
-                        or mode == 0
-                        or intersects(xy[i], conic[i], threshold, ti.Vector([x, y]))
-                    ):
-                        emit_pair(pos, i, y * nx + x, z[i], packed, keys, ids)
-                        pos += 1
+                    emit_pair(pos, i, y * nx + x, z[i], packed, keys, ids)
+                    pos += 1
 
 
 @ti.kernel
-def emit(
-    rect: array(ti.math.ivec4, ndim=1), ends: longs, z: scalars, xy: pairs,
-    conic: points, opacity: scalars, mode: ti.i32, nx: ti.i32, order: indices,
-    ordered: ti.template(), packed: ti.template(), keys: array(ndim=1), ids: array(ndim=1),
-):
-    emit_rows(rect, ends, z, xy, conic, opacity, mode, nx, order, ordered, packed,
-              keys, ids, False, ids)
+def emit(rect: array(ti.math.ivec4, ndim=1), ends: longs, z: scalars,
+         record_ends: longs, records: array(ti.math.ivec2, ndim=1), mode: ti.i32,
+         nx: ti.i32, order: indices, ordered: ti.template(), packed: ti.template(),
+         keys: array(ndim=1), ids: array(ndim=1)):
+    emit_rows(rect, ends, z, record_ends, records, mode, nx, order, ordered, packed, keys, ids, False, ids)
 
 
 @ti.kernel
-def emit_prefix(
-    rect: array(ti.math.ivec4, ndim=1), ends: longs, z: scalars, xy: pairs,
-    conic: points, opacity: scalars, mode: ti.i32, nx: ti.i32, order: indices,
-    ordered: ti.template(), packed: ti.template(), keys: array(ndim=1), ids: array(ndim=1),
-    extent: indices,
-):
-    emit_rows(rect, ends, z, xy, conic, opacity, mode, nx, order, ordered, packed,
-              keys, ids, True, extent)
+def emit_prefix(rect: array(ti.math.ivec4, ndim=1), ends: longs, z: scalars,
+                record_ends: longs, records: array(ti.math.ivec2, ndim=1), mode: ti.i32,
+                nx: ti.i32, order: indices, ordered: ti.template(), packed: ti.template(),
+                keys: array(ndim=1), ids: array(ndim=1), extent: indices):
+    emit_rows(rect, ends, z, record_ends, records, mode, nx, order, ordered, packed, keys, ids, True, extent)
 
 
 @ti.kernel
@@ -173,12 +229,6 @@ def export_ranges(
     for k in range(sorted_ids.shape[0]):
         sorted_ids[k] = ti.cast(ids[k], ti.i32)
         mark_range(k, sorted_ids.shape[0], keys, packed, ranges_out)
-
-
-@ti.kernel
-def copy_counts_to_i64(counts: indices, ends: longs):
-    for i in ends:
-        ends[i] = ti.cast(counts[i], ti.i64)
 
 
 @ti.kernel

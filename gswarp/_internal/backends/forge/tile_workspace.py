@@ -33,6 +33,8 @@ class _TileSortWorkspace:
         self.plans = {}
         self.scan = None
         self.ends = None
+        self.record_ends = None
+        self.records = None
         self.owners = ExitStack()
         self.closed = False
 
@@ -67,11 +69,19 @@ class _TileSortWorkspace:
         if self.scan is None or self.scan.sorting_length != n:
             self.scan = ti.algorithms.PrefixSumExecutor(n)
             self.ends = ti.ndarray(ti.i64, n)
+            self.record_ends = ti.ndarray(ti.i64, n)
+        if self.records is None:
+            self.records = ti.ndarray(ti.math.ivec2, self.capacity)
         ends = self.ends
-        submit(tiles.copy_counts_to_i64, buffers.counts, ends)
+        submit(tiles.record_sizes, buffers.rect, coverage_mode, self.record_ends)
+        self.scan.run(self.record_ends)
+        declared = getattr(buffers, "counts", None)
+        submit(tiles.build_coverage, buffers.rect, buffers.proj_2d, buffers.conic_2d, opacity,
+               coverage_mode, self.record_ends, self.records, ends,
+               declared if declared is not None else self.record_ends, declared is not None)
         self.scan.run(ends)
-        submit(tiles.emit_prefix, buffers.rect, ends, buffers.depth, buffers.proj_2d, buffers.conic_2d,
-               opacity, coverage_mode, nx, buffers.radii, False, True, keys, values, extent.state)
+        submit(tiles.emit_prefix, buffers.rect, ends, buffers.depth, self.record_ends, self.records,
+               coverage_mode, nx, buffers.radii, False, True, keys, values, extent.state)
         plan.run()
         return keys, values, extent.state, ends
 
@@ -132,7 +142,7 @@ class _TileSortWorkspace:
                 self.owners.close()
                 self.plans.clear()
                 self.scan = None
-                self.ends = None
+                self.ends = self.record_ends = self.records = None
                 self.program = None
 
 

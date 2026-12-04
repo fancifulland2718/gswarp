@@ -194,6 +194,7 @@ class DeviceCountBins(ResidentBins):
                 raise OverflowError("tile pair count exceeds int32 indexing")
             if count > self.kernel_args[1].numel():
                 self.replacement = self._retry()
+                count = self.replacement.num_rendered
             self._count = count
             self._retry = None
         return self.replacement
