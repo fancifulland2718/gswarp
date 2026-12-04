@@ -638,6 +638,7 @@ def _cuda_raster_caps(generation):
 # Gaussian count and mean pairs per tile). An unknown class keeps the device default.
 _grouped_5090 = frozenset({(1024, 65536, 256), (1024, 4096, 16),
                            (4096, 65536, 128), (4096, 4096, 8)})
+_grouped_no_depth_cuda_5090 = frozenset({(4096, 131072, 256), (4096, 262144, 256)})
 _shared_cuda_5090 = frozenset({(512, 65536, 512), (1024, 65536, 256), (4096, 65536, 128)})
 _shared_vulkan_5090 = _shared_cuda_5090 | _grouped_5090 | {
     (128, 4096, 64), (128, 65536, 1024), (512, 4096, 32),
@@ -664,7 +665,7 @@ def _is_5090(arch, caps):
     return arch == ti.vulkan and identity == (0x10de, 0x2b85, 32)
 
 
-def select_raster(mode, arch, caps=None, workload=None):
+def select_raster(mode, arch, caps=None, workload=None, *, with_depth=True):
     if mode not in ("auto", "pixel", "warp32", "subgroup"):
         raise ValueError("GSWARP_FORGE_RASTER must be auto, pixel, warp32 or subgroup")
     if mode == "pixel":
@@ -674,8 +675,12 @@ def select_raster(mode, arch, caps=None, workload=None):
             raise ValueError("warp32 raster requires CUDA")
         return "warp32"
     if arch == ti.cuda:
-        if mode == "subgroup" or (_is_5090(arch, caps) and _workload_key(workload) in _grouped_5090):
+        if mode == "subgroup":
             return "warp32_subgroup"
+        if _is_5090(arch, caps):
+            key = _workload_key(workload)
+            if key in _grouped_5090 or (not with_depth and key in _grouped_no_depth_cuda_5090):
+                return "warp32_subgroup"
         return "warp32"
     capable = (arch == ti.vulkan and caps is not None and caps["subgroup_basic"]
                and caps["subgroup_arithmetic"] and caps["workgroup_limit"] >= 256)
@@ -711,7 +716,7 @@ def select_forward(request, mode, route, arch, caps, workload):
     return original
 
 
-def _raster_selection(workload, *, backward_only=False):
+def _raster_selection(workload, *, backward_only=False, with_depth=True):
     global _last_selection, _last_forward
     arch = active_arch()
     mode = os.environ.get("GSWARP_FORGE_RASTER", "auto")
@@ -721,14 +726,14 @@ def _raster_selection(workload, *, backward_only=False):
         caps = _vulkan_raster_caps(generation)
     elif arch == ti.cuda and workload is not None:
         caps = _cuda_raster_caps(generation)
-    route = select_raster(mode, arch, caps, workload)
+    route = select_raster(mode, arch, caps, workload, with_depth=with_depth)
     request = os.environ.get("GSWARP_FORGE_FORWARD", "auto")
     forward = select_forward(request, mode, route, arch, caps, workload)
     if workload is not None:
         source = "override" if mode != "auto" else "device_default"
         if mode == "auto" and route != select_raster(mode, arch, caps):
             source = "measured_workload"
-        _last_selection = generation, mode, workload, route, source
+        _last_selection = generation, mode, workload, route, source, with_depth
         if not backward_only:
             _last_forward = generation, workload, forward
     return forward, route
@@ -741,10 +746,10 @@ def raster_route(workload=None):
 def last_raster_selection():
     if _last_selection is None or _last_selection[0] != ti.lang.impl.runtime_generation():
         return None
-    generation, mode, workload, route, source = _last_selection
+    generation, mode, workload, route, source, with_depth = _last_selection
     tiles, points, pairs = workload
     result = dict(mode=mode, tiles=tiles, gaussians=points, pairs=pairs, route=route, source=source,
-                  workload_class=_workload_key(workload))
+                  workload_class=_workload_key(workload), with_depth=with_depth)
     if _last_forward is not None and _last_forward[0] == generation:
         _, inputs, forward = _last_forward
         result["forward"] = forward
@@ -752,13 +757,17 @@ def last_raster_selection():
     return result
 
 
-def raster_kernels(workload=None, *, last_workload=False, backward_only=False, with_depth=True):
+def raster_kernels(workload=None, *, last_workload=False, backward_only=False, with_depth=None):
     generation = ti.lang.impl.runtime_generation()
     if (last_workload and _last_selection is not None and _last_forward is not None
             and _last_selection[0] == _last_forward[0] == generation):
         forward, route = _last_forward[2], _last_selection[3]
+        if with_depth is None:
+            with_depth = _last_selection[5]
     else:
-        forward, route = _raster_selection(workload, backward_only=backward_only)
+        if with_depth is None:
+            with_depth = True
+        forward, route = _raster_selection(workload, backward_only=backward_only, with_depth=with_depth)
     primal, adjoint = render, backward
     if forward == "shared":
         from . import tiles_shared

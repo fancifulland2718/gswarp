@@ -409,7 +409,9 @@ def render_stage(inputs, p, bins, features, aux=()):
             ranges, ids = bins.kernel_args if isinstance(bins, ResidentBins) else (bins.ranges, bins.point_list)
             # The bounded Vulkan path observes its count with the image after rendering.
             pair_count = None if bounded else bins.num_rendered
-            render, _ = tiles.raster_kernels((ranges.shape[0], len(m), pair_count))
+            render, _ = tiles.raster_kernels(
+                (ranges.shape[0], len(m), pair_count), with_depth=get_active_compute_depth()
+            )
         checkpoint = VulkanRasterCheckpoint.for_device(m.device)
         projection = p.tile_checkpoint if isinstance(p, Projected) else None
         resident = checkpoint is not None and projection is not None

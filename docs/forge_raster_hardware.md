@@ -1,5 +1,28 @@
 # Forge 光栅的硬件分流与 CUDA/Vulkan 耗时
 
+## RTX 5090 上的 Truck RGB 反向
+
+在本机 30,000 步的 Truck 检查点上，Warp CUDA 默认使用 8×4 像素组处理没有深度和 alpha 上游梯度的标准光栅反向。每个 warp 用 ballot 和 popcount 计算有效 lane 数。1–4 个命中直接原子写回，更多命中先在组内归约。混合损失仍使用可计算深度和 alpha 导数的通用 kernel。[来源分支实现](https://github.com/fancifulland2718/gswarp/commit/31438b0420ef818e34704f1074b9ba260664da8f)
+
+Forge CUDA 端保留 warp32 前向，在 RTX 5090 关闭深度通道、负载类别为 `(4096, 131072, 256)` 或 `(4096, 262144, 256)` 时自动选择 subgroup 反向。三个数分别是 tile 数、Gaussian 数和每 tile 平均配对数向上取整到二的幂。选择复用分桶已有的数量，没有增加回读。原始窗口和空间分散对照均实际记录了自动选中的前向和反向。[路由与测量脚本](../benchmarks/truck_rgb_adjoint.py)
+
+| 稠密窗口 | Warp 通用 → RGB 专用 | Forge warp32 → 强制 subgroup | Forge warp32 → 自动路由 |
+|---|---:|---:|---:|
+| 000012，132,549 点 | 17.2%–17.3% | 9.4%–12.6% | 6.7%–10.0% |
+| 000137，112,165 点 | 18.6%–20.6% | 19.0%–22.4% | 20.0%–23.2% |
+
+表内为两个独立进程各自的步时降幅。每个实现、每张图、每个进程计时 8 块 × 12 步，每块预热一次，块首尾同步，以块平均墙钟耗时的中位数计算。第二进程反转相机与实现顺序，每个进程内还逐块交替正序和反序。GPU 为 RTX 5090，Python 3.14.3、Warp 1.12.1、Torch 2.11.0+cu130；Forge 使用本机 CPython 3.14 构建。完整光度步包括公开光栅前向、RGB clamp、0.8 L1 + 0.2 (1 − fused SSIM) 以及位置、屏幕位置、SH3、尺度、旋转和透明度六类梯度。模型固定，图片已驻留 GPU，计时边界在优化器更新之前。[稠密窗口正序](../benchmarks/results/truck-rgb-adjoint-5090-a.json) · [反序](../benchmarks/results/truck-rgb-adjoint-5090-b.json)
+
+相机与来源分支相同，979×546 画布上从 (384, 192) 截取 192×160 损失窗口。本机使用 `bench30k_truck_cuda` 的 2,130,855 点模型，PLY 摘要见结果。每 65,536 点投影分桶，取 Warp 和 Forge 窗口引用的点集并集，在裁减前后对各自每个 tile 的原始 ID 列表排序后逐项比较。两种 DSL 在 000012 的窗口引用总数相差 1，两个实现均完整保留自己的引用。数值核对以各自 DSL 的通用反向为对照。切换反向时，两个窗口的 RGB 与损失逐值相同，六类梯度中最大的相对 L1 误差出现在旋转，Warp 为 2.05×10⁻⁴，Forge 自动路由为 3.21×10⁻⁴，Forge 基线重复运行为 3.22×10⁻⁴。
+
+为检查这两类负载能否推广到整图，按每个 Gaussian 的 tile 引用数从同一检查点等量抽样，把监督范围扩至整个画面。相同点数下，Forge 的总配对数相差至多 2，自动路由完整步时下降 37.2%–44.6%。整图的 Forge 自动路由与基线相比，最大的逐张量相对 L1 为 1.25×10⁻³，基线重复运行为 8.54×10⁻⁴，均来自旋转梯度。[分散点云正序](../benchmarks/results/truck-distributed-adjoint-5090-a.json) · [反序](../benchmarks/results/truck-distributed-adjoint-5090-b.json)
+
+复现时传入包含 `cameras.json` 和 `point_cloud/iteration_30000/point_cloud.ply` 的模型目录及 Truck 原始图像目录。第二轮加 `--reverse`，分散对照的两轮均加 `--distributed`。
+
+```text
+python benchmarks/truck_rgb_adjoint.py CHECKPOINT IMAGES --output truck-window.json
+```
+
 ## 光栅前向与训练同步
 
 RTX 5090 上，65,536 点、800×800 的 Chair 训练视图现在用一个 256 线程工作组处理一个 16×16 tile。工作组按深度顺序把最多 256 个 Gaussian 的位置、形状、透明度、颜色及可选深度装入 10 KiB 共享内存，每个像素独立执行原有的合成和提前终止。边缘像素和已终止的像素仍参与协作装载。块内在载荷就绪和复用前各设一道屏障，前向选择只使用已经可见的负载数。CUDA 和 Vulkan 共用此 DSL。[实现](../gswarp/_internal/backends/forge/tiles_shared.py)

@@ -39,6 +39,12 @@ class DeviceTests(unittest.TestCase):
         vk = dict(vendor_id=0x10de, device_id=0x2b85, subgroup_size=32, subgroup_basic=True,
                   subgroup_arithmetic=True, workgroup_limit=1024, native_f32_atomic_add=True)
         large, small = (2500, 65536, 260000), (100, 65536, 85000)
+        for work in ((2170, 132549, 339083), (2170, 112165, 310160)):
+            self.assertEqual(tiles.select_raster("auto", tiles.ti.cuda, cuda, work, with_depth=False), "warp32_subgroup")
+            self.assertEqual(tiles.select_raster("auto", tiles.ti.cuda, cuda, work, with_depth=True), "warp32")
+            self.assertEqual(tiles.select_raster("warp32", tiles.ti.cuda, cuda, work, with_depth=False), "warp32")
+            self.assertEqual(tiles.select_raster("auto", tiles.ti.vulkan, vk, work, with_depth=False), "pixel")
+            self.assertEqual(tiles.select_raster("auto", tiles.ti.cuda, {}, work, with_depth=False), "warp32")
         for arch, caps, base, grouped in ((tiles.ti.cuda, cuda, "warp32", "warp32_subgroup"),
                                           (tiles.ti.vulkan, vk, "pixel", "subgroup")):
             for work in (large, (1024, 65536, 180000), (1024, 4096, 12000), (2500, 4096, 17500)):
