@@ -1,15 +1,53 @@
 # Forge 光栅的硬件分流与 CUDA/Vulkan 耗时
 
-在同一张 RTX 5090 上，四个快速迭代视图的 Vulkan 默认整步从 12.76–13.64 降到 9.10–9.26 ms/帧，Forge CUDA 为 2.02–2.07 ms/帧。两次独立进程中位数取平均，当前 Vulkan 耗时仍是 CUDA 的 4.49 倍。同一场景的 Radeon 核显主要受反向梯度原子累加限制。这两处耗时对应不同的改动。[各进程样本与逐项误差](../benchmarks/results/forge-raster-hardware.json)
+RTX 5090 上的 Standard RGB 训练按视图的 tile 数、Gaussian 数和实际配对数选择反向实现。固定前向和训练数据后，Chair 800×800 的热训练步从 CUDA 6.05–6.06 ms 降至 3.93–3.94 ms，从 Vulkan 6.61–6.71 ms 降至 4.82–4.85 ms。[本次训练、各阶段及负载对照](../benchmarks/results/forge-raster-routing-5090.json)
+
+## Chair 训练与负载选择
+
+Python 3.14.3，同一张 RTX 5090，Forge CUDA 或 Vulkan 负责渲染，Torch CUDA 计算损失并更新 Adam。Warp CUDA 使用 stable 实现。每个配置在两个独立进程中从第 40,000 步的相同模型与 Adam 状态继续训练 1,000 步。固定 65,536 点、100 个训练视图、每步一张图，训练前后各评估全部 200 张留出图。第二轮反序，共用磁盘缓存。热步取第 6–1,000 步的中位数，累计包含全部更新，完整进程从启动到写完模型、预览和指标并退出。正式计时均关闭 profiler。
+
+| 实现 | 热训练步 ms | 累计更新 s | 完整进程 s |
+| --- | ---: | ---: | ---: |
+| Forge CUDA 固定 warp32 | 6.05–6.06 | 6.68–6.69 | 17.11–17.13 |
+| Forge CUDA 自动 | 3.93–3.94 | 4.49–4.53 | 14.91–15.14 |
+| Forge Vulkan 固定逐像素 | 6.61–6.71 | 7.34–7.45 | 19.18–19.27 |
+| Forge Vulkan 自动 | 4.82–4.85 | 5.53–5.55 | 17.41–17.48 |
+| Warp CUDA | 3.12–3.13 | 5.16–5.21 | 14.62–14.70 |
+
+归并反向把同一个 Gaussian 的梯度先在子组内求和，再由一个 lane 写回。默认选择保留各后端自己的前向。选择器直接使用分桶已有的有效配对数，对 tile 数、点数及平均每 tile 配对数分别向上取二次幂。四组实测组合启用归并，其他组合或尚无有效计数的视图沿用设备原有规则。训练时无需为选择额外回读或试跑。运行后可用 `gswarp.get_runtime_tuning_report()["last_raster_selection"]` 检查实际负载、候选及选择原因。调用者可用 `GSWARP_FORGE_RASTER` 显式选取实现。
+
+固定检查点，在 160、320、512、800 四种宽度和 4,096、65,536 两档点数各测 16 个视图。两个后端在 160、320 的全部样本沿用原路径，在 512、800 的全部样本选择归并。以 65,536 点为例，160 时 CUDA 强制归并为 3.52–3.56 ms，固定 warp32 为 2.27–2.29 ms。512 时归并为 2.47–2.50 ms，warp32 为 3.09–3.10 ms。此处测渲染、L1 和五组梯度，不含 Adam。512 的稀疏 CUDA 样本两者很接近。跨卡与其他负载需要单独测量。
+
+独立在第 17–32 个更新的阶段两端同步，取各阶段完成耗时的中位数。Vulkan 通过共享缓冲训练入口消费结果。同步改变提交节奏，各列用来定位耗时，端到端结果以表中完整进程为准。
+
+| 阶段 ms | CUDA warp32 | CUDA 自动 | Vulkan 逐像素 | Vulkan 自动 | Warp CUDA |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 投影预处理 | 0.19 | 0.19 | 0.32 | 0.36 | 0.28 |
+| 分桶 | 0.76 | 0.74 | 1.00 | 1.05 | 0.71 |
+| 光栅前向 | 1.24 | 1.26 | 0.87 | 0.85 | 0.29 |
+| 整个反向 | 3.31 | 1.40 | 4.09 | 2.24 | 1.44 |
+| Adam | 0.72 | 0.69 | 0.98 | 0.97 | 0.99 |
+
+在相同恢复步 32 单独采集 CUDA。Nsight Systems 记录光栅反向从 2.77 ms 降至 0.81 ms，前向为 1.18 和 1.16 ms。Nsight Compute 的 kernel replay 中，反向的 L1TEX global ATOM sectors 从 171,232,407 降至 9,357,160，RED sectors 两次均为 0，每调度器可发射的 warp 从 0.11 升至 0.59。另在 Forge `19006a9e1` 请求全局 `gpu_max_reg=64`，固定 warp32 的前／反向实际寄存器由 72／92 变为 64／64，GPU 耗时由 1.18／2.77 ms 变为 1.30／3.38 ms。本轮训练使用默认无上限配置。
+
+十次续训的最终留出 PSNR 为 29.64359–29.64379 dB。在 800×800、65,536 点的 16 个固定视角上，同后端自动与固定路径的 RGB、L1 完全一致，五组梯度的最大相对 L2 为 CUDA 6.29e-4、Vulkan 3.37e-4。与 Warp 对照时，CUDA／Vulkan 的最大 RGB 绝对差为 0.00790／0.00322，逐张逐参数组的最大梯度相对 L2 为 1.00%／0.89%。另开两个 CUDA 快速数学诊断进程，在排序前用哨兵逐槽核对点 ID 与所属前缀区间。固定反向和自动反向各 1,400 帧，分别通过 365,717,900 和 365,718,917 个配对。
+
+在已选择目标 Vulkan 物理设备的 Python 环境中，可用同一份检查点复现。将 `$scene`、`$checkpoint` 和 `$output` 指向 Chair 数据、40,000 步检查点及新的输出目录。固定对照在调用训练器前分别设 `GSWARP_FORGE_RASTER=warp32`（CUDA）或 `pixel`（Vulkan）。自动配置使用 `auto`。
+
+```powershell
+python benchmarks/forge_training_routes.py $scene $checkpoint --arch cuda --output routes-cuda.json
+python benchmarks/forge_training_routes.py $scene $checkpoint --arch vulkan --output routes-vulkan.json
+python examples/fit_multiview.py $scene $output --width 800 --batch 1 --train-views 100 --test-views 200 --points 262144 --seed-cap 65536 --seed 64 --resume $checkpoint --steps 1000 --backend forge-cuda
+```
 
 ## 实际设备选择
 
 针对同一张 RTX 5090 的后续实验进一步对齐了 CPU 输入输出、共享存储、排序输入及 32-lane 遍历。[RTX 5090 CUDA/Vulkan 差距拆解](forge_gap_rtx5090.md)
 
-| Forge 执行设备 | 运行时硬件信息 | 自动光栅路径 |
+| Forge 执行设备 | 运行时硬件信息 | 默认光栅路径 |
 | --- | --- | --- |
-| RTX 5090 CUDA | SM 120，170 个 SM，本机 Forge 编译目标为 `sm_120` | 32 个 lane 协作遍历一个像素，使用 ballot、shuffle |
-| RTX 5090 Vulkan | 默认 subgroup 32，支持 compute subgroup basic/arithmetic 和原生存储缓冲 FP32 原子加 | 逐像素前反向 |
+| RTX 5090 CUDA | SM 120，170 个 SM，本机 Forge 编译目标为 `sm_120` | warp32 前向，实测负载使用子组归并反向，其余使用 warp32 反向 |
+| RTX 5090 Vulkan | 默认 subgroup 32，支持 compute subgroup basic/arithmetic 和原生存储缓冲 FP32 原子加 | 逐像素前向，实测负载使用子组归并反向，其余使用逐像素反向 |
 | Radeon(TM) Graphics Vulkan | 默认 subgroup 64，支持 compute subgroup basic/arithmetic，Forge 报告缺少原生存储缓冲 FP32 原子加 | 逐像素前向，subgroup 归并反向 |
 | Ryzen 9 9950X CPU | x64 | 逐像素前反向 |
 
@@ -17,7 +55,7 @@
 
 RTX 5090 的 Vulkan 排序阈值来自本卡的分桶测量。39,780 对时，打包键的主机排序路径为 3.99–4.35 ms，原生路径为 2.13–2.27 ms。已有深度顺序的 tile 键在这个规模用主机更快。在 109,082 对时，有序 tile 键的主机路径为 4.32–4.76 ms，原生路径为 3.46–3.57 ms。因此本卡从 32,768 个打包键或 98,304 个有序 tile 键开始尝试原生 radix。其他设备沿用 65,536 和 262,144 的阈值，实际选用设备 radix 还要求 provider 可用。这些阈值适用于当前 Torch 张量接口、键布局与本机软件版本。
 
-## 同一输入的整步对照
+## 早期 192×192 公共接口对照
 
 使用 Python 3.14.3、Torch 2.11.0+cu130、Forge 0.7.1 build 2。每组 8,192 个 Gaussian、192×192 图像，四个视图的配对数依次为 14,424、39,780、20,945、92,610。每个样本测四帧的公共前向和损失反向，序列末尾同步。每次进程取 9 个样本的中位数。两个 Vulkan 设备均按旧、新、新、旧的顺序单独启动进程，旧版为 `3f07dbe`。CUDA 另做两次正、反 provider 顺序测量。单位为 ms/帧，每格给出两个进程的中位数范围。
 
@@ -63,4 +101,4 @@ python benchmarks/dsl_devices.py --devices warp-cuda forge-vulkan --repeats 2 --
 nsys profile --trace=vulkan,nvtx --sample=none --cpuctxsw=none -o queue python benchmarks/forge_raster_hardware.py --arch vulkan --mode pixel --io device --samples 3 --nvtx --output trace.json
 ```
 
-把设备序号换成另一块卡重复运行。公共 API 用 `GSWARP_FORGE_RASTER=auto|pixel|subgroup` 和 `GSWARP_FORGE_VULKAN_IO=device|external` 可执行相同的对照。显式要求 subgroup 时会检查设备能力。Nsight SQLite 中取 NVTX 的 `gswarp.public_steps` 范围，只统计起止时间都落在该范围内的 `VULKAN_API` 记录。
+把设备序号换成另一块卡重复运行。公共 API 用 `GSWARP_FORGE_RASTER=auto|pixel|warp32|subgroup` 和 `GSWARP_FORGE_VULKAN_IO=device|external` 可执行相同的对照。显式要求 subgroup 时会检查设备能力。Nsight SQLite 中取 NVTX 的 `gswarp.public_steps` 范围，只统计起止时间都落在该范围内的 `VULKAN_API` 记录。

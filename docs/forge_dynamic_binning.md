@@ -22,7 +22,9 @@ with tile_sort_workspace(100_000, provider="fidelityfx", compiler_path=dxc_path)
 
 作用域内按需创建计划，每种实际使用的键宽至多一个。已知配对数的路径对空帧跳过排序，对超容量帧使用原有分桶路径，并为每个前向分配确切长度的点列表。FidelityFX 遇到 64 位打包键也沿用原有路径。作用域退出时完成在途工作并释放计划。多个前向可以按任意顺序反向。
 
-`device_prefix` 给每个活视图分配容量大小的点列表，工作区复用扫描与排序临时数组。每个视图另有 8 字节的精确配对数，在正常前向中与颜色、深度、alpha 一批交回 CPU。单独读取点列表或区间会提前触发观察。空前缀生成空区间，超容量时发射 kernel 跳过全部配对写入，第一次观察时按精确长度重算，超出 int32 索引范围会报错。直接读取投影矩形或每点计数后，后续分桶可见对这些 Torch 张量的修改。
+`device_prefix` 给每个活视图分配容量大小的点列表，工作区复用覆盖记录、扫描与排序临时数组。覆盖判定只算一次。完整矩形直接使用整数边界，条带保存整数区间，小范围的精确相交测试用两个 32 位字保存掩码。计数与发射使用同一份结果，快速数学模式下也不会因重算边界而漏写。
+
+正常前向把有效长度与图像输出批量交回 CPU。覆盖记录或配对缓冲容量不足时跳过越界写入，在观察结果时扩容重算。已知容量足够的 Vulkan 训练视图可直接继续执行。超过 int32 索引范围会报错。调用者可以读取或修改公开的投影矩形及每点计数。提供的计数与当前覆盖不符时会收到错误。
 
 在这两个 Vulkan 设备上，Forge 被动状态查询 `hardware.status("sort.radix.fidelityfx")` 均返回 `operation_requirements_not_evaluated`。显式创建并执行计划后，两台设备都通过了重复键的稳定性及输出对照。发行包在建计划时通过指定的 DXC 编译 SPIR-V；设备的 subgroup 宽度和操作集合已记录在结果文件中。两台设备的 subgroup 宽度分别为 32 与 64。[AMD Parallel Sort](https://gpuopen.com/manuals/fidelityfx_sdk/techniques/parallel-sort/) · [Khronos Vulkan Subgroups](https://docs.vulkan.org/guide/latest/subgroups.html)
 
