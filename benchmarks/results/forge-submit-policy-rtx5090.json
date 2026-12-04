@@ -1,0 +1,1544 @@
+{
+  "hardware": "NVIDIA RTX 5090",
+  "python": "3.14.3",
+  "forge": "d1d68694e",
+  "gswarp": "7d8b305",
+  "calibration_gpu_timestamp_ms": {
+    "144": 0.012576,
+    "4096": 0.279264,
+    "32768": 2.20752
+  },
+  "method": {
+    "diagnostics": "Twelve evenly spaced training cameras per checkpoint. Replay selected raster alone using Vulkan device timestamps (four samples per view). A separate run replays logical pixel visits and checks the last contributing index against the real adjoint buffer for every pixel.",
+    "application": "One view per step, all points, differentiable degree-3 Torch spherical harmonics, gswarp Vulkan RGB render with native radix and grouped CUDA ownership handoff, 0.8 L1 + 0.2 fused DSSIM, CUDA backward through SH, dense fused Adam. Fixed topology and fresh Adam moments, small updates starting at original trained positions. Actual source image supervision.",
+    "timing": "Four fresh processes per 30k checkpoint in deferred/early/early/deferred order. 12 warmup steps. Each data mode runs eight blocks of 12 steps per process, with one final CUDA stream drain per block. The last two processes reverse the order of cached and streaming data. Per-arm number is the mean of its two process medians of 12-step wall means.",
+    "crossover": "Two additional fresh processes per 30k checkpoint alternate policies on one optimizer trajectory, one whole 12-camera block per arm. Each balanced quartet is deferred/early/early/deferred or its reverse; the second process also reverses the order of cached and streaming data. Eight quartets per scene and data mode. For each quartet compare the arithmetic means of its two blocks per arm.",
+    "policies": "Deferred uses the shipped grouped handoff after raster. Early adds ti.runtime.submit_pending immediately after raster is recorded. Both arms retain Forge cold JIT submission.",
+    "data": "Cached targets live on CUDA. Streaming intentionally decodes and resizes the next actual training image on the submitting thread immediately after raster and consumes it in the next update. Streaming tests a specific loader placement. It includes host-to-device upload.",
+    "sampling": "Original NeRF-Synthetic Chair and Lego 800x800, Tanks and Temples Train at 1600x890. Synthetic train frame names matched by pose, COLMAP evaluation cameras excluded. Batch 1 in current measurements. 7k Train is workload diagnosis only."
+  },
+  "scenes": {
+    "chair": {
+      "points": 460534,
+      "shape": [
+        800,
+        800
+      ],
+      "camera_names": [
+        "r_0.png",
+        "r_8.png",
+        "r_16.png",
+        "r_25.png",
+        "r_33.png",
+        "r_41.png",
+        "r_50.png",
+        "r_58.png",
+        "r_66.png",
+        "r_75.png",
+        "r_83.png",
+        "r_91.png"
+      ],
+      "pair_capacity": 2097152,
+      "gpu_raster_median_ms": 2.68424,
+      "gpu_raster_range_ms": [
+        2.0032,
+        4.397152
+      ],
+      "pixel_visits_median_of_view_p99": 2765.5,
+      "max_visits": 13154.0,
+      "fraction_ge4096": 0.001929296875,
+      "fraction_ge32768": 0.0,
+      "visited_per_pixel": 259.0662231770833,
+      "pixels_checked": 7680000,
+      "last_mismatches": 0,
+      "route": [
+        "pixel"
+      ],
+      "per_camera": [
+        {
+          "name": "r_0.png",
+          "pairs": 954687,
+          "gpu_raster_ms": 2.713904,
+          "tile_candidate_p50_p95_p99_max": [
+            0.0,
+            2607.249999999993,
+            4989.3599999999915,
+            7066.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            0.0,
+            1244.0,
+            2791.0,
+            6532.0
+          ],
+          "ge4096": 1632,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "r_8.png",
+          "pairs": 959486,
+          "gpu_raster_ms": 2.277216,
+          "tile_candidate_p50_p95_p99_max": [
+            0.0,
+            2449.199999999999,
+            3670.0999999999976,
+            5582.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            0.0,
+            1764.0,
+            3040.0,
+            5582.0
+          ],
+          "ge4096": 287,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "r_16.png",
+          "pairs": 944106,
+          "gpu_raster_ms": 3.73584,
+          "tile_candidate_p50_p95_p99_max": [
+            0.0,
+            2598.349999999998,
+            5155.43999999999,
+            13154.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            0.0,
+            1705.0,
+            3020.0,
+            13154.0
+          ],
+          "ge4096": 1566,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "r_25.png",
+          "pairs": 956398,
+          "gpu_raster_ms": 2.0032,
+          "tile_candidate_p50_p95_p99_max": [
+            0.0,
+            2520.6499999999965,
+            3948.089999999998,
+            6448.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            0.0,
+            1728.0,
+            2986.0,
+            6448.0
+          ],
+          "ge4096": 849,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "r_33.png",
+          "pairs": 952123,
+          "gpu_raster_ms": 2.62152,
+          "tile_candidate_p50_p95_p99_max": [
+            0.0,
+            2513.0499999999997,
+            5431.079999999998,
+            8023.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            0.0,
+            1087.0,
+            2171.0,
+            8023.0
+          ],
+          "ge4096": 1081,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "r_41.png",
+          "pairs": 957418,
+          "gpu_raster_ms": 2.245456,
+          "tile_candidate_p50_p95_p99_max": [
+            0.0,
+            2089.149999999999,
+            3206.1099999999974,
+            6754.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            0.0,
+            1545.0,
+            2460.0,
+            6754.0
+          ],
+          "ge4096": 97,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "r_50.png",
+          "pairs": 951223,
+          "gpu_raster_ms": 4.397152,
+          "tile_candidate_p50_p95_p99_max": [
+            0.0,
+            2477.399999999998,
+            4991.189999999995,
+            9815.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            0.0,
+            1601.0,
+            3752.0100000000093,
+            9815.0
+          ],
+          "ge4096": 5023,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "r_58.png",
+          "pairs": 943989,
+          "gpu_raster_ms": 2.88408,
+          "tile_candidate_p50_p95_p99_max": [
+            0.0,
+            2185.0999999999995,
+            3703.329999999992,
+            7130.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            0.0,
+            1550.0,
+            2478.0,
+            7130.0
+          ],
+          "ge4096": 284,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "r_66.png",
+          "pairs": 967876,
+          "gpu_raster_ms": 2.301664,
+          "tile_candidate_p50_p95_p99_max": [
+            0.0,
+            2146.4999999999973,
+            3573.289999999993,
+            6238.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            0.0,
+            1689.0,
+            2740.0,
+            5339.0
+          ],
+          "ge4096": 328,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "r_75.png",
+          "pairs": 946419,
+          "gpu_raster_ms": 2.654576,
+          "tile_candidate_p50_p95_p99_max": [
+            0.0,
+            2177.0999999999995,
+            3821.089999999998,
+            6746.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            0.0,
+            1547.0,
+            2500.0,
+            6746.0
+          ],
+          "ge4096": 386,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "r_83.png",
+          "pairs": 949075,
+          "gpu_raster_ms": 2.788176,
+          "tile_candidate_p50_p95_p99_max": [
+            0.0,
+            2235.149999999999,
+            3490.2799999999934,
+            5617.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            0.0,
+            1622.0,
+            2530.0,
+            4792.0
+          ],
+          "ge4096": 261,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "r_91.png",
+          "pairs": 957388,
+          "gpu_raster_ms": 4.135024,
+          "tile_candidate_p50_p95_p99_max": [
+            0.0,
+            2481.6999999999853,
+            4717.109999999997,
+            10612.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            0.0,
+            1403.0,
+            3097.0,
+            10612.0
+          ],
+          "ge4096": 3023,
+          "ge32768": 0,
+          "last_mismatches": 0
+        }
+      ],
+      "cached": {
+        "deferred_ms": 20.267195834700637,
+        "early_ms": 20.064860417429976,
+        "reduction_pct": 0.9983394788352085,
+        "paired_reduction_pct": [
+          -0.015811738768278794,
+          1.98362296764919
+        ],
+        "arm_process_medians_ms": {
+          "deferred": [
+            19.97457917119997,
+            20.559812498201303
+          ],
+          "early": [
+            19.977737499478582,
+            20.151983335381374
+          ]
+        },
+        "max_absolute_loss_difference": 1.5459954738616943e-07,
+        "early_hint_successes": [
+          96,
+          96
+        ],
+        "early_raster_calls": [
+          96,
+          96
+        ],
+        "cpu_decode_ms": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "crossover": {
+          "median_pct": -0.11378866411778099,
+          "positive_quartets": 4,
+          "quartet_reductions_pct": [
+            -3.097606273623499,
+            -3.454127533088691,
+            1.0380741603124188,
+            3.5051692754955455,
+            -1.2656514885479808,
+            3.9230966090542663,
+            2.6254609555778075,
+            -2.70118832533659
+          ]
+        }
+      },
+      "stream": {
+        "deferred_ms": 31.13253750295068,
+        "early_ms": 29.36255417201513,
+        "reduction_pct": 5.685316626592973,
+        "paired_reduction_pct": [
+          1.1449834297320494,
+          9.694969560952194
+        ],
+        "arm_process_medians_ms": {
+          "deferred": [
+            29.200204172714926,
+            33.06487083318643
+          ],
+          "early": [
+            28.865866673489414,
+            29.859241670540847
+          ]
+        },
+        "max_absolute_loss_difference": 3.562308847904205e-08,
+        "early_hint_successes": [
+          96,
+          96
+        ],
+        "early_raster_calls": [
+          96,
+          96
+        ],
+        "cpu_decode_ms": [
+          5.6293499656021595,
+          5.703849950805306,
+          5.986100062727928,
+          6.347350077703595
+        ],
+        "crossover": {
+          "median_pct": 0.6403044778527767,
+          "positive_quartets": 4,
+          "quartet_reductions_pct": [
+            -3.8864202702412642,
+            -2.4311307249089253,
+            3.0237106316695517,
+            5.375483780584078,
+            4.533708211025889,
+            -3.2734167173767315,
+            -0.110247964588428,
+            1.3908569202939813
+          ]
+        }
+      }
+    },
+    "lego": {
+      "points": 322494,
+      "shape": [
+        800,
+        800
+      ],
+      "camera_names": [
+        "r_0.png",
+        "r_8.png",
+        "r_16.png",
+        "r_25.png",
+        "r_33.png",
+        "r_41.png",
+        "r_50.png",
+        "r_58.png",
+        "r_66.png",
+        "r_75.png",
+        "r_83.png",
+        "r_91.png"
+      ],
+      "pair_capacity": 2097152,
+      "gpu_raster_median_ms": 2.1588000000000003,
+      "gpu_raster_range_ms": [
+        1.655584,
+        3.098624
+      ],
+      "pixel_visits_median_of_view_p99": 1876.5,
+      "max_visits": 10037.0,
+      "fraction_ge4096": 0.00019049479166666667,
+      "fraction_ge32768": 0.0,
+      "visited_per_pixel": 207.63612135416668,
+      "pixels_checked": 7680000,
+      "last_mismatches": 0,
+      "route": [
+        "pixel"
+      ],
+      "per_camera": [
+        {
+          "name": "r_0.png",
+          "pairs": 769514,
+          "gpu_raster_ms": 2.713888,
+          "tile_candidate_p50_p95_p99_max": [
+            0.0,
+            1993.1499999999937,
+            3851.6999999999834,
+            5457.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            0.0,
+            983.0,
+            1964.0,
+            5457.0
+          ],
+          "ge4096": 333,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "r_8.png",
+          "pairs": 813064,
+          "gpu_raster_ms": 3.098624,
+          "tile_candidate_p50_p95_p99_max": [
+            0.0,
+            1677.1499999999992,
+            3035.0599999999986,
+            10037.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            0.0,
+            1007.0,
+            1966.0,
+            10037.0
+          ],
+          "ge4096": 332,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "r_16.png",
+          "pairs": 845916,
+          "gpu_raster_ms": 1.664816,
+          "tile_candidate_p50_p95_p99_max": [
+            0.0,
+            1636.199999999999,
+            2559.0699999999983,
+            4135.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            0.0,
+            1055.0,
+            1801.0100000000093,
+            4135.0
+          ],
+          "ge4096": 24,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "r_25.png",
+          "pairs": 828490,
+          "gpu_raster_ms": 1.655584,
+          "tile_candidate_p50_p95_p99_max": [
+            0.0,
+            1615.2999999999984,
+            2821.159999999996,
+            4221.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            0.0,
+            1075.0,
+            1924.0,
+            4221.0
+          ],
+          "ge4096": 9,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "r_33.png",
+          "pairs": 906739,
+          "gpu_raster_ms": 2.3144,
+          "tile_candidate_p50_p95_p99_max": [
+            0.0,
+            1797.3999999999978,
+            2636.1999999999953,
+            4512.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            0.0,
+            1180.0,
+            1789.0100000000093,
+            3673.0
+          ],
+          "ge4096": 0,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "r_41.png",
+          "pairs": 751706,
+          "gpu_raster_ms": 2.446272,
+          "tile_candidate_p50_p95_p99_max": [
+            0.0,
+            1866.349999999998,
+            4020.3599999999915,
+            8102.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            0.0,
+            903.0,
+            1843.0,
+            7361.0
+          ],
+          "ge4096": 344,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "r_50.png",
+          "pairs": 842556,
+          "gpu_raster_ms": 1.758736,
+          "tile_candidate_p50_p95_p99_max": [
+            0.0,
+            1820.1499999999992,
+            3199.329999999992,
+            5612.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            0.0,
+            1050.0,
+            1722.0,
+            4756.0
+          ],
+          "ge4096": 6,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "r_58.png",
+          "pairs": 877296,
+          "gpu_raster_ms": 1.977792,
+          "tile_candidate_p50_p95_p99_max": [
+            0.0,
+            1765.099999999994,
+            2884.049999999975,
+            4329.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            0.0,
+            1080.0,
+            1813.0,
+            4094.0
+          ],
+          "ge4096": 0,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "r_66.png",
+          "pairs": 894646,
+          "gpu_raster_ms": 2.493296,
+          "tile_candidate_p50_p95_p99_max": [
+            0.0,
+            1888.199999999999,
+            3029.6199999999853,
+            4925.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            0.0,
+            1081.0,
+            1963.0100000000093,
+            3552.0
+          ],
+          "ge4096": 0,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "r_75.png",
+          "pairs": 749210,
+          "gpu_raster_ms": 2.659488,
+          "tile_candidate_p50_p95_p99_max": [
+            0.0,
+            1766.349999999998,
+            3736.0199999999995,
+            9393.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            0.0,
+            915.0,
+            1868.0,
+            6351.0
+          ],
+          "ge4096": 270,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "r_83.png",
+          "pairs": 828956,
+          "gpu_raster_ms": 2.0032,
+          "tile_candidate_p50_p95_p99_max": [
+            0.0,
+            1714.3999999999978,
+            2827.159999999996,
+            4809.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            0.0,
+            990.0,
+            1964.0,
+            4809.0
+          ],
+          "ge4096": 145,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "r_91.png",
+          "pairs": 879725,
+          "gpu_raster_ms": 1.874128,
+          "tile_candidate_p50_p95_p99_max": [
+            0.0,
+            1855.0999999999995,
+            2626.0299999999993,
+            3841.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            0.0,
+            1239.0,
+            1885.0,
+            3841.0
+          ],
+          "ge4096": 0,
+          "ge32768": 0,
+          "last_mismatches": 0
+        }
+      ],
+      "cached": {
+        "deferred_ms": 15.271660420694388,
+        "early_ms": 15.883120834284153,
+        "reduction_pct": -4.003889536210381,
+        "paired_reduction_pct": [
+          -5.412487333229388,
+          -2.6343551651828223
+        ],
+        "arm_process_medians_ms": {
+          "deferred": [
+            15.056925001166139,
+            15.486395840222638
+          ],
+          "early": [
+            15.871879159628104,
+            15.894362508940201
+          ]
+        },
+        "max_absolute_loss_difference": 6.887130439281464e-07,
+        "early_hint_successes": [
+          96,
+          96
+        ],
+        "early_raster_calls": [
+          96,
+          96
+        ],
+        "cpu_decode_ms": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "crossover": {
+          "median_pct": 1.1776881587897081,
+          "positive_quartets": 7,
+          "quartet_reductions_pct": [
+            2.739741141664165,
+            0.024786546676047738,
+            2.3807241763276865,
+            7.150249366657269,
+            -0.7466211056592842,
+            1.9159437681527836,
+            0.4394325494266327,
+            0.03261167989510039
+          ]
+        },
+        "smaller_capacity_crossover": {
+          "capacity": 1048576,
+          "median_pct": -2.565073139338725,
+          "quartet_reductions_pct": [
+            -3.163392674784382,
+            -6.067280772794459,
+            0.11056702097843596,
+            -1.9667536038930677,
+            -3.9334406062101035,
+            -0.1913892209609802
+          ]
+        }
+      },
+      "stream": {
+        "deferred_ms": 27.4328374992668,
+        "early_ms": 28.430629167511746,
+        "reduction_pct": -3.6372164136196705,
+        "paired_reduction_pct": [
+          -1.814662992792404,
+          -5.465751761658666
+        ],
+        "arm_process_medians_ms": {
+          "deferred": [
+            27.477783335295193,
+            27.387891663238406
+          ],
+          "early": [
+            27.97641250072047,
+            28.884845834303025
+          ]
+        },
+        "max_absolute_loss_difference": 9.499490261077881e-08,
+        "early_hint_successes": [
+          96,
+          96
+        ],
+        "early_raster_calls": [
+          96,
+          96
+        ],
+        "cpu_decode_ms": [
+          7.511049974709749,
+          7.61335005518049,
+          8.424799889326096,
+          7.497699931263924
+        ],
+        "crossover": {
+          "median_pct": -0.24314349119469725,
+          "positive_quartets": 4,
+          "quartet_reductions_pct": [
+            0.9003863835847281,
+            -6.064572878956964,
+            -9.770821821192222,
+            -0.8022939173931931,
+            2.989098740190821,
+            0.3823951541469195,
+            0.3160069350037986,
+            -5.9695946680889955
+          ]
+        },
+        "smaller_capacity_crossover": {
+          "capacity": 1048576,
+          "median_pct": 2.6652941365703176,
+          "quartet_reductions_pct": [
+            2.7201908715666745,
+            5.330379607328995,
+            8.093620707404437,
+            -10.119567273045416,
+            2.6103974015739606,
+            1.125026872775603
+          ]
+        }
+      }
+    },
+    "train7k": {
+      "points": 747182,
+      "shape": [
+        1600,
+        890
+      ],
+      "camera_names": [
+        "00002.jpg",
+        "00026.jpg",
+        "00051.jpg",
+        "00076.jpg",
+        "00101.jpg",
+        "00126.jpg",
+        "00151.jpg",
+        "00176.jpg",
+        "00202.jpg",
+        "00227.jpg",
+        "00252.jpg",
+        "00277.jpg"
+      ],
+      "pair_capacity": 8388608,
+      "gpu_raster_median_ms": 2.33468,
+      "gpu_raster_range_ms": [
+        1.518832,
+        4.085376
+      ],
+      "pixel_visits_median_of_view_p99": 958.5,
+      "max_visits": 8610.0,
+      "fraction_ge4096": 8.58497191011236e-05,
+      "fraction_ge32768": 0.0,
+      "visited_per_pixel": 256.9068219803371,
+      "pixels_checked": 17088000,
+      "last_mismatches": 0,
+      "route": [
+        "pixel"
+      ],
+      "per_camera": [
+        {
+          "name": "00002.jpg",
+          "pairs": 2595725,
+          "gpu_raster_ms": 2.73368,
+          "tile_candidate_p50_p95_p99_max": [
+            280.0,
+            1620.0000000000036,
+            2874.050000000001,
+            6096.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            228.0,
+            832.0,
+            1681.0,
+            5337.0
+          ],
+          "ge4096": 234,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "00026.jpg",
+          "pairs": 1700470,
+          "gpu_raster_ms": 2.034752,
+          "tile_candidate_p50_p95_p99_max": [
+            196.0,
+            778.0,
+            1417.0200000000004,
+            2964.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            168.0,
+            583.0,
+            1009.0,
+            2964.0
+          ],
+          "ge4096": 0,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "00051.jpg",
+          "pairs": 2635569,
+          "gpu_raster_ms": 2.628672,
+          "tile_candidate_p50_p95_p99_max": [
+            324.0,
+            1251.0,
+            1879.2000000000044,
+            2897.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            259.0,
+            760.0,
+            1224.0,
+            2897.0
+          ],
+          "ge4096": 0,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "00076.jpg",
+          "pairs": 2884915,
+          "gpu_raster_ms": 4.085376,
+          "tile_candidate_p50_p95_p99_max": [
+            416.0,
+            1559.1000000000004,
+            2534.0200000000004,
+            8610.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            223.0,
+            722.0,
+            1449.0,
+            8610.0
+          ],
+          "ge4096": 720,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "00101.jpg",
+          "pairs": 2215780,
+          "gpu_raster_ms": 2.176688,
+          "tile_candidate_p50_p95_p99_max": [
+            221.0,
+            1414.0500000000002,
+            2628.1100000000024,
+            4431.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            193.0,
+            508.0,
+            880.0,
+            4378.0
+          ],
+          "ge4096": 10,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "00126.jpg",
+          "pairs": 2620860,
+          "gpu_raster_ms": 2.258528,
+          "tile_candidate_p50_p95_p99_max": [
+            384.0,
+            1165.0500000000002,
+            1590.0200000000004,
+            2206.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            234.0,
+            645.0,
+            892.0,
+            1910.0
+          ],
+          "ge4096": 0,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "00151.jpg",
+          "pairs": 2267662,
+          "gpu_raster_ms": 2.656592,
+          "tile_candidate_p50_p95_p99_max": [
+            182.0,
+            1352.0500000000002,
+            3218.320000000007,
+            5418.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            169.0,
+            626.0,
+            1180.0,
+            3520.0
+          ],
+          "ge4096": 0,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "00176.jpg",
+          "pairs": 2163542,
+          "gpu_raster_ms": 1.733024,
+          "tile_candidate_p50_p95_p99_max": [
+            370.0,
+            793.0,
+            1000.0100000000002,
+            1343.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            236.0,
+            470.0,
+            587.0,
+            995.0
+          ],
+          "ge4096": 0,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "00202.jpg",
+          "pairs": 2731337,
+          "gpu_raster_ms": 3.479856,
+          "tile_candidate_p50_p95_p99_max": [
+            333.0,
+            1410.7000000000025,
+            2465.2900000000063,
+            6067.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            216.0,
+            702.0,
+            1374.0,
+            6067.0
+          ],
+          "ge4096": 502,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "00227.jpg",
+          "pairs": 2009754,
+          "gpu_raster_ms": 1.518832,
+          "tile_candidate_p50_p95_p99_max": [
+            199.0,
+            1036.0500000000002,
+            1554.0300000000007,
+            2391.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            172.0,
+            442.0,
+            621.0,
+            1115.0
+          ],
+          "ge4096": 0,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "00252.jpg",
+          "pairs": 2367978,
+          "gpu_raster_ms": 2.270464,
+          "tile_candidate_p50_p95_p99_max": [
+            311.0,
+            1354.300000000001,
+            2177.270000000006,
+            3526.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            190.0,
+            471.0,
+            908.0,
+            2282.0
+          ],
+          "ge4096": 0,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "00277.jpg",
+          "pairs": 2559224,
+          "gpu_raster_ms": 2.398896,
+          "tile_candidate_p50_p95_p99_max": [
+            203.0,
+            1654.1500000000005,
+            4038.180000000004,
+            11446.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            179.0,
+            457.0,
+            659.0,
+            4161.0
+          ],
+          "ge4096": 1,
+          "ge32768": 0,
+          "last_mismatches": 0
+        }
+      ]
+    },
+    "train": {
+      "points": 1094123,
+      "shape": [
+        1600,
+        890
+      ],
+      "camera_names": [
+        "00002.jpg",
+        "00026.jpg",
+        "00051.jpg",
+        "00076.jpg",
+        "00101.jpg",
+        "00126.jpg",
+        "00151.jpg",
+        "00176.jpg",
+        "00202.jpg",
+        "00227.jpg",
+        "00252.jpg",
+        "00277.jpg"
+      ],
+      "pair_capacity": 8388608,
+      "gpu_raster_median_ms": 2.6250720000000003,
+      "gpu_raster_range_ms": [
+        1.305616,
+        4.496896
+      ],
+      "pixel_visits_median_of_view_p99": 1089.0,
+      "max_visits": 9888.0,
+      "fraction_ge4096": 0.00030465823970037454,
+      "fraction_ge32768": 0.0,
+      "visited_per_pixel": 234.05112037687266,
+      "pixels_checked": 17088000,
+      "last_mismatches": 0,
+      "route": [
+        "pixel"
+      ],
+      "per_camera": [
+        {
+          "name": "00002.jpg",
+          "pairs": 3030099,
+          "gpu_raster_ms": 3.430208,
+          "tile_candidate_p50_p95_p99_max": [
+            281.0,
+            1926.300000000001,
+            4276.590000000035,
+            9116.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            187.0,
+            830.0,
+            1773.0,
+            7640.0
+          ],
+          "ge4096": 1520,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "00026.jpg",
+          "pairs": 2003845,
+          "gpu_raster_ms": 2.31984,
+          "tile_candidate_p50_p95_p99_max": [
+            210.0,
+            1022.3500000000013,
+            2119.2100000000046,
+            5896.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            150.0,
+            536.0,
+            1129.0,
+            5896.0
+          ],
+          "ge4096": 586,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "00051.jpg",
+          "pairs": 3143055,
+          "gpu_raster_ms": 2.881616,
+          "tile_candidate_p50_p95_p99_max": [
+            353.0,
+            1552.1000000000004,
+            2334.040000000001,
+            3837.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            238.0,
+            860.0,
+            1413.0,
+            3623.0
+          ],
+          "ge4096": 0,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "00076.jpg",
+          "pairs": 3385371,
+          "gpu_raster_ms": 4.496896,
+          "tile_candidate_p50_p95_p99_max": [
+            468.0,
+            1840.1500000000042,
+            3273.0,
+            11412.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            192.0,
+            749.0,
+            1543.0,
+            9888.0
+          ],
+          "ge4096": 1426,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "00101.jpg",
+          "pairs": 2474250,
+          "gpu_raster_ms": 2.815824,
+          "tile_candidate_p50_p95_p99_max": [
+            210.0,
+            1688.7000000000025,
+            3246.040000000001,
+            6889.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            140.0,
+            518.0,
+            930.0,
+            6867.0
+          ],
+          "ge4096": 143,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "00126.jpg",
+          "pairs": 3110689,
+          "gpu_raster_ms": 2.157728,
+          "tile_candidate_p50_p95_p99_max": [
+            440.0,
+            1476.0,
+            2059.090000000002,
+            2741.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            195.0,
+            504.0,
+            876.0,
+            2315.0
+          ],
+          "ge4096": 0,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "00151.jpg",
+          "pairs": 2691708,
+          "gpu_raster_ms": 3.209664,
+          "tile_candidate_p50_p95_p99_max": [
+            181.0,
+            1672.250000000001,
+            4931.040000000001,
+            8364.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            146.0,
+            627.0,
+            1280.0,
+            5861.0
+          ],
+          "ge4096": 626,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "00176.jpg",
+          "pairs": 2284387,
+          "gpu_raster_ms": 1.305616,
+          "tile_candidate_p50_p95_p99_max": [
+            384.0,
+            891.0,
+            1227.050000000001,
+            2161.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            156.0,
+            410.0,
+            541.0,
+            853.0
+          ],
+          "ge4096": 0,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "00202.jpg",
+          "pairs": 3114510,
+          "gpu_raster_ms": 4.413792,
+          "tile_candidate_p50_p95_p99_max": [
+            344.0,
+            1719.250000000001,
+            2991.410000000009,
+            8767.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            182.0,
+            709.0,
+            1462.0,
+            8767.0
+          ],
+          "ge4096": 905,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "00227.jpg",
+          "pairs": 2230668,
+          "gpu_raster_ms": 1.5688,
+          "tile_candidate_p50_p95_p99_max": [
+            205.0,
+            1239.0500000000002,
+            1770.0800000000017,
+            2787.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            147.0,
+            417.0,
+            771.0,
+            2062.0
+          ],
+          "ge4096": 0,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "00252.jpg",
+          "pairs": 2697402,
+          "gpu_raster_ms": 2.43432,
+          "tile_candidate_p50_p95_p99_max": [
+            304.0,
+            1747.2000000000007,
+            3159.2900000000063,
+            4740.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            154.0,
+            484.0,
+            1049.0,
+            3544.0
+          ],
+          "ge4096": 0,
+          "ge32768": 0,
+          "last_mismatches": 0
+        },
+        {
+          "name": "00277.jpg",
+          "pairs": 2939983,
+          "gpu_raster_ms": 1.574176,
+          "tile_candidate_p50_p95_p99_max": [
+            190.5,
+            1989.300000000001,
+            5227.030000000001,
+            16194.0
+          ],
+          "pixel_visit_p50_p95_p99_max": [
+            144.0,
+            435.0,
+            687.0,
+            1491.0
+          ],
+          "ge4096": 0,
+          "ge32768": 0,
+          "last_mismatches": 0
+        }
+      ],
+      "cached": {
+        "deferred_ms": 44.185306241464176,
+        "early_ms": 44.348495832916036,
+        "reduction_pct": -0.36932999979690795,
+        "paired_reduction_pct": [
+          1.0236845090519253,
+          -1.7823682304713317
+        ],
+        "arm_process_medians_ms": {
+          "deferred": [
+            44.50060832702244,
+            43.87000415590592
+          ],
+          "early": [
+            44.04506249314484,
+            44.65192917268723
+          ]
+        },
+        "max_absolute_loss_difference": 2.980232238769531e-07,
+        "early_hint_successes": [
+          96,
+          96
+        ],
+        "early_raster_calls": [
+          96,
+          96
+        ],
+        "cpu_decode_ms": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "crossover": {
+          "median_pct": 0.3555249385995496,
+          "positive_quartets": 5,
+          "quartet_reductions_pct": [
+            0.22290491260674727,
+            0.7704227214210491,
+            0.4881449645923519,
+            -0.6663737539877701,
+            -0.2050728604321428,
+            -0.4587756000996368,
+            0.7457883860784831,
+            1.3963542875685242
+          ]
+        },
+        "smaller_capacity_crossover": {
+          "capacity": 4194304,
+          "median_pct": 0.05617401452111537,
+          "quartet_reductions_pct": [
+            -0.850428463025743,
+            0.806586806313847,
+            -0.6916342810248555,
+            0.16610325830812567,
+            0.19320012083104965,
+            -0.05375522926589493
+          ]
+        }
+      },
+      "stream": {
+        "deferred_ms": 58.30166042142082,
+        "early_ms": 56.84218124467103,
+        "reduction_pct": 2.5033235180615176,
+        "paired_reduction_pct": [
+          2.7999538707763283,
+          2.212049842876862
+        ],
+        "arm_process_medians_ms": {
+          "deferred": [
+            57.770445836164676,
+            58.832875006676964
+          ],
+          "early": [
+            56.15290000181024,
+            57.531462487531826
+          ]
+        },
+        "max_absolute_loss_difference": 5.811452865600586e-07,
+        "early_hint_successes": [
+          96,
+          96
+        ],
+        "early_raster_calls": [
+          96,
+          96
+        ],
+        "cpu_decode_ms": [
+          9.841250022873282,
+          9.575300035066903,
+          10.454650036990643,
+          10.497800074517727
+        ],
+        "crossover": {
+          "median_pct": -0.7156781147490521,
+          "positive_quartets": 2,
+          "quartet_reductions_pct": [
+            -0.3457250943355472,
+            3.785592008985028,
+            -38.056494246584016,
+            -7.083329958088824,
+            -3.0912870017560934,
+            -0.3866166936236759,
+            1.3365472151909752,
+            -1.0447395358744282
+          ]
+        },
+        "smaller_capacity_crossover": {
+          "capacity": 4194304,
+          "median_pct": -0.40211375601485466,
+          "quartet_reductions_pct": [
+            -4.783024368618083,
+            -4.0597439208623465,
+            -1.9534109319377269,
+            2.153373377813006,
+            1.1491834199080175,
+            1.4595432351146131
+          ]
+        }
+      }
+    }
+  },
+  "streaming_train_30k_nsys": {
+    "method": "48 marked streaming updates per arm, separate from wall timing. Associate the first submitting-thread Vulkan queue submit after raster enqueue begins with its Vulkan context and correlation ID. Compare the matched GPU timestamp range to CPU decoding of the next real image.",
+    "arms": {
+      "deferred": {
+        "cpu_ranges": 48,
+        "vk_submit_started_before_decode": 0,
+        "matched_device_intervals": 29,
+        "raster_submission_overlapped_decode": 0,
+        "median_device_overlap_ms": 0.0
+      },
+      "early": {
+        "cpu_ranges": 48,
+        "vk_submit_started_before_decode": 48,
+        "matched_device_intervals": 29,
+        "raster_submission_overlapped_decode": 29,
+        "median_device_overlap_ms": 2.898931
+      }
+    }
+  },
+  "cached_host_gap_train_30k_us": {
+    "steps": 96,
+    "median": 2.7,
+    "maximum": 6.7
+  },
+  "four_views": {
+    "scene": "Chair 30k 8192-point fixed-budget checkpoint, 192x192, four CUDA-resident targets",
+    "method": "Two processes on individual training trajectories. After 25 warm steps, alternate handoff, submit after the last view and submit after each view in counterbalanced blocks of 25 updates. Each block sees 100 camera images. CUDA stream intervals include Vulkan forward/backward, private L1 and fused Adam.",
+    "trials": [
+      {
+        "arms": {
+          "handoff": {
+            "steps": 200,
+            "median_stream_interval_ms": 8.614912033081055,
+            "successful_hints": 0
+          },
+          "last": {
+            "steps": 200,
+            "median_stream_interval_ms": 8.670767784118652,
+            "successful_hints": 200
+          },
+          "each": {
+            "steps": 200,
+            "median_stream_interval_ms": 8.920624256134033,
+            "successful_hints": 800
+          }
+        },
+        "heldout_psnr": 32.66716766357422
+      },
+      {
+        "arms": {
+          "handoff": {
+            "steps": 200,
+            "median_stream_interval_ms": 12.69708776473999,
+            "successful_hints": 0
+          },
+          "last": {
+            "steps": 200,
+            "median_stream_interval_ms": 13.08406400680542,
+            "successful_hints": 200
+          },
+          "each": {
+            "steps": 200,
+            "median_stream_interval_ms": 13.444831848144531,
+            "successful_hints": 800
+          }
+        },
+        "heldout_psnr": 32.59172058105469
+      }
+    ]
+  }
+}
