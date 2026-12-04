@@ -1,5 +1,11 @@
 # gswarp 的 Warp 版本选择
 
+**阶段结论。** 常规训练的性能参照固定为 Warp 1.12.0。在 Python 3.11+ 上，推荐用 1.20.0 测试非默认流的原生 scan、radix sort 和 standard 3DGS 可选的逐位可复现梯度。Python 3.10 继续支持。包声明的 Warp 下界为 1.8.0，本机通过 Rasterizer 的最早补丁版为 1.8.1。精确 1.8.0 的向量 tile 编译失败留作发行决策。[最低版本、wheel 与 GPU 架构边界](#最低版本与安装)
+
+30K 和 50K 的估计已按 SH 阶数、增密、重置和停止增密后的普通步分段。16K / 65K 点的局部收益只计入对应实验。后续若要继续缩小与原生 CUDA 的差距，可优先用像素反向时间线选择场景。多设备分支仍需在双卡机器上验证当前设备与输入设备不同时的排序和反向。[分阶段训练估计](training_time_projection.md) · [CUDA Graph 的适用条件](training_graph_capture.md) · [与原生 CUDA 的阶段对照](pixel_adjoint_pipeline.md)
+
+收口复核使用提交 `d1e7c83`、Windows x86-64、RTX 4060 Laptop 和 Warp 1.20.0+cu12。92 项测试中 91 项通过，双卡用例跳过。在 Compute Sanitizer memcheck 打开 `--track-stream-ordered-races all` 后，非连续投影输入复用、双流前反向、热缓存下丢弃图、侧流分箱扩容四项均通过，汇总为 0 个错误。[对应回归用例](../tests/test_rasterizer_cuda_contracts.py)
+
 16K 和 65K 点的普通训练步进一步区分了库内的临时分配、增密统计与 Adam。投影的直接描述符已在 1.8.1、1.12 和 1.20 验证；1.20 的小点云连续块整体快约 1.8%。[小点云的逐步开销](small_training_overhead.md) · [投影与原生 CUDA 对照](projection_dispatch.md)
 
 常规 RGB 光度训练后续采用了 8×4 像素分组和按命中像素数选择梯度写回。该优化在 1.8.1、1.12 和 1.20 上均可执行。已用累计墙钟对比旧路径和 Graphdeco CUDA。[像素反向对连续光度步的影响](pixel_adjoint_pipeline.md)
