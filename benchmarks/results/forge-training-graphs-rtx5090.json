@@ -1,0 +1,1287 @@
+{
+  "hardware": "RTX 5090",
+  "uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+  "python": "3.14.3",
+  "forge_runtime_banner": "0.7.1 / 252fc5e3",
+  "forge_source_checkout": "19006a9e1",
+  "gswarp_training_base": "3ef5088",
+  "scene": "NeRF Synthetic Chair",
+  "train_images": 100,
+  "test_images": 200,
+  "start_step": 40000,
+  "resolution": [
+    800,
+    800
+  ],
+  "gaussians": 65536,
+  "batch": 1,
+  "capacity_auto": 131072,
+  "capacity_reserved": 294912,
+  "paired_order": "Within each group, separate fresh processes; reverse the route order on the second pass.",
+  "timings": {
+    "prototype_auto_growth": {
+      "a": {
+        "eager": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.226624011993408,
+          "train_s": 3.4548597000539303,
+          "process_s": 12.2192625,
+          "psnr": 29.643692016601562,
+          "ssim": 0.9397836327552795,
+          "graph": {
+            "builds": 0,
+            "binds": 0,
+            "replays": 0,
+            "build_s": 0.0,
+            "bind_s": 0.0
+          }
+        },
+        "prefix": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.193056106567383,
+          "train_s": 3.4193591999355704,
+          "process_s": 12.5069544,
+          "psnr": 29.643665313720703,
+          "ssim": 0.9397832751274109,
+          "graph": {
+            "builds": 22,
+            "binds": 22,
+            "replays": 1421,
+            "build_s": 0.2155213006772101,
+            "bind_s": 0.006882299669086933,
+            "binding_fast": true,
+            "sample_graph_launches": 1
+          }
+        },
+        "native": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.298271894454956,
+          "train_s": 3.5588137998711318,
+          "process_s": 12.8290421,
+          "psnr": 29.64373016357422,
+          "ssim": 0.9397831559181213,
+          "graph": {
+            "builds": 22,
+            "binds": 22,
+            "replays": 1421,
+            "build_s": 0.2609603004530072,
+            "bind_s": 0.0016504996456205845,
+            "binding_fast": false,
+            "sample_graph_launches": 2
+          }
+        }
+      },
+      "b": {
+        "eager": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.2391040325164795,
+          "train_s": 3.516570699866861,
+          "process_s": 12.5821761,
+          "psnr": 29.643714904785156,
+          "ssim": 0.9397844672203064,
+          "graph": {
+            "builds": 0,
+            "binds": 0,
+            "replays": 0,
+            "build_s": 0.0,
+            "bind_s": 0.0
+          }
+        },
+        "prefix": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.2573440074920654,
+          "train_s": 3.479441000148654,
+          "process_s": 13.1794171,
+          "psnr": 29.64374542236328,
+          "ssim": 0.9397833347320557,
+          "graph": {
+            "builds": 22,
+            "binds": 22,
+            "replays": 1421,
+            "build_s": 0.21843610028736293,
+            "bind_s": 0.007138800108805299,
+            "binding_fast": true,
+            "sample_graph_launches": 1
+          }
+        },
+        "native": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.2481279373168945,
+          "train_s": 3.4793314000125974,
+          "process_s": 12.754522,
+          "psnr": 29.643814086914062,
+          "ssim": 0.9397839903831482,
+          "graph": {
+            "builds": 22,
+            "binds": 22,
+            "replays": 1421,
+            "build_s": 0.26534059969708323,
+            "bind_s": 0.0017240997403860092,
+            "binding_fast": false,
+            "sample_graph_launches": 2
+          }
+        }
+      }
+    },
+    "prototype_prefix_reserved": {
+      "c": {
+        "eager": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.1989760398864746,
+          "train_s": 3.4208175998646766,
+          "process_s": 12.6254061,
+          "psnr": 29.643638610839844,
+          "ssim": 0.9397838115692139,
+          "graph": {
+            "builds": 0,
+            "binds": 0,
+            "replays": 0,
+            "build_s": 0.0,
+            "bind_s": 0.0
+          }
+        },
+        "prefix": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.292191982269287,
+          "train_s": 3.5217132999096066,
+          "process_s": 12.4411158,
+          "psnr": 29.64376449584961,
+          "ssim": 0.9397832751274109,
+          "graph": {
+            "builds": 1,
+            "binds": 1,
+            "replays": 1400,
+            "build_s": 0.037954799830913544,
+            "bind_s": 0.00022000004537403584,
+            "binding_fast": true,
+            "sample_graph_launches": 1
+          }
+        }
+      },
+      "d": {
+        "eager": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.1953279972076416,
+          "train_s": 3.4575549999717623,
+          "process_s": 12.5509102,
+          "psnr": 29.643775939941406,
+          "ssim": 0.9397831559181213,
+          "graph": {
+            "builds": 0,
+            "binds": 0,
+            "replays": 0,
+            "build_s": 0.0,
+            "bind_s": 0.0
+          }
+        },
+        "prefix": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.306175947189331,
+          "train_s": 3.541110899997875,
+          "process_s": 12.7498508,
+          "psnr": 29.643564224243164,
+          "ssim": 0.9397826194763184,
+          "graph": {
+            "builds": 1,
+            "binds": 1,
+            "replays": 1400,
+            "build_s": 0.039895599940791726,
+            "bind_s": 0.00029850006103515625,
+            "binding_fast": true,
+            "sample_graph_launches": 1
+          }
+        }
+      }
+    },
+    "prototype_fidelityfx_reserved": {
+      "e": {
+        "eager": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.640320062637329,
+          "train_s": 4.094491699943319,
+          "process_s": 13.868987,
+          "psnr": 29.643640518188477,
+          "ssim": 0.9397833347320557,
+          "graph": {
+            "builds": 0,
+            "binds": 0,
+            "replays": 0,
+            "build_s": 0.0,
+            "bind_s": 0.0
+          }
+        },
+        "sdk": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.302432060241699,
+          "train_s": 3.5719285998493433,
+          "process_s": 12.7216992,
+          "psnr": 29.643651962280273,
+          "ssim": 0.9397833347320557,
+          "graph": {
+            "builds": 1,
+            "binds": 1,
+            "replays": 1400,
+            "build_s": 0.1398056000471115,
+            "bind_s": 0.0001810002140700817,
+            "binding_fast": true,
+            "sample_graph_launches": 2
+          }
+        }
+      },
+      "f": {
+        "eager": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.2855679988861084,
+          "train_s": 4.02572809997946,
+          "process_s": 12.9364314,
+          "psnr": 29.643720626831055,
+          "ssim": 0.9397833347320557,
+          "graph": {
+            "builds": 0,
+            "binds": 0,
+            "replays": 0,
+            "build_s": 0.0,
+            "bind_s": 0.0
+          }
+        },
+        "sdk": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.1938560009002686,
+          "train_s": 3.403609500033781,
+          "process_s": 12.5038791,
+          "psnr": 29.643651962280273,
+          "ssim": 0.9397831559181213,
+          "graph": {
+            "builds": 1,
+            "binds": 1,
+            "replays": 1400,
+            "build_s": 0.13539279997348785,
+            "bind_s": 0.00018690014258027077,
+            "binding_fast": true,
+            "sample_graph_launches": 2
+          }
+        }
+      }
+    },
+    "prototype_adjoint_auto_growth": {
+      "g": {
+        "eager": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.2727038860321045,
+          "train_s": 3.503902900032699,
+          "process_s": 12.4619454,
+          "psnr": 29.64368438720703,
+          "ssim": 0.9397832751274109,
+          "graph": {
+            "builds": 0,
+            "binds": 0,
+            "replays": 0,
+            "build_s": 0.0,
+            "bind_s": 0.0
+          }
+        },
+        "adjoint": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.077120065689087,
+          "train_s": 3.8842295000795275,
+          "process_s": 12.9404615,
+          "psnr": 29.64361572265625,
+          "ssim": 0.9397838115692139,
+          "graph": {
+            "builds": 1,
+            "binds": 1,
+            "replays": 1000,
+            "build_s": 0.1320170999970287,
+            "bind_s": 0.0,
+            "binding_fast": true,
+            "sample_graph_launches": 1
+          }
+        }
+      },
+      "h": {
+        "eager": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.2016959190368652,
+          "train_s": 3.401423499919474,
+          "process_s": 12.4339762,
+          "psnr": 29.6435604095459,
+          "ssim": 0.9397827386856079,
+          "graph": {
+            "builds": 0,
+            "binds": 0,
+            "replays": 0,
+            "build_s": 0.0,
+            "bind_s": 0.0
+          }
+        },
+        "adjoint": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.026815891265869,
+          "train_s": 3.2675316999666393,
+          "process_s": 12.3685212,
+          "psnr": 29.6435546875,
+          "ssim": 0.9397833943367004,
+          "graph": {
+            "builds": 1,
+            "binds": 1,
+            "replays": 1000,
+            "build_s": 0.13260829984210432,
+            "bind_s": 0.0,
+            "binding_fast": true,
+            "sample_graph_launches": 1
+          }
+        }
+      }
+    },
+    "prototype_adjoint_reserved": {
+      "i": {
+        "eager": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.2675840854644775,
+          "train_s": 3.5319481999613345,
+          "process_s": 12.471879,
+          "psnr": 29.643625259399414,
+          "ssim": 0.9397834539413452,
+          "graph": {
+            "builds": 0,
+            "binds": 0,
+            "replays": 0,
+            "build_s": 0.0,
+            "bind_s": 0.0
+          }
+        },
+        "adjoint": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.0197439193725586,
+          "train_s": 3.2589493000414222,
+          "process_s": 12.0150217,
+          "psnr": 29.643678665161133,
+          "ssim": 0.9397842288017273,
+          "graph": {
+            "builds": 1,
+            "binds": 1,
+            "replays": 1000,
+            "build_s": 0.1334824999794364,
+            "bind_s": 0.0,
+            "binding_fast": true,
+            "sample_graph_launches": 1
+          }
+        }
+      },
+      "j": {
+        "eager": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.1559998989105225,
+          "train_s": 3.4027478999923915,
+          "process_s": 12.4104951,
+          "psnr": 29.643720626831055,
+          "ssim": 0.9397839307785034,
+          "graph": {
+            "builds": 0,
+            "binds": 0,
+            "replays": 0,
+            "build_s": 0.0,
+            "bind_s": 0.0
+          }
+        },
+        "adjoint": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.050463914871216,
+          "train_s": 3.287647800054401,
+          "process_s": 12.1438938,
+          "psnr": 29.64374351501465,
+          "ssim": 0.9397836327552795,
+          "graph": {
+            "builds": 1,
+            "binds": 1,
+            "replays": 1000,
+            "build_s": 0.1309954000171274,
+            "bind_s": 0.0,
+            "binding_fast": true,
+            "sample_graph_launches": 1
+          }
+        }
+      }
+    },
+    "product_fidelityfx_reserved": {
+      "k": {
+        "eager": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.4524800777435303,
+          "train_s": 3.8293968001380563,
+          "process_s": 14.0073395,
+          "psnr": 29.643831253051758,
+          "ssim": 0.9397844076156616
+        },
+        "sdk": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 4.481056213378906,
+          "train_s": 4.829285399988294,
+          "process_s": 15.1080096,
+          "psnr": 29.64376449584961,
+          "ssim": 0.9397841691970825
+        }
+      },
+      "l": {
+        "eager": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.481600046157837,
+          "train_s": 3.9014712998177856,
+          "process_s": 13.5883055,
+          "psnr": 29.643779754638672,
+          "ssim": 0.9397838711738586
+        },
+        "sdk": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.5187840461730957,
+          "train_s": 3.8406521000433713,
+          "process_s": 13.7347731,
+          "psnr": 29.643712997436523,
+          "ssim": 0.9397841691970825
+        }
+      }
+    },
+    "product_fidelityfx_auto_growth": {
+      "m": {
+        "eager": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.227679967880249,
+          "train_s": 3.5116943998727947,
+          "process_s": 12.5408283,
+          "psnr": 29.643665313720703,
+          "ssim": 0.9397829174995422
+        },
+        "sdk": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.1802239418029785,
+          "train_s": 3.3778065000660717,
+          "process_s": 14.4403295,
+          "psnr": 29.643630981445312,
+          "ssim": 0.9397833943367004
+        }
+      },
+      "n": {
+        "eager": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.206144094467163,
+          "train_s": 3.4756981001701206,
+          "process_s": 12.5181297,
+          "psnr": 29.643598556518555,
+          "ssim": 0.9397835731506348
+        },
+        "sdk": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.2287039756774902,
+          "train_s": 3.4566110998857766,
+          "process_s": 14.4331705,
+          "psnr": 29.64376449584961,
+          "ssim": 0.9397838711738586
+        }
+      }
+    },
+    "product_adjoint_and_combined_reserved": {
+      "o": {
+        "eager": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.187648057937622,
+          "train_s": 3.447019000072032,
+          "process_s": 12.5102436,
+          "psnr": 29.643651962280273,
+          "ssim": 0.9397829174995422
+        },
+        "adjoint": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.0135679244995117,
+          "train_s": 3.2876854001078755,
+          "process_s": 12.1008459,
+          "psnr": 29.643728256225586,
+          "ssim": 0.9397838115692139
+        },
+        "both": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.0883519649505615,
+          "train_s": 3.874802100006491,
+          "process_s": 12.7974806,
+          "psnr": 29.643728256225586,
+          "ssim": 0.9397839903831482
+        }
+      },
+      "p": {
+        "eager": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.204224109649658,
+          "train_s": 3.4745326000265777,
+          "process_s": 12.4559522,
+          "psnr": 29.643705368041992,
+          "ssim": 0.9397833943367004
+        },
+        "adjoint": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.061568021774292,
+          "train_s": 3.3643696999643,
+          "process_s": 12.1222429,
+          "psnr": 29.643665313720703,
+          "ssim": 0.9397831559181213
+        },
+        "both": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.096575975418091,
+          "train_s": 3.3614626000635326,
+          "process_s": 12.1739968,
+          "psnr": 29.643728256225586,
+          "ssim": 0.9397833347320557
+        }
+      }
+    },
+    "product_combined_auto_growth": {
+      "q": {
+        "eager": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.1908159255981445,
+          "train_s": 3.483864299952984,
+          "process_s": 12.5157412,
+          "psnr": 29.643718719482422,
+          "ssim": 0.9397844076156616
+        },
+        "both": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.0420799255371094,
+          "train_s": 3.2537084000650793,
+          "process_s": 14.303837,
+          "psnr": 29.643590927124023,
+          "ssim": 0.9397836923599243
+        }
+      },
+      "r": {
+        "eager": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.156991958618164,
+          "train_s": 3.4137779001612216,
+          "process_s": 12.2740546,
+          "psnr": 29.643699645996094,
+          "ssim": 0.9397835731506348
+        },
+        "both": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.054527997970581,
+          "train_s": 3.28221940016374,
+          "process_s": 14.505508,
+          "psnr": 29.643630981445312,
+          "ssim": 0.9397830367088318
+        }
+      }
+    },
+    "cuda_device_extent_prototype_reserved": {
+      "u": {
+        "eager": {
+          "backend": "forge-cuda",
+          "step_ms": 2.2824320793151855,
+          "train_s": 2.5672488000709563,
+          "process_s": 10.377854,
+          "psnr": 29.643579483032227,
+          "ssim": 0.9397833943367004
+        },
+        "count": {
+          "backend": "forge-cuda",
+          "step_ms": 2.1270720958709717,
+          "train_s": 2.4533723001368344,
+          "process_s": 10.2872869,
+          "psnr": 29.643651962280273,
+          "ssim": 0.9397838115692139,
+          "cuda_extent": {
+            "fits": 1400,
+            "retries": 0,
+            "receipt_ms": 0.00964989885687828
+          }
+        }
+      },
+      "v": {
+        "eager": {
+          "backend": "forge-cuda",
+          "step_ms": 2.305824041366577,
+          "train_s": 2.619072699919343,
+          "process_s": 10.2714517,
+          "psnr": 29.643651962280273,
+          "ssim": 0.9397836327552795
+        },
+        "count": {
+          "backend": "forge-cuda",
+          "step_ms": 2.1250240802764893,
+          "train_s": 2.4471935001201928,
+          "process_s": 10.0489132,
+          "psnr": 29.643735885620117,
+          "ssim": 0.9397841095924377,
+          "cuda_extent": {
+            "fits": 1400,
+            "retries": 0,
+            "receipt_ms": 0.009650015272200108
+          }
+        }
+      }
+    },
+    "cuda_device_extent_product_reserved": {
+      "w": {
+        "eager": {
+          "backend": "forge-cuda",
+          "step_ms": 2.3347198963165283,
+          "train_s": 2.676924000028521,
+          "process_s": 10.539765,
+          "psnr": 29.643779754638672,
+          "ssim": 0.9397832751274109
+        },
+        "device": {
+          "backend": "forge-cuda",
+          "step_ms": 2.1954240798950195,
+          "train_s": 2.5448633001651615,
+          "process_s": 10.2119984,
+          "psnr": 29.643695831298828,
+          "ssim": 0.9397841095924377
+        }
+      },
+      "x": {
+        "eager": {
+          "backend": "forge-cuda",
+          "step_ms": 2.2979838848114014,
+          "train_s": 2.612330500036478,
+          "process_s": 10.8370217,
+          "psnr": 29.643735885620117,
+          "ssim": 0.9397836923599243
+        },
+        "device": {
+          "backend": "forge-cuda",
+          "step_ms": 2.1330881118774414,
+          "train_s": 2.4654455001000315,
+          "process_s": 10.3047002,
+          "psnr": 29.643693923950195,
+          "ssim": 0.9397836923599243
+        }
+      }
+    },
+    "cuda_device_extent_product_overflow": {
+      "y": {
+        "eager": {
+          "backend": "forge-cuda",
+          "step_ms": 2.4302079677581787,
+          "train_s": 2.799787800060585,
+          "process_s": 10.7880475,
+          "psnr": 29.643728256225586,
+          "ssim": 0.9397831559181213
+        },
+        "device": {
+          "backend": "forge-cuda",
+          "step_ms": 3.0183680057525635,
+          "train_s": 3.422180199995637,
+          "process_s": 12.265684,
+          "psnr": 29.6436710357666,
+          "ssim": 0.9397831559181213
+        }
+      },
+      "z": {
+        "eager": {
+          "backend": "forge-cuda",
+          "step_ms": 2.4125120639801025,
+          "train_s": 2.720129100140184,
+          "process_s": 10.4111277,
+          "psnr": 29.64370346069336,
+          "ssim": 0.9397833347320557
+        },
+        "device": {
+          "backend": "forge-cuda",
+          "step_ms": 2.960416078567505,
+          "train_s": 3.337147600017488,
+          "process_s": 11.8928534,
+          "psnr": 29.643749237060547,
+          "ssim": 0.9397842288017273
+        }
+      }
+    },
+    "product_long_reserved": {
+      "long-a": {
+        "eager": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.2214720249176025,
+          "train_s": 16.72641919995658,
+          "process_s": 25.7335565,
+          "psnr": 29.695253372192383,
+          "ssim": 0.9404723644256592
+        },
+        "adjoint": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.3096001148223877,
+          "train_s": 17.309865299845114,
+          "process_s": 26.765657,
+          "psnr": 29.69524383544922,
+          "ssim": 0.9404718279838562
+        },
+        "both": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.097599983215332,
+          "train_s": 15.818984599784017,
+          "process_s": 24.3466897,
+          "psnr": 29.695056915283203,
+          "ssim": 0.9404697418212891
+        }
+      },
+      "long-b": {
+        "eager": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.244960069656372,
+          "train_s": 16.608169400133193,
+          "process_s": 25.0170695,
+          "psnr": 29.695270538330078,
+          "ssim": 0.940470814704895
+        },
+        "adjoint": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.048448085784912,
+          "train_s": 15.606634499970824,
+          "process_s": 24.0267565,
+          "psnr": 29.69519805908203,
+          "ssim": 0.940468966960907
+        },
+        "both": {
+          "backend": "forge-vulkan-cuda",
+          "step_ms": 3.0905919075012207,
+          "train_s": 15.815010700142011,
+          "process_s": 24.3008232,
+          "psnr": 29.695051193237305,
+          "ssim": 0.9404696822166443
+        }
+      }
+    },
+    "warp_reference": {
+      "backend": "warp-cuda",
+      "step_ms": 2.2394559383392334,
+      "train_s": 2.3279444000218064,
+      "process_s": 8.41985,
+      "psnr": 29.643579483032227,
+      "ssim": 0.9397827982902527
+    }
+  },
+  "nsight_systems_step32": {
+    "eager": {
+      "vulkan": {
+        "vkQueueSubmit": {
+          "calls": 11,
+          "ms": 0.248691
+        },
+        "vkWaitForFences": {
+          "calls": 1,
+          "ms": 0.001633
+        }
+      },
+      "host_ms": {
+        "stage.binning": 1.155445,
+        "stage.backward": 0.838513,
+        "step.forward_and_loss": 3.095941
+      },
+      "api_calls": {
+        "Create Vulkan Queue": 24,
+        "Vulkan profiling started": 1,
+        "vkAllocateDescriptorSets": 14,
+        "vkBeginCommandBuffer": 10,
+        "vkBindBufferMemory": 12,
+        "vkCmdBindDescriptorSets": 1,
+        "vkCmdBindPipeline": 18,
+        "vkCmdPipelineBarrier": 63,
+        "vkCreateBuffer": 12,
+        "vkCreateFence": 11,
+        "vkCreateSemaphore": 11,
+        "vkDestroyFence": 11,
+        "vkDestroySemaphore": 11,
+        "vkEndCommandBuffer": 10,
+        "vkMapMemory": 8,
+        "vkQueueSubmit": 11,
+        "vkUnmapMemory": 7,
+        "vkUpdateDescriptorSets": 14,
+        "vkWaitForFences": 1
+      }
+    },
+    "sdk": {
+      "vulkan": {
+        "vkQueueSubmit": {
+          "calls": 12,
+          "ms": 0.266503
+        },
+        "vkWaitForFences": {
+          "calls": 1,
+          "ms": 0.001272
+        }
+      },
+      "host_ms": {
+        "stage.binning": 1.042258,
+        "stage.backward": 1.600539,
+        "step.forward_and_loss": 2.932176
+      },
+      "api_calls": {
+        "Create Vulkan Queue": 24,
+        "Vulkan profiling started": 1,
+        "vkAllocateDescriptorSets": 12,
+        "vkBeginCommandBuffer": 10,
+        "vkBindBufferMemory": 11,
+        "vkCmdBindDescriptorSets": 2,
+        "vkCmdBindPipeline": 16,
+        "vkCmdPipelineBarrier": 63,
+        "vkCreateBuffer": 11,
+        "vkCreateFence": 12,
+        "vkCreateSemaphore": 12,
+        "vkDestroyFence": 13,
+        "vkDestroySemaphore": 13,
+        "vkEndCommandBuffer": 10,
+        "vkMapMemory": 4,
+        "vkQueueSubmit": 12,
+        "vkUnmapMemory": 4,
+        "vkUpdateDescriptorSets": 12,
+        "vkWaitForFences": 1
+      }
+    },
+    "both": {
+      "vulkan": {
+        "vkQueueSubmit": {
+          "calls": 13,
+          "ms": 0.279141
+        },
+        "vkWaitForFences": {
+          "calls": 1,
+          "ms": 0.001102
+        }
+      },
+      "host_ms": {
+        "stage.binning": 0.950428,
+        "stage.backward": 0.649536,
+        "step.forward_and_loss": 2.664539
+      },
+      "api_calls": {
+        "Create Vulkan Queue": 24,
+        "Vulkan profiling started": 1,
+        "vkAllocateDescriptorSets": 7,
+        "vkBeginCommandBuffer": 10,
+        "vkBindBufferMemory": 7,
+        "vkCmdBindDescriptorSets": 1,
+        "vkCmdBindPipeline": 11,
+        "vkCmdPipelineBarrier": 68,
+        "vkCreateBuffer": 7,
+        "vkCreateFence": 13,
+        "vkCreateSemaphore": 13,
+        "vkDestroyFence": 14,
+        "vkDestroySemaphore": 14,
+        "vkEndCommandBuffer": 10,
+        "vkQueueSubmit": 13,
+        "vkUpdateDescriptorSets": 7,
+        "vkWaitForFences": 1
+      }
+    },
+    "adjoint": {
+      "vulkan": {
+        "vkQueueSubmit": {
+          "calls": 12,
+          "ms": 0.277628
+        },
+        "vkWaitForFences": {
+          "calls": 1,
+          "ms": 0.001343
+        }
+      },
+      "host_ms": {
+        "stage.binning": 1.179387,
+        "stage.backward": 0.765952,
+        "step.forward_and_loss": 2.938493
+      },
+      "api_calls": {
+        "Create Vulkan Queue": 24,
+        "Vulkan profiling started": 1,
+        "vkAllocateDescriptorSets": 9,
+        "vkBeginCommandBuffer": 10,
+        "vkBindBufferMemory": 8,
+        "vkCmdBindDescriptorSets": 1,
+        "vkCmdBindPipeline": 13,
+        "vkCmdPipelineBarrier": 41,
+        "vkCreateBuffer": 8,
+        "vkCreateFence": 12,
+        "vkCreateSemaphore": 12,
+        "vkDestroyFence": 12,
+        "vkDestroySemaphore": 12,
+        "vkEndCommandBuffer": 10,
+        "vkMapMemory": 4,
+        "vkQueueSubmit": 12,
+        "vkUnmapMemory": 4,
+        "vkUpdateDescriptorSets": 9,
+        "vkWaitForFences": 1
+      }
+    },
+    "cu-eager": {
+      "binning": {
+        "host_nvtx_ms": 0.957449,
+        "cuda_kernel_ms": 0.049953,
+        "kernels": 10
+      },
+      "copies": {
+        "HtoD": {
+          "count": 9,
+          "bytes": 2520,
+          "ms": 0.002752
+        },
+        "DtoH": {
+          "count": 1,
+          "bytes": 16,
+          "ms": 0.000704
+        },
+        "DtoD": {
+          "count": 1,
+          "bytes": 4,
+          "ms": 0.000768
+        }
+      },
+      "waits": {
+        "cudaStreamSynchronize_v3020": {
+          "calls": 2,
+          "ms": 0.484971
+        }
+      }
+    },
+    "cu-device": {
+      "binning": {
+        "host_nvtx_ms": 1.013131,
+        "cuda_kernel_ms": 0.053919999999999996,
+        "kernels": 11
+      },
+      "copies": {
+        "HtoD": {
+          "count": 9,
+          "bytes": 2544,
+          "ms": 0.002752
+        },
+        "DtoH": {
+          "count": 1,
+          "bytes": 16,
+          "ms": 0.00064
+        },
+        "DtoD": {
+          "count": 1,
+          "bytes": 4,
+          "ms": 0.000832
+        }
+      },
+      "waits": {
+        "cudaEventSynchronize_v3020": {
+          "calls": 1,
+          "ms": 0.008947
+        },
+        "cudaStreamSynchronize_v3020": {
+          "calls": 1,
+          "ms": 0.132641
+        }
+      }
+    }
+  },
+  "product_parity": {
+    "sdk": {
+      "dense-retry": {
+        "pairs": [
+          261004,
+          261004
+        ],
+        "rgb_max": 0.0,
+        "l1_diff": 0.0,
+        "gradient_rel_l2": [
+          1.5725676904940576e-07,
+          1.7033685766618218e-07,
+          9.591165712178344e-08,
+          6.311319910092364e-06,
+          2.8430341081641728e-05
+        ]
+      },
+      "dense-fit": {
+        "pairs": [
+          262705,
+          262705
+        ],
+        "rgb_max": 0.0,
+        "l1_diff": 0.0,
+        "gradient_rel_l2": [
+          5.345268951570168e-07,
+          1.3402320434263878e-07,
+          1.4845030191456282e-07,
+          1.534447443374542e-05,
+          6.683511490709902e-05
+        ]
+      },
+      "multi": {
+        "pairs": [
+          15820,
+          15927,
+          15820,
+          15927
+        ],
+        "rgb_max": 0.0,
+        "l1_diff": 0.0,
+        "gradient_rel_l2": [
+          1.244402044076289e-06,
+          1.803407813114175e-07,
+          1.0078686775053199e-07,
+          8.51767828648709e-06,
+          2.2767936004233553e-05
+        ]
+      },
+      "ties": {
+        "pairs": [
+          372,
+          372
+        ],
+        "rgb_max": 0.0,
+        "l1_diff": 0.0,
+        "gradient_rel_l2": [
+          2.6973904184491053e-06,
+          4.904183740022293e-07,
+          3.486039687815693e-07,
+          3.8461337182004007e-07,
+          2.3008743926775918e-07
+        ]
+      },
+      "unbounded-empty": {
+        "pairs": [
+          0,
+          0
+        ],
+        "rgb_max": 0.0,
+        "l1_diff": 0.0,
+        "gradient_rel_l2": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "bounded-empty": {
+        "pairs": [
+          0,
+          0
+        ],
+        "rgb_max": 0.0,
+        "l1_diff": 0.0,
+        "gradient_rel_l2": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "adjoint": {
+      "dense-retry": {
+        "pairs": [
+          261004,
+          261004
+        ],
+        "rgb_max": 0.0,
+        "l1_diff": 0.0,
+        "gradient_rel_l2": [
+          9.844415206656903e-08,
+          2.1573063195185934e-07,
+          1.1365354956451049e-07,
+          3.2054397751626704e-06,
+          1.2780548751080293e-05
+        ]
+      },
+      "dense-fit": {
+        "pairs": [
+          262705,
+          262705
+        ],
+        "rgb_max": 0.0,
+        "l1_diff": 0.0,
+        "gradient_rel_l2": [
+          7.334965208486279e-07,
+          1.6166535301584578e-07,
+          1.1062977775752927e-07,
+          2.0846695711197724e-05,
+          8.763358265957766e-05
+        ]
+      },
+      "multi": {
+        "pairs": [
+          15820,
+          15927,
+          15820,
+          15927
+        ],
+        "rgb_max": 0.0,
+        "l1_diff": 0.0,
+        "gradient_rel_l2": [
+          8.231010502749568e-07,
+          1.8049386209889152e-07,
+          1.5160866916904235e-07,
+          3.981130507880808e-06,
+          1.4648374821949619e-05
+        ]
+      },
+      "ties": {
+        "pairs": [
+          372,
+          372
+        ],
+        "rgb_max": 0.0,
+        "l1_diff": 0.0,
+        "gradient_rel_l2": [
+          2.4647438496836437e-06,
+          2.463147381160513e-07,
+          4.320425238549882e-07,
+          3.5709672214057714e-07,
+          2.678213367804003e-07
+        ]
+      },
+      "unbounded-empty": {
+        "pairs": [
+          0,
+          0
+        ],
+        "rgb_max": 0.0,
+        "l1_diff": 0.0,
+        "gradient_rel_l2": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "bounded-empty": {
+        "pairs": [
+          0,
+          0
+        ],
+        "rgb_max": 0.0,
+        "l1_diff": 0.0,
+        "gradient_rel_l2": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "both": {
+      "dense-retry": {
+        "pairs": [
+          261004,
+          261004
+        ],
+        "rgb_max": 0.0,
+        "l1_diff": 0.0,
+        "gradient_rel_l2": [
+          1.2101839321716067e-07,
+          1.4387396835332478e-07,
+          8.82149726151699e-08,
+          2.4172535125306366e-06,
+          1.713063498857508e-05
+        ]
+      },
+      "dense-fit": {
+        "pairs": [
+          262705,
+          262705
+        ],
+        "rgb_max": 0.0,
+        "l1_diff": 0.0,
+        "gradient_rel_l2": [
+          4.1438253894977437e-07,
+          1.234877033256719e-07,
+          1.3214684544277373e-07,
+          1.1471948773605125e-05,
+          4.5888715719526375e-05
+        ]
+      },
+      "multi": {
+        "pairs": [
+          15820,
+          15927,
+          15820,
+          15927
+        ],
+        "rgb_max": 0.0,
+        "l1_diff": 0.0,
+        "gradient_rel_l2": [
+          9.517071405842089e-07,
+          1.7104182365870332e-07,
+          7.688995862158765e-08,
+          9.788671837027793e-06,
+          3.991697930894297e-05
+        ]
+      },
+      "ties": {
+        "pairs": [
+          372,
+          372
+        ],
+        "rgb_max": 0.0,
+        "l1_diff": 0.0,
+        "gradient_rel_l2": [
+          2.133533096241408e-06,
+          2.1619608630182035e-07,
+          2.803927754459019e-07,
+          3.2767182966271793e-07,
+          3.425473835006825e-07
+        ]
+      },
+      "unbounded-empty": {
+        "pairs": [
+          0,
+          0
+        ],
+        "rgb_max": 0.0,
+        "l1_diff": 0.0,
+        "gradient_rel_l2": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "bounded-empty": {
+        "pairs": [
+          0,
+          0
+        ],
+        "rgb_max": 0.0,
+        "l1_diff": 0.0,
+        "gradient_rel_l2": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "input_digests": {
+    "train": [
+      "10719d32ba6994912afb6478a876a9be2ba88639f35a81ea59cb7db51475348f",
+      "59c6b2480288d64e3c8405e1ffecc7b3e0506a3f5a578f50f27c5f2cd924a970"
+    ],
+    "test": [
+      "c656db6e5567db4e477baa260f186b4de6d0960dfdea709f06409effe7166750",
+      "e0b1b3c1e315100dca21d44d68a83715629d0555f7c39dc2f589499c25854f74"
+    ]
+  },
+  "gswarp_graph_revision": "28b1bc1",
+  "gswarp_cuda_count_revision": "6cde695",
+  "forge_native_sha256": "a70cbec89226af960ca0c165868c44f5c3dfec1e234992af7cdc04ff2ddd1008",
+  "protocol": "Python start to exit includes image decode, resume, both 200-view evaluations, training and save. Per-step medians exclude first five steps. All ordinary runs use CUDA stream events without per-step fences.",
+  "workload": "Fixed topology, single-view RGB L1. Each optimizer call consumes gradients for all five parameter groups.",
+  "routes": {
+    "eager": "Fused Torch Adam, parallel image decoding and early Vulkan readback; no optional Graph",
+    "prefix": "Prototype composing device-prefix sort and adjacent DSL kernels",
+    "native": "Prototype padded i64 persistent native full sort inside Graph",
+    "sdk": "Two stable FidelityFX u32 sorts inside Graph",
+    "adjoint": "Vulkan native buffer fills and four adjoint DSL kernels inside Graph",
+    "both": "FidelityFX sorting plus adjoint Graph",
+    "count": "Prototype CUDA device-prefix path",
+    "device": "Delivered CUDA device-prefix path"
+  },
+  "regression": "18 tests and 6 subtests passed, including native CUDA oracle, late backward, camera rebinding, overlapping forward leases and Vulkan checkpoint lifetime."
+}

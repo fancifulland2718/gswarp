@@ -1,5 +1,39 @@
 # 用多视角图像拟合一份 3DGS 模型
 
+## 单视图训练的 Forge Graph 与外部算子
+
+在 `forge-vulkan-cuda` 上，Torch CUDA 消费 RGB、计算 L1 并更新参数。Vulkan 端的两个 Graph 可以分别启用。
+
+- `--vulkan-adjoint-graph` 将 Vulkan 梯度缓冲清零、光栅反向、投影反向、协方差反向与参数梯度累加录入 Forge Graph。单视图 L1 反向重放已绑定的 Graph，切换相机内参或配对缓冲时重新绑定。多视图累积和任意 Torch 图像损失使用原有反向入口。
+- `--vulkan-sort-dxc PATH` 指定可输出 SPIR-V 的 DXC。对于需要检查容量的单视图，Graph 录入配对发射、两次 FidelityFX Parallel Sort 和 tile 区间写出。先按深度位排序，再按 tile 稳定排序，可保持原有 64 位键及相等键的顺序。固定容量的外部计划随工作区扩容重建。扫描生成的 64 位计数在排序前提交回读，到检查溢出时才消费。
+- `--cuda-device-count` 用于 `forge-cuda`。默认 CUDA 流先把两个真实计数异步复制到固定页内存，继续提交带有效长度的排序和区间写出，再等待该次复制的事件。容量不足会重试。其他流沿用已有的流间排序。这个选项适合已掌握配对数上界的工作负载。
+
+在 Python 中，相应入口为 `VulkanRGBTraining(pair_capacity, adjoint_graph=True, sort_compiler_path=dxc)` 和 `tile_sort_workspace(pair_capacity, provider="device_prefix")`。训练器默认并行解码、按输入清单顺序上传相机和图像，并在 CUDA 设备上使用 fused Adam，包括恢复旧优化器状态。
+
+**RTX 5090 上的 Chair 续训。** 从第 40,000 步检查点恢复，固定 65,536 个高斯，800×800，每步一张训练图，训练前后各评估全部 200 张测试图。下表的两项时间分别来自正序和反序独立进程。基线已经使用并行解码、fused Adam 和 Vulkan 提前回读。容量均为 294,912 个配对槽位。
+
+| 实验 | 基线热步 → 开启后，ms | 基线完整进程 → 开启后，s |
+| --- | --- | --- |
+| Vulkan 反向 Graph，1,000 步 | 3.188 → 3.014 / 3.204 → 3.062 | 12.51 → 12.10 / 12.46 → 12.12 |
+| Vulkan 反向 Graph + FidelityFX，5,000 步 | 3.221 → 3.098 / 3.245 → 3.091 | 25.73 → 24.35 / 25.02 → 24.30 |
+| Forge CUDA 设备端有效长度，1,000 步 | 2.335 → 2.195 / 2.298 → 2.133 | 10.54 → 10.21 / 10.84 → 10.31 |
+
+单开 FidelityFX 的两轮 1,000 步完整进程分别多用 1.10 s 和 0.15 s。Vulkan 从 131,072 槽位开始扩容时，两个 Graph 同开的完整进程多用 1.79 s 和 2.23 s，尽管热步有所缩短。只开反向 Graph 的 5,000 步完整进程一轮慢 1.03 s，另一轮快 0.99 s。各选项均保留显式选择。
+
+CUDA 工作区设为 131,072 槽位时，Chair 的视图需要重试。设备端计数路径两轮完整进程均比原路径多用约 1.48 s。这个工作负载适合在已有容量估计时尝试 294,912 槽位。
+
+第 32 个更新的 Nsight Systems 记录中，Vulkan 两图同开将前向含 L1 的主机区间从 3.096 降到 2.665 ms，反向阶段从 0.839 降到 0.650 ms。该更新的描述符集分配从 14 次降到 7 次，缓冲创建从 12 次降到 7 次，队列提交从 11 次增至 13 次，两者均有一次 fence 等待。Forge CUDA 的两种路径都回读 16 字节。打开设备端有效长度后，捕获中两次流同步变成一次流同步和一次计数事件等待。
+
+等深度、空画面、溢出重试和多视图回退均逐项对照了有效排序 ID 和 tile 区间。三个 Vulkan Graph 配置的 RGB 和 L1 都与对照完全相同，五组梯度最大相对 L2 差低于 8.8×10⁻⁵。全部 5,000 步实验在同一 200 张测试图上的 PSNR 为 29.69505–29.69527 dB。[逐组耗时、质量和 Nsight 数据](../benchmarks/results/forge-training-graphs-rtx5090.json)
+
+两图同开的 PowerShell 复现参数如下，`$scene` 和 `$checkpoint` 分别指向 Chair 数据目录和对应第 40,000 步的训练检查点。
+
+```powershell
+python examples/fit_multiview.py $scene runs/chair-graph --backend forge-vulkan-cuda --width 800 --batch 1 --train-views 100 --test-views 200 --points 262144 --seed-cap 65536 --seed 64 --resume $checkpoint --steps 5000 --pair-capacity 294912 --vulkan-adjoint-graph --vulkan-sort-dxc (Get-Command dxc.exe).Source
+```
+
+## 多视图拟合
+
 已有固定拓扑 RGB 检查点可以用 Vulkan 定向四边形或八边形生成留出图像，交给 Torch CUDA 计算指标。三个 800×800 检查点的图像误差、完整前向时间和显存见[硬件光栅评估](forge_graphics_evaluation.md)。
 
 [`examples/fit_multiview.py`](../examples/fit_multiview.py) 读取 NeRF Synthetic 的 `transforms_train.json`、`transforms_test.json` 和 RGB(A) 图像。它按 Blender 相机约定生成视图与投影矩阵，将透明背景合成白色，保持图像宽高比。默认从单位立方体内的 8192 个高斯出发，用多台相机的 RGB L1 损失共同训练位置、颜色、尺度、旋转和不透明度。模型采用固定点数和与视角无关的颜色，适合检查设备切换、梯度累积和断点续训。成熟训练器中的球谐外观、自适应增密和 L1/SSIM 损失可分别加入对照。[Graphdeco 参考实现](https://github.com/graphdeco-inria/gaussian-splatting) · [gsplat 训练器](https://github.com/nerfstudio-project/gsplat/blob/main/examples/simple_trainer.py)
