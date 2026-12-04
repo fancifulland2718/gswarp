@@ -1,8 +1,39 @@
 # Forge 光栅的硬件分流与 CUDA/Vulkan 耗时
 
-RTX 5090 上的 Standard RGB 训练按视图的 tile 数、Gaussian 数和实际配对数选择反向实现。固定前向和训练数据后，Chair 800×800 的热训练步从 CUDA 6.05–6.06 ms 降至 3.93–3.94 ms，从 Vulkan 6.61–6.71 ms 降至 4.82–4.85 ms。[本次训练、各阶段及负载对照](../benchmarks/results/forge-raster-routing-5090.json)
+## 光栅前向与训练同步
 
-## Chair 训练与负载选择
+RTX 5090 上，65,536 点、800×800 的 Chair 训练视图现在用一个 256 线程工作组处理一个 16×16 tile。工作组按深度顺序把最多 256 个 Gaussian 的位置、形状、透明度、颜色及可选深度装入 10 KiB 共享内存，每个像素独立执行原有的合成和提前终止。边缘像素和已终止的像素仍参与协作装载。块内在载荷就绪和复用前各设一道屏障，前向选择只使用已经可见的负载数。CUDA 和 Vulkan 共用此 DSL。[实现](../gswarp/_internal/backends/forge/tiles_shared.py)
+
+在同一恢复步 32 的 Nsight Systems 捕获中，CUDA 光栅前向从 1.170 ms 降到 0.172–0.188 ms，Warp CUDA 为 0.189 ms。Nsight Compute 单独重放时，前向从 1.31 ms 降到 0.206 ms。L1TEX 全局读取 sector 从 390,697,448 降至 3,410,011，已执行指令从 954,127,283 降至 101,899,104，驱动报告的寄存器数两次都是 72/线程。sector 是这个层级的访问计数，DRAM 流量需另测。[原始计数与测试结果](../benchmarks/results/forge-forward-5090.json)
+
+用 Python 3.14.3 在同一张 RTX 5090 上从相同的 40,000 步模型和 Adam 状态继续训练 1,000 步。100 个训练视角、batch 1，训练前后各评估 200 张留出图。下表使用相同的新训练器，独立进程各两次，第二轮反序。`device` 固定原前向，`auto` 按负载选择前向，反向选择与分桶相同。热步是第 6–1,000 步相邻 Torch CUDA 流事件的时间间隔，包含提交间隙。训练窗口用主机墙钟测至全部损失回传，完整进程还包括启动、数据与检查点加载、两轮评估及保存。
+
+| 后端、前向 | 热步 ms | 训练窗口 s | 完整进程 s |
+| --- | ---: | ---: | ---: |
+| Forge CUDA，device | 3.49–3.50 | 3.88–3.89 | 13.59–13.95 |
+| Forge CUDA，auto | 2.95–2.99 | 3.50–3.68 | 13.21–13.49 |
+| Forge Vulkan，device | 4.12–4.16 | 4.51–4.63 | 15.76–16.20 |
+| Forge Vulkan，auto | 4.16–4.17 | 4.59–4.77 | 15.73–16.20 |
+| Warp CUDA | 2.72–2.84 | 4.67–4.77 | 13.80–14.30 |
+
+单独在各阶段两端同步，取 16 个完整更新的中位数。CUDA 的光栅前向为 1.276 → 0.338 ms，Vulkan 为 0.887 → 0.503 ms，Warp 为 0.265 ms。两种 Forge 后端在 100 个不同训练视角都命中了共享前向。Vulkan 用共享前向时，整个反向仍需 2.39 ms，分桶 1.07 ms，Adam 0.96 ms。Vulkan 的前向改善在完整训练中没有显示出稳定的净收益。显式每步等待的诊断中，它的热步从 4.92–4.94 升至 5.08–5.18 ms。相同机器复跑上一提交 `33b4477` 的原训练器，完整进程分别为 CUDA 14.53–14.65 s、Vulkan 16.76–17.04 s。旧训练器每步等待，两代训练器的热步口径不同。
+
+CUDA 分桶通常一次回读两个 int64，确定覆盖记录和配对长度，默认尝试每点两个记录、最多 8 MiB 的临时空间。容量不足时用已经算出的偏移按需扩容，再读取精确配对数。样本训练步在 `stage.binning` 中从两次各 8 字节回读变成一次 16 字节。训练循环把损失在设备上分块收集，训练窗口末尾才回传。流事件按块回收，`--fence-steps` 可独立测量每次更新的完成耗时。共享 Vulkan 训练保留跨 API 信号量与容量检查。该步新旧路径均记录了 12 次 Vulkan 队列提交和 3 次 fence 等待。
+
+固定模型，在 160、320、512、800 四种宽度和 4,096、65,536 两档点数各测 16 个相同视角。同后端的自动与原前向在全部样本上 RGB 和 L1 的最大绝对差均为 0。五组梯度最大相对 L2 为 CUDA 3.81e-4、Vulkan 2.21e-4。24 次完整续训的最终留出 PSNR 为 29.64358–29.64378 dB。边界回归另检查多批候选、空区间、提前终止、非整 tile、深度与 Flow 的贡献者 ID、权重和偏移。
+
+默认仅在这张卡已测的负载类别自动切换。160×160、65,536 点的 CUDA 驻留前向用原 warp32 为 0.248 ms，共享前向为 0.629 ms，故保留 warp32。单独指定 `GSWARP_FORGE_FORWARD=device|shared|pixel` 可以固定前向。`GSWARP_FORGE_RASTER` 的原有显式配置继续固定其算法组合。运行报告的 `last_raster_selection.forward` 和 `forward_workload` 给出最近实际选择的前向和输入，尚未观察配对数的视图可直接采用设备默认值。
+
+```powershell
+python benchmarks/forge_training_routes.py $scene $checkpoint --arch cuda --forward-only --output forward-cuda.json
+python benchmarks/forge_training_routes.py $scene $checkpoint --arch vulkan --forward-only --output forward-vulkan.json
+$env:GSWARP_FORGE_FORWARD = 'auto'
+python examples/fit_multiview.py $scene $output --backend forge-vulkan-cuda --width 800 --batch 1 --train-views 100 --test-views 200 --points 262144 --seed-cap 65536 --seed 64 --resume $checkpoint --steps 1000
+```
+
+## 前一轮 Chair 反向优化
+
+该轮固定前向和训练数据。Chair 800×800 的热训练步从 CUDA 6.05–6.06 ms 降至 3.93–3.94 ms，从 Vulkan 6.61–6.71 ms 降至 4.82–4.85 ms。[各阶段与负载对照](../benchmarks/results/forge-raster-routing-5090.json)
 
 Python 3.14.3，同一张 RTX 5090，Forge CUDA 或 Vulkan 负责渲染，Torch CUDA 计算损失并更新 Adam。Warp CUDA 使用 stable 实现。每个配置在两个独立进程中从第 40,000 步的相同模型与 Adam 状态继续训练 1,000 步。固定 65,536 点、100 个训练视图、每步一张图，训练前后各评估全部 200 张留出图。第二轮反序，共用磁盘缓存。热步取第 6–1,000 步的中位数，累计包含全部更新，完整进程从启动到写完模型、预览和指标并退出。正式计时均关闭 profiler。
 
@@ -46,8 +77,8 @@ python examples/fit_multiview.py $scene $output --width 800 --batch 1 --train-vi
 
 | Forge 执行设备 | 运行时硬件信息 | 默认光栅路径 |
 | --- | --- | --- |
-| RTX 5090 CUDA | SM 120，170 个 SM，本机 Forge 编译目标为 `sm_120` | warp32 前向，实测负载使用子组归并反向，其余使用 warp32 反向 |
-| RTX 5090 Vulkan | 默认 subgroup 32，支持 compute subgroup basic/arithmetic 和原生存储缓冲 FP32 原子加 | 逐像素前向，实测负载使用子组归并反向，其余使用逐像素反向 |
+| RTX 5090 CUDA | SM 120，170 个 SM，本机 Forge 编译目标为 `sm_120` | 前向按负载选 warp32、共享 tile 或逐像素，反向选 warp32 或子组归并 |
+| RTX 5090 Vulkan | 默认 subgroup 32，支持 compute subgroup basic/arithmetic 和原生存储缓冲 FP32 原子加 | 前向按负载选逐像素或共享 tile，反向选逐像素或子组归并 |
 | Radeon(TM) Graphics Vulkan | 默认 subgroup 64，支持 compute subgroup basic/arithmetic，Forge 报告缺少原生存储缓冲 FP32 原子加 | 逐像素前向，subgroup 归并反向 |
 | Ryzen 9 9950X CPU | x64 | 逐像素前反向 |
 

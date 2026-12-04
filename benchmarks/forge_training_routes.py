@@ -1,4 +1,4 @@
-"""Compare Forge raster adjoints and stable Warp on the same checkpoint and held-out views."""
+"""Compare Forge forward or backward raster paths and stable Warp on fixed held-out views."""
 import argparse
 import json
 import os
@@ -14,18 +14,21 @@ sys.path[:0] = [str(ROOT), str(ROOT / "examples")]
 from fit_multiview import activated, load_views, render
 
 
-def check_load(arch, views, model):
+def check_load(arch, views, model, *, forward_only=False):
     import taichi_forge as ti
     from gswarp._internal.backends.forge import tiles
     from gswarp.forge import VulkanRGBTraining, tile_sort_workspace
     from gswarp.rasterizer import set_compute_depth
 
-    base = "warp32" if arch == "cuda" else "pixel"
+    base = "device" if forward_only else ("warp32" if arch == "cuda" else "pixel")
+    candidate = "shared" if forward_only else "subgroup"
     scope = VulkanRGBTraining(131072) if arch == "vulkan" else tile_sort_workspace(131072, provider="prefix")
 
     def evaluate(route, camera, target, *, collect_image=False):
         os.environ["GSWARP_DSL"] = "warp" if route == "warp" else "forge"
-        os.environ["GSWARP_FORGE_RASTER"] = "auto" if route == "warp" else route
+        mode = "auto" if route == "warp" else route
+        os.environ["GSWARP_FORGE_RASTER"] = "auto" if forward_only else mode
+        os.environ["GSWARP_FORGE_FORWARD"] = mode if forward_only else "device"
         set_compute_depth(False)
         if arch == "vulkan" and route != "warp":
             image = None
@@ -41,12 +44,12 @@ def check_load(arch, views, model):
         torch.cuda.synchronize()
         return image, loss, *grads
 
-    selection, errors, samples = [], {}, {base: [], "subgroup": []}
+    selection, errors, samples = [], {}, {base: [], candidate: []}
     names = ("image", "loss", "position", "color", "opacity", "scale", "rotation")
     with scope:
         for camera, target in views:
             reference = evaluate(base, camera, target, collect_image=True)
-            for route in ("subgroup", "auto", "warp"):
+            for route in (candidate, "auto", "warp"):
                 values = evaluate(route, camera, target, collect_image=True)
                 if route == "auto":
                     selection.append(tiles.last_raster_selection())
@@ -58,7 +61,7 @@ def check_load(arch, views, model):
                     relative = (diff.norm() / ref.norm().clamp_min(1e-30)).item()
                     prev_abs, prev_rel = by_tensor.get(name, (0, 0))
                     by_tensor[name] = [max(absolute, prev_abs), max(relative, prev_rel)]
-        for route in (base, "subgroup", "subgroup", base):
+        for route in (base, candidate, candidate, base):
             times = []
             for camera, target in views:
                 start = time.perf_counter_ns()
@@ -76,6 +79,8 @@ def main():
     parser.add_argument("--widths", type=int, nargs="+", default=[160, 320, 512, 800])
     parser.add_argument("--strides", type=int, nargs="+", default=[16, 1])
     parser.add_argument("--views", type=int, default=16)
+    parser.add_argument("--forward-only", action="store_true",
+                        help="Compare forward implementations with the same automatic adjoint")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if min(args.widths + args.strides + [args.views]) < 1:
@@ -91,7 +96,7 @@ def main():
         views, digest = load_views(args.scene, "test", args.views, width, "cuda")
         for stride in args.strides:
             model = tuple(t[::stride].detach().contiguous().requires_grad_() for t in activated(params))
-            row = check_load(args.arch, views, model)
+            row = check_load(args.arch, views, model, forward_only=args.forward_only)
             out.append(dict(width=width, stride=stride, test_data_sha256=digest, **row))
             print(width, row["points"], {k: list(map(statistics.median, v)) for k, v in row["samples_ms"].items()})
     args.output.write_text(json.dumps(out, indent=2, allow_nan=False) + "\n", encoding="utf-8")
