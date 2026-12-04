@@ -136,7 +136,7 @@ def ssim(images, targets):
 
 
 @torch.no_grad()
-def evaluate(params, views, interop, foreground, batch_size, *, per_view=None):
+def evaluate(params, views, interop, foreground, batch_size, *, per_view=None, ssim_fn=ssim):
     model = activated(params)
     rows, preview = [], None
     for start in range(0, len(views), batch_size):
@@ -149,7 +149,7 @@ def evaluate(params, views, interop, foreground, batch_size, *, per_view=None):
             sq = (image - target).square()
             mask = foreground[start + j]
             masked_mse = (sq * mask).sum() / (3 * mask.sum())
-            row = [-10 * sq.mean().clamp_min(1e-12).log10(), ssim(image[None], target[None])[0],
+            row = [-10 * sq.mean().clamp_min(1e-12).log10(), ssim_fn(image[None], target[None])[0],
                    -10 * masked_mse.clamp_min(1e-12).log10(), (image - target).abs().mean()]
             if per_view is not None:
                 m = mask[None, None].float()
