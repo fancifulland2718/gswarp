@@ -395,8 +395,10 @@ def render_stage(inputs, p, bins, features, aux=()):
             render, _ = tiles.pixel_kernels(p.coverage_mode)
             ranges, ids = bins.bounds, bins.point_list
         else:
-            render, _ = tiles.raster_kernels()
             ranges, ids = bins.kernel_args if isinstance(bins, ResidentBins) else (bins.ranges, bins.point_list)
+            # The bounded Vulkan path observes its count with the image after rendering.
+            pair_count = None if bounded else bins.num_rendered
+            render, _ = tiles.raster_kernels((ranges.shape[0], len(m), pair_count))
         checkpoint = VulkanRasterCheckpoint.for_device(m.device)
         projection = p.tile_checkpoint if isinstance(p, Projected) else None
         resident = checkpoint is not None and projection is not None
@@ -545,7 +547,7 @@ def rasterize_gaussians_backward_typed(
             mode = resolve_tile_coverage_mode_id(get_active_tile_coverage_mode(), BASELINE_3DGS_COVERAGE)
             _, backward = tiles.pixel_kernels(mode)
         else:
-            _, backward = tiles.raster_kernels((ranges.shape[0], n, pair_count))
+            _, backward = tiles.raster_kernels((ranges.shape[0], n, pair_count), backward_only=True)
         args = (
             ranges,
             ids,

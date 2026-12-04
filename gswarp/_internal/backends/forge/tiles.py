@@ -576,7 +576,12 @@ def _cuda_raster_caps(generation):
 # Gaussian count and mean pairs per tile). An unknown class keeps the device default.
 _grouped_5090 = frozenset({(1024, 65536, 256), (1024, 4096, 16),
                            (4096, 65536, 128), (4096, 4096, 8)})
+_shared_cuda_5090 = frozenset({(512, 65536, 512), (1024, 65536, 256), (4096, 65536, 128)})
+_shared_vulkan_5090 = _shared_cuda_5090 | _grouped_5090 | {
+    (128, 4096, 64), (128, 65536, 1024), (512, 4096, 32),
+}
 _last_selection = None
+_last_forward = None
 
 
 def _workload_key(workload):
@@ -586,6 +591,15 @@ def _workload_key(workload):
     if pairs is None or min(tiles, points, pairs) <= 0:
         return None
     return tuple(1 << (v - 1).bit_length() for v in (tiles, points, (pairs + tiles - 1) // tiles))
+
+
+def _is_5090(arch, caps):
+    if not caps:
+        return False
+    if arch == ti.cuda:
+        return caps.get("device_name") == "NVIDIA GeForce RTX 5090" and caps.get("device_compute_capability") == 120
+    identity = caps.get("vendor_id"), caps.get("device_id"), caps.get("subgroup_size")
+    return arch == ti.vulkan and identity == (0x10de, 0x2b85, 32)
 
 
 def select_raster(mode, arch, caps=None, workload=None):
@@ -598,9 +612,7 @@ def select_raster(mode, arch, caps=None, workload=None):
             raise ValueError("warp32 raster requires CUDA")
         return "warp32"
     if arch == ti.cuda:
-        measured = (caps is not None and caps.get("device_name") == "NVIDIA GeForce RTX 5090"
-                    and caps.get("device_compute_capability") == 120)
-        if mode == "subgroup" or (measured and _workload_key(workload) in _grouped_5090):
+        if mode == "subgroup" or (_is_5090(arch, caps) and _workload_key(workload) in _grouped_5090):
             return "warp32_subgroup"
         return "warp32"
     capable = (arch == ti.vulkan and caps is not None and caps["subgroup_basic"]
@@ -610,14 +622,35 @@ def select_raster(mode, arch, caps=None, workload=None):
             raise ValueError("subgroup raster requires Vulkan compute subgroup arithmetic and 256 threads per block")
         return "subgroup"
     if capable:
-        measured = (caps.get("vendor_id"), caps.get("device_id"), caps.get("subgroup_size")) == (0x10de, 0x2b85, 32)
-        if not caps["native_f32_atomic_add"] or (measured and _workload_key(workload) in _grouped_5090):
+        if not caps["native_f32_atomic_add"] or (_is_5090(arch, caps) and _workload_key(workload) in _grouped_5090):
             return "subgroup"
     return "pixel"
 
 
-def raster_route(workload=None):
-    global _last_selection
+def select_forward(request, mode, route, arch, caps, workload):
+    original = "warp32" if route.startswith("warp32") else "pixel"
+    if request == "device" or (request == "auto" and mode != "auto"):
+        return original
+    if request == "pixel":
+        return "pixel"
+    shared_ok = arch == ti.cuda or (arch == ti.vulkan and caps and caps["workgroup_limit"] >= 256)
+    if request == "shared":
+        if not shared_ok:
+            raise ValueError("shared raster requires CUDA or Vulkan with 256 threads per workgroup")
+        return "shared"
+    if request != "auto":
+        raise ValueError("GSWARP_FORGE_FORWARD must be auto, device, shared or pixel")
+    if shared_ok and _is_5090(arch, caps):
+        key = _workload_key(workload)
+        if key in (_shared_cuda_5090 if arch == ti.cuda else _shared_vulkan_5090):
+            return "shared"
+        if arch == ti.cuda and key == (4096, 4096, 8):
+            return "pixel"
+    return original
+
+
+def _raster_selection(workload, *, backward_only=False):
+    global _last_selection, _last_forward
     arch = active_arch()
     mode = os.environ.get("GSWARP_FORGE_RASTER", "auto")
     generation = ti.lang.impl.runtime_generation()
@@ -627,34 +660,54 @@ def raster_route(workload=None):
     elif arch == ti.cuda and workload is not None:
         caps = _cuda_raster_caps(generation)
     route = select_raster(mode, arch, caps, workload)
+    request = os.environ.get("GSWARP_FORGE_FORWARD", "auto")
+    forward = select_forward(request, mode, route, arch, caps, workload)
     if workload is not None:
         source = "override" if mode != "auto" else "device_default"
         if mode == "auto" and route != select_raster(mode, arch, caps):
             source = "measured_workload"
         _last_selection = generation, mode, workload, route, source
-    return route
+        if not backward_only:
+            _last_forward = generation, workload, forward
+    return forward, route
+
+
+def raster_route(workload=None):
+    return _raster_selection(workload)[1]
 
 
 def last_raster_selection():
     if _last_selection is None or _last_selection[0] != ti.lang.impl.runtime_generation():
         return None
-    _, mode, workload, route, source = _last_selection
+    generation, mode, workload, route, source = _last_selection
     tiles, points, pairs = workload
-    return dict(mode=mode, tiles=tiles, gaussians=points, pairs=pairs, route=route, source=source,
-                workload_class=_workload_key(workload))
+    result = dict(mode=mode, tiles=tiles, gaussians=points, pairs=pairs, route=route, source=source,
+                  workload_class=_workload_key(workload))
+    if _last_forward is not None and _last_forward[0] == generation:
+        _, inputs, forward = _last_forward
+        result["forward"] = forward
+        result["forward_workload"] = dict(tiles=inputs[0], gaussians=inputs[1], pairs=inputs[2])
+    return result
 
 
-def raster_kernels(workload=None, *, last_workload=False):
-    if last_workload and _last_selection is not None and _last_selection[0] == ti.lang.impl.runtime_generation():
-        workload = _last_selection[2]
-    route = raster_route(workload)
-    if route == "subgroup":
-        from . import tiles_subgroup
-        return render, tiles_subgroup.backward
-    if route in ("warp32", "warp32_subgroup"):
+def raster_kernels(workload=None, *, last_workload=False, backward_only=False):
+    generation = ti.lang.impl.runtime_generation()
+    if (last_workload and _last_selection is not None and _last_forward is not None
+            and _last_selection[0] == _last_forward[0] == generation):
+        forward, route = _last_forward[2], _last_selection[3]
+    else:
+        forward, route = _raster_selection(workload, backward_only=backward_only)
+    primal, adjoint = render, backward
+    if forward == "shared":
+        from . import tiles_shared
+        primal = tiles_shared.render
+    elif forward == "warp32":
         from . import tiles_warp32
-        if route == "warp32_subgroup":
-            from . import tiles_subgroup
-            return tiles_warp32.render, tiles_subgroup.backward
-        return tiles_warp32.render, tiles_warp32.backward
-    return render, backward
+        primal = tiles_warp32.render
+    if route in ("subgroup", "warp32_subgroup"):
+        from . import tiles_subgroup
+        adjoint = tiles_subgroup.backward
+    elif route == "warp32":
+        from . import tiles_warp32
+        adjoint = tiles_warp32.backward
+    return primal, adjoint

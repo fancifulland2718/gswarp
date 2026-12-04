@@ -49,6 +49,14 @@ class DeviceTests(unittest.TestCase):
         self.assertEqual(tiles.select_raster("auto", tiles.ti.cuda, cuda | {"device_name": "other"}, large), "warp32")
         self.assertEqual(tiles.select_raster("auto", tiles.ti.vulkan, vk | {"device_id": 0}, large), "pixel")
         self.assertEqual(tiles.select_raster("auto", tiles.ti.vulkan, vk | {"subgroup_basic": False}, large), "pixel")
+        for arch, caps, base in ((tiles.ti.cuda, cuda, "warp32"), (tiles.ti.vulkan, vk, "pixel")):
+            self.assertEqual(tiles.select_forward("auto", "auto", base, arch, caps, large), "shared")
+            self.assertEqual(tiles.select_forward("auto", "auto", base, arch, caps, (2500, 65536, None)), base)
+            self.assertEqual(tiles.select_forward("device", "auto", base, arch, caps, large), base)
+            self.assertEqual(tiles.select_forward("auto", base, base, arch, caps, large), base)
+        self.assertEqual(tiles.select_forward("auto", "auto", "warp32", tiles.ti.cuda, cuda, small), "warp32")
+        with self.assertRaises(ValueError):
+            tiles.select_forward("shared", "auto", "pixel", tiles.ti.vulkan, vk | {"workgroup_limit": 128}, large)
 
     @unittest.skipUnless(importlib.util.find_spec("taichi_forge"), "Forge is optional")
     def test_vulkan_sort_requires_provider_and_uses_key_width_threshold(self):
