@@ -35,6 +35,12 @@ class TileWorkspaceTests(unittest.TestCase):
             p.counts = torch.tensor([65, 80], dtype=torch.int32, device=device)
             with self.assertRaises(OverflowError):
                 standard._build_known_size_bins(p, 8, 40, "warp_radix")
+            if arch == ti.cuda:
+                from gswarp.forge import tile_sort_workspace
+                with tile_sort_workspace(200, provider="device_prefix"), \
+                        patch.object(standard, "get_active_binning_sort_mode", return_value="warp_radix"):
+                    with self.assertRaises(OverflowError):
+                        standard._build_binning_state(p, 640, 128)
             # Two long sweeps exceed the initial four coverage records on CUDA.
             p.rect[:] = torch.tensor([0, 0, 8, 40], device=device)
             p.counts[:] = 320
@@ -42,6 +48,10 @@ class TileWorkspaceTests(unittest.TestCase):
             for mode in ("warp_radix", "warp_depth_stable_tile"):
                 bins = standard._build_known_size_bins(p, 8, 40, mode)
                 self.assertEqual(bins.point_list.tolist(), [1, 0] * 320)
+            if arch == ti.cuda:
+                with tile_sort_workspace(1, provider="device_prefix"), \
+                        patch.object(standard, "get_active_binning_sort_mode", return_value="warp_radix"):
+                    self.assertEqual(standard._build_binning_state(p, 640, 128).point_list.tolist(), [1, 0] * 320)
 
     def test_counts_ties_fallback_and_scope(self):
         from gswarp._internal.backends.forge import standard
@@ -56,6 +66,8 @@ class TileWorkspaceTests(unittest.TestCase):
         device = torch.device("cuda:0" if arch == ti.cuda else "cpu")
         with execution_context(device, execution_arch=name):
             providers = [("native", None), ("prefix", None)]
+            if arch == ti.cuda:
+                providers.append(("device_prefix", None))
             if arch == ti.vulkan and (dxc := shutil.which("dxc")):
                 providers.append(("fidelityfx", dxc))
             for provider, compiler in providers:
@@ -107,7 +119,7 @@ class TileWorkspaceTests(unittest.TestCase):
                 refs = [render(d, cfg) for d, cfg in zip((a, b), configs)]
                 grads = [torch.autograd.grad(out[0].mean(), parameters(d))
                          for (_, out), d in zip(refs, (a, b))]
-            for provider in ("native", "prefix"):
+            for provider in ("native", "prefix", "device_prefix"):
                 with dsl("forge"), tile_sort_workspace(2048, provider=provider):
                     outputs = [render(d, cfg) for d, cfg in zip((a, b), configs)]
                 for j in (1, 0):
@@ -127,7 +139,7 @@ class TileWorkspaceTests(unittest.TestCase):
         from benchmarks.dsl_accuracy import native_raster, scene, settings
         from gswarp.forge import tile_sort_workspace
 
-        for provider in ("native", "prefix"):
+        for provider in ("native", "prefix", "device_prefix"):
             with tile_sort_workspace(4096, provider=provider):
                 for mode in ("warp_radix", "warp_depth_stable_tile"):
                     for points in (81, 47):

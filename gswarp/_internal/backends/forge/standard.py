@@ -276,6 +276,16 @@ def _build_binning_state(p, height, width):
         return GlobalDepthOrder(bounds, visible[order].int())
     workspace = current_tile_sort_workspace()
     if workspace is not None and workspace.provider == "device_prefix" and sort in ("warp_radix", "auto"):
+        if p.opacity.is_cuda and len(p.rect) and torch.cuda.current_stream(p.opacity.device).cuda_stream == 0:
+            # Using the same capacity for records and pairs makes emit_prefix's
+            # overflow guard reject incomplete coverage before indexing records.
+            rect = p.rect
+            record_ends, records, counts = _prepare_coverage(p, rect, workspace.capacity)
+            _, ends = _pair_prefix(p, counts, False)
+            result = workspace.sort_cuda_prefix(p, ends, record_ends, records, nx, ny)
+            if result is not None:
+                return BinningState(nx, ny, *result)
+            return _build_known_size_bins(p, nx, ny, sort)
         checkpoint = VulkanRasterCheckpoint.for_device(p.opacity.device)
         if checkpoint is not None and isinstance(p, Projected) and len(p.buffers.radii):
             return workspace.sort_device_counts(

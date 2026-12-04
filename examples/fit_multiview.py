@@ -200,6 +200,8 @@ def main():
                         help="Use a FidelityFX sort Graph for single-view Vulkan CUDA training (SPIR-V DXC path)")
     parser.add_argument("--vulkan-adjoint-graph", action="store_true",
                         help="Replay single-view RGB L1 gradients and Vulkan buffer clears in a Forge Graph")
+    parser.add_argument("--cuda-device-count", action="store_true",
+                        help="Overlap pair-count readback with Forge CUDA sorting when --pair-capacity fits the view")
     parser.add_argument("--resume", type=Path, help="Restore model, Adam moments and camera cursor")
     parser.add_argument("--resume-lr-factor", type=float,
                         help="Multiply restored Adam learning rates once at the start of this segment")
@@ -228,6 +230,8 @@ def main():
     shared = args.backend == "forge-vulkan-cuda"
     if (args.vulkan_sort_dxc or args.vulkan_adjoint_graph) and not shared:
         parser.error("Vulkan training Graph options require --backend forge-vulkan-cuda")
+    if args.cuda_device_count and args.backend != "forge-cuda":
+        parser.error("--cuda-device-count requires --backend forge-cuda")
     dsl, arch = args.backend.split("-")[:2]
     os.environ.update(GSWARP_DSL=dsl, GSWARP_FORGE_ARCH=arch)
     from gswarp.rasterizer import set_compute_depth
@@ -242,7 +246,7 @@ def main():
         from gswarp.forge import tile_sort_workspace
 
         ti.init(arch=getattr(ti, arch), enable_fallback=False)
-        provider = "device_prefix" if arch == "vulkan" else "prefix"
+        provider = "device_prefix" if arch == "vulkan" or args.cuda_device_count else "prefix"
         if shared:
             from gswarp.forge import VulkanRGBTraining
 

@@ -32,6 +32,7 @@ class _TileSortWorkspace:
         self.program = None
         self.plans = {}
         self.graph_sort = None
+        self.host_counts = self.count_ready = None
         self.scan = None
         self.ends = None
         self.record_ends = None
@@ -80,15 +81,43 @@ class _TileSortWorkspace:
         self.scan.run(ends)
         return ends
 
-    def sort_projected_prefix(self, buffers, coverage_mode, nx, submit):
+    def _packed_prefix_plan(self):
         if True not in self.plans:
             self.plans[True] = self._prepare(True)
-        keys, values, extent, plan = self.plans[True]
+        return self.plans[True]
+
+    def sort_projected_prefix(self, buffers, coverage_mode, nx, submit):
+        keys, values, extent, plan = self._packed_prefix_plan()
         ends = self.ends
         submit(tiles.emit_prefix, buffers.rect, ends, buffers.depth, self.record_ends, self.records,
                coverage_mode, nx, buffers.radii, False, True, keys, values, extent.state)
         plan.run()
         return keys, values, extent.state, ends
+
+    def sort_cuda_prefix(self, projected, ends, record_ends, records, nx, ny):
+        """Enqueue sort and range export before consuming exact counts on the Torch default stream."""
+        program = ti.lang.impl.get_runtime().prog
+        if self.closed or (self.program is not None and self.program is not program):
+            raise RuntimeError("Open a new tile sort workspace after closing or resetting Forge")
+        self.program = program
+        keys, values, extent, plan = self._packed_prefix_plan()
+        rect = projected.rect
+        if self.host_counts is None:
+            self.host_counts = torch.empty(2, dtype=torch.int64, device="cpu", pin_memory=True)
+            self.count_ready = torch.cuda.Event()
+        self.host_counts.copy_(torch.stack((record_ends[-1], ends[-1])), non_blocking=True)
+        self.count_ready.record(torch.cuda.current_stream(rect.device))
+        ids = rect.new_empty(self.capacity)
+        ranges = rect.new_zeros((nx * ny, 2))
+        launch(tiles.emit_prefix, rect, ends, projected.depth, record_ends, records, projected.coverage_mode,
+               nx, projected.radii, False, True, keys, values, extent.state)
+        plan.run()
+        launch(tiles.export_sorted_prefix, keys, values, extent.state, ranges, ids)
+        self.count_ready.synchronize()
+        required, count = self.host_counts.tolist()
+        if required > self.capacity or not 0 <= count <= self.capacity:
+            return None
+        return ids[:count], ranges, count
 
     def sort_training_view(self, view, mode):
         from .graph_tile_sort import GraphTileSort
@@ -158,6 +187,7 @@ class _TileSortWorkspace:
                 self.owners.close()
                 self.plans.clear()
                 self.graph_sort = None
+                self.host_counts = self.count_ready = None
                 self.scan = None
                 self.ends = self.record_ends = self.records = None
                 self.program = None
@@ -170,7 +200,9 @@ def tile_sort_workspace(capacity, *, provider="native", compiler_path=None):
     capacity bounds the number of point/tile pairs per plan. Larger views use
     the ordinary binning path. Native and prefix plans accept both key widths.
     device_prefix keeps projected counts on the GPU for packed keys with
-    resident Vulkan outputs. Other configurations use the prefix plan.
+    resident Vulkan outputs. On the default CUDA stream it overlaps the exact
+    count observation with a capacity-bounded packed sort. Oversized CUDA
+    views retry at their exact size. Other configurations use the prefix plan.
     FidelityFX accepts the 32-bit warp_depth_stable_tile mode on Vulkan and
     requires an explicit SPIR-V-capable DXC. Exit before resetting Forge.
     """
