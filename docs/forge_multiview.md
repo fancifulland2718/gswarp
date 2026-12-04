@@ -2,6 +2,8 @@
 
 ## 单视图训练的 Forge Graph 与外部算子
 
+不同排序在同一份配对键、完整分桶和续训中的对照见 [RTX 5090 瓦片排序实测](forge_tile_sort_comparison.md)。
+
 在 `forge-vulkan-cuda` 上，Torch CUDA 消费 RGB、计算 L1 并更新参数。Vulkan 端的两个 Graph 可以分别启用。
 
 - `--vulkan-adjoint-graph` 将 Vulkan 梯度缓冲清零、光栅反向、投影反向、协方差反向与参数梯度累加录入 Forge Graph。单视图 L1 反向重放已绑定的 Graph，切换相机内参或配对缓冲时重新绑定。多视图累积和任意 Torch 图像损失使用原有反向入口。
