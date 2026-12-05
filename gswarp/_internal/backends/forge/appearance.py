@@ -51,15 +51,42 @@ def harmonic(k, d):
 coefficients = array(vec3, ndim=2)
 
 
+@ti.func
+def evaluate_color(i, position, camera: ti.template(), sh: ti.template(), count):
+    d = position - vec3(camera[0], camera[1], camera[2])
+    d /= ti.sqrt(ti.max(d.dot(d), 1e-20))
+    rgb = vec3(0.5)
+    for k in range(count):
+        rgb += harmonic(k, d)[0] * sh[i, k]
+    return rgb
+
+
 @ti.kernel
 def evaluate(means: points, camera: scalars, sh: coefficients, count: ti.i32, raw: points):
     for i in range(raw.shape[0]):
-        d = means[i] - vec3(camera[0], camera[1], camera[2])
-        d /= ti.sqrt(ti.max(d.dot(d), 1e-20))
-        rgb = vec3(0.5)
-        for k in range(count):
-            rgb += harmonic(k, d)[0] * sh[i, k]
-        raw[i] = rgb
+        raw[i] = evaluate_color(i, means[i], camera, sh, count)
+
+
+rgb_masks = array(ti.u8, ndim=1)
+
+
+@ti.func
+def clamp_and_mask(rgb):
+    mask = 0
+    for channel in ti.static(range(3)):
+        mask |= ti.i32(rgb[channel] >= 0.0) << channel
+    # Torch CUDA clamp_min(0) maps negative numbers and -0 to +0 and preserves NaN bits.
+    bits = ti.bit_cast(rgb, ti.u32)
+    negative = (bits >= ti.u32(0x80000000)) & (bits <= ti.u32(0xff800000))
+    return ti.bit_cast(ti.select(negative, ti.u32(0), bits), ti.f32), ti.u8(mask)
+
+
+@ti.kernel
+def evaluate_masked(means: points, camera: scalars, sh: coefficients, count: ti.i32,
+                    features: points, masks: rgb_masks):
+    for i in range(features.shape[0]):
+        rgb = evaluate_color(i, means[i], camera, sh, count)
+        features[i], masks[i] = clamp_and_mask(rgb)
 
 
 @ti.func
@@ -68,26 +95,41 @@ def normalized_adjoint(vector, grad):
     return (squared * grad - vector * vector.dot(grad)) / ti.sqrt(ti.max(squared**3, 1e-20))
 
 
-@ti.kernel
-def backward(
-    means: points,
-    camera: scalars,
-    sh: coefficients,
-    count: ti.i32,
-    raw: points,
-    g_rgb: points,
-    g_sh: coefficients,
-    g_mean: points,
-):
-    for i in range(means.shape[0]):
-        d = means[i] - vec3(camera[0], camera[1], camera[2])
-        inv_length = 1 / ti.sqrt(ti.max(d.dot(d), 1e-20))
-        original = d
-        d *= inv_length
-        grad = ti.select(raw[i] >= 0, g_rgb[i], 0.0)
-        gd = vec3(0)
-        for k in range(count):
-            h = harmonic(k, d)
-            g_sh[i, k] = grad * h[0]
-            gd += h.yzw * grad.dot(sh[i, k])
-        g_mean[i] += normalized_adjoint(original, gd)
+def _backward_kernel(packed):
+    saved_rgb = rgb_masks if packed else points
+
+    @ti.kernel
+    def backward(
+        means: points,
+        camera: scalars,
+        sh: coefficients,
+        count: ti.i32,
+        raw: saved_rgb,
+        g_rgb: points,
+        g_sh: coefficients,
+        g_mean: points,
+    ):
+        for i in range(means.shape[0]):
+            d = means[i] - vec3(camera[0], camera[1], camera[2])
+            inv_length = 1 / ti.sqrt(ti.max(d.dot(d), 1e-20))
+            original = d
+            d *= inv_length
+            grad = vec3(0)
+            if ti.static(packed):
+                mask = ti.i32(raw[i])
+                for channel in ti.static(range(3)):
+                    grad[channel] = ti.select((mask & (1 << channel)) != 0, g_rgb[i][channel], 0.0)
+            else:
+                grad = ti.select(raw[i] >= 0, g_rgb[i], 0.0)
+            gd = vec3(0)
+            for k in range(count):
+                h = harmonic(k, d)
+                g_sh[i, k] = grad * h[0]
+                gd += h.yzw * grad.dot(sh[i, k])
+            g_mean[i] += normalized_adjoint(original, gd)
+
+    return backward
+
+
+backward = _backward_kernel(False)
+backward_masked = _backward_kernel(True)

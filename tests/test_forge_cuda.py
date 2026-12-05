@@ -81,6 +81,74 @@ class ForgeCUDA(unittest.TestCase):
         for got, want in zip(actual, reference, strict=True):
             torch.testing.assert_close(got, want, rtol=0, atol=0)
 
+    def test_packed_rgb_state_survives_option_change(self):
+        data = scene(sh=True, count=64)
+        config = settings()._replace(image_height=1, image_width=1)
+        with dsl("forge"):
+            def forward(option):
+                saved_masks = []
+
+                def pack(tensor):
+                    if tensor.dtype == torch.uint8:
+                        saved_masks.append(tensor.shape)
+                    return tensor
+
+                with patch.dict(os.environ, GSWARP_FORGE_PACK_RGB_MASK=option):
+                    with torch.autograd.graph.saved_tensors_hooks(pack, lambda tensor: tensor):
+                        radii, outputs = render(data, config)
+                return radii, outputs, saved_masks
+
+            ref_radii, ref_outputs, plain_masks = forward("0")
+            radii, outputs, masks = forward("1")
+            self.assertEqual(plain_masks, [])
+            self.assertEqual(masks, [(64,)])
+            self.assertTrue(torch.equal(radii, ref_radii))
+            for actual, reference in zip(outputs, ref_outputs, strict=True):
+                self.assertTrue(torch.equal(actual.view(torch.int32), reference.view(torch.int32)))
+            inputs = [data["sh"], *(p for p in parameters(data) if p is not data["sh"])]
+            with patch.dict(os.environ, GSWARP_FORGE_PACK_RGB_MASK="0"):
+                got = torch.autograd.grad(outputs[0].sum(), inputs)
+            with patch.dict(os.environ, GSWARP_FORGE_PACK_RGB_MASK="1"):
+                want = torch.autograd.grad(ref_outputs[0].sum(), inputs)
+            self.assertGreater(torch.count_nonzero(got[0]).item(), 0)
+            for actual, reference in zip(got, want, strict=True):
+                self.assertTrue(torch.equal(actual.view(torch.int32), reference.view(torch.int32)))
+
+    def test_packed_rgb_clamp_bits(self):
+        from gswarp._internal.backends.forge import appearance
+        from gswarp._internal.backends.forge.geometry import points
+        from gswarp._internal.backends.forge.runtime import execution_context, launch, ti
+
+        @ti.kernel
+        def clamp(values: points, features: points, masks: appearance.rgb_masks):
+            for i in range(values.shape[0]):
+                features[i], masks[i] = appearance.clamp_and_mask(values[i])
+
+        # Include both signs of zero, subnormal numbers, infinities and NaN payloads.
+        patterns = [0, 0x80000000, 1, 0x80000001, 0x007fffff, 0x807fffff,
+                    0x00800000, 0x80800000, 0x3f800000, 0xbf800000, 0x7f800000,
+                    0xff800000, 0x7fc01234, 0xffc01234, 0x7f801234, 0xff801234]
+        words = torch.tensor(patterns, dtype=torch.int64, device="cuda").int()
+        rgb = torch.cartesian_prod(words, words, words).view(torch.float32)
+        features = torch.empty_like(rgb)
+        masks = rgb.new_empty(len(rgb), dtype=torch.uint8)
+        positions = torch.ones_like(rgb)
+        camera = rgb.new_zeros(3)
+        sh = rgb.new_ones((len(rgb), 1, 3))
+        with execution_context(rgb.device):
+            launch(clamp, rgb, features, masks)
+            self.assertTrue(torch.equal(features.view(torch.int32), rgb.clamp_min(0).view(torch.int32)))
+
+            def adjoint(kernel, state):
+                gs, gp = torch.empty_like(sh), torch.zeros_like(positions)
+                launch(kernel, positions, camera, sh, 1, state, positions, gs, gp)
+                return gs, gp
+
+            ordinary = adjoint(appearance.backward, rgb)
+            packed = adjoint(appearance.backward_masked, masks)
+            for actual, reference in zip(packed, ordinary, strict=True):
+                self.assertTrue(torch.equal(actual.view(torch.int32), reference.view(torch.int32)))
+
     def test_standard_outputs_and_gradients(self):
         s = settings()
         # Nontrivial camera rotation, perspective division, hidden points and edge tiles.

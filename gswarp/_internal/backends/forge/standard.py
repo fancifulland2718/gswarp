@@ -1,5 +1,6 @@
 """Forge implementation of the registered standard 3DGS stage protocol."""
 
+import os
 from dataclasses import dataclass
 from typing import NamedTuple
 
@@ -83,6 +84,7 @@ class Projected:
     raw_rgb: torch.Tensor | None = None
     features: torch.Tensor | None = None
     tile_checkpoint: VulkanRasterCheckpoint | None = None
+    rgb_mask: torch.Tensor | None = None
 
     @property
     def backward_checkpoint(self):
@@ -134,6 +136,7 @@ class ForwardState(NamedTuple):
     last: torch.Tensor | None
     transmittance: torch.Tensor | None
     device_checkpoint: VulkanRasterCheckpoint | None = None
+    rgb_mask: torch.Tensor | None = None
 
 
 TENSOR_FORWARD_STATE = True
@@ -253,16 +256,20 @@ def feature_stage(inputs, p):
         p.features = inputs.colors
     else:
         m = inputs.means3d
-        p.raw_rgb = torch.empty_like(m, memory_format=torch.contiguous_format)
-        launch(
-            appearance.evaluate,
+        args = (
             m,
             inputs.campos,
-            inputs.sh.reshape(m.shape[0], -1, 3),
+            inputs.sh.reshape(len(m), -1, 3),
             min(16, (inputs.degree + 1) ** 2),
-            p.raw_rgb,
         )
-        p.features = p.raw_rgb.clamp_min(0)
+        if m.is_cuda and os.environ.get("GSWARP_FORGE_PACK_RGB_MASK") == "1":
+            p.features = torch.empty_like(m, memory_format=torch.contiguous_format)
+            p.rgb_mask = m.new_empty(len(m), dtype=torch.uint8)
+            launch(appearance.evaluate_masked, *args, p.features, p.rgb_mask)
+        else:
+            p.raw_rgb = torch.empty_like(m, memory_format=torch.contiguous_format)
+            launch(appearance.evaluate, *args, p.raw_rgb)
+            p.features = p.raw_rgb.clamp_min(0)
     return p.features
 
 
@@ -494,6 +501,7 @@ def build_state_stage(projected, bins, rendered):
         projected.raw_rgb,
         *raster,
         checkpoint,
+        getattr(projected, "rgb_mask", None),
     )
 
 
@@ -614,17 +622,19 @@ def rasterize_gaussians_backward_typed(
         args = (scales, rotations, modifier, gcov, gs, gr)
         commands.append((geometry.covariance_backward, args, ("gs", "gq"), ()))
     if sh.numel():
+        packed = p.rgb_mask is not None
+        adjoint = appearance.backward_masked if packed else appearance.backward
         args = (
             means,
             camera,
             sh.reshape(n, -1, 3),
             min(16, (degree + 1) ** 2),
-            p.raw_rgb,
+            p.rgb_mask if packed else p.raw_rgb,
             rgb_grad,
             gsh.reshape(n, -1, 3),
             gmean,
         )
-        commands.append((appearance.backward, args, ("g_sh",), ("g_sh",)))
+        commands.append((adjoint, args, ("g_sh",), ("g_sh",)))
     results = (
         proxy,
         rgb_grad if colors.numel() else zeros(colors),

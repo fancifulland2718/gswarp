@@ -33,6 +33,12 @@ python benchmarks/dsl_microbench.py --dsl forge --repeats 20 --profile-gpu --out
 
 原生 CUDA 对照通过当前环境中的 `diff_gaussian_rasterization._C`、`fused_ssim_cuda` 和 `simple_knn._C` 执行。缺少对应扩展时，测试输出会标记跳过。本次验收三种扩展均已加载。计时请使用独立进程。可将 `WARP_CACHE_PATH` 与 `TI_OFFLINE_CACHE_FILE_PATH` 指向新的目录做首次调用测量，再用相同目录启动新进程测量磁盘缓存复用。
 
+## 球谐颜色训练的显存选项
+
+在标准 3DGS 的 Forge CUDA 路径上，可设置 `GSWARP_FORGE_PACK_RGB_MASK=1`。球谐颜色和梯度使用 FP32，前向把各颜色通道是否允许梯度通过存为每点一个字节。默认保存每点三个 FP32。预计算 RGB 和 CPU 张量沿用已有路径。
+
+RTX 5090 上，213 万点、979×546 的成熟 Truck 场景中，该选项使 Torch 训练峰值显存减少约 22 MiB，完整光度训练步的配对耗时中位数增加约 4%。适合显存受限的训练。
+
 ## 实现和支持范围
 
 - **Standard 3DGS**。Forge kernels 处理可见性、投影、协方差变换、RGB 或 0–3 阶 SH、16×16 tile 展开、区间构建、颜色／深度／alpha 合成及手写反向。支持预计算协方差、尺度／四元数、屏幕坐标梯度代理和现有投影／conic 辅助输出。Torch 在输入设备上计算前缀和并读取配对数以分配变长缓冲。Forge Vulkan 根据键宽、配对数和运行时能力选择设备 radix 或主机排序。两种路径均保留等深度的输入次序。[当前排序策略与硬件验证](vulkan_primitives.md)
