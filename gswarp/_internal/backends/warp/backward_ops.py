@@ -23,6 +23,7 @@ from ...._stream import (
 
 from .constants import BLOCK_X, BLOCK_Y, NUM_CHANNELS
 from . import runtime as _runtime
+from .rgb_schedule import select_rgb_launch
 from .memory import (
     _C4_LAUNCH_CACHE_ACCUM,
     _C4_LAUNCH_CACHE_BWD_FUSED_PREPROCESS,
@@ -42,6 +43,7 @@ from .backward_kernels import (
     _backward_cov3d_from_scale_rotation_warp_kernel,
     _backward_projected_means_warp_kernel,
     _backward_render_tiles_warp32_kernel,
+    _backward_render_rgb_packed_kernel,
     _backward_render_tiles_rgb_kernel,
     _backward_rgb_from_sh_v3_warp_kernel,
     _backward_rgb_from_sh_warp_kernel,
@@ -307,11 +309,15 @@ def _backward_render_tiles_warp(
     _out = [_wp_grad_xy, _wp_grad_d, _wp_grad_co, _wp_grad_f]
     block_dim = BLOCK_X * BLOCK_Y if deterministic else 32
     rgb_only = write_footprint and write_features and not deterministic and not compute_depth and grad_alpha is None
+    ticket = None
+    if rgb_only:
+        enabled, _ = _runtime.get_active_auto_tuning_config()
+        block_dim, ticket = select_rgb_launch(device, _num_tiles, point_count, _num_rendered, enabled=enabled)
     _key = (block_dim, str(device), _dim, write_footprint, write_features, rgb_only)
     _cmd = _C4_LAUNCH_CACHE_RENDER_BWD.get(_key)
     if _cmd is None:
         if rgb_only:
-            kernel = _backward_render_tiles_rgb_kernel
+            kernel = _backward_render_rgb_packed_kernel if block_dim == 128 else _backward_render_tiles_rgb_kernel
         elif write_footprint and write_features:
             kernel = _backward_render_tiles_warp32_kernel
         else:
@@ -322,7 +328,11 @@ def _backward_render_tiles_warp(
         _C4_LAUNCH_CACHE_RENDER_BWD[_key] = _cmd
     else:
         set_launch_params(_cmd, _inp + _out)
-    _cmd.launch()
+    if ticket is None:
+        _cmd.launch()
+    else:
+        trial, stream = ticket
+        trial.launch_sample(_cmd, stream)
     if deterministic:
         from .deterministic import sum_reference_gradients
 
