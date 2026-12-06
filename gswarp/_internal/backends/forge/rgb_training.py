@@ -7,7 +7,7 @@ import torch
 from torch.autograd.function import once_differentiable
 
 from ...coverage import BASELINE_3DGS_COVERAGE, resolve_tile_coverage_mode_id
-from . import geometry, tiles
+from . import geometry, rgb_adjoint_kernels as adjoints, tiles
 from .runtime import _lock, launch, ti
 from .tile_workspace import _TileSortWorkspace
 from .training_buffers import CudaBuffers, VulkanBuffers
@@ -22,13 +22,8 @@ def _clear(*arrays):
             program.fill_int(array.arr, 0)
 
 
-@ti.kernel
-def _add_shape_gradients(dm: geometry.points, ds: geometry.points, dq: geometry.quats,
-                         means: geometry.points, scales: geometry.points, rotations: geometry.quats):
-    for i in dm:
-        means[i] += dm[i]
-        scales[i] += ds[i]
-        rotations[i] += dq[i]
+def _clear_adjoints(_kernel, *arrays):
+    _clear(*arrays)
 
 
 class _View:
@@ -113,7 +108,8 @@ class _Batch:
 
         try:
             layout = (ti.math.vec3, ti.math.vec3, ti.f32, ti.math.vec3, ti.math.vec4)
-            self.inputs = tuple(shared(dtype, n) for dtype in layout) if isinstance(buffers, VulkanBuffers) else ()
+            fixed_inputs = isinstance(buffers, VulkanBuffers) or adjoint_graph
+            self.inputs = tuple(shared(dtype, n) for dtype in layout) if fixed_inputs else ()
             self.model = ()
             self.grads = tuple(shared(dtype, n) for dtype in layout)
             self.views = [_View(shared, buffers, n, h, w, capacity) for h, w in sizes]
@@ -126,7 +122,7 @@ class _Batch:
             if adjoint_graph:
                 from .graph_adjoint import RGBAdjointGraph
 
-                self.adjoint_replay = RGBAdjointGraph()
+                self.adjoint_replay = RGBAdjointGraph(cuda=isinstance(buffers, CudaBuffers))
                 self.owners.callback(self.adjoint_replay.close)
         except BaseException:
             self.owners.close()
@@ -136,8 +132,11 @@ class _Batch:
         stream = torch.cuda.current_stream(params[0].device)
         camera_buffers = [b for view in self.views for b in view.camera]
         model = (*params[:2], params[2].reshape(-1), *params[3:])
-        if self.inputs:
-            self.model = tuple(b.ndarray for b in self.inputs)
+        # A CUDA L1 Graph binds private model storage. Ordinary CUDA render
+        # calls can still borrow the caller's model in the same workspace.
+        inputs = self.inputs if targets is not None or isinstance(self.buffers, VulkanBuffers) else ()
+        if inputs:
+            self.model = tuple(b.ndarray for b in inputs)
             sources = list(model)
         else:
             # CUDA kernels can borrow the saved model for the lifetime of this
@@ -149,7 +148,7 @@ class _Batch:
         for view, c in zip(self.views, cameras, strict=True):
             view.settings = c
             sources.extend((c.viewmatrix, c.projmatrix, c.bg))
-        with self.buffers.access((*self.inputs, *camera_buffers), stream) as aliases:
+        with self.buffers.access((*inputs, *camera_buffers), stream) as aliases:
             for dest, source in zip(aliases, sources, strict=True):
                 source.record_stream(stream)
                 dest.copy_(source)
@@ -241,7 +240,7 @@ class _Batch:
         if l1 and self.adjoint_replay is not None:
             self.adjoint_replay.run(self, gradients)
         else:
-            self.dispatch_backward(gradients, l1, launch, _clear)
+            self.dispatch_backward(gradients, l1, launch, _clear_adjoints)
         with self.buffers.access(self.grads, stream) as values:
             return tuple(v * gradients[0] if l1 else v.clone() for v in values)
 
@@ -252,11 +251,11 @@ class _Batch:
         # Projection and covariance overwrite every point, including culled points.
         if single:
             if not l1 and gradients[0] is None:
-                clear(dm, dc, do, ds, dq)
+                clear(adjoints.clear_model, dm, dc, do, ds, dq)
                 return
-            clear(dc, do, self.center, self.conic, self.z)
+            clear(adjoints.clear_single, dc, do, self.center, self.conic, self.z)
         else:
-            clear(dm, dc, do, ds, dq)
+            clear(adjoints.clear_model, dm, dc, do, ds, dq)
         mean, scale, rotation = (dm, ds, dq) if single else self.shape_scratch
         for i in reversed(range(len(self.views))):
             if not l1 and gradients[i] is None:
@@ -265,7 +264,7 @@ class _Batch:
             c = v.settings
             view, proj, bg = v.camera_arrays
             if not single:
-                clear(self.center, self.conic, self.z)
+                clear(adjoints.clear_view, self.center, self.conic, self.z)
             submit(v.adjoint, v.ranges, v.ids, v.proj_2d, v.conic_2d, op, rgb, v.depth, bg, 0,
                    v.trans, v.last, v.image.ndarray, v.zero_image, v.zero_image,
                    self.center, self.conic, do, dc, self.z)
@@ -275,7 +274,7 @@ class _Batch:
                    self.zero_conic, self.zero_conic, 0, self.proxy, mean, self.dcov)
             submit(geometry.covariance_backward, scales, rot, c.scale_modifier, self.dcov, scale, rotation)
             if not single:
-                submit(_add_shape_gradients, mean, scale, rotation, dm, ds, dq)
+                submit(adjoints.add_shape_gradients, mean, scale, rotation, dm, ds, dq)
 
 
 class _Lease:
@@ -336,7 +335,7 @@ class RGBTraining:
 
     Inputs are FP32 position, activated RGB, opacity, scales and normalized
     wxyz rotation. Each live batch owns its forward state until backward.
-    adjoint_graph replays the batched Vulkan L1 backward pass. Passing a SPIR-V
+    adjoint_graph replays the batched L1 backward pass with fixed model storage. Passing a SPIR-V
     DXC as sort_compiler_path enables FidelityFX Graph sorting on single views
     whose pair count must be checked. The default uses native packed radix
     sorting. sort_provider="prefix" selects the device-count merge plan.
@@ -354,8 +353,8 @@ class RGBTraining:
         if self._required_arch is not None and self.program.config().arch != self._required_arch:
             raise RuntimeError("Initialize Forge Vulkan before opening the training workspace")
         if self.program.config().arch == ti.cuda:
-            if adjoint_graph or sort_compiler_path is not None:
-                raise ValueError("The adjoint Graph and external sort compiler require Forge Vulkan")
+            if sort_compiler_path is not None:
+                raise ValueError("The external sort compiler requires Forge Vulkan")
             self.buffers = CudaBuffers()
         else:
             self.buffers = VulkanBuffers()

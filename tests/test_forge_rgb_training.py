@@ -95,7 +95,7 @@ def worker():
     other.synchronize()
 
     def check_lifetime():
-        with RGBTraining(32) as renderer:
+        with RGBTraining(32, adjoint_graph=True) as renderer:
             empty = [p[:0].detach().requires_grad_() for p in params]
             blank = renderer.render(cams, *empty)
             for img, cam in zip(blank, cams, strict=True):
@@ -117,6 +117,23 @@ def worker():
             ti.reset()
             with unittest.TestCase().assertRaisesRegex(RuntimeError, "reset"):
                 torch.autograd.grad(live, params)
+
+    # Change only the second view's scalars after reusing the same batch.
+    # The two sizes, targets and visibility lists are intentionally different.
+    with RGBTraining(1, adjoint_graph=True) as replay, RGBTraining(1) as eager:
+        zoom = cams[1]._replace(tanfovy=0.75 * cams[1].tanfovy, scale_modifier=1.5)
+        with torch.cuda.stream(other):
+            first = replay.l1_loss(cams, gpu_targets, *params)
+            compare(torch.autograd.grad(first, params), ref_l1)
+            assert replay.idle.adjoint_replay.graphs
+            changed = [cams[0], zoom]
+            second = replay.l1_loss(changed, gpu_targets, *params)
+            live = replay.l1_loss(cams, gpu_targets, *params)
+            compare(torch.autograd.grad(live, params), ref_l1)
+            expected = eager.l1_loss(changed, gpu_targets, *params)
+            want = [g.cpu() for g in torch.autograd.grad(expected, params)]
+            compare(torch.autograd.grad(second, params, retain_graph=True), want)
+            compare(torch.autograd.grad(second, params), want)
 
     if arch == "cuda":
         # Each provider must grow safely, and the normal optimizer must consume
@@ -143,25 +160,17 @@ def worker():
             scalar = renderer.l1_loss(cams, gpu_targets, *strided)
             compare(torch.autograd.grad(scalar, strided), ref_l1)
             assert renderer.idle is not None and renderer.idle.model == ()
+        # A borrowed, strided model goes through fixed private Graph inputs.
+        with RGBTraining(4096, adjoint_graph=True) as replay, RGBTraining(4096) as eager:
+            for data in (strided, [p.detach().clone().requires_grad_() for p in params]):
+                with torch.no_grad():
+                    data[1].mul_(0.8)
+                got = replay.l1_loss(cams[:1], gpu_targets[:1], *data)
+                ref = eager.l1_loss(cams[:1], gpu_targets[:1], *data)
+                compare(torch.autograd.grad(got, data), [g.cpu() for g in torch.autograd.grad(ref, data)])
+                assert replay.idle.model == () and replay.idle.adjoint_replay.graphs
         check_lifetime()
         return
-
-    # Change only the second view's scalars after reusing the same batch.
-    # The two sizes, targets and visibility lists are intentionally different.
-    with VulkanRGBTraining(1, adjoint_graph=True) as replay, VulkanRGBTraining(1) as eager:
-        zoom = cams[1]._replace(tanfovy=0.75 * cams[1].tanfovy, scale_modifier=1.5)
-        with torch.cuda.stream(other):
-            first = replay.l1_loss(cams, gpu_targets, *params)
-            compare(torch.autograd.grad(first, params), ref_l1)
-            assert replay.idle.adjoint_replay.graphs
-            changed = [cams[0], zoom]
-            second = replay.l1_loss(changed, gpu_targets, *params)
-            live = replay.l1_loss(cams, gpu_targets, *params)
-            compare(torch.autograd.grad(live, params), ref_l1)
-            expected = eager.l1_loss(changed, gpu_targets, *params)
-            want = [g.cpu() for g in torch.autograd.grad(expected, params)]
-            compare(torch.autograd.grad(second, params, retain_graph=True), want)
-            compare(torch.autograd.grad(second, params), want)
 
     compilers = [None]
     if dxc := os.environ.get("TI_TEST_PARALLEL_SORT_DXC"):

@@ -204,8 +204,8 @@ def main():
                         help="Forge tile sorting provider (default: native radix)")
     parser.add_argument("--vulkan-sort-dxc", type=Path,
                         help="Use a FidelityFX sort Graph for single-view Vulkan CUDA training (SPIR-V DXC path)")
-    parser.add_argument("--vulkan-adjoint-graph", action="store_true",
-                        help="Replay batched RGB L1 gradients and Vulkan buffer clears in a Forge Graph")
+    parser.add_argument("--rgb-adjoint-graph", "--vulkan-adjoint-graph", action="store_true",
+                        help="Replay the batched Forge RGB L1 backward pass on CUDA or Vulkan")
     parser.add_argument("--cuda-rgb-batch", action="store_true",
                         help="Use the Forge CUDA multi-view RGB workspace for evaluation and L1 training")
     parser.add_argument("--cuda-device-count", action="store_true",
@@ -246,8 +246,10 @@ def main():
     shared = args.backend == "forge-vulkan-cuda"
     if args.forge_sort and (args.backend not in ("forge-cuda", "forge-vulkan", "forge-vulkan-cuda") or args.vulkan_sort_dxc):
         parser.error("--forge-sort requires a Forge GPU backend and is exclusive with --vulkan-sort-dxc")
-    if (args.vulkan_sort_dxc or args.vulkan_adjoint_graph) and not shared:
-        parser.error("Vulkan training Graph options require --backend forge-vulkan-cuda")
+    if args.vulkan_sort_dxc and not shared:
+        parser.error("--vulkan-sort-dxc requires --backend forge-vulkan-cuda")
+    if args.rgb_adjoint_graph and not (shared or args.cuda_rgb_batch):
+        parser.error("--rgb-adjoint-graph requires forge-vulkan-cuda or forge-cuda with --cuda-rgb-batch")
     if (args.cuda_rgb_batch or args.cuda_device_count) and args.backend != "forge-cuda":
         parser.error("--cuda-rgb-batch and --cuda-device-count are available on --backend forge-cuda")
     dsl, arch = args.backend.split("-")[:2]
@@ -270,7 +272,7 @@ def main():
             from gswarp.forge import RGBTraining
 
             rgb_training = scope = RGBTraining(args.pair_capacity, sort_compiler_path=args.vulkan_sort_dxc,
-                                               adjoint_graph=args.vulkan_adjoint_graph, sort_provider=args.forge_sort)
+                                               adjoint_graph=args.rgb_adjoint_graph, sort_provider=args.forge_sort)
         elif arch != "cpu":
             provider = args.forge_sort or "native"
             if arch == "vulkan" or args.cuda_device_count:
@@ -439,7 +441,7 @@ def main():
     Image.fromarray(preview).save(args.output / "heldout.png")
     steady = samples[min(5, len(samples) - 1):]
     report = {"backend": args.backend, "rgb_batch": rgb_training is not None, "auto_tune": args.auto_tune, "device": identity, "config": config, "start_step": start,
-              "rgb_adjoint_graph": args.vulkan_adjoint_graph,
+              "rgb_adjoint_graph": args.rgb_adjoint_graph,
               "train_views_used": len(train), "test_views_used": len(test), "test_data_sha256": test_digest,
               "heldout_psnr_before": before["psnr"], "heldout_psnr_after": after["psnr"],
               "heldout_before": before, "heldout_after": after, "selection": selection,

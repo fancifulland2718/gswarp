@@ -18,7 +18,7 @@ with RGBTraining(pair_capacity=131072) as renderer:
 
 CUDA 借用连续模型张量到本次反传结束，非连续布局按需整理。相机矩阵和背景保留快照。原生排序复用发射、填充、基数排序和区间写出的 Forge Graph。需要核实容量时，整批计数用固定页内存和 CUDA event 回读。溢出只重做受影响的视图。非默认 Torch 流在整个批次边界与 Forge 的默认 CUDA 流排序。
 
-训练示例通过 `--backend forge-cuda --cuda-rgb-batch` 开启该路径。不加后一个选项可运行原有逐视图对照。同一接口可在已初始化的 Forge Vulkan 上使用同卡 Torch CUDA 端点。[单卡整步与一致性实测](single_device_performance.md#forge-cuda-多视图-rgb-训练)
+训练示例通过 `--backend forge-cuda --cuda-rgb-batch` 开启该路径。追加 `--rgb-adjoint-graph`（Python 接口 `RGBTraining(..., adjoint_graph=True)`）可重放整批 L1 反向。CUDA 会为每个在途批次预留 56 字节/点的模型缓冲，每次 `l1_loss` 将五个 FP32 模型张量复制进去。Forge 通过 DLPack 一次绑定这些固定地址，供后续步骤重用。`render()` 仍可直接借用连续 CUDA 模型。Vulkan 复用已有共享模型缓冲，同一开关也可写作 `--vulkan-adjoint-graph`。[单卡整步与一致性实测](single_device_performance.md#forge-cuda-多视图-rgb-训练)
 
 ## 在主机验证配对计数前提交设备工作
 
