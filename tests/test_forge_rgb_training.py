@@ -126,6 +126,12 @@ def worker():
             first = replay.l1_loss(cams, gpu_targets, *params)
             compare(torch.autograd.grad(first, params), ref_l1)
             assert replay.idle.adjoint_replay.graphs
+            # Keep cameras and graph topology, replace the ID buffers and
+            # change the point order so stale bindings produce wrong gradients.
+            replay.grow(replay.sorter.capacity + 1)
+            reordered = [p.detach().flip((0,)).requires_grad_() for p in params]
+            after_growth = replay.l1_loss(cams, gpu_targets, *reordered)
+            compare(torch.autograd.grad(after_growth, reordered), [g.flip((0,)) for g in ref_l1])
             changed = [cams[0], zoom]
             second = replay.l1_loss(changed, gpu_targets, *params)
             live = replay.l1_loss(cams, gpu_targets, *params)
