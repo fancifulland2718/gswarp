@@ -1,0 +1,1908 @@
+{
+  "scene": "Tanks and Temples Truck",
+  "checkpoint_step": 5000,
+  "checkpoint_sha256": "2443fddb46fdf969b26ca1aef387ec9bf92a1dbeada356fe36f0f30e0908561c",
+  "image": "000085.jpg",
+  "resolution": [
+    979,
+    546
+  ],
+  "points": 1512714,
+  "active_sh_degree": 3,
+  "torch": "2.11.0+cu130",
+  "python": "3.14.3",
+  "warp": "1.20.0",
+  "device": "NVIDIA GeForce RTX 5090",
+  "uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+  "measurement": {
+    "window": "101 full standard training updates from the same saved Gaussians, Adam and camera sequence. SH3, native training loss L1+DSSIM, screen-space gradients, density control and Adam. Step 5100 densifies and prunes. No checkpoint load, scene setup, validation or disk output in window. First update and update after resize are reported separately.",
+    "window_order": "Per Forge backend: before, after, after, before; separate processes. Before is 33b5e23 with automatic shared storage and the old raster selector. Profiles are separate from window timing.",
+    "camera_sequence_sha256": "60133c5ffd53a1350f6935dbaa58810a4b0a732e1a31e70ef4d106f7d55d9719",
+    "nsys": "Only GPU activities wholly inside the NVTX truck.steady_step range. API and GPU times may overlap across queues. CUDA transfer counters cover CUDA activities. Vulkan dispatch timestamps are a separate capture.",
+    "ncu": "CUDA kernels only; replay durations are not step timings. Warp and final Forge used SpeedOfLight, LaunchStats, Occupancy and atomic/reduction sectors. CUDA old kernel evidence from 6073c62."
+  },
+  "windows": {
+    "cuda": {
+      "old1": {
+        "steady_5006_5099_ms": 32.03472234011489,
+        "first_ms": 1262.1732000261545,
+        "densify_step_ms": 107.8449001070112,
+        "next_step_ms": 34.98669993132353,
+        "total_s": 4.540468600112945,
+        "final_points": 1535292,
+        "loss_5101": 0.056867025792598724,
+        "raster_routes": [
+          {
+            "forward": "warp32",
+            "backward": "warp32",
+            "workload_class": [
+              4096,
+              2097152,
+              1024
+            ],
+            "updates": 98
+          },
+          {
+            "forward": "warp32",
+            "backward": "warp32",
+            "workload_class": [
+              4096,
+              2097152,
+              512
+            ],
+            "updates": 3
+          }
+        ]
+      },
+      "new1": {
+        "steady_5006_5099_ms": 18.189437234120323,
+        "first_ms": 1555.8929999824613,
+        "densify_step_ms": 180.4827000014484,
+        "next_step_ms": 27.5713000446558,
+        "total_s": 3.5552544998936355,
+        "final_points": 1535292,
+        "loss_5101": 0.056866537779569626,
+        "raster_routes": [
+          {
+            "forward": "shared",
+            "backward": "warp32_subgroup",
+            "workload_class": [
+              4096,
+              2097152,
+              1024
+            ],
+            "updates": 98
+          },
+          {
+            "forward": "shared",
+            "backward": "warp32_subgroup",
+            "workload_class": [
+              4096,
+              2097152,
+              512
+            ],
+            "updates": 3
+          }
+        ]
+      },
+      "new2": {
+        "steady_5006_5099_ms": 15.775424467914917,
+        "first_ms": 1528.96700007841,
+        "densify_step_ms": 81.97990013286471,
+        "next_step_ms": 24.001599987968802,
+        "total_s": 3.2015684000216424,
+        "final_points": 1535293,
+        "loss_5101": 0.056867122650146484,
+        "raster_routes": [
+          {
+            "forward": "shared",
+            "backward": "warp32_subgroup",
+            "workload_class": [
+              4096,
+              2097152,
+              1024
+            ],
+            "updates": 98
+          },
+          {
+            "forward": "shared",
+            "backward": "warp32_subgroup",
+            "workload_class": [
+              4096,
+              2097152,
+              512
+            ],
+            "updates": 3
+          }
+        ]
+      },
+      "old2": {
+        "steady_5006_5099_ms": 30.529106382597636,
+        "first_ms": 1100.3187999594957,
+        "densify_step_ms": 84.35990009456873,
+        "next_step_ms": 33.39700005017221,
+        "total_s": 4.213091999990866,
+        "final_points": 1535293,
+        "loss_5101": 0.05686888471245766,
+        "raster_routes": [
+          {
+            "forward": "warp32",
+            "backward": "warp32",
+            "workload_class": [
+              4096,
+              2097152,
+              1024
+            ],
+            "updates": 98
+          },
+          {
+            "forward": "warp32",
+            "backward": "warp32",
+            "workload_class": [
+              4096,
+              2097152,
+              512
+            ],
+            "updates": 3
+          }
+        ]
+      }
+    },
+    "vulkan": {
+      "old1": {
+        "steady_5006_5099_ms": 33.998779786572335,
+        "first_ms": 1044.8979001957923,
+        "densify_step_ms": 82.91830006055534,
+        "next_step_ms": 135.53810003213584,
+        "total_s": 4.602581600192934,
+        "final_points": 1535303,
+        "loss_5101": 0.05697377398610115,
+        "raster_routes": [
+          {
+            "forward": "pixel",
+            "backward": "pixel",
+            "workload_class": [
+              4096,
+              2097152,
+              1024
+            ],
+            "updates": 98
+          },
+          {
+            "forward": "pixel",
+            "backward": "pixel",
+            "workload_class": [
+              4096,
+              2097152,
+              512
+            ],
+            "updates": 3
+          }
+        ]
+      },
+      "new1": {
+        "steady_5006_5099_ms": 25.546231913935156,
+        "first_ms": 1117.9712999146432,
+        "densify_step_ms": 75.07249992340803,
+        "next_step_ms": 171.33880010806024,
+        "total_s": 3.8786416000220925,
+        "final_points": 1535305,
+        "loss_5101": 0.056670963764190674,
+        "raster_routes": [
+          {
+            "forward": "shared",
+            "backward": "subgroup",
+            "workload_class": [
+              4096,
+              2097152,
+              1024
+            ],
+            "updates": 98
+          },
+          {
+            "forward": "shared",
+            "backward": "subgroup",
+            "workload_class": [
+              4096,
+              2097152,
+              512
+            ],
+            "updates": 3
+          }
+        ]
+      },
+      "new2": {
+        "steady_5006_5099_ms": 25.432023405533364,
+        "first_ms": 1111.3535999320447,
+        "densify_step_ms": 77.00680010020733,
+        "next_step_ms": 173.5758997965604,
+        "total_s": 3.86488279979676,
+        "final_points": 1535299,
+        "loss_5101": 0.05666600540280342,
+        "raster_routes": [
+          {
+            "forward": "shared",
+            "backward": "subgroup",
+            "workload_class": [
+              4096,
+              2097152,
+              1024
+            ],
+            "updates": 98
+          },
+          {
+            "forward": "shared",
+            "backward": "subgroup",
+            "workload_class": [
+              4096,
+              2097152,
+              512
+            ],
+            "updates": 3
+          }
+        ]
+      },
+      "old2": {
+        "steady_5006_5099_ms": 34.15948936240153,
+        "first_ms": 1066.486299969256,
+        "densify_step_ms": 80.09160007350147,
+        "next_step_ms": 180.63910002820194,
+        "total_s": 4.6813856000080705,
+        "final_points": 1535303,
+        "loss_5101": 0.056663140654563904,
+        "raster_routes": [
+          {
+            "forward": "pixel",
+            "backward": "pixel",
+            "workload_class": [
+              4096,
+              2097152,
+              1024
+            ],
+            "updates": 98
+          },
+          {
+            "forward": "pixel",
+            "backward": "pixel",
+            "workload_class": [
+              4096,
+              2097152,
+              512
+            ],
+            "updates": 3
+          }
+        ]
+      }
+    },
+    "warp_cuda": {
+      "warp120": {
+        "steady_5006_5099_ms": 13.132964894968145,
+        "first_ms": 407.65619999729097,
+        "densify_step_ms": 42.37639997154474,
+        "next_step_ms": 21.79859997704625,
+        "total_s": 1.7627455000765622,
+        "final_points": 1535294,
+        "loss_5101": 0.05648081749677658
+      },
+      "warp120-repeat": {
+        "steady_5006_5099_ms": 14.145779787523157,
+        "first_ms": 493.8320000655949,
+        "densify_step_ms": 57.620499981567264,
+        "next_step_ms": 24.85659997910261,
+        "total_s": 1.9625728998798877,
+        "final_points": 1535294,
+        "loss_5101": 0.056731030344963074
+      }
+    }
+  },
+  "fixed_camera": {
+    "forge_cuda": {
+      "first_ms": 1212.360299890861,
+      "steps_ms": [
+        24.196699960157275,
+        21.3986998423934,
+        15.4770000372082,
+        16.610699938610196,
+        16.843500081449747,
+        16.64709998294711,
+        16.534100053831935
+      ],
+      "loss": 0.061047863215208054,
+      "phase_median_ms": {
+        "render_and_mask": 5.711599951609969,
+        "photometric_loss": 0.8143999148160219,
+        "backward": 4.559999797493219,
+        "stats_and_adam": 5.702299997210503
+      }
+    },
+    "forge_vulkan": {
+      "first_ms": 1269.6959001477808,
+      "steps_ms": [
+        32.249300042167306,
+        30.833400087431073,
+        26.46750002168119,
+        25.821599876508117,
+        25.478099938482046,
+        25.651399977505207,
+        24.930200073868036
+      ],
+      "loss": 0.0610494501888752,
+      "phase_median_ms": {
+        "render_and_mask": 9.449200006201863,
+        "photometric_loss": 1.3222999405115843,
+        "backward": 8.73270002193749,
+        "stats_and_adam": 5.883099976927042
+      }
+    },
+    "warp_cuda": {
+      "first_ms": 19027.555499924347,
+      "steps_ms": [
+        16.32699999026954,
+        12.6394999679178,
+        12.708599912002683,
+        12.575900182127953,
+        14.206900028511882,
+        13.650299981236458,
+        12.775100069120526
+      ],
+      "loss": 0.061049409210681915,
+      "phase_median_ms": {
+        "render_and_mask": 3.179799998179078,
+        "photometric_loss": 0.5175000987946987,
+        "backward": 4.199699964374304,
+        "stats_and_adam": 5.65219996497035
+      }
+    }
+  },
+  "raster_sweeps": {
+    "cuda_000085": {
+      "auto-auto": {
+        "route": {
+          "mode": "auto",
+          "tiles": 2170,
+          "gaussians": 1512714,
+          "pairs": 1347618,
+          "route": "warp32",
+          "source": "device_default",
+          "workload_class": [
+            4096,
+            2097152,
+            1024
+          ],
+          "with_depth": false,
+          "forward": "warp32",
+          "forward_workload": {
+            "tiles": 2170,
+            "gaussians": 1512714,
+            "pairs": 1347618
+          }
+        },
+        "whole_ms": [
+          34.31440005078912,
+          32.98159991391003,
+          29.836300062015653,
+          30.17310006543994
+        ]
+      },
+      "pixel-pixel": {
+        "route": {
+          "mode": "pixel",
+          "tiles": 2170,
+          "gaussians": 1512714,
+          "pairs": 1347618,
+          "route": "pixel",
+          "source": "override",
+          "workload_class": [
+            4096,
+            2097152,
+            1024
+          ],
+          "with_depth": false,
+          "forward": "pixel",
+          "forward_workload": {
+            "tiles": 2170,
+            "gaussians": 1512714,
+            "pairs": 1347618
+          }
+        },
+        "whole_ms": [
+          24.669399950653315,
+          22.940200055018067,
+          27.37100003287196,
+          26.216800091788173
+        ]
+      },
+      "pixel-shared": {
+        "route": {
+          "mode": "pixel",
+          "tiles": 2170,
+          "gaussians": 1512714,
+          "pairs": 1347618,
+          "route": "pixel",
+          "source": "override",
+          "workload_class": [
+            4096,
+            2097152,
+            1024
+          ],
+          "with_depth": false,
+          "forward": "shared",
+          "forward_workload": {
+            "tiles": 2170,
+            "gaussians": 1512714,
+            "pairs": 1347618
+          }
+        },
+        "whole_ms": [
+          22.994200000539422,
+          23.279599845409393,
+          23.44650006853044,
+          24.96930002234876
+        ]
+      },
+      "subgroup-shared": {
+        "route": {
+          "mode": "subgroup",
+          "tiles": 2170,
+          "gaussians": 1512714,
+          "pairs": 1347618,
+          "route": "warp32_subgroup",
+          "source": "override",
+          "workload_class": [
+            4096,
+            2097152,
+            1024
+          ],
+          "with_depth": false,
+          "forward": "shared",
+          "forward_workload": {
+            "tiles": 2170,
+            "gaussians": 1512714,
+            "pairs": 1347618
+          }
+        },
+        "whole_ms": [
+          15.502399997785687,
+          15.130599960684776,
+          16.52539987117052,
+          15.511200064793229
+        ]
+      },
+      "subgroup-pixel": {
+        "route": {
+          "mode": "subgroup",
+          "tiles": 2170,
+          "gaussians": 1512714,
+          "pairs": 1347618,
+          "route": "warp32_subgroup",
+          "source": "override",
+          "workload_class": [
+            4096,
+            2097152,
+            1024
+          ],
+          "with_depth": false,
+          "forward": "pixel",
+          "forward_workload": {
+            "tiles": 2170,
+            "gaussians": 1512714,
+            "pairs": 1347618
+          }
+        },
+        "whole_ms": [
+          15.24760015308857,
+          15.864399960264564,
+          15.775399981066585,
+          15.429399907588959
+        ]
+      },
+      "warp32-shared": {
+        "route": {
+          "mode": "warp32",
+          "tiles": 2170,
+          "gaussians": 1512714,
+          "pairs": 1347618,
+          "route": "warp32",
+          "source": "override",
+          "workload_class": [
+            4096,
+            2097152,
+            1024
+          ],
+          "with_depth": false,
+          "forward": "shared",
+          "forward_workload": {
+            "tiles": 2170,
+            "gaussians": 1512714,
+            "pairs": 1347618
+          }
+        },
+        "whole_ms": [
+          23.806400131434202,
+          24.028200190514326,
+          24.044400081038475,
+          23.79510016180575
+        ]
+      },
+      "subgroup-device": {
+        "route": {
+          "mode": "subgroup",
+          "tiles": 2170,
+          "gaussians": 1512714,
+          "pairs": 1347618,
+          "route": "warp32_subgroup",
+          "source": "override",
+          "workload_class": [
+            4096,
+            2097152,
+            1024
+          ],
+          "with_depth": false,
+          "forward": "warp32",
+          "forward_workload": {
+            "tiles": 2170,
+            "gaussians": 1512714,
+            "pairs": 1347618
+          }
+        },
+        "whole_ms": [
+          21.403799997642636,
+          22.586599923670292,
+          20.217200042679906,
+          20.629999926313758
+        ]
+      }
+    },
+    "cuda_000205": {
+      "auto-auto": {
+        "route": {
+          "mode": "auto",
+          "tiles": 2170,
+          "gaussians": 1512714,
+          "pairs": 983356,
+          "route": "warp32",
+          "source": "device_default",
+          "workload_class": [
+            4096,
+            2097152,
+            512
+          ],
+          "with_depth": false,
+          "forward": "warp32",
+          "forward_workload": {
+            "tiles": 2170,
+            "gaussians": 1512714,
+            "pairs": 983356
+          }
+        },
+        "whole_ms": [
+          32.97280007973313,
+          32.43609983474016,
+          27.874700026586652,
+          27.632500045001507
+        ]
+      },
+      "subgroup-shared": {
+        "route": {
+          "mode": "subgroup",
+          "tiles": 2170,
+          "gaussians": 1512714,
+          "pairs": 983356,
+          "route": "warp32_subgroup",
+          "source": "override",
+          "workload_class": [
+            4096,
+            2097152,
+            512
+          ],
+          "with_depth": false,
+          "forward": "shared",
+          "forward_workload": {
+            "tiles": 2170,
+            "gaussians": 1512714,
+            "pairs": 983356
+          }
+        },
+        "whole_ms": [
+          17.21830014139414,
+          16.940500121563673,
+          16.960399923846126,
+          15.859500039368868
+        ]
+      }
+    },
+    "vulkan_000085": {
+      "auto-auto": {
+        "route": {
+          "mode": "auto",
+          "tiles": 2170,
+          "gaussians": 1512714,
+          "pairs": 1347616,
+          "route": "pixel",
+          "source": "device_default",
+          "workload_class": [
+            4096,
+            2097152,
+            1024
+          ],
+          "with_depth": false,
+          "forward": "pixel",
+          "forward_workload": {
+            "tiles": 2170,
+            "gaussians": 1512714,
+            "pairs": 1347616
+          }
+        },
+        "whole_ms": [
+          41.70599998906255,
+          39.99870014376938,
+          31.02299990132451,
+          31.140000093728304
+        ]
+      },
+      "pixel-pixel": {
+        "route": {
+          "mode": "pixel",
+          "tiles": 2170,
+          "gaussians": 1512714,
+          "pairs": 1347616,
+          "route": "pixel",
+          "source": "override",
+          "workload_class": [
+            4096,
+            2097152,
+            1024
+          ],
+          "with_depth": false,
+          "forward": "pixel",
+          "forward_workload": {
+            "tiles": 2170,
+            "gaussians": 1512714,
+            "pairs": 1347616
+          }
+        },
+        "whole_ms": [
+          32.99239999614656,
+          31.006900127977133,
+          30.935100046917796,
+          31.06760000810027
+        ]
+      },
+      "pixel-shared": {
+        "route": {
+          "mode": "pixel",
+          "tiles": 2170,
+          "gaussians": 1512714,
+          "pairs": 1347616,
+          "route": "pixel",
+          "source": "override",
+          "workload_class": [
+            4096,
+            2097152,
+            1024
+          ],
+          "with_depth": false,
+          "forward": "shared",
+          "forward_workload": {
+            "tiles": 2170,
+            "gaussians": 1512714,
+            "pairs": 1347616
+          }
+        },
+        "whole_ms": [
+          30.037099961191416,
+          30.096099944785237,
+          29.422600055113435,
+          30.7005001232028
+        ]
+      },
+      "subgroup-shared": {
+        "route": {
+          "mode": "subgroup",
+          "tiles": 2170,
+          "gaussians": 1512714,
+          "pairs": 1347616,
+          "route": "subgroup",
+          "source": "override",
+          "workload_class": [
+            4096,
+            2097152,
+            1024
+          ],
+          "with_depth": false,
+          "forward": "shared",
+          "forward_workload": {
+            "tiles": 2170,
+            "gaussians": 1512714,
+            "pairs": 1347616
+          }
+        },
+        "whole_ms": [
+          24.799299892038107,
+          28.020699974149466,
+          26.762100169435143,
+          24.84939992427826
+        ]
+      },
+      "subgroup-pixel": {
+        "route": {
+          "mode": "subgroup",
+          "tiles": 2170,
+          "gaussians": 1512714,
+          "pairs": 1347616,
+          "route": "subgroup",
+          "source": "override",
+          "workload_class": [
+            4096,
+            2097152,
+            1024
+          ],
+          "with_depth": false,
+          "forward": "pixel",
+          "forward_workload": {
+            "tiles": 2170,
+            "gaussians": 1512714,
+            "pairs": 1347616
+          }
+        },
+        "whole_ms": [
+          27.820099843665957,
+          25.783800054341555,
+          28.062599943950772,
+          27.369000017642975
+        ]
+      }
+    },
+    "vulkan_000205": {
+      "auto-auto": {
+        "route": {
+          "mode": "auto",
+          "tiles": 2170,
+          "gaussians": 1512714,
+          "pairs": 983358,
+          "route": "pixel",
+          "source": "device_default",
+          "workload_class": [
+            4096,
+            2097152,
+            512
+          ],
+          "with_depth": false,
+          "forward": "pixel",
+          "forward_workload": {
+            "tiles": 2170,
+            "gaussians": 1512714,
+            "pairs": 983358
+          }
+        },
+        "whole_ms": [
+          40.19480012357235,
+          35.41889996267855,
+          32.65010006725788,
+          32.9867999535054
+        ]
+      },
+      "subgroup-shared": {
+        "route": {
+          "mode": "subgroup",
+          "tiles": 2170,
+          "gaussians": 1512714,
+          "pairs": 983358,
+          "route": "subgroup",
+          "source": "override",
+          "workload_class": [
+            4096,
+            2097152,
+            512
+          ],
+          "with_depth": false,
+          "forward": "shared",
+          "forward_workload": {
+            "tiles": 2170,
+            "gaussians": 1512714,
+            "pairs": 983358
+          }
+        },
+        "whole_ms": [
+          26.856800075620413,
+          26.26259997487068,
+          23.79579981788993,
+          24.014699971303344
+        ]
+      }
+    }
+  },
+  "nsys": {
+    "hotspot-warp120": {
+      "report_sha256": "f285239b62aa81e37c820e6643bce6bdf42bae85557654642ed74fa4b825f92c",
+      "traced_step_ms": 13.718293,
+      "cuda_kernels": [
+        {
+          "name": "multi_tensor_apply_kernel",
+          "launches": 63,
+          "gpu_ms": 3.9716
+        },
+        {
+          "name": "_render_adjoint_kernel__locals___backward_render_tiles_warp32_kernel_a56cb9b1_cuda_kernel_forward",
+          "launches": 1,
+          "gpu_ms": 2.134
+        },
+        {
+          "name": "CatArrayBatchedCopy_alignedK_contig",
+          "launches": 1,
+          "gpu_ms": 0.9983
+        },
+        {
+          "name": "_render_tiles_tiled256_warp_kernel_845b6393_cuda_kernel_forward",
+          "launches": 1,
+          "gpu_ms": 0.6266
+        },
+        {
+          "name": "elementwise_kernel",
+          "launches": 20,
+          "gpu_ms": 0.598
+        },
+        {
+          "name": "vectorized_elementwise_kernel",
+          "launches": 37,
+          "gpu_ms": 0.3482
+        },
+        {
+          "name": "_sh_adjoint_kernel__locals___backward_rgb_from_sh_v3_warp_kernel_988de1cf_cuda_kernel_forward",
+          "launches": 1,
+          "gpu_ms": 0.3169
+        },
+        {
+          "name": "_forward_rgb_from_sh_v3_warp_kernel_1160c508_cuda_kernel_forward",
+          "launches": 1,
+          "gpu_ms": 0.248
+        },
+        {
+          "name": "_fused_project_cov3d_cov2d_preprocess_sr_warp_kernel_5734b99c_cuda_kernel_forward",
+          "launches": 1,
+          "gpu_ms": 0.1758
+        },
+        {
+          "name": "DeviceRadixSortOnesweepKernel",
+          "launches": 8,
+          "gpu_ms": 0.1387
+        },
+        {
+          "name": "_fused_backward_preprocess_accumulate_warp_kernel_524fbe79_cuda_kernel_forward",
+          "launches": 1,
+          "gpu_ms": 0.1276
+        },
+        {
+          "name": "_duplicate_with_keys_from_order_warp_kernel_c7eead0e_cuda_kernel_forward",
+          "launches": 1,
+          "gpu_ms": 0.0935
+        }
+      ],
+      "cuda_memcpy": {
+        "device_to_host": {
+          "copies": 9,
+          "bytes": 40,
+          "gpu_ms": 0.0091
+        },
+        "device_to_device": {
+          "copies": 3,
+          "bytes": 29593880,
+          "gpu_ms": 0.0334
+        }
+      }
+    },
+    "auto-cuda": {
+      "report_sha256": "3d4b6583f0933646d6680847653edac2848603aea2f909f488bd02bf44f278f7",
+      "traced_step_ms": 31.427077,
+      "cuda_kernels": [
+        {
+          "name": "backward_c494_0_kernel_1_range_for",
+          "launches": 1,
+          "gpu_ms": 11.0122
+        },
+        {
+          "name": "render_c492_0_kernel_1_range_for",
+          "launches": 1,
+          "gpu_ms": 6.2297
+        },
+        {
+          "name": "multi_tensor_apply_kernel",
+          "launches": 63,
+          "gpu_ms": 3.9784
+        },
+        {
+          "name": "CatArrayBatchedCopy_alignedK_contig",
+          "launches": 1,
+          "gpu_ms": 0.9964
+        },
+        {
+          "name": "backward_c456_0_kernel_0_range_for",
+          "launches": 1,
+          "gpu_ms": 0.9368
+        },
+        {
+          "name": "elementwise_kernel",
+          "launches": 20,
+          "gpu_ms": 0.5618
+        },
+        {
+          "name": "evaluate_c452_0_kernel_0_range_for",
+          "launches": 1,
+          "gpu_ms": 0.287
+        },
+        {
+          "name": "vectorized_elementwise_kernel",
+          "launches": 44,
+          "gpu_ms": 0.2345
+        },
+        {
+          "name": "project_c446_0_kernel_0_range_for",
+          "launches": 1,
+          "gpu_ms": 0.1495
+        },
+        {
+          "name": "radix_scatter4_u64",
+          "launches": 11,
+          "gpu_ms": 0.1307
+        },
+        {
+          "name": "project_backward_c448_0_kernel_0_range_for",
+          "launches": 1,
+          "gpu_ms": 0.0974
+        },
+        {
+          "name": "reduce_kernel",
+          "launches": 5,
+          "gpu_ms": 0.0713
+        }
+      ],
+      "cuda_memcpy": {
+        "host_to_device": {
+          "copies": 13,
+          "bytes": 3168,
+          "gpu_ms": 0.0213
+        },
+        "device_to_host": {
+          "copies": 9,
+          "bytes": 48,
+          "gpu_ms": 0.0086
+        },
+        "device_to_device": {
+          "copies": 1,
+          "bytes": 18152568,
+          "gpu_ms": 0.0219
+        }
+      }
+    },
+    "final-vulkan": {
+      "report_sha256": "28a7de250226a993a7b1541a32f3ef7dcdcd6f873c332a0865f8e15e8475524d",
+      "traced_step_ms": 35.208227,
+      "cuda_kernels": [
+        {
+          "name": "multi_tensor_apply_kernel",
+          "launches": 63,
+          "gpu_ms": 4.5534
+        },
+        {
+          "name": "CatArrayBatchedCopy_alignedK_contig",
+          "launches": 1,
+          "gpu_ms": 0.9954
+        },
+        {
+          "name": "elementwise_kernel",
+          "launches": 20,
+          "gpu_ms": 0.577
+        },
+        {
+          "name": "vectorized_elementwise_kernel",
+          "launches": 44,
+          "gpu_ms": 0.2372
+        },
+        {
+          "name": "reduce_kernel",
+          "launches": 5,
+          "gpu_ms": 0.0707
+        },
+        {
+          "name": "index_elementwise_kernel",
+          "launches": 8,
+          "gpu_ms": 0.0448
+        },
+        {
+          "name": "DeviceSelectSweepKernel",
+          "launches": 8,
+          "gpu_ms": 0.0401
+        },
+        {
+          "name": "DeviceScanKernel",
+          "launches": 2,
+          "gpu_ms": 0.0152
+        },
+        {
+          "name": "DeviceReduceKernel",
+          "launches": 8,
+          "gpu_ms": 0.0127
+        },
+        {
+          "name": "DeviceReduceSingleTileKernel",
+          "launches": 8,
+          "gpu_ms": 0.0061
+        },
+        {
+          "name": "DeviceCompactInitKernel",
+          "launches": 8,
+          "gpu_ms": 0.0037
+        },
+        {
+          "name": "unrolled_elementwise_kernel",
+          "launches": 1,
+          "gpu_ms": 0.0026
+        }
+      ],
+      "cuda_memcpy": {
+        "device_to_host": {
+          "copies": 9,
+          "bytes": 48,
+          "gpu_ms": 0.0084
+        },
+        "device_to_device": {
+          "copies": 97,
+          "bytes": 1894309844,
+          "gpu_ms": 2.3444
+        }
+      },
+      "vulkan_calls": {
+        "vkCreateSemaphore": {
+          "calls": 53,
+          "cpu_ms": 0.2595
+        },
+        "vkQueueSubmit": {
+          "calls": 53,
+          "cpu_ms": 0.8768
+        },
+        "vkWaitForFences": {
+          "calls": 5,
+          "cpu_ms": 1.875
+        }
+      }
+    },
+    "hotspot-final-cuda": {
+      "report_sha256": "34372166f2ea77eaa31d84da1cdeb823cbeca4fbbd5d928b7fd684d90f9aeb8b",
+      "traced_step_ms": 15.389686,
+      "cuda_kernels": [
+        {
+          "name": "multi_tensor_apply_kernel",
+          "launches": 63,
+          "gpu_ms": 3.9761
+        },
+        {
+          "name": "backward_c504_0_kernel_1_range_for",
+          "launches": 1,
+          "gpu_ms": 2.3689
+        },
+        {
+          "name": "CatArrayBatchedCopy_alignedK_contig",
+          "launches": 1,
+          "gpu_ms": 1.002
+        },
+        {
+          "name": "render_c500_0_kernel_1_range_for",
+          "launches": 1,
+          "gpu_ms": 0.5957
+        },
+        {
+          "name": "elementwise_kernel",
+          "launches": 20,
+          "gpu_ms": 0.5585
+        },
+        {
+          "name": "vectorized_elementwise_kernel",
+          "launches": 45,
+          "gpu_ms": 0.391
+        },
+        {
+          "name": "evaluate_c452_0_kernel_0_range_for",
+          "launches": 1,
+          "gpu_ms": 0.286
+        },
+        {
+          "name": "backward_c456_0_kernel_0_range_for",
+          "launches": 1,
+          "gpu_ms": 0.2101
+        },
+        {
+          "name": "project_c446_0_kernel_0_range_for",
+          "launches": 1,
+          "gpu_ms": 0.1508
+        },
+        {
+          "name": "radix_scatter4_u64",
+          "launches": 11,
+          "gpu_ms": 0.1307
+        },
+        {
+          "name": "project_backward_c448_0_kernel_0_range_for",
+          "launches": 1,
+          "gpu_ms": 0.0976
+        },
+        {
+          "name": "reduce_kernel",
+          "launches": 5,
+          "gpu_ms": 0.0711
+        }
+      ],
+      "cuda_memcpy": {
+        "host_to_device": {
+          "copies": 13,
+          "bytes": 3168,
+          "gpu_ms": 0.0115
+        },
+        "device_to_host": {
+          "copies": 9,
+          "bytes": 48,
+          "gpu_ms": 0.0097
+        },
+        "device_to_device": {
+          "copies": 1,
+          "bytes": 18152568,
+          "gpu_ms": 0.0223
+        }
+      }
+    },
+    "hotspot-final-vulkan": {
+      "report_sha256": "192e61849772834c8247436767b9a7d2cf6d62982f213b61e6b72856e26156e0",
+      "traced_step_ms": 28.261883,
+      "cuda_kernels": [
+        {
+          "name": "multi_tensor_apply_kernel",
+          "launches": 63,
+          "gpu_ms": 4.5612
+        },
+        {
+          "name": "CatArrayBatchedCopy_alignedK_contig",
+          "launches": 1,
+          "gpu_ms": 0.9942
+        },
+        {
+          "name": "vectorized_elementwise_kernel",
+          "launches": 45,
+          "gpu_ms": 0.9576
+        },
+        {
+          "name": "elementwise_kernel",
+          "launches": 20,
+          "gpu_ms": 0.5745
+        },
+        {
+          "name": "reduce_kernel",
+          "launches": 5,
+          "gpu_ms": 0.071
+        },
+        {
+          "name": "index_elementwise_kernel",
+          "launches": 8,
+          "gpu_ms": 0.0434
+        },
+        {
+          "name": "DeviceSelectSweepKernel",
+          "launches": 8,
+          "gpu_ms": 0.0399
+        },
+        {
+          "name": "DeviceScanKernel",
+          "launches": 2,
+          "gpu_ms": 0.0149
+        },
+        {
+          "name": "DeviceReduceKernel",
+          "launches": 8,
+          "gpu_ms": 0.0124
+        },
+        {
+          "name": "DeviceReduceSingleTileKernel",
+          "launches": 8,
+          "gpu_ms": 0.0061
+        },
+        {
+          "name": "DeviceCompactInitKernel",
+          "launches": 8,
+          "gpu_ms": 0.0036
+        },
+        {
+          "name": "unrolled_elementwise_kernel",
+          "launches": 1,
+          "gpu_ms": 0.0028
+        }
+      ],
+      "cuda_memcpy": {
+        "device_to_host": {
+          "copies": 9,
+          "bytes": 48,
+          "gpu_ms": 0.0098
+        },
+        "device_to_device": {
+          "copies": 92,
+          "bytes": 1833801284,
+          "gpu_ms": 2.2559
+        }
+      },
+      "vulkan_calls": {
+        "vkCreateSemaphore": {
+          "calls": 54,
+          "cpu_ms": 0.259
+        },
+        "vkQueueSubmit": {
+          "calls": 54,
+          "cpu_ms": 1.1514
+        },
+        "vkWaitForFences": {
+          "calls": 4,
+          "cpu_ms": 1.8197
+        }
+      }
+    }
+  },
+  "ncu": {
+    "cuda-kernels": {
+      "report_sha256": "a79feda5db29f75207667544c5c6b310b5c6e49ec7f2de142b11976b7b94b6fe",
+      "kernels": {
+        "evaluate_c482_0_kernel_0_range_for": {
+          "l1tex__t_sectors_pipe_lsu_mem_global_op_atom.sum": [
+            0.0,
+            "sector"
+          ],
+          "l1tex__t_sectors_pipe_lsu_mem_global_op_red.sum": [
+            0.0,
+            "sector"
+          ],
+          "Memory Throughput": [
+            84.32,
+            "%"
+          ],
+          "DRAM Throughput": [
+            65.86,
+            "%"
+          ],
+          "Duration": [
+            277.02,
+            "us"
+          ],
+          "Achieved Occupancy": [
+            74.78,
+            "%"
+          ]
+        },
+        "render_c492_0_kernel_1_range_for": {
+          "l1tex__t_sectors_pipe_lsu_mem_global_op_atom.sum": [
+            0.0,
+            "sector"
+          ],
+          "l1tex__t_sectors_pipe_lsu_mem_global_op_red.sum": [
+            0.0,
+            "sector"
+          ],
+          "Memory Throughput": [
+            92.2,
+            "%"
+          ],
+          "DRAM Throughput": [
+            0.37,
+            "%"
+          ],
+          "Duration": [
+            6.25,
+            "ms"
+          ],
+          "Achieved Occupancy": [
+            55.34,
+            "%"
+          ]
+        },
+        "backward_c494_0_kernel_1_range_for": {
+          "l1tex__t_sectors_pipe_lsu_mem_global_op_atom.sum": [
+            402492075.0,
+            "sector"
+          ],
+          "l1tex__t_sectors_pipe_lsu_mem_global_op_red.sum": [
+            0.0,
+            "sector"
+          ],
+          "Memory Throughput": [
+            92.97,
+            "%"
+          ],
+          "DRAM Throughput": [
+            1.21,
+            "%"
+          ],
+          "Duration": [
+            11.06,
+            "ms"
+          ],
+          "Achieved Occupancy": [
+            39.74,
+            "%"
+          ]
+        },
+        "backward_c486_0_kernel_0_range_for": {
+          "l1tex__t_sectors_pipe_lsu_mem_global_op_atom.sum": [
+            0.0,
+            "sector"
+          ],
+          "l1tex__t_sectors_pipe_lsu_mem_global_op_red.sum": [
+            0.0,
+            "sector"
+          ],
+          "Memory Throughput": [
+            91.74,
+            "%"
+          ],
+          "DRAM Throughput": [
+            45.51,
+            "%"
+          ],
+          "Duration": [
+            920.38,
+            "us"
+          ],
+          "Achieved Occupancy": [
+            38.39,
+            "%"
+          ]
+        }
+      }
+    },
+    "hotspot-warp120": {
+      "report_sha256": "474650187c518b9eaa690889a50b2119fe2e76212f06da1a79c0f44d5af03c77",
+      "kernels": {
+        "_render_tiles_tiled256_warp_kernel_845b6393_cuda_kernel_forward": {
+          "l1tex__t_sectors_pipe_lsu_mem_global_op_atom.sum": [
+            0.0,
+            "sector"
+          ],
+          "l1tex__t_sectors_pipe_lsu_mem_global_op_red.sum": [
+            0.0,
+            "sector"
+          ],
+          "Memory Throughput": [
+            26.7,
+            "%"
+          ],
+          "DRAM Throughput": [
+            3.02,
+            "%"
+          ],
+          "Duration": [
+            722.21,
+            "us"
+          ],
+          "Registers Per Thread": [
+            52.0,
+            "register/thread"
+          ],
+          "Achieved Occupancy": [
+            57.53,
+            "%"
+          ]
+        },
+        "_render_adjoint_kernel__locals___backward_render_tiles_warp32_kernel_a56cb9b1_cuda_kernel_forward": {
+          "l1tex__t_sectors_pipe_lsu_mem_global_op_atom.sum": [
+            0.0,
+            "sector"
+          ],
+          "l1tex__t_sectors_pipe_lsu_mem_global_op_red.sum": [
+            33260661.0,
+            "sector"
+          ],
+          "Memory Throughput": [
+            37.02,
+            "%"
+          ],
+          "DRAM Throughput": [
+            2.17,
+            "%"
+          ],
+          "Duration": [
+            2.41,
+            "ms"
+          ],
+          "Registers Per Thread": [
+            64.0,
+            "register/thread"
+          ],
+          "Achieved Occupancy": [
+            39.74,
+            "%"
+          ]
+        },
+        "_sh_adjoint_kernel__locals___backward_rgb_from_sh_v3_warp_kernel_988de1cf_cuda_kernel_forward": {
+          "l1tex__t_sectors_pipe_lsu_mem_global_op_atom.sum": [
+            0.0,
+            "sector"
+          ],
+          "l1tex__t_sectors_pipe_lsu_mem_global_op_red.sum": [
+            0.0,
+            "sector"
+          ],
+          "Memory Throughput": [
+            88.5,
+            "%"
+          ],
+          "DRAM Throughput": [
+            50.31,
+            "%"
+          ],
+          "Duration": [
+            300.19,
+            "us"
+          ],
+          "Registers Per Thread": [
+            64.0,
+            "register/thread"
+          ],
+          "Achieved Occupancy": [
+            60.51,
+            "%"
+          ]
+        }
+      }
+    },
+    "hotspot-final": {
+      "report_sha256": "c6f823c6206f3e3937bbffc063c0f517f7ea137942c4b8a65f8417f28648beb5",
+      "kernels": {
+        "render_c500_0_kernel_1_range_for": {
+          "l1tex__t_sectors_pipe_lsu_mem_global_op_atom.sum": [
+            0.0,
+            "sector"
+          ],
+          "l1tex__t_sectors_pipe_lsu_mem_global_op_red.sum": [
+            0.0,
+            "sector"
+          ],
+          "Memory Throughput": [
+            46.22,
+            "%"
+          ],
+          "DRAM Throughput": [
+            3.61,
+            "%"
+          ],
+          "Duration": [
+            696.38,
+            "us"
+          ],
+          "Registers Per Thread": [
+            72.0,
+            "register/thread"
+          ],
+          "Achieved Occupancy": [
+            47.13,
+            "%"
+          ]
+        },
+        "backward_c504_0_kernel_1_range_for": {
+          "l1tex__t_sectors_pipe_lsu_mem_global_op_atom.sum": [
+            29149929.0,
+            "sector"
+          ],
+          "l1tex__t_sectors_pipe_lsu_mem_global_op_red.sum": [
+            0.0,
+            "sector"
+          ],
+          "Memory Throughput": [
+            45.23,
+            "%"
+          ],
+          "DRAM Throughput": [
+            2.2,
+            "%"
+          ],
+          "Duration": [
+            2.66,
+            "ms"
+          ],
+          "Registers Per Thread": [
+            90.0,
+            "register/thread"
+          ],
+          "Achieved Occupancy": [
+            30.08,
+            "%"
+          ]
+        },
+        "backward_c456_0_kernel_0_range_for": {
+          "l1tex__t_sectors_pipe_lsu_mem_global_op_atom.sum": [
+            0.0,
+            "sector"
+          ],
+          "l1tex__t_sectors_pipe_lsu_mem_global_op_red.sum": [
+            0.0,
+            "sector"
+          ],
+          "Memory Throughput": [
+            72.88,
+            "%"
+          ],
+          "DRAM Throughput": [
+            59.21,
+            "%"
+          ],
+          "Duration": [
+            179.74,
+            "us"
+          ],
+          "Registers Per Thread": [
+            96.0,
+            "register/thread"
+          ],
+          "Achieved Occupancy": [
+            36.89,
+            "%"
+          ]
+        }
+      }
+    }
+  },
+  "vulkan_timestamps": {
+    "dispatch_count": [
+      39,
+      39,
+      39
+    ],
+    "sum_ms": [
+      5.542559981928207,
+      5.526431992300786,
+      5.529055996332318
+    ],
+    "per_kernel_median_ms": {
+      "project_c446_0_0_t00": 0.13114,
+      "record_sizes_c464_0_0_t00": 0.00787,
+      "build_coverage_c466_0_0_t00": 0.03114,
+      "emit_c468_0_0_t00": 0.06726,
+      "vulkan_sort_init_key_index": 0.00816,
+      "vulkan_sort_radix8_upsweep": 0.04461,
+      "vulkan_sort_radix8_spine": 0.03907,
+      "vulkan_sort_radix8_downsweep_pairs": 0.0832,
+      "vulkan_sort_gather_high32": 0.01008,
+      "vulkan_sort_gather_keys": 0.01642,
+      "vulkan_sort_gather_values": 0.01654,
+      "export_ranges_c476_0_0_t00": 0.01014,
+      "evaluate_c452_0_0_t00": 0.26778,
+      "_adjoint_y_c500_0_0_t00": 0.00202,
+      "_adjoint_y_c500_0_1_t01": 0.07581,
+      "render_c492_0_0_t00": 0.00176,
+      "render_c492_0_1_t01": 0.64109,
+      "_vertical_c498_0_0_t00": 0.00179,
+      "_vertical_c498_0_1_t01": 0.07773,
+      "backward_c496_0_0_t00": 0.00272,
+      "backward_c496_0_1_t01": 3.56541,
+      "project_backward_c448_0_0_t00": 0.10621,
+      "covariance_backward_c450_0_0_t00": 0.06157,
+      "backward_c502_0_0_t00": 0.25779
+    }
+  },
+  "zero_copy_validation": {
+    "interop_vk": {
+      "xyz": {
+        "equal": false,
+        "max_abs": 4.4819898903369904e-08,
+        "relative_l2": 1.5748776933166315e-06
+      },
+      "f_dc": {
+        "equal": false,
+        "max_abs": 1.4115357771515846e-09,
+        "relative_l2": 2.437094449294964e-06
+      },
+      "f_rest": {
+        "equal": false,
+        "max_abs": 2.9685907065868378e-09,
+        "relative_l2": 2.4353464761167248e-06
+      },
+      "opacity": {
+        "equal": false,
+        "max_abs": 8.440110832452774e-10,
+        "relative_l2": 2.035679075247592e-06
+      },
+      "scaling": {
+        "equal": false,
+        "max_abs": 5.3638359531760216e-08,
+        "relative_l2": 2.4446510326042187e-05
+      },
+      "rotation": {
+        "equal": false,
+        "max_abs": 1.0813528206199408e-07,
+        "relative_l2": 3.3279742000103054e-05
+      },
+      "screen_xy": {
+        "equal": false,
+        "max_abs": 2.561137080192566e-09,
+        "relative_l2": 2.2049417213336402e-07
+      },
+      "rgb": {
+        "equal": true,
+        "max_abs": 0.0,
+        "relative_l2": 0.0
+      },
+      "radii": {
+        "equal": true
+      }
+    },
+    "interop_cuda": {
+      "xyz": {
+        "equal": false,
+        "max_abs": 2.0212610252201557e-08,
+        "relative_l2": 6.53362197382059e-07
+      },
+      "f_dc": {
+        "equal": false,
+        "max_abs": 4.0745362639427185e-10,
+        "relative_l2": 6.731649416283873e-07
+      },
+      "f_rest": {
+        "equal": false,
+        "max_abs": 6.402842700481415e-10,
+        "relative_l2": 6.729428132953863e-07
+      },
+      "opacity": {
+        "equal": false,
+        "max_abs": 4.656612873077393e-10,
+        "relative_l2": 8.922558206116093e-07
+      },
+      "scaling": {
+        "equal": false,
+        "max_abs": 1.6618287190794945e-08,
+        "relative_l2": 7.474180401088533e-06
+      },
+      "rotation": {
+        "equal": false,
+        "max_abs": 2.4985638447105885e-08,
+        "relative_l2": 1.075067885551438e-05
+      },
+      "screen_xy": {
+        "equal": false,
+        "max_abs": 1.3969838619232178e-09,
+        "relative_l2": 1.0587632425251137e-07
+      },
+      "rgb": {
+        "equal": true,
+        "max_abs": 0.0,
+        "relative_l2": 0.0
+      },
+      "radii": {
+        "equal": true
+      }
+    },
+    "warp_vs_forge": {
+      "xyz": {
+        "equal": false,
+        "max_abs": 1.2964905181434005e-05,
+        "relative_l2": 0.0006722755742536555
+      },
+      "f_dc": {
+        "equal": false,
+        "max_abs": 1.4125311054158374e-07,
+        "relative_l2": 0.0002306805147205517
+      },
+      "f_rest": {
+        "equal": false,
+        "max_abs": 2.462354586896254e-07,
+        "relative_l2": 0.00023067829308550067
+      },
+      "opacity": {
+        "equal": false,
+        "max_abs": 2.5418927407372394e-08,
+        "relative_l2": 9.5663273658187e-05
+      },
+      "scaling": {
+        "equal": false,
+        "max_abs": 1.145276655734051e-07,
+        "relative_l2": 8.676490780736849e-05
+      },
+      "rotation": {
+        "equal": false,
+        "max_abs": 2.2946323952055536e-07,
+        "relative_l2": 0.00024628719595392933
+      },
+      "screen_xy": {
+        "equal": false,
+        "max_abs": 1.863513170974329e-05,
+        "relative_l2": 0.0006232878221670519
+      },
+      "rgb": {
+        "equal": false,
+        "max_abs": 0.014110386371612549,
+        "relative_l2": 3.49137845981334e-05
+      },
+      "radii": {
+        "equal": true
+      }
+    }
+  },
+  "final_parity": {
+    "cuda": {
+      "previous": {
+        "xyz": {
+          "equal": false,
+          "max_abs": 3.823913630185416e-08,
+          "relative_l2": 2.379621355202512e-06
+        },
+        "f_dc": {
+          "equal": false,
+          "max_abs": 1.469743438065052e-09,
+          "relative_l2": 2.807564565137885e-06
+        },
+        "f_rest": {
+          "equal": false,
+          "max_abs": 3.259629011154175e-09,
+          "relative_l2": 2.8039858835889627e-06
+        },
+        "opacity": {
+          "equal": false,
+          "max_abs": 6.984919309616089e-10,
+          "relative_l2": 1.8911223984757065e-06
+        },
+        "scaling": {
+          "equal": false,
+          "max_abs": 4.426692612469196e-08,
+          "relative_l2": 1.798595628778053e-05
+        },
+        "rotation": {
+          "equal": false,
+          "max_abs": 8.968345355242491e-08,
+          "relative_l2": 2.649590254825048e-05
+        },
+        "screen_xy": {
+          "equal": false,
+          "max_abs": 6.467621460615192e-08,
+          "relative_l2": 1.3761951023082582e-06
+        },
+        "rgb": {
+          "equal": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "radii": {
+          "equal": true
+        }
+      },
+      "warp": {
+        "xyz": {
+          "equal": false,
+          "max_abs": 1.2964977941010147e-05,
+          "relative_l2": 0.000672281062473956
+        },
+        "f_dc": {
+          "equal": false,
+          "max_abs": 1.4125305369816488e-07,
+          "relative_l2": 0.00023067437082115885
+        },
+        "f_rest": {
+          "equal": false,
+          "max_abs": 2.4623534500278765e-07,
+          "relative_l2": 0.00023067191958293354
+        },
+        "opacity": {
+          "equal": false,
+          "max_abs": 2.541893451279975e-08,
+          "relative_l2": 9.559408404381923e-05
+        },
+        "scaling": {
+          "equal": false,
+          "max_abs": 1.145276655734051e-07,
+          "relative_l2": 8.529319514212843e-05
+        },
+        "rotation": {
+          "equal": false,
+          "max_abs": 2.2947483557800297e-07,
+          "relative_l2": 0.00024473433746165056
+        },
+        "screen_xy": {
+          "equal": false,
+          "max_abs": 1.8635240849107504e-05,
+          "relative_l2": 0.0006232937429309925
+        },
+        "rgb": {
+          "equal": false,
+          "max_abs": 0.014110386371612549,
+          "relative_l2": 3.491378235195194e-05
+        },
+        "radii": {
+          "equal": true
+        }
+      }
+    },
+    "vulkan": {
+      "previous": {
+        "xyz": {
+          "equal": false,
+          "max_abs": 8.905772119760513e-08,
+          "relative_l2": 2.976758163449321e-06
+        },
+        "f_dc": {
+          "equal": false,
+          "max_abs": 1.5133991837501526e-09,
+          "relative_l2": 2.6588387762468478e-06
+        },
+        "f_rest": {
+          "equal": false,
+          "max_abs": 2.561137080192566e-09,
+          "relative_l2": 2.661075781954031e-06
+        },
+        "opacity": {
+          "equal": false,
+          "max_abs": 8.585629984736443e-10,
+          "relative_l2": 1.7826862022298032e-06
+        },
+        "scaling": {
+          "equal": false,
+          "max_abs": 1.0686926543712616e-07,
+          "relative_l2": 4.1928125006934595e-05
+        },
+        "rotation": {
+          "equal": false,
+          "max_abs": 1.7405545804649591e-07,
+          "relative_l2": 5.1821094632737184e-05
+        },
+        "screen_xy": {
+          "equal": false,
+          "max_abs": 5.034962669014931e-09,
+          "relative_l2": 2.767205287496055e-07
+        },
+        "rgb": {
+          "equal": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "radii": {
+          "equal": true
+        }
+      },
+      "warp": {
+        "xyz": {
+          "equal": false,
+          "max_abs": 4.787812940776348e-06,
+          "relative_l2": 0.0005675527062866507
+        },
+        "f_dc": {
+          "equal": false,
+          "max_abs": 6.009301500853326e-08,
+          "relative_l2": 0.00012158732041439936
+        },
+        "f_rest": {
+          "equal": false,
+          "max_abs": 1.027498228722834e-07,
+          "relative_l2": 0.00012158261731783944
+        },
+        "opacity": {
+          "equal": false,
+          "max_abs": 1.591240561538143e-08,
+          "relative_l2": 8.976713267468203e-05
+        },
+        "scaling": {
+          "equal": false,
+          "max_abs": 5.636957212118432e-08,
+          "relative_l2": 8.63704009921746e-05
+        },
+        "rotation": {
+          "equal": false,
+          "max_abs": 5.325418896973133e-07,
+          "relative_l2": 0.00029824445809195513
+        },
+        "screen_xy": {
+          "equal": false,
+          "max_abs": 2.3828717530705035e-05,
+          "relative_l2": 0.0006746985819303257
+        },
+        "rgb": {
+          "equal": false,
+          "max_abs": 0.003514587879180908,
+          "relative_l2": 1.7989113692456955e-05
+        },
+        "radii": {
+          "equal": true
+        }
+      }
+    }
+  },
+  "original_host_staging": "See forge-truck-interop-nsight-5090.json for the separate 2253 ms Vulkan host-staged path."
+}
