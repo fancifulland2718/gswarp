@@ -1,4 +1,4 @@
-"""Cross-API RGB autograd and ownership on a matched Vulkan/CUDA device."""
+"""Forge RGB autograd and buffer ownership on one GPU."""
 
 import importlib.util
 import os
@@ -11,12 +11,18 @@ from unittest.mock import patch
 
 
 @unittest.skipUnless(importlib.util.find_spec("taichi_forge"), "requires Forge")
-class VulkanTrainingTests(unittest.TestCase):
+class RGBTrainingTests(unittest.TestCase):
     def test_rgb_training(self):
-        env = dict(os.environ, GSWARP_DSL="forge", GSWARP_ARCH="vulkan")
+        self.run_worker("vulkan")
+
+    def test_cuda_rgb_training(self):
+        self.run_worker("cuda")
+
+    def run_worker(self, arch):
+        env = dict(os.environ, GSWARP_DSL="forge", GSWARP_ARCH=arch)
         result = subprocess.run([sys.executable, __file__, "--worker"], env=env, capture_output=True, text=True)
         if result.returncode == 77:
-            self.skipTest("requires matched Vulkan/CUDA external-memory support")
+            self.skipTest(f"requires {arch} training with a matching Torch CUDA device")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
@@ -28,16 +34,18 @@ def worker():
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from benchmarks import rasterizer_microbench as scene
     from gswarp import rasterize_gaussians
-    from gswarp.forge import VulkanRGBTraining
+    from gswarp.forge import RGBTraining, VulkanRGBTraining
     from gswarp._internal.backends.forge import tiles
 
-    if not torch.cuda.is_available() or not ti.lang.misc.is_arch_supported(ti.vulkan):
+    arch = os.environ["GSWARP_ARCH"]
+    if not torch.cuda.is_available() or not torch.cuda.device_count() or not ti.lang.misc.is_arch_supported(getattr(ti, arch)):
         sys.exit(77)
-    ti.init(arch=ti.vulkan, enable_fallback=False)
-    if not ti.interop.capabilities()["providers"]["torch_vulkan"]["candidate"]:
-        sys.exit(77)
-    if tiles.vulkan_raster_caps()["uuid"] != uuid.UUID(str(torch.cuda.get_device_properties(0).uuid)).hex:
-        sys.exit(77)
+    ti.init(arch=getattr(ti, arch), enable_fallback=False)
+    if arch == "vulkan":
+        if not ti.interop.capabilities()["providers"]["torch_vulkan"]["candidate"]:
+            sys.exit(77)
+        if tiles.vulkan_raster_caps()["uuid"] != uuid.UUID(str(torch.cuda.get_device_properties(0).uuid)).hex:
+            sys.exit(77)
     with patch.object(scene, "DEVICE", torch.device("cpu")):
         host = scene._make_inputs(97, 374)
         cams = [scene._settings(h, w)._replace(scale_modifier=s, binning_sort_mode="warp_radix")
@@ -61,7 +69,7 @@ def worker():
                 for c in cams]
         params = [host[k].detach().cuda().requires_grad_() for k in names]
         gpu_targets = [t.cuda() for t in targets]
-        with VulkanRGBTraining(1) as renderer:
+        with RGBTraining(1) as renderer:
             scalar = renderer.l1_loss(cams, gpu_targets, *params)
             assert renderer.sorter.capacity > 1 and scalar.is_cuda
             torch.testing.assert_close(scalar.cpu(), loss, atol=2e-6, rtol=1e-5)
@@ -85,6 +93,51 @@ def worker():
         compare([g * 0.5 for g in twice], ref_l1)
         compare(torch.autograd.grad(scalar, params), ref_l1)
     other.synchronize()
+
+    def check_lifetime():
+        with RGBTraining(32) as renderer:
+            empty = [p[:0].detach().requires_grad_() for p in params]
+            blank = renderer.render(cams, *empty)
+            for img, cam in zip(blank, cams, strict=True):
+                torch.testing.assert_close(img, cam.bg[:, None, None].expand_as(img))
+            assert all(g.numel() == 0 for g in torch.autograd.grad(blank[0].sum(), empty))
+            with unittest.TestCase().assertRaisesRegex(ValueError, "constant|differentiable"):
+                renderer.l1_loss(cams, [t.detach().requires_grad_() for t in gpu_targets], *params)
+            edited = [p.detach().clone().requires_grad_() for p in params]
+            stale = renderer.l1_loss(cams, gpu_targets, *edited)
+            with torch.no_grad():
+                edited[0].add_(1)
+            with unittest.TestCase().assertRaisesRegex(RuntimeError, "modified by an inplace operation"):
+                torch.autograd.grad(stale, edited)
+            del stale
+            abandoned = renderer.render(cams, *params)
+            del abandoned
+            assert renderer.idle is not None
+            live = renderer.l1_loss(cams, gpu_targets, *params)
+            ti.reset()
+            with unittest.TestCase().assertRaisesRegex(RuntimeError, "reset"):
+                torch.autograd.grad(live, params)
+
+    if arch == "cuda":
+        # Each provider must grow safely, and the normal optimizer must consume
+        # the same five gradients as the public per-view rasterizer.
+        for provider in ("native", "prefix"):
+            leaves = [v.detach().clone().requires_grad_() for v in params]
+            reference = [v.detach().clone().requires_grad_() for v in params]
+            with RGBTraining(1, sort_provider=provider) as renderer:
+                grads = torch.autograd.grad(renderer.l1_loss(cams, gpu_targets, *leaves), leaves)
+                for p, grad, q, want in zip(leaves, grads, reference, ref_l1, strict=True):
+                    p.grad, q.grad = grad, want.cuda()
+                opt = torch.optim.Adam(leaves, lr=0.001, fused=True)
+                oracle = torch.optim.Adam(reference, lr=0.001, fused=True)
+                opt.step()
+                oracle.step()
+                for p, q in zip(leaves, reference, strict=True):
+                    torch.testing.assert_close(p, q, atol=3e-6, rtol=5e-5)
+                    compare([opt.state[p]["exp_avg"], opt.state[p]["exp_avg_sq"]],
+                            [oracle.state[q]["exp_avg"].cpu(), oracle.state[q]["exp_avg_sq"].cpu()])
+        check_lifetime()
+        return
 
     compilers = [None]
     if dxc := os.environ.get("TI_TEST_PARALLEL_SORT_DXC"):
@@ -114,7 +167,7 @@ def worker():
 
     # A single unknown count can be observed before sorting, including on retry.
     from gswarp._internal.backends.forge.tile_workspace import _TileSortWorkspace
-    from gswarp._internal.backends.forge.torch_vulkan_training import _View
+    from gswarp._internal.backends.forge.rgb_training import _View
 
     events = []
     transfers_at_wait = []
@@ -283,28 +336,7 @@ def worker():
                     ordered = ids[begin:end]
                     assert (ordered[1:] > ordered[:-1]).all()
 
-    with VulkanRGBTraining(32) as renderer:
-        empty = [p[:0].detach().requires_grad_() for p in params]
-        blank = renderer.render(cams, *empty)
-        for img, cam in zip(blank, cams, strict=True):
-            torch.testing.assert_close(img, cam.bg[:, None, None].expand_as(img))
-        assert all(g.numel() == 0 for g in torch.autograd.grad(blank[0].sum(), empty))
-        with unittest.TestCase().assertRaisesRegex(ValueError, "constant|differentiable"):
-            renderer.l1_loss(cams, [t.detach().requires_grad_() for t in gpu_targets], *params)
-        edited = [p.detach().clone().requires_grad_() for p in params]
-        stale = renderer.l1_loss(cams, gpu_targets, *edited)
-        with torch.no_grad():
-            edited[0].add_(1)
-        with unittest.TestCase().assertRaisesRegex(RuntimeError, "modified by an inplace operation"):
-            torch.autograd.grad(stale, edited)
-        del stale
-        abandoned = renderer.render(cams, *params)
-        del abandoned
-        assert renderer.idle is not None
-        live = renderer.l1_loss(cams, gpu_targets, *params)
-        ti.reset()
-        with unittest.TestCase().assertRaisesRegex(RuntimeError, "reset"):
-            torch.autograd.grad(live, params)
+    check_lifetime()
 
 
 if __name__ == "__main__":

@@ -154,13 +154,13 @@ def ssim(images, targets):
 
 
 @torch.no_grad()
-def evaluate(params, views, interop, foreground, batch_size, *, per_view=None, ssim_fn=ssim):
+def evaluate(params, views, rgb_training, foreground, batch_size, *, per_view=None, ssim_fn=ssim):
     model = activated(params)
     rows, preview = [], None
     for start in range(0, len(views), batch_size):
         group = views[start:start + batch_size]
-        images = ([render(model, c) for c, _ in group] if interop is None else
-                  interop.render([c for c, _ in group], *model))
+        images = ([render(model, c) for c, _ in group] if rgb_training is None else
+                  rgb_training.render([c for c, _ in group], *model))
         if preview is None:
             preview = images[0]
         for j, (image, (_, target)) in enumerate(zip(images, group, strict=True)):
@@ -206,6 +206,8 @@ def main():
                         help="Use a FidelityFX sort Graph for single-view Vulkan CUDA training (SPIR-V DXC path)")
     parser.add_argument("--vulkan-adjoint-graph", action="store_true",
                         help="Replay single-view RGB L1 gradients and Vulkan buffer clears in a Forge Graph")
+    parser.add_argument("--cuda-rgb-batch", action="store_true",
+                        help="Use the Forge CUDA multi-view RGB workspace for evaluation and L1 training")
     parser.add_argument("--cuda-device-count", action="store_true",
                         help="Overlap pair-count readback with Forge CUDA sorting when --pair-capacity fits the view")
     parser.add_argument("--resume", type=Path, help="Restore model, Adam moments and camera cursor")
@@ -246,6 +248,8 @@ def main():
         parser.error("--forge-sort requires a Forge GPU backend and is exclusive with --vulkan-sort-dxc")
     if (args.vulkan_sort_dxc or args.vulkan_adjoint_graph) and not shared:
         parser.error("Vulkan training Graph options require --backend forge-vulkan-cuda")
+    if args.cuda_rgb_batch and (args.backend != "forge-cuda" or args.cuda_device_count):
+        parser.error("--cuda-rgb-batch requires forge-cuda and already batches pair-count readback")
     if args.cuda_device_count and args.backend != "forge-cuda":
         parser.error("--cuda-device-count requires --backend forge-cuda")
     dsl, arch = args.backend.split("-")[:2]
@@ -257,17 +261,17 @@ def main():
     torch.set_num_threads(4)
     device = torch.device("cuda:0" if arch == "cuda" or shared else "cpu")
     scope = nullcontext()
-    interop = None
+    rgb_training = None
     identity = {}
     if dsl == "forge":
         import taichi_forge as ti
         from gswarp.forge import tile_sort_workspace
 
         ti.init(arch=getattr(ti, arch), enable_fallback=False)
-        if shared:
-            from gswarp.forge import VulkanRGBTraining
+        if shared or args.cuda_rgb_batch:
+            from gswarp.forge import RGBTraining
 
-            interop = scope = VulkanRGBTraining(args.pair_capacity, sort_compiler_path=args.vulkan_sort_dxc,
+            rgb_training = scope = RGBTraining(args.pair_capacity, sort_compiler_path=args.vulkan_sort_dxc,
                                                adjoint_graph=args.vulkan_adjoint_graph, sort_provider=args.forge_sort)
         elif arch != "cpu":
             provider = args.forge_sort or "native"
@@ -377,7 +381,7 @@ def main():
     boundaries = []
     event_blocks = deque()
     with scope:
-        before, _ = evaluate(params, test, interop, foreground, args.batch)
+        before, _ = evaluate(params, test, rgb_training, foreground, args.batch)
         if stream_timing:
             boundaries.append(torch.cuda.Event(enable_timing=True))
             boundaries[0].record()
@@ -391,11 +395,11 @@ def main():
             optimizer.zero_grad(set_to_none=True)
             batch = [train[(step + j * len(train) // args.batch) % len(train)] for j in range(args.batch)]
             model = activated(params)
-            if interop is None:
+            if rgb_training is None:
                 loss = torch.stack([F.l1_loss(render(model, camera), target) for camera, target in batch]).mean()
             else:
                 cameras, targets = zip(*batch, strict=True)
-                loss = interop.l1_loss(cameras, targets, *model)
+                loss = rgb_training.l1_loss(cameras, targets, *model)
             loss.backward()
             optimizer.step()
             if stream_timing:
@@ -430,13 +434,13 @@ def main():
             while event_blocks:
                 completed = event_blocks.popleft()
                 samples.extend(a.elapsed_time(b) for a, b in zip(completed, completed[1:]))
-        after, image = evaluate(params, test, interop, foreground, args.batch)
+        after, image = evaluate(params, test, rgb_training, foreground, args.batch)
     torch.save({"config": config, "step": start + args.steps, "model": {k: p.detach() for k, p in params.items()},
                 "optimizer": optimizer.state_dict(), "selection": selection}, args.output / "model.pt")
     preview = image.detach().clamp(0, 1).mul(255).round().byte().permute(1, 2, 0).cpu().numpy()
     Image.fromarray(preview).save(args.output / "heldout.png")
     steady = samples[min(5, len(samples) - 1):]
-    report = {"backend": args.backend, "auto_tune": args.auto_tune, "device": identity, "config": config, "start_step": start,
+    report = {"backend": args.backend, "rgb_batch": rgb_training is not None, "auto_tune": args.auto_tune, "device": identity, "config": config, "start_step": start,
               "train_views_used": len(train), "test_views_used": len(test), "test_data_sha256": test_digest,
               "heldout_psnr_before": before["psnr"], "heldout_psnr_after": after["psnr"],
               "heldout_before": before, "heldout_after": after, "selection": selection,

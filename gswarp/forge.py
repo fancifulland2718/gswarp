@@ -5,7 +5,7 @@ from ._internal.backends.forge.graphics_splats import VulkanGraphicsRGB
 from ._internal.backends.forge.silhouette import silhouette_seed_mask
 from ._internal.backends.forge.texture_ssim import VulkanTextureSSIM
 from ._internal.backends.forge.tile_workspace import tile_sort_workspace
-from ._internal.backends.forge.torch_vulkan_training import VulkanRGBTraining
+from ._internal.backends.forge.rgb_training import RGBTraining, VulkanRGBTraining
 
-__all__ = ["VulkanGraphicsRGB", "VulkanRGBTraining", "VulkanTextureSSIM", "ray_knn_workspace",
+__all__ = ["RGBTraining", "VulkanGraphicsRGB", "VulkanRGBTraining", "VulkanTextureSSIM", "ray_knn_workspace",
            "silhouette_seed_mask", "tile_sort_workspace"]

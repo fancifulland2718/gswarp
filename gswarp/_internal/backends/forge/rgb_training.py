@@ -1,4 +1,4 @@
-"""Batched RGB training with Vulkan kernels and stream-ordered Torch CUDA tensors."""
+"""Batched Forge RGB training with stream-ordered Torch CUDA tensors."""
 
 from contextlib import ExitStack
 import math
@@ -10,12 +10,16 @@ from ...coverage import BASELINE_3DGS_COVERAGE, resolve_tile_coverage_mode_id
 from . import geometry, tiles
 from .runtime import _lock, launch, ti
 from .tile_workspace import _TileSortWorkspace
+from .training_buffers import CudaBuffers, VulkanBuffers
 
 
 def _clear(*arrays):
     program = ti.lang.impl.get_runtime().prog
     for array in arrays:
-        program.fill_int(array.arr, 0)
+        if isinstance(array, torch.Tensor):
+            array.zero_()
+        else:
+            program.fill_int(array.arr, 0)
 
 
 @ti.kernel
@@ -28,7 +32,8 @@ def _add_shape_gradients(dm: geometry.points, ds: geometry.points, dq: geometry.
 
 
 class _View:
-    def __init__(self, shared, n, height, width, capacity):
+    def __init__(self, shared, buffers, n, height, width, capacity):
+        self.buffers = buffers
         self.nx = (width + 15) // 16
         self.camera = (shared(ti.f32, (4, 4)), shared(ti.f32, (4, 4)), shared(ti.f32, 3))
         self.image = shared(ti.f32, (3, height, width))
@@ -41,7 +46,7 @@ class _View:
         self.rect = ti.ndarray(ti.math.ivec4, n)
         self.ids = ti.ndarray(ti.i32, capacity)
         self.ranges = ti.ndarray(ti.math.ivec2, self.nx * ((height + 15) // 16))
-        self.total = ti.ndarray(ti.i64, 1)
+        self.total = buffers.count()
         self.previous_forward = None
         self.forward_hint = None
         self.last = ti.ndarray(ti.i32, (height, width))
@@ -70,7 +75,7 @@ class _View:
         if snapshot or (native_graph and self in checked_views):
             launch(tiles.publish_pair_count, ends, self.total)
         if snapshot:
-            ticket = ti.interop.readback_batch(tuple(v.total for v in checked_views))
+            ticket = self.buffers.snapshot(tuple(v.total for v in checked_views))
         if native_graph or (single_view and snapshot and sorter.compiler_path is not None):
             sorter.sort_training_view(self, mode)
             return ticket
@@ -97,19 +102,20 @@ class _View:
 
 
 class _Batch:
-    def __init__(self, n, sizes, capacity, device, adjoint_graph=False):
+    def __init__(self, n, sizes, capacity, device, buffers, adjoint_graph=False):
+        self.buffers = buffers
         self.key = n, sizes, device
         self.owners = ExitStack()
         self.adjoint_replay = None
 
         def shared(dtype, shape):
-            return self.owners.enter_context(ti.interop.TorchVulkanBuffer(dtype, shape, device=device))
+            return buffers.buffer(self.owners, dtype, shape, device)
 
         try:
             layout = (ti.math.vec3, ti.math.vec3, ti.f32, ti.math.vec3, ti.math.vec4)
             self.inputs = tuple(shared(dtype, n) for dtype in layout)
             self.grads = tuple(shared(dtype, n) for dtype in layout)
-            self.views = [_View(shared, n, h, w, capacity) for h, w in sizes]
+            self.views = [_View(shared, buffers, n, h, w, capacity) for h, w in sizes]
             self.center, self.conic, self.z = (ti.ndarray(d, n) for d in (ti.math.vec2, ti.math.vec3, ti.f32))
             self.zero_xy, self.zero_conic = ti.ndarray(ti.math.vec2, n), ti.ndarray(ti.math.vec3, n)
             _clear(self.zero_xy, self.zero_conic)
@@ -133,7 +139,7 @@ class _Batch:
         for view, c in zip(self.views, cameras, strict=True):
             view.settings = c
             sources.extend((c.viewmatrix, c.projmatrix, c.bg))
-        with ti.interop.torch_access((*self.inputs, *camera_buffers), stream) as aliases:
+        with self.buffers.access((*self.inputs, *camera_buffers), stream) as aliases:
             for dest, source in zip(aliases, sources, strict=True):
                 source.record_stream(stream)
                 dest.copy_(source)
@@ -146,7 +152,7 @@ class _Batch:
         return torch.stack(ordered).mean()
 
     def _consume(self, views, targets, stream):
-        with ti.interop.torch_access([v.image for v in views], stream) as images:
+        with self.buffers.access([v.image for v in views], stream) as images:
             if targets is None:
                 # Returned tensors may outlive or be mutated independently of the workspace.
                 return {v: image.clone() for v, image in zip(views, images, strict=True)}
@@ -156,7 +162,7 @@ class _Batch:
                 target.record_stream(stream)
                 residual = image - target
                 losses[view] = residual.abs().mean()
-                # The Vulkan adjoint consumes the same allocation. Torch's L1
+                # The Forge adjoint consumes the same allocation. Torch's L1
                 # subgradient at zero is zero. No pixel buffer leaves the scope.
                 torch.sign(residual, out=image)
                 image.mul_(1.0 / (len(self.views) * image.numel()))
@@ -184,7 +190,7 @@ class _Batch:
                     view.raster(render, model)
                     submitted[view] = render
             if len(submitted) == len(self.views):
-                # The normal grouped handoff submits pending Vulkan commands.
+                # The Vulkan handoff submits pending commands; CUDA is stream ordered.
                 # These CUDA results and adjoint buffers stay private until validation.
                 parts = self._consume(self.views, targets, stream)
 
@@ -218,7 +224,7 @@ class _Batch:
     def backward(self, gradients, l1):
         stream = torch.cuda.current_stream(self.key[2])
         if not l1:
-            with ti.interop.torch_access([v.image for v in self.views], stream) as images:
+            with self.buffers.access([v.image for v in self.views], stream) as images:
                 for image, grad in zip(images, gradients, strict=True):
                     if grad is not None:
                         grad.record_stream(stream)
@@ -227,7 +233,7 @@ class _Batch:
             self.adjoint_replay.run(self, gradients)
         else:
             self.dispatch_backward(gradients, l1, launch, _clear)
-        with ti.interop.torch_access(self.grads, stream) as values:
+        with self.buffers.access(self.grads, stream) as values:
             return tuple(v * gradients[0] if l1 else v.clone() for v in values)
 
     def dispatch_backward(self, gradients, l1, submit, clear):
@@ -281,10 +287,14 @@ class _Render(torch.autograd.Function):
     @staticmethod
     def forward(ctx, workspace, cameras, targets, *params):
         ctx.set_materialize_grads(False)
-        with _lock:
+        device = params[0].device
+        with _lock, workspace.buffers.submission(device) as caller:
             lease = workspace.acquire(params[0], cameras)
             result = lease.batch.forward(workspace, cameras, targets, params)
             lease.reusable = True
+            if caller is not None:
+                for value in (result if targets is None else (result,)):
+                    value.record_stream(caller)
             ctx.lease = lease
             ctx.l1 = targets is not None
             ctx.save_for_backward(*params)
@@ -294,11 +304,14 @@ class _Render(torch.autograd.Function):
     @once_differentiable
     def backward(ctx, *gradients):
         opacity = ctx.saved_tensors[2]  # Also checks the input versions for this forward.
-        with _lock:
-            lease = ctx.lease
+        lease = ctx.lease
+        with _lock, lease.workspace.buffers.submission(opacity.device, gradients) as caller:
             lease.workspace.check_program()
             try:
                 dm, dc, do, ds, dq = lease.batch.backward(gradients, ctx.l1)
+                if caller is not None:
+                    for grad in (dm, dc, do, ds, dq):
+                        grad.record_stream(caller)
             except BaseException:
                 lease.reusable = False
                 raise
@@ -308,8 +321,8 @@ class _Render(torch.autograd.Function):
         return None, None, None, dm, dc, do.reshape_as(opacity), ds, dq
 
 
-class VulkanRGBTraining:
-    """Standard fixed-topology RGB batches on Vulkan with eager CUDA Torch endpoints.
+class RGBTraining:
+    """Standard fixed-topology RGB batches on Forge CUDA or Vulkan with eager CUDA Torch endpoints.
 
     Inputs are FP32 position, activated RGB, opacity, scales and normalized
     wxyz rotation. Each live batch owns its forward state until backward.
@@ -319,16 +332,23 @@ class VulkanRGBTraining:
     sorting. sort_provider="prefix" selects the device-count merge plan.
     """
 
+    _required_arch = None
+
     def __init__(self, pair_capacity, *, coverage="auto", sort_compiler_path=None, adjoint_graph=False,
                  sort_provider=None):
         if type(pair_capacity) is not int or not 0 < pair_capacity <= 2**31 - 1:
             raise ValueError("pair_capacity must be a positive int32")
         self.program = ti.lang.impl.get_runtime().prog
-        if self.program is None or self.program.config().arch != ti.vulkan:
+        if self.program is None or self.program.config().arch not in (ti.cuda, ti.vulkan):
+            raise RuntimeError("Initialize Forge CUDA or Vulkan before opening the RGB training workspace")
+        if self._required_arch is not None and self.program.config().arch != self._required_arch:
             raise RuntimeError("Initialize Forge Vulkan before opening the training workspace")
-        caps = ti.interop.capabilities().get("providers", {}).get("torch_vulkan", {})
-        if not (caps.get("candidate") and caps.get("grouped_access")):
-            raise RuntimeError("Vulkan CUDA external memory and grouped semaphore handoffs are required")
+        if self.program.config().arch == ti.cuda:
+            if adjoint_graph or sort_compiler_path is not None:
+                raise ValueError("The adjoint Graph and external sort compiler require Forge Vulkan")
+            self.buffers = CudaBuffers()
+        else:
+            self.buffers = VulkanBuffers()
         self.coverage = resolve_tile_coverage_mode_id(coverage, BASELINE_3DGS_COVERAGE)
         self.adjoint_graph = adjoint_graph
         if sort_provider not in (None, "native", "prefix") or (sort_provider and sort_compiler_path is not None):
@@ -341,7 +361,7 @@ class VulkanRGBTraining:
 
     def check_program(self):
         if self.program is not ti.lang.impl.get_runtime().prog:
-            raise RuntimeError("The Vulkan runtime for this training batch was reset")
+            raise RuntimeError("The Forge runtime for this training batch was reset")
 
     def grow(self, required):
         if required > 2**31 - 1:
@@ -352,7 +372,7 @@ class VulkanRGBTraining:
     def acquire(self, xyz, cameras):
         self.check_program()
         if self.closed:
-            raise RuntimeError("The Vulkan RGB training workspace is closed")
+            raise RuntimeError("The RGB training workspace is closed")
         sizes = tuple((c.image_height, c.image_width) for c in cameras)
         key = len(xyz), sizes, xyz.device
         if self.idle is not None and self.idle.key == key:
@@ -361,12 +381,12 @@ class VulkanRGBTraining:
             if self.idle is not None:
                 self.idle.owners.close()
                 self.idle = None
-            batch = _Batch(len(xyz), sizes, self.sorter.capacity, xyz.device, self.adjoint_graph)
+            batch = _Batch(len(xyz), sizes, self.sorter.capacity, xyz.device, self.buffers, self.adjoint_graph)
         return _Lease(self, batch)
 
     def _apply(self, cameras, targets, params):
         if self.closed:
-            raise RuntimeError("The Vulkan RGB training workspace is closed")
+            raise RuntimeError("The RGB training workspace is closed")
         self.check_program()
         cameras = tuple(cameras)
         xyz, _, opacity, _, _ = params
@@ -376,7 +396,7 @@ class VulkanRGBTraining:
             raise ValueError("Provide CUDA model tensors and at least one camera")
         with torch.cuda.device(xyz.device):
             if torch.cuda.is_current_stream_capturing():
-                raise RuntimeError("Vulkan interop requires an eager CUDA stream")
+                raise RuntimeError("RGB training requires an eager CUDA stream")
 
         def check(t, shape):
             if t.shape != shape or t.device != xyz.device or t.dtype != torch.float32:
@@ -425,3 +445,9 @@ class VulkanRGBTraining:
             if self.idle is not None:
                 self.idle.owners.close()
                 self.idle = None
+
+
+class VulkanRGBTraining(RGBTraining):
+    """Standard RGB training with Vulkan rasterization and Torch CUDA endpoints."""
+
+    _required_arch = ti.vulkan
