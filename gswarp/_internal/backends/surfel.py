@@ -73,18 +73,18 @@ def _evaluate_sh(inputs) -> torch.Tensor:
         result = result + (-0.4886025119029199 * x)[:, None] * coeffs[:, 3]
     if inputs.degree > 1:
         result = result + (1.0925484305920792 * x * y)[:, None] * coeffs[:, 4]
-        result = result + (1.0925484305920792 * y * z)[:, None] * coeffs[:, 5]
+        result = result - (1.0925484305920792 * y * z)[:, None] * coeffs[:, 5]
         result = result + (0.31539156525252005 * (2.0 * z.square() - x.square() - y.square()))[:, None] * coeffs[:, 6]
-        result = result + (1.0925484305920792 * x * z)[:, None] * coeffs[:, 7]
+        result = result - (1.0925484305920792 * x * z)[:, None] * coeffs[:, 7]
         result = result + (0.5462742152960396 * (x.square() - y.square()))[:, None] * coeffs[:, 8]
     if inputs.degree > 2:
-        result = result + (0.5900435899266435 * y * (3.0 * x.square() - y.square()))[:, None] * coeffs[:, 9]
+        result = result - (0.5900435899266435 * y * (3.0 * x.square() - y.square()))[:, None] * coeffs[:, 9]
         result = result + (2.890611442640554 * x * y * z)[:, None] * coeffs[:, 10]
-        result = result + (0.4570457994644658 * y * (4.0 * z.square() - x.square() - y.square()))[:, None] * coeffs[:, 11]
+        result = result - (0.4570457994644658 * y * (4.0 * z.square() - x.square() - y.square()))[:, None] * coeffs[:, 11]
         result = result + (0.3731763325901154 * z * (2.0 * z.square() - 3.0 * x.square() - 3.0 * y.square()))[:, None] * coeffs[:, 12]
-        result = result + (0.4570457994644658 * x * (4.0 * z.square() - x.square() - y.square()))[:, None] * coeffs[:, 13]
+        result = result - (0.4570457994644658 * x * (4.0 * z.square() - x.square() - y.square()))[:, None] * coeffs[:, 13]
         result = result + (1.445305721320277 * z * (x.square() - y.square()))[:, None] * coeffs[:, 14]
-        result = result + (0.5900435899266435 * x * (x.square() - 3.0 * y.square()))[:, None] * coeffs[:, 15]
+        result = result - (0.5900435899266435 * x * (x.square() - 3.0 * y.square()))[:, None] * coeffs[:, 15]
     return (result + 0.5).clamp_min(0.0)
 
 
@@ -111,12 +111,12 @@ def preprocess_stage(inputs) -> TwoDPreprocessOutputs:
     center_h = torch.cat((inputs.means3d, torch.ones((count, 1), dtype=dtype, device=device)), dim=1)
     vector_pad = torch.zeros((count, 1), dtype=dtype, device=device)
     world_to_pixel = _world_to_pixel(inputs)
-    tu = torch.cat((basis_u, vector_pad), dim=1) @ world_to_pixel
-    tv = torch.cat((basis_v, vector_pad), dim=1) @ world_to_pixel
-    tw = center_h @ world_to_pixel
-    tw_z = tw[:, 2:3]
-    safe_tw_z = torch.where(tw_z.abs() > 1.0e-8, tw_z, torch.ones_like(tw_z))
-    projected = tw[:, :2] / safe_tw_z + inputs.means2d[:, :2]
+    axis_u = torch.cat((basis_u, vector_pad), dim=1) @ world_to_pixel
+    axis_v = torch.cat((basis_v, vector_pad), dim=1) @ world_to_pixel
+    center = center_h @ world_to_pixel
+    center_w = center[:, 2:3]
+    safe_w = torch.where(center_w.abs() > 1.0e-8, center_w, torch.ones_like(center_w))
+    projected = center[:, :2] / safe_w + inputs.means2d[:, :2]
 
     view_center = center_h @ inputs.viewmatrix
     normal_view = normal_world @ inputs.viewmatrix[:3, :3]
@@ -124,14 +124,15 @@ def preprocess_stage(inputs) -> TwoDPreprocessOutputs:
     facing = -(view_center[:, :3] * normal_view).sum(dim=1, keepdim=True)
     normal_view = torch.where(facing >= 0.0, normal_view, -normal_view)
 
-    jac_u = (tu[:, :2] * tw_z - tw[:, :2] * tu[:, 2:3]) / safe_tw_z.square()
-    jac_v = (tv[:, :2] * tw_z - tw[:, :2] * tv[:, 2:3]) / safe_tw_z.square()
+    jac_u = (axis_u[:, :2] * center_w - center[:, :2] * axis_u[:, 2:3]) / safe_w.square()
+    jac_v = (axis_v[:, :2] * center_w - center[:, :2] * axis_v[:, 2:3]) / safe_w.square()
     cov_xx = jac_u[:, 0].square() + jac_v[:, 0].square()
     cov_xy = jac_u[:, 0] * jac_u[:, 1] + jac_v[:, 0] * jac_v[:, 1]
     cov_yy = jac_u[:, 1].square() + jac_v[:, 1].square()
     determinant = cov_xx * cov_yy - cov_xy.square()
     visible = (view_center[:, 2] > float(inputs.near_plane)) & (determinant > 1.0e-12)
-    inv_det = torch.where(visible, determinant.reciprocal(), torch.zeros_like(determinant))
+    # Mask before division: backward through reciprocal(0) can produce 0 * inf.
+    inv_det = torch.where(visible, determinant, 1.0).reciprocal()
     conic = torch.stack((cov_yy * inv_det, -cov_xy * inv_det, cov_xx * inv_det), dim=1)
     cov = torch.stack((cov_xx, cov_xy, cov_yy), dim=1)
     root = torch.sqrt(torch.clamp(0.25 * (cov_xx - cov_yy).square() + cov_xy.square(), min=0.0))
@@ -140,6 +141,9 @@ def preprocess_stage(inputs) -> TwoDPreprocessOutputs:
     conic = torch.where(visible[:, None], conic, torch.zeros_like(conic))
     cov = torch.where(visible[:, None], cov, torch.zeros_like(cov))
     opacity = inputs.opacities.reshape(count, 1)
+    # Each projected tangent and the center above is an (X, Y, W) row.
+    # Ray intersection needs the three linear forms in local (u, v, 1).
+    pixel_x, pixel_y, pixel_w = torch.stack((axis_u, axis_v, center), dim=1).unbind(dim=2)
     return TwoDPreprocessOutputs(
         visible=visible,
         depths=view_center[:, 2],
@@ -151,9 +155,9 @@ def preprocess_stage(inputs) -> TwoDPreprocessOutputs:
         tiles_touched=torch.zeros((count,), dtype=torch.int32, device=device),
         rgb=_evaluate_sh(inputs),
         conic_opacity=torch.cat((conic, opacity), dim=1),
-        tu=tu,
-        tv=tv,
-        tw=tw,
+        tu=pixel_x,
+        tv=pixel_y,
+        tw=pixel_w,
         normals=normal_view,
     )
 
@@ -176,6 +180,7 @@ def render_stage(inputs, preprocess_outputs, binning_state, features) -> RenderS
         indexing="ij",
     )
     transmittance = torch.ones((height, width), device=device, dtype=dtype)
+    active = torch.ones((height, width), device=device, dtype=torch.bool)
     color = torch.zeros((3, height, width), device=device, dtype=dtype)
     depth = torch.zeros((height, width), device=device, dtype=dtype)
     normal = torch.zeros((3, height, width), device=device, dtype=dtype)
@@ -187,7 +192,7 @@ def render_stage(inputs, preprocess_outputs, binning_state, features) -> RenderS
     filter_inv_square = 1.0 / max(float(inputs.filter_radius) ** 2, 1.0e-12)
     near, far = float(inputs.near_plane), float(inputs.far_plane)
 
-    for point_id in binning_state.order:
+    for index, point_id in enumerate(binning_state.order, start=1):
         tu = preprocess_outputs.tu[point_id]
         tv = preprocess_outputs.tv[point_id]
         tw = preprocess_outputs.tw[point_id]
@@ -202,17 +207,18 @@ def render_stage(inputs, preprocess_outputs, binning_state, features) -> RenderS
         rho2d = ((xs - center[0]).square() + (ys - center[1]).square()) * filter_inv_square
         rho = torch.minimum(rho3d, rho2d)
         ray_depth = local_uv[..., 0] * tw[0] + local_uv[..., 1] * tw[1] + tw[2]
-        valid = (
-            preprocess_outputs.visible[point_id].to(dtype)
-            * (denominator.abs() > 1.0e-8).to(dtype)
-            * (ray_depth > near).to(dtype)
-            * (rho <= 9.0).to(dtype)
-        )
         alpha = torch.clamp(preprocess_outputs.conic_opacity[point_id, 3] * torch.exp(-0.5 * rho), max=0.99)
-        alpha = torch.where(alpha >= (1.0 / 255.0), alpha, torch.zeros_like(alpha)) * valid
+        candidate = (
+            preprocess_outputs.visible[point_id]
+            & (denominator.abs() > 1.0e-8)
+            & (ray_depth > near)
+            & (rho <= 9.0)
+            & (alpha >= 1.0 / 255.0)
+        )
         next_transmittance = transmittance * (1.0 - alpha)
-        accepted = next_transmittance >= 1.0e-4
-        alpha = torch.where(accepted, alpha, torch.zeros_like(alpha))
+        active = active & ~(candidate & (next_transmittance < 1.0e-4))
+        accepted = active & candidate
+        alpha = torch.where(accepted, alpha, 0.0)
         next_transmittance = torch.where(accepted, next_transmittance, transmittance)
         weight = alpha * transmittance
         color = color + features[point_id].reshape(3, 1, 1) * weight
@@ -225,8 +231,8 @@ def render_stage(inputs, preprocess_outputs, binning_state, features) -> RenderS
         ) * weight
         moment1 = moment1 + normalized_depth * weight
         moment2 = moment2 + normalized_depth.square() * weight
-        median_depth = torch.where(transmittance > 0.5, ray_depth, median_depth)
-        contributors = contributors + accepted.to(torch.int32)
+        median_depth = torch.where(accepted & (transmittance > 0.5), ray_depth, median_depth)
+        contributors = torch.where(accepted, index, contributors)
         transmittance = next_transmittance
 
     color = color + transmittance * inputs.background.reshape(3, 1, 1).to(dtype=dtype)
