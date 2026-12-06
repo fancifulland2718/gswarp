@@ -13,6 +13,35 @@ import torch
 
 
 class DeviceTests(unittest.TestCase):
+    def test_shared_arch_and_legacy_forge_preference(self):
+        from gswarp._internal.backends.dsl import requested_arch
+
+        with patch.dict("os.environ", {"GSWARP_FORGE_ARCH": "vulkan"}, clear=True):
+            self.assertEqual(requested_arch("forge"), "vulkan")
+            self.assertIsNone(requested_arch("warp"))
+            with patch.dict("os.environ", GSWARP_ARCH="cpu"):
+                self.assertEqual(requested_arch("forge"), "cpu")
+                self.assertEqual(requested_arch("warp"), "cpu")
+            with patch.dict("os.environ", GSWARP_ARCH="vulkan"), self.assertRaisesRegex(ValueError, "warp"):
+                requested_arch("warp")
+
+    @unittest.skipUnless(torch.cuda.is_available(), "CUDA caller")
+    def test_warp_cpu_kernels_return_to_cuda_caller(self):
+        import warp as wp
+        from gswarp import distCUDA2, get_runtime_tuning_report
+
+        points = torch.rand(21, 3)
+        with patch.dict("os.environ", GSWARP_DSL="warp", GSWARP_ARCH="cpu"):
+            with patch("gswarp._tuning._CANONICAL_DEVICE", None):
+                self.assertEqual(get_runtime_tuning_report()["device"], "cpu")
+            expected = distCUDA2(points)
+            with patch.object(wp, "launch", wraps=wp.launch) as launches:
+                actual = distCUDA2(points.cuda())
+        self.assertTrue(actual.is_cuda)
+        self.assertTrue(launches.call_args_list)
+        self.assertTrue(all(str(call.kwargs["device"]) == "cpu" for call in launches.call_args_list))
+        torch.testing.assert_close(actual.cpu(), expected)
+
     @unittest.skipUnless(importlib.util.find_spec("taichi_forge"), "Forge is optional")
     def test_raster_uses_compute_subgroup_and_float_atomic_capabilities(self):
         from gswarp._internal.backends.forge import tiles
@@ -142,6 +171,7 @@ class DeviceTests(unittest.TestCase):
             devices = json.loads(report.read_text())["devices"]
             self.assertEqual(devices["warp-cpu"]["active_device"], "cpu")
             self.assertIn(devices["forge-cpu"]["active_device"], ("x64", "arm64"))
+            self.assertEqual(devices["forge-cpu"]["operator_execution"]["surfel"], {"provider": "torch", "device": "cpu"})
             self.assertEqual(devices["forge-cpu"]["errors"]["flow"]["ids"]["mismatches"], 0)
 
     def test_legacy_warp_cpu_sort_runs_without_cuda_context(self):

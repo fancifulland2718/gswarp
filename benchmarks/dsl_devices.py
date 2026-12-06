@@ -153,12 +153,12 @@ def operations(device, raster_sort=None):
         )
 
 
-def run_case(target, repeats, directory):
+def run_case(target, repeats, directory, storage=None):
     sys.path.insert(0, str(ROOT))
     dsl, arch, *schedule = target.split("-")
     os.environ.update(
         GSWARP_DSL=dsl,
-        GSWARP_FORGE_ARCH=arch,
+        GSWARP_ARCH=arch,
         GSWARP_WARP_BACKEND="stable",
         GSWARP_COMPUTE_DEPTH="1",
         GSWARP_FLOW_TOPK="20",
@@ -166,10 +166,12 @@ def run_case(target, repeats, directory):
     os.environ["GSWARP_FORGE_RASTER"] = "pixel" if schedule else "auto"
     raster_sort = "global_depth" if schedule == ["global"] else None
     torch.set_num_threads(4)
-    device = "cuda" if arch == "cuda" else "cpu"
+    device = storage or ("cuda" if arch == "cuda" else "cpu")
     results, times = {}, {}
     for name, call in operations(device, raster_sort):
         out = call()
+        if any(t.device.type != device for t in out.values()):
+            raise AssertionError(f"{target}/{name} returned a value or gradient outside caller storage {device}")
         if name == "radius_boundary" and out["radii"].item() != 15:
             raise AssertionError("The float64 boundary radius rounds up to 15")
         results[name] = {k: t.detach().cpu().clone() for k, t in out.items()}
@@ -211,7 +213,15 @@ def run_case(target, repeats, directory):
     else:
         import warp as wp
 
-        active = str(wp.get_device(device))
+        active = str(wp.get_device(arch))
+    # The shared surfel stages use Torch on the eager binding device.
+    # Other entries identify the main compute provider and may also use Torch helpers.
+    details["torch_input_device"] = device
+    details["operator_execution"] = {
+        name: {"provider": "torch", "device": "cuda" if arch == "cuda" else "cpu"}
+        if name == "surfel" else {"provider": dsl, "device": arch}
+        for name in times
+    }
     torch.save(results, directory / (target + ".pt"))
     (directory / (target + ".json")).write_text(
         json.dumps({"active_device": active, "median_ms": times, **details})
@@ -223,7 +233,7 @@ def compare(actual, expected):
     for case, ref in expected.items():
         errors = {}
         for field, b in ref.items():
-            a = actual[case][field].detach()
+            a = actual[case][field].detach().to(b.device)
             torch.testing.assert_close(
                 a,
                 b,
@@ -250,6 +260,7 @@ def main():
         "--devices", choices=(*DEVICES, *SCHEDULES), nargs="+", default=DEVICES
     )
     parser.add_argument("--repeats", type=int, default=15)
+    parser.add_argument("--storage", choices=("cpu", "cuda"), help="Torch caller device for every target")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--worker", choices=(*DEVICES, *SCHEDULES), help=argparse.SUPPRESS)
     parser.add_argument("--directory", type=Path, help=argparse.SUPPRESS)
@@ -257,7 +268,7 @@ def main():
     if args.repeats < 1:
         parser.error("--repeats must be positive")
     if args.worker:
-        run_case(args.worker, args.repeats, args.directory)
+        run_case(args.worker, args.repeats, args.directory, args.storage)
         return
     if args.output is None:
         parser.error("--output is required")
@@ -282,6 +293,7 @@ def main():
                     tmp,
                     "--repeats",
                     str(args.repeats),
+                    *(["--storage", args.storage] if args.storage else []),
                 ],
                 check=True,
             )
