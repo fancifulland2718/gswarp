@@ -11,11 +11,14 @@ ROOT = Path(__file__).resolve().parents[1]
 def operators(path, alias):
     tree = ast.parse(path.read_text(encoding="utf-8-sig"))
     found = set()
+    decorators = {f"{alias}.kernel", f"{alias}.func"}
+    if alias == "wp":
+        decorators.add("wp.func_native")
     for node in ast.walk(tree):
         if isinstance(node, ast.FunctionDef):
             for decorator in node.decorator_list:
                 target = decorator.func if isinstance(decorator, ast.Call) else decorator
-                if ast.unparse(target) in (f"{alias}.kernel", f"{alias}.func"):
+                if ast.unparse(target) in decorators:
                     found.add(node.name)
     return found
 

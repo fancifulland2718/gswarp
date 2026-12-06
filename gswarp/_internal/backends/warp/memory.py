@@ -8,6 +8,8 @@ from typing import Any
 import torch
 import warp as wp
 
+from .rgb_schedule import clear_rgb_selection, rgb_selection_devices
+
 from gswarp._stream import (
     current_execution_context,
     resolve_execution_context,
@@ -221,13 +223,14 @@ def clear_common_warp_caches(device: torch.device | str | None = None) -> None:
     device_keys = (
         {str(_normalize_runtime_device(device))}
         if device is not None
-        else _workspace_device_keys() | _launch_device_keys(_COMMON_LAUNCH_CACHES)
+        else _workspace_device_keys() | _launch_device_keys(_COMMON_LAUNCH_CACHES) | rgb_selection_devices()
     )
     for device_key in sorted(device_keys):
         with submission_guard(device_key):
             _synchronize_workspace_slots(device_key)
             _clear_workspace_slots(device_key)
             _clear_cache_entries(_COMMON_LAUNCH_CACHES, device_key)
+            clear_rgb_selection(device_key)
 
 
 def clear_flow_warp_caches(device: torch.device | str | None = None) -> None:

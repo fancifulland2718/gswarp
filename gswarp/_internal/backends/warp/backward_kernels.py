@@ -5,6 +5,8 @@ from typing import Any
 import torch
 import warp as wp
 
+from .rgb_subgroup import add_rgb_gradients, group_max
+
 from .constants import (
     BLOCK_X,
     BLOCK_Y,
@@ -548,7 +550,7 @@ if wp is not None:
     def _count_rgb_hits(hit: wp.int32) -> wp.int32:
         ...
 
-    def _make_render_adjoint(rgb_only):
+    def _make_render_adjoint(rgb_only, packed_rgb=False):
         @wp.kernel(module="unique", enable_backward=False)
         def _backward_render_tiles_warp32_kernel(
             ranges_flat: wp.array(dtype=wp.int32),
@@ -583,7 +585,7 @@ if wp is not None:
             tile_x = block_id % grid_x
             tile_y = block_id // grid_x
             if wp.static(rgb_only):
-                # Each 32-thread block covers an 8x4 rectangle inside the tile.
+                # Each 32-thread subgroup covers an 8x4 rectangle inside the tile.
                 group = local_id // 32
                 lane = local_id % 32
                 pix_x = tile_x * BLOCK_X + (group % 2) * 8 + lane % 8
@@ -608,9 +610,12 @@ if wp is not None:
 
             # Resolve the warp loop bound before loading gradients and recurrence
             # state so groups with no contributors exit after one reduction.
-            t_lc = wp.tile(last_contributor)
-            t_max_lc = wp.tile_reduce(wp.max, t_lc)
-            warp_max_lc = wp.tile_extract(t_max_lc, 0)
+            if wp.static(packed_rgb):
+                warp_max_lc = group_max(last_contributor)
+            else:
+                t_lc = wp.tile(last_contributor)
+                t_max_lc = wp.tile_reduce(wp.max, t_lc)
+                warp_max_lc = wp.tile_extract(t_max_lc, 0)
             if warp_max_lc == 0:
                 return
 
@@ -719,7 +724,11 @@ if wp is not None:
                         continue
                 else:
                     contributors = wp.tile_extract(wp.tile_sum(wp.tile(has_contribution)), 0)
-                if contributors > 0:
+                if wp.static(packed_rgb):
+                    # The RGB sparse path above has already handled 0–4 hits.
+                    add_rgb_gradients(local_id % 32, coll_id, my_grad_feat, my_grad_xy, my_grad_co,
+                                      grad_feature, grad_points_xy, grad_conic_opacity)
+                elif contributors > 0:
                     # The vote is warp-uniform. Contributor steps with no valid
                     # footprint skip three vector reductions and zero atomics.
                     t_feat = wp.tile(my_grad_feat, preserve_type=True)
@@ -743,6 +752,7 @@ if wp is not None:
 
     _backward_render_tiles_warp32_kernel = _make_render_adjoint(False)
     _backward_render_rgb_kernel = _make_render_adjoint(True)
+    _backward_render_rgb_packed_kernel = _make_render_adjoint(True, packed_rgb=True)
 
     @wp.kernel
     def _backward_cov2d_warp_kernel(

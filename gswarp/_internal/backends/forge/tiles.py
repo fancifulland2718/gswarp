@@ -7,6 +7,7 @@ from functools import lru_cache
 import numpy as np
 import torch
 
+from ...._tuning import raster_workload_class as _workload_key
 from ...depth import INVERSE_DEPTH
 from .coverage import band_interval, intersects, uses_bands
 from .geometry import array, indices, pairs, points, scalars, vec2, vec3
@@ -645,15 +646,6 @@ _shared_vulkan_5090 = _shared_cuda_5090 | _grouped_5090 | {
 }
 _last_selection = None
 _last_forward = None
-
-
-def _workload_key(workload):
-    if workload is None:
-        return None
-    tiles, points, pairs = workload
-    if pairs is None or min(tiles, points, pairs) <= 0:
-        return None
-    return tuple(1 << (v - 1).bit_length() for v in (tiles, points, (pairs + tiles - 1) // tiles))
 
 
 def _is_5090(arch, caps):

@@ -365,3 +365,30 @@ Reusable workspaces are bounded by device and stream count, and launch caches ha
 The resolver can gate optional implementations by Warp version and required public capabilities. No optional high-version backend is currently distributed, so automatic selection uses the stable backend.
 
 ---
+
+## Warp CUDA RGB backward tuning
+
+With `auto_tune=True`, gswarp can run one or four independent 32-lane
+pixel groups per block for the manual RGB adjoint. On Warp 1.20.0 and an
+RTX 5090, calibration is enabled for workload classes (4096, 131072, 256)
+and (4096, 262144, 256). These numbers are the power-of-two ceilings of the
+tile count, Gaussian count and mean number of Gaussian references per tile.
+
+Each device and class warms both kernels and samples 16 ordinary backward
+calls in alternating pairs on their caller streams. The first 128-thread call
+can JIT-compile an additional Warp module when its disk cache is cold.
+CUDA events time just
+the RGB adjoint. Each call computes its gradients once. After all events
+are ready, 128 threads are selected if the median paired time ratio is below
+0.97 and at least six of eight pairs favor 128. Otherwise the block size is
+32. One decision covers subsequent views in the same class for the lifetime
+of the process or until `clear_warp_caches()`. A change in loss coverage
+or camera distribution can change the best block size within a class.
+
+`get_runtime_tuning_report(device)["last_rgb_adjoint"]` gives the class,
+block size and decision source for the last eligible dispatch. A calibrated
+decision also reports the median packed-to-baseline kernel time ratio and
+the number of pairs favoring 128. Unqualified versions, devices and classes,
+and calls with `auto_tune=False`, use 32. CUDA stream capture reuses an existing
+decision or uses 32 while a decision is pending. Depth and alpha adjoints
+keep their existing dispatch.

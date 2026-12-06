@@ -9,6 +9,8 @@ from typing import Any
 import torch
 import warp as wp
 
+from .rgb_schedule import last_rgb_adjoint
+
 from ...coverage import normalize_tile_coverage_mode
 from ...._tuning import (
     normalize_device as _normalize_runtime_device,
@@ -431,7 +433,7 @@ def initialize_runtime_tuning(device: torch.device | str | None = None, verbose:
     if verbose and device_key not in _RUNTIME_TUNING_LOGGED_DEVICES:
         _print_runtime_tuning_report(report)
         _RUNTIME_TUNING_LOGGED_DEVICES.add(device_key)
-    return dict(report)
+    return dict(report, last_rgb_adjoint=last_rgb_adjoint(runtime_device))
 
 
 def get_runtime_tuning_report(device: torch.device | str | None = None) -> dict[str, Any]:
@@ -442,7 +444,7 @@ def get_runtime_tuning_report(device: torch.device | str | None = None) -> dict[
         return initialize_runtime_tuning(runtime_device, verbose=False)
     refreshed = _refresh_runtime_tuning_report_memory(cached)
     _RUNTIME_TUNING_CACHE[device_key] = refreshed
-    return dict(refreshed)
+    return dict(refreshed, last_rgb_adjoint=last_rgb_adjoint(runtime_device))
 
 
 def is_available() -> bool:

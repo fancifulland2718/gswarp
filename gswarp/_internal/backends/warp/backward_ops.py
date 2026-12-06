@@ -23,6 +23,7 @@ from ...._stream import (
 
 from .constants import BLOCK_X, BLOCK_Y, NUM_CHANNELS
 from . import runtime as _runtime
+from .rgb_schedule import select_rgb_launch
 from .memory import (
     _C4_LAUNCH_CACHE_ACCUM,
     _C4_LAUNCH_CACHE_BWD_FUSED_PREPROCESS,
@@ -43,6 +44,7 @@ from .backward_kernels import (
     _backward_projected_means_warp_kernel,
     _backward_render_rgb_kernel,
     _backward_render_tiles_warp32_kernel,
+    _backward_render_rgb_packed_kernel,
     _backward_rgb_from_sh_v3_warp_kernel,
     _backward_rgb_from_sh_warp_kernel,
     _fused_backward_accumulate_warp_kernel,
@@ -286,8 +288,14 @@ def _backward_render_tiles_warp(
             _wp_grad_color, _wp_grad_depth, _wp_grad_alpha,
             int(image_width), int(image_height), _grid_x, _num_tiles, _compute_depth_flag]
     _out = [_wp_grad_xy, _wp_grad_d, _wp_grad_co, _wp_grad_f]
-    kernel = _backward_render_rgb_kernel if rgb_only else _backward_render_tiles_warp32_kernel
-    if device.type == "cpu":
+    kernel = _backward_render_tiles_warp32_kernel
+    block_dim = 32
+    ticket = None
+    if rgb_only:
+        enabled, _ = _runtime.get_active_auto_tuning_config()
+        block_dim, ticket = select_rgb_launch(device, _num_tiles, point_count, _num_rendered, enabled=enabled)
+        kernel = _backward_render_rgb_packed_kernel if block_dim == 128 else _backward_render_rgb_kernel
+    elif device.type == "cpu":
         from .pixel_kernels import backward_pixels
 
         kernel = backward_pixels
@@ -297,11 +305,15 @@ def _backward_render_tiles_warp(
     if _cmd is None:
         _cmd = wp.launch(kernel=kernel, dim=_dim,
                          inputs=_inp, outputs=_out, device=str(device), record_cmd=True,
-                         block_dim=32)
+                         block_dim=block_dim)
         _C4_LAUNCH_CACHE_RENDER_BWD[_key] = _cmd
     else:
         set_launch_params(_cmd, _inp + _out)
-    _cmd.launch()
+    if ticket is None:
+        _cmd.launch()
+    else:
+        trial, stream = ticket
+        trial.launch_sample(_cmd, stream)
     outputs = (grad_points_xy, grad_depths, grad_conic_opacity, grad_feature)
     return outputs
 

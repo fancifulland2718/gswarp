@@ -146,6 +146,36 @@ class RasterizerCUDAContractTests(unittest.TestCase):
         expected = hits.sum(dim=1, keepdim=True, dtype=hits.dtype).expand_as(counts)
         torch.testing.assert_close(counts, expected, atol=0, rtol=0)
 
+    def test_packed_rgb_candidate_uses_forward_options_and_caller_stream(self):
+        from gswarp._internal.backends.warp import rgb_schedule
+        from gswarp.rasterizer import get_runtime_tuning_report
+
+        settings = _settings(torch.tensor([0.05, 0.1, 0.3], device=DEVICE), image_size=31)
+        settings = settings._replace(image_height=19, auto_tune=True, auto_tune_verbose=False)
+        data = _inputs(torch.tensor([[0.0, 0.0, 2.0]], device=DEVICE))
+        leaves = [data[k].requires_grad_() for k in ("means3D", "colors_precomp", "opacities")]
+        clear_standard_caches()
+        self.addCleanup(clear_standard_caches)
+        stream = torch.cuda.Stream(device=DEVICE)
+        stream.wait_stream(torch.cuda.current_stream(DEVICE))
+        with (
+            torch.cuda.stream(stream),
+            patch.object(rgb_schedule, "_has_measured_profile", return_value=True),
+            patch.object(rgb_schedule, "_TRIAL_CLASSES", {(4, 1, 1)}),
+        ):
+            rgb = rasterize_standard(**data, raster_settings=settings)[0]
+            fixed = rasterize_standard(**data, raster_settings=settings._replace(auto_tune=False))[0]
+            weights = torch.arange(rgb.numel(), device=DEVICE).reshape_as(rgb) / rgb.numel()
+            loss = (rgb * weights).sum()
+            reference = torch.autograd.grad((fixed * weights).sum(), leaves)
+            for block in (32, 128, 32):
+                result = torch.autograd.grad(loss, leaves, retain_graph=True)
+                report = get_runtime_tuning_report(DEVICE)["last_rgb_adjoint"]
+                self.assertEqual(report["block_dim"], block, report)
+                for actual, expected in zip(result, reference):
+                    torch.testing.assert_close(actual, expected, atol=3e-5, rtol=3e-5)
+        torch.cuda.current_stream(DEVICE).wait_stream(stream)
+
     def test_rgb_and_auxiliary_adjoints_on_one_live_graph(self):
         self.addCleanup(set_compute_depth, get_compute_depth())
         set_compute_depth(True)

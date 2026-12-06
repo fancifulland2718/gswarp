@@ -36,6 +36,7 @@ __all__ = [
     "FAMILY_LATENCY",
     "FAMILY_WARP_SPECIALIZED",
     "normalize_device",
+    "raster_workload_class",
     "query_device_info",
     "query_sm_properties",
     "estimate_occupancy",
@@ -131,8 +132,9 @@ def normalize_device(device: torch.device | str | None = None) -> torch.device:
         if torch.cuda.is_available():
             return torch.device("cuda", torch.cuda.current_device())
         return torch.device("cpu")
-    if isinstance(device, str):
-        return torch.device(device)
+    device = torch.device(device)
+    if device.type == "cuda" and device.index is None and torch.cuda.is_available():
+        return torch.device("cuda", torch.cuda.current_device())
     return device
 
 
@@ -293,6 +295,17 @@ def _recommend_atomic(regs: int, sm_props: dict[str, Any], max_warps_per_sm: int
 # ---------------------------------------------------------------------------
 # Public API
 # ---------------------------------------------------------------------------
+
+def raster_workload_class(workload: tuple[int, int, int | None] | None) -> tuple[int, int, int] | None:
+    """Bucket tile count, point count and mean references per tile for raster dispatch."""
+    if workload is None:
+        return None
+    tiles, points, pairs = workload
+    if pairs is None or min(tiles, points, pairs) <= 0:
+        return None
+    mean_pairs = (pairs + tiles - 1) // tiles
+    return tuple(1 << (v - 1).bit_length() for v in (tiles, points, mean_pairs))
+
 
 def register_kernel_class(
     name: str,

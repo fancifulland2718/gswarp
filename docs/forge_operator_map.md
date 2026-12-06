@@ -1,6 +1,6 @@
 # Warp–Forge operator correspondence
 
-The table tracks the original 63 Warp definitions at `7213e77`, the two CPU pixel kernels and the two depth-channel functions. Each row names a decorated Warp definition and its Forge device implementation in `gswarp/_internal/backends/forge/`. A row can span multiple kernels or share a specialized kernel with another row. Intermediate buffers use each backend's own layout.
+The table tracks the raster, flow, SSIM and KNN device operators, including native CUDA subgroup helpers. Each row names a decorated Warp definition and its Forge device implementation in `gswarp/_internal/backends/forge/`. A row can span multiple kernels or share a specialized kernel with another row. Intermediate buffers use each backend's own layout.
 
 The source-inventory test checks both sides of every row. The CUDA tests exercise the numerical contracts separately: projected candidate masks/NDC/depth, masked packing, nine tile-list configurations, Flow auxiliaries and adjoints, native raster/SSIM/KNN comparisons, and the exact Morton search. 2DGS shares differentiable Torch geometry and has no registered Warp surfel kernels.
 
@@ -37,6 +37,7 @@ The source-inventory test checks both sides of every row. The CUDA tests exercis
 | --- | --- | --- |
 | `_fused_backward_accumulate_warp_kernel` | `geometry.project_backward`, `appearance.backward` | Sum position adjoints and write the screen-space proxy |
 | `_fused_backward_preprocess_accumulate_warp_kernel` | `geometry.project_backward`, `geometry.covariance_backward`, `appearance.backward` | Projection, covariance, scale/rotation and SH chain |
+| `_count_rgb_hits` | `tiles_subgroup.group_any`, `tiles_subgroup.backward` | Warp counts valid lanes to select direct writes for sparse steps. Forge skips empty groups and reduces every contributing step. |
 | `_backward_rgb_from_sh_v3_warp_kernel` | `appearance.backward` | Vector-coefficient SH adjoint |
 | `_backward_rgb_from_sh_warp_kernel` | `appearance.backward` | Flat coefficients viewed as RGB triples |
 | `_backward_render_tiles_warp32_kernel` | `tiles.backward`, `tiles_warp32.backward`, `tiles_subgroup.backward` | Reverse pixel contributions, with subgroup gradient reduction on eligible Vulkan devices |
@@ -116,3 +117,11 @@ The source-inventory test checks both sides of every row. The CUDA tests exercis
 | --- | --- | --- |
 | `render_pixels` | `tiles.render` | Ordered independent pixels and optional Flow contributors |
 | `backward_pixels` | `tiles.backward` | Per-pixel adjoint and accumulation into point gradients |
+
+## gswarp/_internal/backends/warp/rgb_subgroup.py
+
+| Warp definition | Forge definitions | Contract |
+| --- | --- | --- |
+| `group_max` | `tiles_subgroup.group_max` | Last contributor across neighboring pixels |
+| `_group_sum` | `tiles_subgroup.group_sum` | Sum one gradient component across the group |
+| `add_rgb_gradients` | `tiles_subgroup.backward` | The group leader accumulates position, conic, opacity and RGB derivatives |
