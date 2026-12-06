@@ -4,7 +4,7 @@
 
 gswarp 用 Python 实现 3D Gaussian 光栅化、SSIM 损失和精确 KNN 初始化。**默认后端是 Warp。** 直接传入 Torch CUDA 张量就在该 GPU 上计算，传入 CPU 张量就在 CPU 上计算。Standard 与 Flow 默认使用 Warp stable 实现。
 
-设置 `GSWARP_DSL=forge` 可选择 Taichi-Forge。`GSWARP_ARCH` 可为两种 DSL 指定 `cpu` 或 `cuda`，Forge 还支持 `vulkan`。Forge 每个进程使用一个计算设备，目前仅支持单卡执行。输出与梯度返回输入所在设备。普通 Vulkan 算子通过主机暂存 Torch 张量，Vulkan RGB 训练工作区可与同卡 Torch CUDA 共享显存。两种 DSL 的 2DGS surfel 几何均使用 PyTorch。[安装说明](docs/forge_backend.md) · [单卡实测与设备选择](docs/forge_devices.md) · [逐项算子对照](docs/forge_operator_map.md)
+设置 `GSWARP_DSL=forge` 可选择 Taichi-Forge。`GSWARP_ARCH` 可为两种 DSL 指定 `cpu` 或 `cuda`，Forge 还支持 `vulkan`。Forge 每个进程使用一个计算设备，目前仅支持单卡执行。输出与梯度返回输入所在设备。普通 Vulkan 算子通过主机暂存 Torch 张量，Vulkan RGB 训练工作区可与同卡 Torch CUDA 共享显存。两种 DSL 的 2DGS surfel 几何均使用 PyTorch。[安装说明](docs/forge_backend.md) · [单设备性能复测](docs/single_device_performance.md) · [设备选择](docs/forge_devices.md) · [逐项算子对照](docs/forge_operator_map.md)
 
 > **许可证**：[Apache License 2.0](LICENSE)。第三方归属见 [NOTICE](NOTICE)。
 
