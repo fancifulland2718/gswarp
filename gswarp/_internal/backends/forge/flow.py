@@ -2,13 +2,10 @@
 
 import torch
 
-from ..warp.flow_ops import (
-    get_compute_flow_aux,
-    get_flow_topk,
-    set_compute_flow_aux,
-    set_flow_topk,
+from ...api.execution_options import (
+    get_active_compute_flow_aux, get_active_flow_topk, get_compute_flow_aux, get_flow_topk,
+    set_compute_flow_aux, set_flow_topk,
 )
-from ..warp.runtime import get_active_compute_flow_aux
 from . import standard
 
 BACKEND_CAPABILITIES = standard.BACKEND_CAPABILITIES | {"flow_aux"}
@@ -17,7 +14,7 @@ BACKEND_CAPABILITIES = standard.BACKEND_CAPABILITIES | {"flow_aux"}
 def _buffers(inputs):
     m, h, w = inputs.means3d, inputs.image_height, inputs.image_width
     if get_active_compute_flow_aux(get_compute_flow_aux()):
-        shape = (get_flow_topk(), h, w)
+        shape = (get_active_flow_topk(), h, w)
         return (
             m.new_full(shape, -1, dtype=torch.int32),
             m.new_zeros(shape),

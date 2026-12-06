@@ -17,7 +17,7 @@ class ForgeBindingTests(unittest.TestCase):
 
         host = torch.rand(1, 2, 17, 19, requires_grad=True)
         reference = torch.rand_like(host)
-        with patch.dict("os.environ", GSWARP_DSL="forge", GSWARP_ARCH="cuda", GSWARP_FORGE_ARCH="cpu"):
+        with patch.dict("os.environ", GSWARP_DSL="forge", GSWARP_ARCH="cuda"):
             actual = fused_ssim(host, reference)
             gpu = host.detach().cuda().requires_grad_()
             expected = fused_ssim(gpu, reference.cuda())
@@ -59,10 +59,10 @@ class ForgeBindingTests(unittest.TestCase):
 
         data = scene(count=11)
         x = torch.rand(1, 3, 17, 19, device="cuda", requires_grad=True)
-        with dsl("forge"), patch.dict("os.environ", GSWARP_FORGE_ARCH="cuda"):
+        with dsl("forge"), patch.dict("os.environ", GSWARP_ARCH="cuda"):
             image = render(data, settings())[1][0]
             loss = fused_ssim(x, torch.rand_like(x))
-        with patch.dict("os.environ", GSWARP_DSL="warp", GSWARP_FORGE_ARCH="cpu"):
+        with patch.dict("os.environ", GSWARP_DSL="warp", GSWARP_ARCH="cpu"):
             grads = torch.autograd.grad(image.mean() + loss, [*parameters(data), x])
         self.assertTrue(all(g.isfinite().all() for g in grads))
 

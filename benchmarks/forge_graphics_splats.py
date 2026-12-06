@@ -31,7 +31,7 @@ def main():
         parser.error("Counts and dimensions must be positive")
     cuda = args.mode.endswith("-cuda")
     os.environ.update(GSWARP_DSL="warp" if args.mode == "warp-cuda" else "forge",
-                      GSWARP_FORGE_ARCH="cuda" if cuda else "vulkan")
+                      GSWARP_ARCH="cuda" if cuda else "vulkan")
     from gswarp.rasterizer import set_compute_depth
     set_compute_depth(False)
     torch.set_num_threads(4)

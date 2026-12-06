@@ -6,8 +6,12 @@ from typing import Any
 import torch
 import warp as wp
 
-from ...api.execution_options import ExecutionOptions, active_execution_options, execution_options
-from ..dsl import requested_arch
+from ...api.execution_options import (
+    ExecutionOptions, ExecutionTarget, active_execution_options, execution_options, get_active_compute_depth,
+    get_active_depth_mode, get_active_compute_flow_aux, get_compute_depth, set_compute_depth,
+)
+from ...._stream import execution_context
+from ..dsl import requested_arch, warp_storage_device
 from .rgb_schedule import last_rgb_adjoint
 
 from ...coverage import normalize_tile_coverage_mode
@@ -36,7 +40,6 @@ DEFAULT_BINNING_SORT_MODE = "warp_depth_stable_tile"
 _BINNING_SORT_MODE = DEFAULT_BINNING_SORT_MODE
 DEFAULT_TILE_COVERAGE_MODE = "auto"
 _TILE_COVERAGE_MODE = DEFAULT_TILE_COVERAGE_MODE
-_COMPUTE_DEPTH = os.environ.get("GSWARP_COMPUTE_DEPTH", "1") != "0"
 _RUNTIME_TUNING_CACHE: dict[str, dict[str, Any]] = {}
 _RUNTIME_TUNING_LOGGED_DEVICES: set[str] = set()
 _RUNTIME_BINNING_POLICY_STATE: dict[str, dict[str, Any]] = {}
@@ -45,14 +48,13 @@ _AUTO_TUNE_VERBOSE = True
 _WARP_INITIALIZED = False
 
 
-def get_active_compute_depth() -> bool:
-    options = active_execution_options.get()
-    return _COMPUTE_DEPTH if options is None else options.compute_depth
+def resolve_target(source):
+    device = warp_storage_device(source)
+    return ExecutionTarget(device.type, device)
 
 
-def get_active_depth_mode() -> int:
-    options = active_execution_options.get()
-    return int(_COMPUTE_DEPTH) if options is None else options.depth_mode
+def bind_target(target):
+    return execution_context(target.device)
 
 
 def get_active_backward_mode() -> str:
@@ -77,12 +79,6 @@ def get_active_auto_tuning_config() -> tuple[bool, bool]:
         return _AUTO_TUNE_ENABLED, _AUTO_TUNE_VERBOSE
     return options.auto_tune, options.auto_tune_verbose
 
-
-def get_active_compute_flow_aux(default: bool) -> bool:
-    options = active_execution_options.get()
-    if options is None or options.compute_flow_aux is None:
-        return default
-    return options.compute_flow_aux
 
 _ANSI_RESET = "\033[0m"
 _ANSI_HEADER = "\033[96m"
@@ -150,22 +146,6 @@ def set_runtime_auto_tuning(enabled: bool | None = None, verbose: bool | None = 
         _AUTO_TUNE_ENABLED = bool(enabled)
     if verbose is not None:
         _AUTO_TUNE_VERBOSE = bool(verbose)
-
-
-def get_compute_depth() -> bool:
-    """Return whether per-pixel depth is computed in the render kernels."""
-    return _COMPUTE_DEPTH
-
-
-def set_compute_depth(enabled: bool) -> None:
-    """Enable or disable per-pixel depth computation.
-
-    Sets the default for calls without an explicit depth_mode. When disabled,
-    those calls skip per-pixel depth accumulation and its adjoint.
-    Can also be set via GSWARP_COMPUTE_DEPTH=0.
-    """
-    global _COMPUTE_DEPTH
-    _COMPUTE_DEPTH = bool(enabled)
 
 
 def _recommend_tile_shape(device_props: Any | None, free_memory_bytes: int | None) -> tuple[int, int]:
@@ -290,7 +270,7 @@ def _build_runtime_tuning_report(device: torch.device | str | None = None) -> di
         "current_tile": (BLOCK_X, BLOCK_Y),
         "recommended_tile": (recommended_tile_x, recommended_tile_y),
         "tile_runtime_mutable": False,
-        "compute_depth": _COMPUTE_DEPTH,
+        "compute_depth": get_compute_depth(),
         "applied_binning_sort_mode": _BINNING_SORT_MODE,
         "recommended_binning_sort_mode": recommended_binning_sort_mode,
         "block_dim_plan": block_dim_plan,
@@ -469,7 +449,9 @@ def _require_warp() -> None:
         raise ImportError("warp-lang is required for the Warp backend.")
     auto_tune, auto_tune_verbose = get_active_auto_tuning_config()
     if auto_tune:
-        initialize_runtime_tuning(verbose=auto_tune_verbose)
+        options = active_execution_options.get()
+        device = options.target.device if options is not None else None
+        initialize_runtime_tuning(device, verbose=auto_tune_verbose)
     else:
         wp.init()
     _WARP_INITIALIZED = True

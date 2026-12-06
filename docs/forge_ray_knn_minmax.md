@@ -21,7 +21,7 @@ gswarp 的公开 `distCUDA2` 已有可选的 Vulkan RT 实现。Forge 提供设�
 
 ```powershell
 $env:GSWARP_DSL = 'forge'
-$env:GSWARP_FORGE_ARCH = 'vulkan'
+$env:GSWARP_ARCH = 'vulkan'
 $env:GSWARP_FORGE_KNN = 'ray'
 ```
 

@@ -13,7 +13,7 @@ from unittest.mock import patch
 @unittest.skipUnless(importlib.util.find_spec("taichi_forge"), "requires Forge")
 class VulkanTrainingTests(unittest.TestCase):
     def test_rgb_training(self):
-        env = dict(os.environ, GSWARP_DSL="forge", GSWARP_FORGE_ARCH="vulkan")
+        env = dict(os.environ, GSWARP_DSL="forge", GSWARP_ARCH="vulkan")
         result = subprocess.run([sys.executable, __file__, "--worker"], env=env, capture_output=True, text=True)
         if result.returncode == 77:
             self.skipTest("requires matched Vulkan/CUDA external-memory support")

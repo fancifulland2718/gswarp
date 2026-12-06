@@ -7,6 +7,7 @@ from uuid import UUID
 
 import torch
 
+from ...api.execution_options import ExecutionTarget
 from ..dsl import requested_arch
 
 try:
@@ -72,12 +73,18 @@ def _ensure_arch(arch):
         raise RuntimeError("The active Forge runtime uses a different architecture; select one per process")
 
 
-def eager_storage_device(source):
-    """Torch storage consumed by the ordinary operator on the fixed Forge runtime."""
+def resolve_target(source):
+    """Resolve the fixed Forge architecture and its directly bindable Torch storage."""
     with _lock:
-        arch = _arches[select_execution_arch(source)]
+        name = select_execution_arch(source)
+        arch = _arches[name]
         _ensure_arch(arch)
-        return _cuda_storage_device(ti.lang.impl.runtime_generation()) if arch == ti.cuda else _cpu
+        device = _cuda_storage_device(ti.lang.impl.runtime_generation()) if arch == ti.cuda else _cpu
+        return ExecutionTarget(name, device)
+
+
+def bind_target(target):
+    return execution_context(target.device, execution_arch=target.arch)
 
 
 @contextmanager

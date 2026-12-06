@@ -114,7 +114,7 @@ def main():
         parser.error("--repeats must be positive")
     if any(min(case) <= 0 for case in args.raster_case or ()):
         parser.error("POINTS, SIDE and SCALE must be positive")
-    os.environ.update(GSWARP_DSL="forge", GSWARP_FORGE_ARCH=args.arch)
+    os.environ.update(GSWARP_DSL="forge", GSWARP_ARCH=args.arch)
     import taichi_forge as ti
 
     torch.set_num_threads(4)

@@ -51,7 +51,7 @@ $$\text{SSIM}(x, y) = \frac{(2\mu_x\mu_y + C_1)(2\sigma_{xy} + C_2)}{(\mu_x^2 + 
 
 ## 实现细节
 
-代码位于 `gswarp/fused_ssim.py`，应用了四个主要优化：
+代码位于 `gswarp/_internal/backends/warp/ssim.py`，应用了四个主要优化：
 
 ### 常数高斯权重展开
 

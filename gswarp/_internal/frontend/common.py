@@ -5,8 +5,6 @@ from __future__ import annotations
 from copy import copy
 from dataclasses import is_dataclass, replace
 
-from gswarp._stream import execution_context
-from gswarp._internal.backends.dsl import warp_storage_device
 from gswarp._internal.backends.select import resolve_backend
 from gswarp._internal.api.runtime_context import resolve_execution_options, run_with_runtime_overrides
 from gswarp._internal.methods.pipeline import execute_typed_forward
@@ -24,9 +22,10 @@ def backend_for(method):
 def apply_raster(function, plan, *inputs, settings):
     """Transfer at the operator boundary so autograd owns the copies and their adjoints."""
     source = inputs[0].device
-    target = getattr(plan.backend, "eager_storage_device", warp_storage_device)(source)
+    options = resolve_execution_options(plan.backend, settings, flow=plan.flow, coverage_contract=plan.spec.coverage)
+    target = options.target.device
     if target == source:
-        return function.apply(plan, *inputs, settings)
+        return function.apply(plan, *inputs, settings, options)
     camera = {name: getattr(settings, name).to(target) for name in ("bg", "viewmatrix", "projmatrix", "campos")}
     if hasattr(settings, "_replace"):
         settings = settings._replace(**camera)
@@ -36,7 +35,7 @@ def apply_raster(function, plan, *inputs, settings):
         settings = copy(settings)
         for name, value in camera.items():
             setattr(settings, name, value)
-    outputs = function.apply(plan, *(t.to(target) for t in inputs), settings)
+    outputs = function.apply(plan, *(t.to(target) for t in inputs), settings, options)
     return tuple(t.to(source) for t in outputs)
 
 
@@ -50,14 +49,7 @@ def raster_forward_args(raster_settings, means3D, colors_precomp, opacities, sca
     )
 
 
-def run_typed_forward(plan, raster_settings, args, *, options=None):
-    if options is None:
-        options = resolve_execution_options(
-            plan.backend,
-            raster_settings,
-            flow=plan.flow,
-            coverage_contract=plan.spec.coverage,
-        )
+def run_typed_forward(plan, raster_settings, args, *, options):
     result = run_with_runtime_overrides(
         plan.backend,
         raster_settings,
@@ -65,7 +57,7 @@ def run_typed_forward(plan, raster_settings, args, *, options=None):
         flow=plan.flow,
         options=options,
     )
-    return result, options
+    return result
 
 
 def run_typed_backward(plan, raster_settings, args, options, forward_state, *, input_grads=None):
@@ -97,13 +89,13 @@ def adapt_outputs(plan, outputs, meta_type=None):
 
 def mark_visible(plan, positions, raster_settings):
     source = positions.device
-    target = getattr(plan.backend, "eager_storage_device", warp_storage_device)(source)
+    target = plan.backend.resolve_target(source)
     view, proj = raster_settings.viewmatrix, raster_settings.projmatrix
-    if target != source:
-        positions, view, proj = (t.to(target) for t in (positions, view, proj))
-    with getattr(plan.backend, "execution_context", execution_context)(target):
+    if target.device != source:
+        positions, view, proj = (t.to(target.device) for t in (positions, view, proj))
+    with plan.backend.bind_target(target):
         visible = plan.stages.mark_visible(positions, view, proj)
-        return visible if source == target else visible.to(source)
+        return visible if source == target.device else visible.to(source)
 
 
 __all__ = [

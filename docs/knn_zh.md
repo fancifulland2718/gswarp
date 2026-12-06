@@ -47,7 +47,7 @@ dist2 = warp_distCUDA2(means3D.cuda())  # 直接替换
 
 ## 实现细节
 
-代码位于 `gswarp/knn.py`，由四个 Warp kernel 和 Warp radix-sort utility 组成：
+代码位于 `gswarp/_internal/backends/warp/knn.py`，由四个 Warp kernel 和 Warp radix-sort utility 组成：
 
 | 实现 | 职责 |
 |------|------|

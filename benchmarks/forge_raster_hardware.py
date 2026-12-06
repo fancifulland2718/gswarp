@@ -55,7 +55,7 @@ def main():
     args = ap.parse_args()
     if min(args.points, args.side, args.samples) < 1 or args.scale <= 0:
         ap.error("points, side, samples and scale must be positive")
-    os.environ.update(GSWARP_DSL="forge", GSWARP_FORGE_ARCH=args.arch, GSWARP_FORGE_RASTER=args.mode,
+    os.environ.update(GSWARP_DSL="forge", GSWARP_ARCH=args.arch, GSWARP_FORGE_RASTER=args.mode,
                       GSWARP_FORGE_VULKAN_IO=args.io)
     torch.set_num_threads(4)
     device = torch.device("cuda:0" if args.arch == "cuda" else "cpu")

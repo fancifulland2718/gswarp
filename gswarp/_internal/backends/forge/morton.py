@@ -2,7 +2,7 @@
 
 import torch
 
-from .runtime import execution_context, launch, ti
+from .runtime import launch, ti
 
 BOX_SIZE = 1024
 
@@ -109,17 +109,16 @@ def search(
 
 
 def distances(points):
-    with execution_context(points.device):
-        n = len(points)
-        codes = points.new_empty(n, dtype=torch.int32)
-        launch(encode, points.contiguous(), points.amin(0), points.amax(0), codes)
-        order = codes.argsort(stable=True)
-        sorted_points = points.new_empty((n, 3))
-        launch(gather, points.contiguous(), order, sorted_points)
-        shape = ((n + BOX_SIZE - 1) // BOX_SIZE, 3)
-        lower = points.new_full(shape, float("inf"))
-        upper = points.new_full(shape, -float("inf"))
-        launch(box_bounds, sorted_points, lower, upper, BOX_SIZE)
-        result = points.new_empty(n)
-        launch(search, sorted_points, order, lower, upper, BOX_SIZE, result)
-        return result
+    n = len(points)
+    codes = points.new_empty(n, dtype=torch.int32)
+    launch(encode, points.contiguous(), points.amin(0), points.amax(0), codes)
+    order = codes.argsort(stable=True)
+    sorted_points = points.new_empty((n, 3))
+    launch(gather, points.contiguous(), order, sorted_points)
+    shape = ((n + BOX_SIZE - 1) // BOX_SIZE, 3)
+    lower = points.new_full(shape, float("inf"))
+    upper = points.new_full(shape, -float("inf"))
+    launch(box_bounds, sorted_points, lower, upper, BOX_SIZE)
+    result = points.new_empty(n)
+    launch(search, sorted_points, order, lower, upper, BOX_SIZE, result)
+    return result

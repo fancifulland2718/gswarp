@@ -275,7 +275,7 @@ def main():
     args = parser.parse_args()
     if args.samples < 1:
         parser.error("samples must be positive")
-    os.environ.update(GSWARP_DSL="forge", GSWARP_FORGE_ARCH=args.arch, GSWARP_FORGE_VULKAN_SORT="auto",
+    os.environ.update(GSWARP_DSL="forge", GSWARP_ARCH=args.arch, GSWARP_FORGE_VULKAN_SORT="auto",
                       GSWARP_FORGE_VULKAN_IO=args.io,
                       GSWARP_FORGE_RASTER="pixel" if args.route == "pixel" else "auto")
     torch.set_num_threads(4)

@@ -10,8 +10,8 @@ import torch
 
 import gswarp._stream as stream_interop
 from gswarp._internal.backends.dsl import selected_dsl
+from gswarp._internal.backends.warp.ssim import _get_fused_ssim_cache_report
 from gswarp.fused_ssim import (
-    _get_fused_ssim_cache_report,
     clear_fused_ssim_caches,
     fused_ssim,
 )

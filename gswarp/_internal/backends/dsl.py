@@ -14,8 +14,6 @@ def selected_dsl():
 
 def requested_arch(dsl):
     value = os.environ.get("GSWARP_ARCH")
-    if value is None and dsl == "forge":
-        value = os.environ.get("GSWARP_FORGE_ARCH")
     if value is None:
         return None
     value = value.strip().lower()

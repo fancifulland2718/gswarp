@@ -24,7 +24,7 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--trial", type=int, default=1, help="Seed for the within-batch execution order")
     args = parser.parse_args()
-    os.environ.update(GSWARP_DSL="forge", GSWARP_FORGE_ARCH="vulkan")
+    os.environ.update(GSWARP_DSL="forge", GSWARP_ARCH="vulkan")
     import taichi_forge as ti
     from gswarp.forge import VulkanRGBTraining
     from gswarp.rasterizer import set_compute_depth

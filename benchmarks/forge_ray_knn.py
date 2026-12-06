@@ -168,7 +168,7 @@ def main():
                      "full_refit": lambda: rt.distances(p, True)}
             report["time"] = measure(cases, args.repeats, sync, args.order_seed)
     elif args.route == "public-ray":
-        os.environ.update(GSWARP_DSL="forge", GSWARP_FORGE_ARCH="vulkan", GSWARP_FORGE_KNN="ray")
+        os.environ.update(GSWARP_DSL="forge", GSWARP_ARCH="vulkan", GSWARP_FORGE_KNN="ray")
         from gswarp import distCUDA2
         from gswarp.forge import ray_knn_workspace
         report["endpoint"] = args.endpoint
@@ -193,7 +193,7 @@ def main():
         report["cuda_max_error"] = check(points, distCUDA2(p))
         report["time"] = measure({"native": lambda: distCUDA2(p)}, args.repeats, torch.cuda.synchronize, args.order_seed)
     else:
-        os.environ["GSWARP_DSL"], os.environ["GSWARP_FORGE_ARCH"] = args.route.split("-")
+        os.environ["GSWARP_DSL"], os.environ["GSWARP_ARCH"] = args.route.split("-")
         from gswarp import distCUDA2
         p = points if args.route == "forge-vulkan" else points.cuda()
         def sync():

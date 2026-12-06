@@ -101,7 +101,7 @@ def main():
         args.arch != "vulkan" or args.compiler is None or args.sort != "warp_depth_stable_tile"
     ):
         parser.error("fidelityfx needs Vulkan, an ordered tile sort and --compiler")
-    os.environ.update(GSWARP_DSL="forge", GSWARP_FORGE_ARCH=args.arch)
+    os.environ.update(GSWARP_DSL="forge", GSWARP_ARCH=args.arch)
     torch.set_num_threads(4)
     device = torch.device("cuda:0" if args.arch == "cuda" else "cpu")
     ti.init(arch=getattr(ti, args.arch), enable_fallback=False)

@@ -58,10 +58,10 @@ class MethodTests(unittest.TestCase):
 
     def test_surfel_replay_keeps_forward_arch(self):
         inputs = _twod_inputs()
-        with dsl("forge"), patch.dict(os.environ, GSWARP_FORGE_ARCH="cuda"):
+        with dsl("forge"), patch.dict(os.environ, GSWARP_ARCH="cuda"):
             image = rasterize_surfels(**inputs, raster_settings=_twod_settings()).color
             expected = torch.autograd.grad(image.sum(), inputs["means3D"], retain_graph=True)[0]
-        with dsl("warp"), patch.dict(os.environ, GSWARP_FORGE_ARCH="cpu"):
+        with dsl("warp"), patch.dict(os.environ, GSWARP_ARCH="cpu"):
             actual = torch.autograd.grad(image.sum(), inputs["means3D"])[0]
         torch.testing.assert_close(actual, expected)
 

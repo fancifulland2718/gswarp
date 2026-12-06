@@ -48,6 +48,7 @@ class _RasterizeGaussians(torch.autograd.Function):
         rotations,
         cov3Ds_precomp,
         raster_settings,
+        execution_options,
     ):
         args = common.raster_forward_args(
             raster_settings, means3D, colors_precomp, opacities, scales, rotations, cov3Ds_precomp, sh
@@ -56,10 +57,10 @@ class _RasterizeGaussians(torch.autograd.Function):
         if plan.spec.filtering == "mip":
             args += (raster_settings.filter_variance,)
 
-        result, execution_options = common.run_typed_forward(plan, raster_settings, args)
+        result = common.run_typed_forward(plan, raster_settings, args, options=execution_options)
 
         if getattr(plan.stages.backward, "accepts_missing_grads", False) or (
-            execution_options.execution_arch == "cuda" and "optional_output_grads" in plan.capabilities
+            execution_options.target.arch == "cuda" and "optional_output_grads" in plan.capabilities
         ):
             ctx.set_materialize_grads(False)
         ctx.plan = plan
@@ -165,7 +166,7 @@ class _RasterizeGaussians(torch.autograd.Function):
             )
             if mip:
                 replay_args += (raster_settings.filter_variance,)
-            replay, _ = common.run_typed_forward(plan, raster_settings, replay_args, options=ctx.execution_options)
+            replay = common.run_typed_forward(plan, raster_settings, replay_args, options=ctx.execution_options)
             state = replay.state
             del replay
         try:
@@ -200,6 +201,7 @@ class _RasterizeGaussians(torch.autograd.Function):
             grad_scales,
             grad_rotations,
             grad_cov3Ds_precomp,
+            None,
             None,
         )
 

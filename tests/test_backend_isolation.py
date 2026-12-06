@@ -1,0 +1,63 @@
+"""Exercise public entry points with the other DSL unavailable in a fresh process."""
+
+import importlib.util
+import os
+from pathlib import Path
+import subprocess
+import sys
+import unittest
+
+
+def _check_isolation(dsl):
+    import importlib.abc
+    from unittest.mock import patch
+
+    providers = {
+        "warp": ("warp", "gswarp._internal.backends.warp"),
+        "forge": ("taichi_forge", "gswarp._internal.backends.forge"),
+    }
+    blocked = set(providers["warp"] + providers["forge"])
+
+    class Guard(importlib.abc.MetaPathFinder):
+        def find_spec(self, fullname, path=None, target=None):
+            if any(fullname == prefix or fullname.startswith(prefix + ".") for prefix in blocked):
+                raise AssertionError(f"Unexpected backend import: {fullname}")
+
+    sys.meta_path.insert(0, Guard())
+    import gswarp
+    from gswarp._internal.backends import dsl as routing
+    from benchmarks.dsl_devices import operations
+
+    assert all(name not in sys.modules for name in blocked)
+    blocked.difference_update(providers[dsl])
+    with patch.object(routing, "requested_arch", wraps=routing.requested_arch) as choose:
+        for name, run in operations("cpu"):
+            choose.reset_mock()
+            run()
+            assert choose.call_count == 1, (name, choose.call_args_list)
+            assert choose.call_args.args == (dsl,), (name, choose.call_args)
+    assert providers[dsl][0] in sys.modules
+
+
+class BackendIsolationTests(unittest.TestCase):
+    def run_backend(self, dsl):
+        env = dict(os.environ, GSWARP_DSL=dsl, GSWARP_ARCH="cpu", GSWARP_WARP_BACKEND="stable")
+        if dsl == "forge":
+            # A Warp-only compiler option must have no effect on a Forge run.
+            env["GSWARP_SSIM_REGISTER_CAP"] = "80"
+        root = Path(__file__).resolve().parents[1]
+        env["PYTHONPATH"] = os.pathsep.join((str(root), env.get("PYTHONPATH", "")))
+        result = subprocess.run([sys.executable, "-B", __file__, dsl], cwd=root, env=env,
+                                capture_output=True, text=True, errors="replace", timeout=180)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_warp_public_operators(self):
+        self.run_backend("warp")
+
+    @unittest.skipUnless(importlib.util.find_spec("taichi_forge"), "Forge is optional")
+    def test_forge_public_operators(self):
+        self.run_backend("forge")
+
+
+if __name__ == "__main__":
+    _check_isolation(sys.argv[1])

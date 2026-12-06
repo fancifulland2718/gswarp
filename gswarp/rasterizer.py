@@ -3,6 +3,10 @@ from typing import NamedTuple
 import torch
 import torch.nn as nn
 
+from gswarp._internal.api.execution_options import (
+    get_compute_depth,
+    set_compute_depth,
+)
 from gswarp._internal.api.validation import normalize_gaussian_inputs, validate_rasterizer_inputs
 from gswarp._internal.frontend import common, standard_autograd
 from gswarp.methods.baseline_3dgs import METHOD
@@ -118,22 +122,18 @@ def get_runtime_auto_tuning_config():
     return _backend().get_runtime_auto_tuning_config()
 
 
-def get_compute_depth():
-    return _backend().get_compute_depth()
-
-
-def set_compute_depth(enabled):
-    _backend().set_compute_depth(enabled)
-
-
 def clear_warp_caches():
     """Release all grow-only Warp buffer caches."""
-    _backend().clear_warp_caches()
+    from ._internal.backends.warp.backend_3dgs import clear_warp_caches as clear
+
+    clear()
 
 
 def get_warp_cache_report():
     """Return bounded Warp cache occupancy and retained tensor bytes."""
-    return _backend().get_warp_cache_report()
+    from ._internal.backends.warp.memory import get_warp_cache_report as report
+
+    return report()
 
 
 class GaussianRasterizationSettings(NamedTuple):

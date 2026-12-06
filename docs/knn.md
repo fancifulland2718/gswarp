@@ -47,7 +47,7 @@ This exactly matches the simple-knn CUDA algorithm without additional approximat
 
 ## Implementation Details
 
-The code lives in `gswarp/knn.py` and uses four Warp kernels plus Warp's radix-sort utility:
+The code lives in `gswarp/_internal/backends/warp/knn.py` and uses four Warp kernels plus Warp's radix-sort utility:
 
 | Implementation | Responsibility |
 |----------------|----------------|

@@ -13,17 +13,19 @@ import torch
 
 
 class DeviceTests(unittest.TestCase):
-    def test_shared_arch_and_legacy_forge_preference(self):
+    def test_shared_arch_validates_the_selected_dsl(self):
         from gswarp._internal.backends.dsl import requested_arch
 
-        with patch.dict("os.environ", {"GSWARP_FORGE_ARCH": "vulkan"}, clear=True):
-            self.assertEqual(requested_arch("forge"), "vulkan")
+        with patch.dict("os.environ", {}, clear=True):
+            self.assertIsNone(requested_arch("forge"))
             self.assertIsNone(requested_arch("warp"))
             with patch.dict("os.environ", GSWARP_ARCH="cpu"):
                 self.assertEqual(requested_arch("forge"), "cpu")
                 self.assertEqual(requested_arch("warp"), "cpu")
-            with patch.dict("os.environ", GSWARP_ARCH="vulkan"), self.assertRaisesRegex(ValueError, "warp"):
-                requested_arch("warp")
+            with patch.dict("os.environ", GSWARP_ARCH="vulkan"):
+                self.assertEqual(requested_arch("forge"), "vulkan")
+                with self.assertRaisesRegex(ValueError, "warp"):
+                    requested_arch("warp")
 
     @unittest.skipUnless(torch.cuda.is_available(), "CUDA caller")
     def test_warp_cpu_kernels_return_to_cuda_caller(self):

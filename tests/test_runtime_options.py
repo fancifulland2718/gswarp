@@ -14,6 +14,12 @@ from gswarp._internal.coverage import BASELINE_3DGS_COVERAGE, CONSERVATIVE_COVER
 
 
 class _BackendDefaults:
+    resolve_target = staticmethod(runtime.resolve_target)
+    bind_target = staticmethod(runtime.bind_target)
+
+    def get_flow_topk(self):
+        return 20
+
     def get_backward_mode(self):
         return "manual"
 

@@ -11,7 +11,7 @@ import unittest
 @unittest.skipUnless(importlib.util.find_spec("taichi_forge"), "requires Forge")
 class GraphicsEvaluationTests(unittest.TestCase):
     def test_graphics_and_texture(self):
-        env = dict(os.environ, GSWARP_DSL="forge", GSWARP_FORGE_ARCH="vulkan")
+        env = dict(os.environ, GSWARP_DSL="forge", GSWARP_ARCH="vulkan")
         proc = subprocess.run([sys.executable, __file__, "--worker"], env=env, capture_output=True, text=True)
         if proc.returncode == 77:
             self.skipTest("requires matched CUDA/Vulkan graphics and interop")

@@ -51,7 +51,7 @@ Gaussian smoothing (σ=1.5, window=11) is applied to the means and variances. Se
 
 ## Implementation Details
 
-The code lives in `gswarp/fused_ssim.py` and applies four main optimizations:
+The code lives in `gswarp/_internal/backends/warp/ssim.py` and applies four main optimizations:
 
 ### Compile-Time Gaussian Weights
 

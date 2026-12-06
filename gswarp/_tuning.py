@@ -352,6 +352,16 @@ def register_kernel_class(
             dev_plan.pop(name, None)
 
 
+register_kernel_class("ssim_fwd_h", 48, FAMILY_MEMORY)
+register_kernel_class("ssim_fwd_v", 64, FAMILY_MEMORY)
+register_kernel_class("ssim_bwd_h", 48, FAMILY_MEMORY)
+register_kernel_class("ssim_bwd_v", 48, FAMILY_MEMORY)
+register_kernel_class("knn_morton", 32, FAMILY_COMPUTE)
+register_kernel_class("knn_gather", 32, FAMILY_MEMORY)
+register_kernel_class("knn_box_minmax", 32, FAMILY_ATOMIC)
+register_kernel_class("knn_box_dist", 64, FAMILY_COMPUTE)
+
+
 def get_tuned_block_dim(kernel_class: str,
                          device: torch.device | str | None = None) -> int:
     """Return the tuned block_dim for *kernel_class* on *device*.

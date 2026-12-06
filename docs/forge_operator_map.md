@@ -4,7 +4,7 @@ The table tracks the raster, flow, SSIM and KNN device operators, including nati
 
 The source-inventory test checks both sides of every row. The CUDA tests exercise the numerical contracts separately: projected candidate masks/NDC/depth, masked packing, nine tile-list configurations, Flow auxiliaries and adjoints, native raster/SSIM/KNN comparisons, and the exact Morton search. 2DGS shares differentiable Torch geometry and has no registered Warp surfel kernels.
 
-## gswarp/fused_ssim.py
+## gswarp/_internal/backends/warp/ssim.py
 
 | Warp definition | Forge definitions | Contract |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ The source-inventory test checks both sides of every row. The CUDA tests exercis
 | `_bwd_v` | `ssim._adjoint_y` | Vertical adjoint of first image |
 | `_bwd_v_tiled` | `ssim._adjoint_y` | Same adjoint in a dense image traversal |
 
-## gswarp/knn.py
+## gswarp/_internal/backends/warp/knn.py
 
 | Warp definition | Forge definitions | Contract |
 | --- | --- | --- |

@@ -11,7 +11,7 @@ import unittest
 @unittest.skipUnless(importlib.util.find_spec("taichi_forge"), "requires Forge")
 class RayKnnTests(unittest.TestCase):
     def test_public_ray_workspace(self):
-        env = dict(os.environ, GSWARP_DSL="forge", GSWARP_FORGE_ARCH="vulkan", GSWARP_FORGE_KNN="ray")
+        env = dict(os.environ, GSWARP_DSL="forge", GSWARP_ARCH="vulkan", GSWARP_FORGE_KNN="ray")
         proc = subprocess.run([sys.executable, __file__, "--worker"], env=env, capture_output=True, text=True)
         if proc.returncode == 77:
             self.skipTest("requires procedural Vulkan RT with matched CUDA storage")

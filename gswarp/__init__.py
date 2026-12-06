@@ -1,4 +1,4 @@
-"""gswarp — Pure-Python Warp backend for 3D Gaussian Splatting."""
+"""gswarp — 3D Gaussian Splatting with Warp and Taichi-Forge backends."""
 
 __version__ = "1.1.0"
 

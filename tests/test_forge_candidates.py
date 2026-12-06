@@ -132,7 +132,7 @@ class CandidateTests(unittest.TestCase):
             mask = (m[:, 2] > 0.2).int()
             mask[::2] = 0
             ndc, depths = torch.zeros_like(m), torch.full_like(m[:, 2], 9.25)
-            with standard.execution_context(m.device):
+            with standard.bind_target(standard.resolve_target(m.device)):
                 result = standard.preprocess_stage(args, candidates=(mask, ndc, depths))
             active = mask.bool()
             torch.testing.assert_close(result.radii > 0, active)

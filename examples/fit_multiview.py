@@ -238,7 +238,7 @@ def main():
     if args.cuda_device_count and args.backend != "forge-cuda":
         parser.error("--cuda-device-count requires --backend forge-cuda")
     dsl, arch = args.backend.split("-")[:2]
-    os.environ.update(GSWARP_DSL=dsl, GSWARP_FORGE_ARCH=arch)
+    os.environ.update(GSWARP_DSL=dsl, GSWARP_ARCH=arch)
     from gswarp.rasterizer import set_compute_depth
 
     torch.set_num_threads(4)

@@ -206,7 +206,7 @@ def main():
         ap.error("use an even number of blocks and at least one step per block")
     import taichi_forge as ti
     import warp as wp
-    os.environ.update(GSWARP_WARP_BACKEND="stable", GSWARP_FORGE_ARCH="cuda")
+    os.environ.update(GSWARP_WARP_BACKEND="stable", GSWARP_ARCH="cuda")
     ti.init(arch=ti.cuda, enable_fallback=False)
     ply = args.checkpoint / "point_cloud/iteration_30000/point_cloud.ply"
     vertices = PlyData.read(ply)["vertex"].data

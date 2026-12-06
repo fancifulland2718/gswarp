@@ -14,7 +14,7 @@ from unittest.mock import patch
 @unittest.skipUnless(importlib.util.find_spec("taichi_forge"), "requires Forge")
 class VulkanCheckpointTests(unittest.TestCase):
     def test_autograd_lifetime(self):
-        env = dict(os.environ, GSWARP_DSL="forge", GSWARP_FORGE_ARCH="vulkan",
+        env = dict(os.environ, GSWARP_DSL="forge", GSWARP_ARCH="vulkan",
                    GSWARP_FORGE_VULKAN_IO="resident", GSWARP_FORGE_RASTER="pixel")
         for provider in ("native", "device_native", "device_prefix"):
             with self.subTest(provider=provider):

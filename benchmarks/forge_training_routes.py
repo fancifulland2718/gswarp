@@ -85,7 +85,7 @@ def main():
     args = parser.parse_args()
     if min(args.widths + args.strides + [args.views]) < 1:
         parser.error("widths, strides and views must be positive")
-    os.environ.update(GSWARP_DSL="forge", GSWARP_FORGE_ARCH=args.arch, GSWARP_WARP_BACKEND="stable")
+    os.environ.update(GSWARP_DSL="forge", GSWARP_ARCH=args.arch, GSWARP_WARP_BACKEND="stable")
     import taichi_forge as ti
 
     torch.set_num_threads(4)

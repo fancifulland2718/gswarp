@@ -7,6 +7,8 @@ import torch
 from .constants import NUM_CHANNELS
 from . import runtime as _runtime
 from .runtime import (
+    bind_target,
+    resolve_target,
     get_default_parameter_info,
     get_runtime_auto_tuning_config,
     set_runtime_auto_tuning,

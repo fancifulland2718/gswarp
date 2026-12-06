@@ -33,8 +33,7 @@ def main():
     if args.renderer == "forge-cuda" and args.ssim == "vulkan-texture":
         parser.error("Forge selects one architecture per process. Select Torch SSIM with Forge CUDA rendering.")
     os.environ["GSWARP_DSL"] = "warp" if args.renderer == "warp-cuda" else "forge"
-    if args.renderer != "warp-cuda":
-        os.environ["GSWARP_FORGE_ARCH"] = "vulkan" if vulkan else "cuda"
+    os.environ["GSWARP_ARCH"] = "vulkan" if vulkan else "cuda"
     if vulkan or args.ssim == "vulkan-texture":
         import taichi_forge as ti
         ti.init(arch=ti.vulkan, enable_fallback=False)

@@ -17,6 +17,11 @@ from ...._tuning import (
     FAMILY_WARP_SPECIALIZED,
 )
 
+from ...api.execution_options import (
+    get_active_compute_flow_aux, get_active_flow_topk, get_compute_flow_aux, get_flow_topk,
+    set_compute_flow_aux, set_flow_topk,
+)
+
 from .constants import BLOCK_X, BLOCK_Y, NUM_CHANNELS
 from . import runtime as _runtime
 from .memory import (
@@ -39,26 +44,6 @@ from .backward_ops import (
 from .backward_kernels import _fused_backward_accumulate_warp_kernel, _fused_backward_preprocess_accumulate_warp_kernel
 from .flow_kernels import _fused_flow_grad_prep_warp_kernel, _render_tiles_tiled256_warp_kernel
 
-_COMPUTE_FLOW_AUX = __import__("os").environ.get("GSWARP_COMPUTE_FLOW_AUX", "1") != "0"
-_FLOW_TOPK = int(__import__("os").environ.get("GSWARP_FLOW_TOPK", "20"))
-
-def get_compute_flow_aux() -> bool:
-    return _COMPUTE_FLOW_AUX
-
-def set_compute_flow_aux(enabled: bool) -> None:
-    global _COMPUTE_FLOW_AUX
-    _COMPUTE_FLOW_AUX = bool(enabled)
-
-def get_flow_topk() -> int:
-    return _FLOW_TOPK
-
-def set_flow_topk(k: int) -> None:
-    global _FLOW_TOPK
-    if int(k) <= 0:
-        raise ValueError("flow_topk must be positive")
-    _FLOW_TOPK = int(k)
-
-
 def _make_empty_forward_outputs(means3D, background, image_height, image_width):
     point_count = means3D.shape[0]
     background = background.to(device=means3D.device, dtype=torch.float32).reshape(NUM_CHANNELS, 1, 1)
@@ -69,8 +54,8 @@ def _make_empty_forward_outputs(means3D, background, image_height, image_width):
     proj_2d = _allocate_scalar_tensor((point_count, 2), torch.float32, means3D.device, fill_value=0.0)
     conic_2d = _allocate_scalar_tensor((point_count, 3), torch.float32, means3D.device, fill_value=0.0)
     conic_2d_inv = _allocate_scalar_tensor((point_count, 3), torch.float32, means3D.device, fill_value=0.0)
-    if _runtime.get_active_compute_flow_aux(_COMPUTE_FLOW_AUX):
-        K = _FLOW_TOPK
+    if get_active_compute_flow_aux(get_compute_flow_aux()):
+        K = get_active_flow_topk()
         gs_per_pixel = torch.full(
             (K, image_height, image_width), -1, dtype=torch.int32, device=means3D.device
         )
@@ -116,9 +101,9 @@ def _render_tiles_warp(preprocess_outputs, binning_state, feature_ptr, backgroun
     background = _prep(background.to(dtype=torch.float32, device=device))
 
     # Flow auxiliary outputs: top-K successful contributors per pixel.
-    write_aux_flag = 1 if _runtime.get_active_compute_flow_aux(_COMPUTE_FLOW_AUX) else 0
+    write_aux_flag = 1 if get_active_compute_flow_aux(get_compute_flow_aux()) else 0
     if write_aux_flag != 0:
-        K = _FLOW_TOPK
+        K = get_active_flow_topk()
         gs_per_pixel = torch.full((K, image_height, image_width), -1, dtype=torch.int32, device=device)
         weight_per_gs_pixel = torch.zeros((K, image_height, image_width), dtype=torch.float32, device=device)
         x_mu = torch.zeros((2, K, image_height, image_width), dtype=torch.float32, device=device)

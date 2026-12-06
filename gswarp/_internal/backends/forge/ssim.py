@@ -2,7 +2,7 @@
 
 import torch
 
-from .runtime import execution_context, launch, ti
+from .runtime import bind_target, launch, resolve_target, ti
 
 weights = (
     0.001028380123898387,
@@ -128,10 +128,19 @@ def _adjoint_y(
         ti.simt.block.sync()
 
 
+def fused_ssim(img1, img2, padding, train):
+    target = resolve_target(img1.device)
+    if target.device == img1.device:
+        return ForgeSSIM.apply(img1, img2, padding, train, target)
+    result = ForgeSSIM.apply(img1.to(target.device), img2.to(target.device), padding, train, target)
+    return result.to(img1.device)
+
+
 class ForgeSSIM(torch.autograd.Function):
     @staticmethod
-    def forward(ctx, img1, img2, padding, train):
-        with execution_context(img1.device) as ctx.execution_arch:
+    def forward(ctx, img1, img2, padding, train, target):
+        ctx.target = target
+        with bind_target(target):
             ctx.shape = img1.shape
             b, c, h, w = img1.shape
             crop = 5 if padding == "valid" else 0
@@ -149,9 +158,9 @@ class ForgeSSIM(torch.autograd.Function):
     @staticmethod
     def backward(ctx, upstream):
         if not ctx.train:
-            return None, None, None, None
+            return None, None, None, None, None
         x, y, grad = ctx.saved_tensors
-        with execution_context(x.device, execution_arch=ctx.execution_arch):
+        with bind_target(ctx.target):
             out = torch.empty_like(x)
             if out.numel():
                 launch(
@@ -164,4 +173,4 @@ class ForgeSSIM(torch.autograd.Function):
                     1.0 / (grad.numel() // 3),
                     out,
                 )
-            return out.reshape(ctx.shape), None, None, None
+            return out.reshape(ctx.shape), None, None, None, None

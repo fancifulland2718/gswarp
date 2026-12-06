@@ -37,7 +37,7 @@ def check(dsl, arch):
     import torch
 
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    os.environ.update(GSWARP_DSL=dsl, GSWARP_FORGE_ARCH=arch, GSWARP_WARP_BACKEND="stable")
+    os.environ.update(GSWARP_DSL=dsl, GSWARP_ARCH=arch, GSWARP_WARP_BACKEND="stable")
     if arch == "cuda" and not torch.cuda.is_available():
         sys.exit(77)
     if dsl == "forge":

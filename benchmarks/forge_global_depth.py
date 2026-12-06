@@ -32,7 +32,7 @@ def main():
     args = parser.parse_args()
     if args.samples < 1:
         parser.error("samples must be positive")
-    os.environ.update(GSWARP_DSL="forge", GSWARP_FORGE_ARCH=args.arch,
+    os.environ.update(GSWARP_DSL="forge", GSWARP_ARCH=args.arch,
                       GSWARP_FORGE_VULKAN_IO="resident", GSWARP_FORGE_VULKAN_SORT="auto")
     torch.set_num_threads(4)
     device = torch.device("cpu" if args.arch == "vulkan" else "cuda:0")

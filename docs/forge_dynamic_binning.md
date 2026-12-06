@@ -6,7 +6,7 @@
 from gswarp import rasterize_gaussians
 from gswarp.forge import tile_sort_workspace
 
-# GSWARP_DSL=forge，GSWARP_FORGE_ARCH=vulkan，输入为 CPU Torch 张量
+# GSWARP_DSL=forge，GSWARP_ARCH=vulkan，输入为 CPU Torch 张量
 with tile_sort_workspace(100_000, provider="fidelityfx", compiler_path=dxc_path):
     for camera in cameras:
         settings = camera._replace(binning_sort_mode="warp_depth_stable_tile")

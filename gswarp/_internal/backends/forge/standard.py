@@ -12,16 +12,11 @@ from ...coverage import (
     resolve_tile_coverage_mode_id,
 )
 from ...methods.results import BinningState, ForwardResult, RenderStageResult
-from ..warp.runtime import (  # noqa: F401
-    get_active_binning_sort_mode,
-    get_active_compute_depth,
-    get_active_depth_mode,
-    get_active_tile_coverage_mode,
-    get_compute_depth,
-    set_compute_depth,
+from ...api.execution_options import (
+    active_execution_options, get_active_compute_depth, get_active_depth_mode, get_compute_depth, set_compute_depth,
 )
 from . import appearance, geometry, tiles
-from .runtime import eager_storage_device, execution_context, launch, select_execution_arch  # noqa: F401
+from .runtime import bind_target, launch, resolve_target  # noqa: F401
 from .tile_workspace import current_tile_sort_workspace
 from .vulkan_buffers import (
     DeviceCountBins, DeviceOutputs, ResidentBins, ResidentRenderResult, VulkanRasterCheckpoint,
@@ -140,6 +135,16 @@ class ForwardState(NamedTuple):
 
 
 TENSOR_FORWARD_STATE = True
+
+
+def get_active_binning_sort_mode():
+    options = active_execution_options.get()
+    return get_binning_sort_mode() if options is None else options.binning_sort_mode
+
+
+def get_active_tile_coverage_mode():
+    options = active_execution_options.get()
+    return get_tile_coverage_mode() if options is None else options.tile_coverage_mode
 
 
 def empty_forward_stage(inputs):
@@ -698,19 +703,6 @@ def validate_execution_modes(backward, sort):
     set_backward_mode(backward)
     if sort is not None and sort not in _SORT_MODES:
         raise ValueError(f"Unknown binning sort mode {sort!r}")
-
-
-# Explicit Warp cache controls keep their existing meaning under either DSL.
-def clear_warp_caches():
-    from ..warp.backend_3dgs import clear_warp_caches as clear
-
-    clear()
-
-
-def get_warp_cache_report():
-    from ..warp.memory import get_warp_cache_report as report
-
-    return report()
 
 
 def get_default_parameter_info():
