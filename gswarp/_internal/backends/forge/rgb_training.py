@@ -113,7 +113,8 @@ class _Batch:
 
         try:
             layout = (ti.math.vec3, ti.math.vec3, ti.f32, ti.math.vec3, ti.math.vec4)
-            self.inputs = tuple(shared(dtype, n) for dtype in layout)
+            self.inputs = tuple(shared(dtype, n) for dtype in layout) if isinstance(buffers, VulkanBuffers) else ()
+            self.model = ()
             self.grads = tuple(shared(dtype, n) for dtype in layout)
             self.views = [_View(shared, buffers, n, h, w, capacity) for h, w in sizes]
             self.center, self.conic, self.z = (ti.ndarray(d, n) for d in (ti.math.vec2, ti.math.vec3, ti.f32))
@@ -134,8 +135,17 @@ class _Batch:
     def forward(self, workspace, cameras, targets, params):
         stream = torch.cuda.current_stream(params[0].device)
         camera_buffers = [b for view in self.views for b in view.camera]
-        sources = [*params]
-        sources[2] = params[2].reshape(-1)
+        model = (*params[:2], params[2].reshape(-1), *params[3:])
+        if self.inputs:
+            self.model = tuple(b.ndarray for b in self.inputs)
+            sources = list(model)
+        else:
+            # CUDA kernels can borrow the saved model for the lifetime of this
+            # forward. Camera tensors still get private snapshots for backward.
+            for param in params:
+                param.record_stream(stream)
+            self.model = tuple(p.detach().contiguous() for p in model)
+            sources = []
         for view, c in zip(self.views, cameras, strict=True):
             view.settings = c
             sources.extend((c.viewmatrix, c.projmatrix, c.bg))
@@ -143,9 +153,8 @@ class _Batch:
             for dest, source in zip(aliases, sources, strict=True):
                 source.record_stream(stream)
                 dest.copy_(source)
-        model = tuple(b.ndarray for b in self.inputs)
         targets_by_view = None if targets is None else dict(zip(self.views, targets, strict=True))
-        parts = self._render_views(workspace, model, stream, targets_by_view)
+        parts = self._render_views(workspace, self.model, stream, targets_by_view)
         ordered = tuple(parts[v] for v in self.views)
         if targets is None:
             return ordered
@@ -237,7 +246,7 @@ class _Batch:
             return tuple(v * gradients[0] if l1 else v.clone() for v in values)
 
     def dispatch_backward(self, gradients, l1, submit, clear):
-        xyz, rgb, op, scales, rot = (b.ndarray for b in self.inputs)
+        xyz, rgb, op, scales, rot = self.model
         dm, dc, do, ds, dq = (b.ndarray for b in self.grads)
         single = len(self.views) == 1
         # Projection and covariance overwrite every point, including culled points.
@@ -277,6 +286,7 @@ class _Lease:
 
     def __del__(self):
         with _lock:
+            self.batch.model = ()
             if not self.reusable or self.workspace.closed or self.workspace.idle is not None:
                 self.batch.owners.close()
             else:

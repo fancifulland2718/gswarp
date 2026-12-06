@@ -136,6 +136,13 @@ def worker():
                     torch.testing.assert_close(p, q, atol=3e-6, rtol=5e-5)
                     compare([opt.state[p]["exp_avg"], opt.state[p]["exp_avg_sq"]],
                             [oracle.state[q]["exp_avg"].cpu(), oracle.state[q]["exp_avg_sq"].cpu()])
+        with RGBTraining(4096) as renderer:
+            # Strided caller storage is legal and receives the same gradients.
+            strided = [torch.stack((v, v), dim=-1)[..., 0].detach().requires_grad_() for v in params]
+            assert not any(v.is_contiguous() for v in strided)
+            scalar = renderer.l1_loss(cams, gpu_targets, *strided)
+            compare(torch.autograd.grad(scalar, strided), ref_l1)
+            assert renderer.idle is not None and renderer.idle.model == ()
         check_lifetime()
         return
 
