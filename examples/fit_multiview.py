@@ -214,6 +214,8 @@ def main():
     parser.add_argument("--resume-lr-factor", type=float,
                         help="Multiply restored Adam learning rates once at the start of this segment")
     parser.add_argument("--profile-step", type=int, help="Capture this one-based update with Nsight Systems")
+    parser.add_argument("--time-phases", action="store_true",
+                        help="Measure completed first, warmup and steady update groups at their boundaries")
     parser.add_argument("--fence-steps", action="store_true",
                         help="Measure isolated completed updates by waiting for the device after each step")
     parser.add_argument("--seed-selection", choices=("auto", "all", "silhouette", "matched-random"), default="auto",
@@ -385,6 +387,11 @@ def main():
         if stream_timing:
             boundaries.append(torch.cuda.Event(enable_timing=True))
             boundaries[0].record()
+        phase_ends = {}
+        warmup_end = min(5, args.steps)
+        phase_steps = {1, warmup_end, args.steps} if args.time_phases else set()
+        if phase_steps:
+            fence()
         train_start = time.perf_counter()
         for step in range(start, start + args.steps):
             capture = step - start + 1 == args.profile_step
@@ -412,8 +419,11 @@ def main():
                     while event_blocks and event_blocks[0][-1].query():
                         completed = event_blocks.popleft()
                         samples.extend(a.elapsed_time(b) for a, b in zip(completed, completed[1:]))
-            if args.fence_steps or capture:
+            update = step - start + 1
+            if args.fence_steps or capture or update in phase_steps:
                 fence()
+                if update in phase_steps:
+                    phase_ends[update] = time.perf_counter()
             if not stream_timing:
                 samples.append((time.perf_counter_ns() - tick) / 1e6)
             if capture:
@@ -451,6 +461,16 @@ def main():
               "step_timing": "cuda_stream_interval" if stream_timing else "host_completed_update",
               "train_wall_s": train_wall_s, "step_ms": samples, "steady_median_ms": statistics.median(steady),
               "train_l1": history}
+    if args.time_phases:
+        report["completed_update_phases"] = {
+            "first_ms": 1000 * (phase_ends[1] - train_start),
+            "warmup_steps": warmup_end - 1,
+            "warmup_mean_ms": (1000 * (phase_ends[warmup_end] - phase_ends[1]) / (warmup_end - 1)
+                               if warmup_end > 1 else None),
+            "steady_steps": args.steps - warmup_end,
+            "steady_mean_ms": (1000 * (phase_ends[args.steps] - phase_ends[warmup_end]) / (args.steps - warmup_end)
+                               if args.steps > warmup_end else None),
+        }
     (args.output / "metrics.json").write_text(json.dumps(report, indent=2) + "\n")
     print(f"{args.backend}: {before['psnr']:.2f} -> {after['psnr']:.2f} dB, {statistics.median(steady):.2f} ms/update")
 

@@ -20,6 +20,8 @@ CUDA 借用连续模型张量到本次反传结束，非连续布局按需整理
 
 训练示例通过 `--backend forge-cuda --cuda-rgb-batch` 开启该路径。追加 `--rgb-adjoint-graph`（Python 接口 `RGBTraining(..., adjoint_graph=True)`）可重放整批 L1 反向。CUDA 会为每个在途批次预留 56 字节/点的模型缓冲，每次 `l1_loss` 将五个 FP32 模型张量复制进去。Forge 通过 DLPack 一次绑定这些固定地址，供后续步骤重用。`render()` 仍可直接借用连续 CUDA 模型。Vulkan 复用已有共享模型缓冲，同一开关也可写作 `--vulkan-adjoint-graph`。[单卡整步与一致性实测](single_device_performance.md#forge-cuda-多视图-rgb-训练)
 
+训练示例加 `--time-phases` 后，`metrics.json` 的 `completed_update_phases` 分别给出首次完成更新、第 2–5 步均值和第 6 步起的稳态均值。三段均覆盖前向、L1、反向与 Adam，在分段边界等待设备完成。少于六步时稳态均值为 `null`。`train_wall_s` 覆盖整段训练，首次评估在训练计时之前完成。
+
 ## 在主机验证配对计数前提交设备工作
 
 `VulkanRGBTraining` 在最后一个待查视角的扫描结束时，立即提交整批 64 位计数快照。排序和区间导出继续使用有容量保护的设备缓冲。数学上能证明容量充足的视角可以直接光栅化。其余视角复用同一视角槽位上次验证过的前向内核。新分配的槽位先取真实计数，内核发生切换后，连续两次选择一致才恢复提前光栅化。
