@@ -19,7 +19,8 @@ def rasterize_gaussians(
     cov3Ds_precomp,
     raster_settings,
 ):
-    return _RasterizeGaussians.apply(
+    return common.apply_raster(
+        _RasterizeGaussians,
         plan,
         means3D,
         means2D,
@@ -29,7 +30,7 @@ def rasterize_gaussians(
         scales,
         rotations,
         cov3Ds_precomp,
-        raster_settings,
+        settings=raster_settings,
     )
 
 
@@ -58,7 +59,7 @@ class _RasterizeGaussians(torch.autograd.Function):
         result, execution_options = common.run_typed_forward(plan, raster_settings, args)
 
         if getattr(plan.stages.backward, "accepts_missing_grads", False) or (
-            means3D.is_cuda and "optional_output_grads" in plan.capabilities
+            execution_options.execution_arch == "cuda" and "optional_output_grads" in plan.capabilities
         ):
             ctx.set_materialize_grads(False)
         ctx.plan = plan

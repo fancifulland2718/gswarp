@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+from copy import copy
+from dataclasses import is_dataclass, replace
+
 from gswarp._stream import execution_context
+from gswarp._internal.backends.dsl import warp_storage_device
 from gswarp._internal.backends.select import resolve_backend
 from gswarp._internal.api.runtime_context import resolve_execution_options, run_with_runtime_overrides
 from gswarp._internal.methods.pipeline import execute_typed_forward
@@ -15,6 +19,25 @@ def plan_for(method):
 def backend_for(method):
     """Compatibility helper for public runtime-control accessors."""
     return plan_for(method).backend
+
+
+def apply_raster(function, plan, *inputs, settings):
+    """Transfer at the operator boundary so autograd owns the copies and their adjoints."""
+    source = inputs[0].device
+    target = getattr(plan.backend, "eager_storage_device", warp_storage_device)(source)
+    if target == source:
+        return function.apply(plan, *inputs, settings)
+    camera = {name: getattr(settings, name).to(target) for name in ("bg", "viewmatrix", "projmatrix", "campos")}
+    if hasattr(settings, "_replace"):
+        settings = settings._replace(**camera)
+    elif is_dataclass(settings):
+        settings = replace(settings, **camera)
+    else:
+        settings = copy(settings)
+        for name, value in camera.items():
+            setattr(settings, name, value)
+    outputs = function.apply(plan, *(t.to(target) for t in inputs), settings)
+    return tuple(t.to(source) for t in outputs)
 
 
 def raster_forward_args(raster_settings, means3D, colors_precomp, opacities, scales, rotations, cov3Ds_precomp, sh):
@@ -73,12 +96,14 @@ def adapt_outputs(plan, outputs, meta_type=None):
 
 
 def mark_visible(plan, positions, raster_settings):
-    with getattr(plan.backend, "execution_context", execution_context)(positions.device):
-        return plan.stages.mark_visible(
-            positions,
-            raster_settings.viewmatrix,
-            raster_settings.projmatrix,
-        )
+    source = positions.device
+    target = getattr(plan.backend, "eager_storage_device", warp_storage_device)(source)
+    view, proj = raster_settings.viewmatrix, raster_settings.projmatrix
+    if target != source:
+        positions, view, proj = (t.to(target) for t in (positions, view, proj))
+    with getattr(plan.backend, "execution_context", execution_context)(target):
+        visible = plan.stages.mark_visible(positions, view, proj)
+        return visible if source == target else visible.to(source)
 
 
 __all__ = [

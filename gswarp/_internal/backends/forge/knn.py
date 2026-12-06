@@ -5,7 +5,8 @@ import os
 import torch
 
 from . import morton
-from .runtime import execution_context, launch, ti
+from ..dsl import requested_arch
+from .runtime import eager_storage_device, execution_context, launch, ti
 
 
 @ti.kernel
@@ -34,14 +35,21 @@ def _search(
 def distances(points):
     method = os.environ.get("GSWARP_FORGE_KNN", "sweep")
     if method == "ray":
-        if os.environ.get("GSWARP_FORGE_ARCH", "vulkan").strip().lower() != "vulkan":
+        if requested_arch("forge") not in (None, "vulkan"):
             raise ValueError("GSWARP_FORGE_KNN=ray requires the Vulkan backend")
         from . import ray_knn
         return ray_knn.distances(points)
-    if method == "morton":
-        return morton.distances(points)
-    if method != "sweep":
+    if method not in ("sweep", "morton"):
         raise ValueError("GSWARP_FORGE_KNN must be 'sweep', 'morton' or 'ray'")
+    source = points.device
+    target = eager_storage_device(source)
+    if source != target:
+        points = points.to(target)
+    result = morton.distances(points) if method == "morton" else _sweep(points)
+    return result if target == source else result.to(source)
+
+
+def _sweep(points):
     with execution_context(points.device):
         # The widest coordinate bounds Euclidean distance and avoids scanning
         # an entire sheet of points when its narrow axis happens to be x.

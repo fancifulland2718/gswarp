@@ -1216,10 +1216,18 @@ def fused_ssim(img1, img2, padding="same", train=True):
         Scalar - mean SSIM across all pixels.
     """
     _validate_fused_ssim_inputs(img1, img2, padding, train)
-    from ._internal.backends.dsl import selected_dsl
+    from ._internal.backends.dsl import selected_dsl, warp_storage_device
+    source = img1.device
     if selected_dsl() == "forge":
+        from ._internal.backends.forge.runtime import eager_storage_device
         from ._internal.backends.forge.ssim import ForgeSSIM
-        return ForgeSSIM.apply(img1, img2, padding, train)
+        target = eager_storage_device(source)
+        if target == source:
+            return ForgeSSIM.apply(img1, img2, padding, train)
+        return ForgeSSIM.apply(img1.to(target), img2.to(target), padding, train).to(source)
+    target = warp_storage_device(source)
+    if target != source:
+        img1, img2 = img1.to(target), img2.to(target)
     C1 = 0.01 ** 2
     C2 = 0.03 ** 2
     if img1.device.type == "cpu" and train and padding == "same":
@@ -1227,7 +1235,8 @@ def fused_ssim(img1, img2, padding="same", train=True):
         # crops the halo gradient back to the original first image.
         img1, img2 = (torch.nn.functional.pad(t, (5, 5, 5, 5)) for t in (img1, img2))
         padding = "valid"
-    return FusedSSIMMap.apply(C1, C2, img1, img2, padding, train)
+    result = FusedSSIMMap.apply(C1, C2, img1, img2, padding, train)
+    return result if target == source else result.to(source)
 
 
 def clear_fused_ssim_caches(device=None) -> None:

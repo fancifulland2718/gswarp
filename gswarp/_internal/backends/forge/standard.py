@@ -21,7 +21,7 @@ from ..warp.runtime import (  # noqa: F401
     set_compute_depth,
 )
 from . import appearance, geometry, tiles
-from .runtime import execution_context, launch, select_execution_arch  # noqa: F401
+from .runtime import eager_storage_device, execution_context, launch, select_execution_arch  # noqa: F401
 from .tile_workspace import current_tile_sort_workspace
 from .vulkan_buffers import (
     DeviceCountBins, DeviceOutputs, ResidentBins, ResidentRenderResult, VulkanRasterCheckpoint,

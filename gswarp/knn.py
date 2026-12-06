@@ -411,9 +411,17 @@ def _distCUDA2_impl(points: torch.Tensor, dsl="warp") -> torch.Tensor:
 def distCUDA2(points: torch.Tensor) -> torch.Tensor:
     """Compute mean squared distance to three nearest neighbours."""
 
-    from ._internal.backends.dsl import selected_dsl
+    from ._internal.backends.dsl import selected_dsl, warp_storage_device
     dsl = selected_dsl()
-    if dsl == "warp" and isinstance(points, torch.Tensor) and points.is_cuda:
-        with execution_context(points.device):
-            return _distCUDA2_impl(points)
+    if dsl == "warp" and isinstance(points, torch.Tensor) and points.device.type in ("cpu", "cuda"):
+        source = points.device
+        target = warp_storage_device(source)
+        if source != target:
+            points = points.to(target)
+        if points.is_cuda:
+            with execution_context(target):
+                result = _distCUDA2_impl(points)
+        else:
+            result = _distCUDA2_impl(points)
+        return result if target == source else result.to(source)
     return _distCUDA2_impl(points, dsl)

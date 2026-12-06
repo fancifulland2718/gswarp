@@ -68,7 +68,7 @@ def binding_ledger(call, arch):
     rows, downloads = [], []
     original_submit, original_read = runtime._submit_borrowed, vulkan_buffers.DeviceOutputs.readback
 
-    def submit(kernel, args, device=runtime._cuda, native_bindings=None):
+    def submit(kernel, args, device, native_bindings=None):
         external = {param.name: a.nbytes for i, (param, a) in enumerate(zip(kernel._primal.arguments, args))
                     if isinstance(a, torch.Tensor) and i not in (native_bindings or {}) and a.numel()}
         rows.append({"kernel": kernel.__name__, "external_tensor_bytes": external})

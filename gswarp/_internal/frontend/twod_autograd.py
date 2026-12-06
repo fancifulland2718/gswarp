@@ -73,9 +73,9 @@ def rasterize_surfels(
 ):
     """Render surfels while preserving the CUDA-style ``means2D`` gradient proxy."""
 
-    return _TwoDSurfelRasterize.apply(
+    return common.apply_raster(
+        _TwoDSurfelRasterize,
         plan,
-        raster_settings,
         means3d,
         means2d,
         sh,
@@ -83,6 +83,7 @@ def rasterize_surfels(
         opacities,
         scales,
         rotations,
+        settings=raster_settings,
     )
 
 
@@ -91,7 +92,6 @@ class _TwoDSurfelRasterize(torch.autograd.Function):
     def forward(
         ctx,
         plan,
-        raster_settings,
         means3d,
         means2d,
         sh,
@@ -99,6 +99,7 @@ class _TwoDSurfelRasterize(torch.autograd.Function):
         opacities,
         scales,
         rotations,
+        raster_settings,
     ):
         # In the standard CUDA API this tensor is a screen-space gradient
         # proxy, not a forward displacement. Keep it zero during rendering.
@@ -137,7 +138,6 @@ class _TwoDSurfelRasterize(torch.autograd.Function):
         if means3d.shape[0] == 0:
             return (
                 None,
-                None,
                 torch.zeros_like(means3d),
                 torch.zeros_like(means2d),
                 torch.zeros_like(sh),
@@ -145,6 +145,7 @@ class _TwoDSurfelRasterize(torch.autograd.Function):
                 torch.zeros_like(opacities),
                 torch.zeros_like(scales),
                 torch.zeros_like(rotations),
+                None,
             )
         with torch.enable_grad():
             replay_means3d = means3d.detach().requires_grad_(True)
@@ -208,7 +209,7 @@ class _TwoDSurfelRasterize(torch.autograd.Function):
             torch.zeros_like(value) if gradient is None else gradient
             for value, gradient in zip(replay_inputs, gradients, strict=True)
         )
-        return (None, None, *normalized)
+        return (None, *normalized, None)
 
 
 __all__ = ["rasterize_surfels"]

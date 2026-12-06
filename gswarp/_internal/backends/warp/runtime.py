@@ -1,14 +1,13 @@
 from __future__ import annotations
 
 import os
-from contextlib import contextmanager
-from contextvars import ContextVar
-from dataclasses import dataclass
 from typing import Any
 
 import torch
 import warp as wp
 
+from ...api.execution_options import ExecutionOptions, active_execution_options, execution_options
+from ..dsl import requested_arch
 from .rgb_schedule import last_rgb_adjoint
 
 from ...coverage import normalize_tile_coverage_mode
@@ -46,73 +45,41 @@ _AUTO_TUNE_VERBOSE = True
 _WARP_INITIALIZED = False
 
 
-@dataclass(frozen=True, slots=True)
-class ExecutionOptions:
-    """Immutable runtime choices owned by one frontend invocation."""
-
-    backward_mode: str
-    binning_sort_mode: str
-    tile_coverage_mode: str
-    depth_mode: int
-    auto_tune: bool
-    auto_tune_verbose: bool
-    compute_flow_aux: bool | None = None
-    execution_arch: str | None = None
-
-    @property
-    def compute_depth(self) -> bool:
-        return bool(self.depth_mode)
-
-
-_ACTIVE_EXECUTION_OPTIONS: ContextVar[ExecutionOptions | None] = ContextVar(
-    "gswarp_active_execution_options", default=None
-)
-
-
-@contextmanager
-def execution_options(options: ExecutionOptions):
-    token = _ACTIVE_EXECUTION_OPTIONS.set(options)
-    try:
-        yield options
-    finally:
-        _ACTIVE_EXECUTION_OPTIONS.reset(token)
-
-
 def get_active_compute_depth() -> bool:
-    options = _ACTIVE_EXECUTION_OPTIONS.get()
+    options = active_execution_options.get()
     return _COMPUTE_DEPTH if options is None else options.compute_depth
 
 
 def get_active_depth_mode() -> int:
-    options = _ACTIVE_EXECUTION_OPTIONS.get()
+    options = active_execution_options.get()
     return int(_COMPUTE_DEPTH) if options is None else options.depth_mode
 
 
 def get_active_backward_mode() -> str:
-    options = _ACTIVE_EXECUTION_OPTIONS.get()
+    options = active_execution_options.get()
     # Raw backend calls have no provider or per-graph option snapshot.
     return DEFAULT_BACKWARD_MODE if options is None else options.backward_mode
 
 
 def get_active_binning_sort_mode() -> str:
-    options = _ACTIVE_EXECUTION_OPTIONS.get()
+    options = active_execution_options.get()
     return _BINNING_SORT_MODE if options is None else options.binning_sort_mode
 
 
 def get_active_tile_coverage_mode() -> str:
-    options = _ACTIVE_EXECUTION_OPTIONS.get()
+    options = active_execution_options.get()
     return _TILE_COVERAGE_MODE if options is None else options.tile_coverage_mode
 
 
 def get_active_auto_tuning_config() -> tuple[bool, bool]:
-    options = _ACTIVE_EXECUTION_OPTIONS.get()
+    options = active_execution_options.get()
     if options is None:
         return _AUTO_TUNE_ENABLED, _AUTO_TUNE_VERBOSE
     return options.auto_tune, options.auto_tune_verbose
 
 
 def get_active_compute_flow_aux(default: bool) -> bool:
-    options = _ACTIVE_EXECUTION_OPTIONS.get()
+    options = active_execution_options.get()
     if options is None or options.compute_flow_aux is None:
         return default
     return options.compute_flow_aux
@@ -424,7 +391,7 @@ def initialize_runtime_tuning(device: torch.device | str | None = None, verbose:
     if wp is None:
         raise ImportError("warp-lang is required for the Warp backend.")
     wp.init()
-    runtime_device = _normalize_runtime_device(device)
+    runtime_device = _normalize_runtime_device(requested_arch("warp") if device is None else device)
     device_key = str(runtime_device)
     report = _RUNTIME_TUNING_CACHE.get(device_key)
     if report is None:
@@ -443,7 +410,7 @@ def initialize_runtime_tuning(device: torch.device | str | None = None, verbose:
 
 
 def get_runtime_tuning_report(device: torch.device | str | None = None) -> dict[str, Any]:
-    runtime_device = _normalize_runtime_device(device)
+    runtime_device = _normalize_runtime_device(requested_arch("warp") if device is None else device)
     device_key = str(runtime_device)
     cached = _RUNTIME_TUNING_CACHE.get(device_key)
     if cached is None:

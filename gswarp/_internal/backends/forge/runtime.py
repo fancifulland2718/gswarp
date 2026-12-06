@@ -1,10 +1,13 @@
 """Bind Torch storage to the selected Forge device and order CUDA streams."""
 
-import os
 from contextlib import contextmanager, nullcontext
+from functools import lru_cache
 from threading import RLock
+from uuid import UUID
 
 import torch
+
+from ..dsl import requested_arch
 
 try:
     import taichi_forge as ti
@@ -14,7 +17,6 @@ except ModuleNotFoundError as exc:
     raise ImportError("Install gswarp[forge] to use GSWARP_DSL=forge") from exc
 
 _lock = RLock()
-_cuda = torch.device("cuda", 0)
 _cpu = torch.device("cpu")
 _arches = {"cpu": ti.cpu, "cuda": ti.cuda, "vulkan": ti.vulkan}
 _arch_names = {arch: name for name, arch in _arches.items()}
@@ -28,7 +30,7 @@ def active_arch():
 
 
 def select_execution_arch(device):
-    name = os.environ.get("GSWARP_FORGE_ARCH")
+    name = requested_arch("forge")
     if name is None:
         prog = ti.lang.impl.get_runtime().prog
         if prog is None:
@@ -41,25 +43,57 @@ def select_execution_arch(device):
     return name
 
 
+@lru_cache(maxsize=1)
+def _cuda_storage_device(generation):
+    # Resolve once per Forge runtime. Torch ordinals are process-local.
+    count = torch.cuda.device_count()
+    uuid_query = getattr(getattr(ti, "interop", None), "current_cuda_device_uuid", None)
+    if uuid_query is None:
+        if count == 1:
+            return torch.device("cuda", 0)
+        raise RuntimeError("Matching multiple CUDA devices requires the Forge device UUID")
+    target = UUID(bytes=uuid_query())
+    for index in range(count):
+        identity = getattr(torch.cuda.get_device_properties(index), "uuid", None)
+        if identity is None and count == 1:
+            # Older Torch versions omit the UUID. Only one ordinal is shared.
+            return torch.device("cuda", index)
+        if identity is not None and UUID(str(identity)) == target:
+            return torch.device("cuda", index)
+    raise RuntimeError(f"Torch cannot identify Forge CUDA device {target}")
+
+
+def _ensure_arch(arch):
+    if ti.lang.impl.get_runtime().prog is None:
+        if arch == ti.cuda and torch.cuda.is_current_stream_capturing():
+            raise RuntimeError("Forge eager execution does not support CUDA Graph capture")
+        ti.init(arch=arch, enable_fallback=False)
+    if active_arch() != arch:
+        raise RuntimeError("The active Forge runtime uses a different architecture; select one per process")
+
+
+def eager_storage_device(source):
+    """Torch storage consumed by the ordinary operator on the fixed Forge runtime."""
+    with _lock:
+        arch = _arches[select_execution_arch(source)]
+        _ensure_arch(arch)
+        return _cuda_storage_device(ti.lang.impl.runtime_generation()) if arch == ti.cuda else _cpu
+
+
 @contextmanager
 def execution_context(device, *, execution_arch=None):
     with _lock:
         name = execution_arch if execution_arch is not None else select_execution_arch(device)
         arch = _arches[name]
-        required = _cuda if arch == ti.cuda else _cpu
+        _ensure_arch(arch)
+        required = _cuda_storage_device(ti.lang.impl.runtime_generation()) if arch == ti.cuda else _cpu
         if device != required:
             raise ValueError(
-                f"The selected Forge architecture {arch.name} requires Torch tensors on {required}"
+                f"Cannot bind {device} storage directly to Forge {name}; expected {required} at kernel submission"
             )
         with torch.cuda.device(device) if arch == ti.cuda else nullcontext():
             if arch == ti.cuda and torch.cuda.is_current_stream_capturing():
                 raise RuntimeError("Forge eager execution does not support CUDA Graph capture")
-            if ti.lang.impl.get_runtime().prog is None:
-                ti.init(arch=arch, enable_fallback=False)
-            if active_arch() != arch:
-                raise RuntimeError(
-                    "The active Forge runtime uses a different architecture; select one per process"
-                )
             yield name
 
 
@@ -70,22 +104,23 @@ def launch(kernel, *args):
         # completes writeback before returning them to the Torch caller.
         _submit_borrowed(kernel, bound, _cpu)
         return
-    caller = torch.cuda.current_stream()
+    device = _cuda_storage_device(ti.lang.impl.runtime_generation())
+    caller = torch.cuda.current_stream(device)
     if caller.cuda_stream == 0:
-        _submit_borrowed(kernel, bound)
+        _submit_borrowed(kernel, bound, device)
         return
-    default = torch.cuda.default_stream()
+    default = torch.cuda.default_stream(device)
     default.wait_stream(caller)
     for arg in bound:
         if isinstance(arg, torch.Tensor):
             arg.record_stream(default)
     try:
-        _submit_borrowed(kernel, bound)
+        _submit_borrowed(kernel, bound, device)
     finally:
         caller.wait_stream(default)
 
 
-def _submit_borrowed(kernel, args, device=_cuda, native_bindings=None):
+def _submit_borrowed(kernel, args, device, native_bindings=None):
     """Bind borrowed Torch buffers and Forge-owned ndarrays in the same launch.
 
     These void kernels reuse their argument layout and borrow dense tensors.

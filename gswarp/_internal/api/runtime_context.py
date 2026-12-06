@@ -5,7 +5,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 
 from gswarp._stream import execution_context
-from gswarp._internal.backends.warp.runtime import ExecutionOptions, execution_options
+from gswarp._internal.api.execution_options import ExecutionOptions, execution_options
 from gswarp._internal.coverage import CoverageContract, resolve_tile_coverage_mode
 from gswarp._internal.depth import resolve_depth_mode
 
@@ -29,8 +29,11 @@ def resolve_execution_options(
         backward_mode = backend.get_backward_mode()
     if backward_mode not in ("manual", "deterministic"):
         raise ValueError("backward_mode must be manual or deterministic")
+    device = raster_settings.bg.device
+    select_arch = getattr(backend, "select_execution_arch", None)
+    arch = select_arch(device) if select_arch else device.type
     if backward_mode == "deterministic" and (
-        not raster_settings.bg.is_cuda or "deterministic_backward" not in getattr(backend, "BACKEND_CAPABILITIES", ())
+        arch != "cuda" or "deterministic_backward" not in getattr(backend, "BACKEND_CAPABILITIES", ())
     ):
         raise ValueError(
             "backward_mode='deterministic' requires GSWARP_WARP_BACKEND=advanced "
@@ -40,9 +43,8 @@ def resolve_execution_options(
         backend.get_tile_coverage_mode(), coverage_contract
     )
     compute_flow_aux = getattr(raster_settings, "compute_flow_aux", None) if flow else None
-    select_arch = getattr(backend, "select_execution_arch", None)
     return ExecutionOptions(
-        execution_arch=select_arch(raster_settings.bg.device) if select_arch else None,
+        execution_arch=arch,
         backward_mode=backward_mode,
         binning_sort_mode=backend.get_binning_sort_mode() if binning_sort_mode is None else binning_sort_mode,
         tile_coverage_mode=tile_coverage_mode,
@@ -74,9 +76,9 @@ def runtime_overrides(
             flow=flow,
             coverage_contract=coverage_contract,
         )
-    scope = getattr(backend, "execution_context", execution_context)
+    scope = getattr(backend, "execution_context", None)
     device = raster_settings.bg.device
-    with scope(device, execution_arch=options.execution_arch) if options.execution_arch else scope(device):
+    with scope(device, execution_arch=options.execution_arch) if scope else execution_context(device):
         with execution_options(options):
             yield options
 
