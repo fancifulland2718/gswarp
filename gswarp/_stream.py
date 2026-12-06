@@ -103,7 +103,7 @@ def _resolve_execution_context(
                 del _WARP_STREAMS[evicted_key]
                 _EXECUTION_CONTEXTS.pop(evicted_key, None)
             warp_stream = wp.Stream(
-                device=str(torch_device), cuda_stream=stream_handle
+                device=wp.get_device(str(torch_device)), cuda_stream=stream_handle
             )
             _WARP_STREAMS[key] = warp_stream
         resolved = ExecutionContext(

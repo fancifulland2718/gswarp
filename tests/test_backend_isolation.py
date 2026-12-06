@@ -7,8 +7,10 @@ import subprocess
 import sys
 import unittest
 
+import torch
 
-def _check_isolation(dsl):
+
+def _check_isolation(dsl, arch):
     import importlib.abc
     from unittest.mock import patch
 
@@ -31,7 +33,7 @@ def _check_isolation(dsl):
     assert all(name not in sys.modules for name in blocked)
     blocked.difference_update(providers[dsl])
     with patch.object(routing, "requested_arch", wraps=routing.requested_arch) as choose:
-        for name, run in operations("cpu"):
+        for name, run in operations(arch):
             choose.reset_mock()
             run()
             assert choose.call_count == 1, (name, choose.call_args_list)
@@ -40,19 +42,23 @@ def _check_isolation(dsl):
 
 
 class BackendIsolationTests(unittest.TestCase):
-    def run_backend(self, dsl):
-        env = dict(os.environ, GSWARP_DSL=dsl, GSWARP_ARCH="cpu", GSWARP_WARP_BACKEND="stable")
+    def run_backend(self, dsl, arch="cpu"):
+        env = dict(os.environ, GSWARP_DSL=dsl, GSWARP_ARCH=arch, GSWARP_WARP_BACKEND="stable")
         if dsl == "forge":
             # A Warp-only compiler option must have no effect on a Forge run.
             env["GSWARP_SSIM_REGISTER_CAP"] = "80"
         root = Path(__file__).resolve().parents[1]
         env["PYTHONPATH"] = os.pathsep.join((str(root), env.get("PYTHONPATH", "")))
-        result = subprocess.run([sys.executable, "-B", __file__, dsl], cwd=root, env=env,
+        result = subprocess.run([sys.executable, "-B", __file__, dsl, arch], cwd=root, env=env,
                                 capture_output=True, text=True, errors="replace", timeout=180)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_warp_public_operators(self):
         self.run_backend("warp")
+
+    @unittest.skipUnless(torch.cuda.is_available(), "CUDA is optional")
+    def test_cold_warp_cuda_submission(self):
+        self.run_backend("warp", "cuda")
 
     @unittest.skipUnless(importlib.util.find_spec("taichi_forge"), "Forge is optional")
     def test_forge_public_operators(self):
@@ -60,4 +66,4 @@ class BackendIsolationTests(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    _check_isolation(sys.argv[1])
+    _check_isolation(*sys.argv[1:])
