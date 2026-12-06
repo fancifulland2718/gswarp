@@ -123,7 +123,7 @@ class _Batch:
             self.proxy, self.dcov = ti.ndarray(ti.math.vec3, n), ti.ndarray(geometry.vec6, n)
             if len(sizes) > 1:
                 self.shape_scratch = tuple(ti.ndarray(d, n) for d in (ti.math.vec3, ti.math.vec3, ti.math.vec4))
-            if adjoint_graph and len(sizes) == 1:
+            if adjoint_graph:
                 from .graph_adjoint import RGBAdjointGraph
 
                 self.adjoint_replay = RGBAdjointGraph()
@@ -336,7 +336,7 @@ class RGBTraining:
 
     Inputs are FP32 position, activated RGB, opacity, scales and normalized
     wxyz rotation. Each live batch owns its forward state until backward.
-    adjoint_graph replays the single-view L1 backward pass. Passing a SPIR-V
+    adjoint_graph replays the batched Vulkan L1 backward pass. Passing a SPIR-V
     DXC as sort_compiler_path enables FidelityFX Graph sorting on single views
     whose pair count must be checked. The default uses native packed radix
     sorting. sort_provider="prefix" selects the device-count merge plan.

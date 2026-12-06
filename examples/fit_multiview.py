@@ -205,7 +205,7 @@ def main():
     parser.add_argument("--vulkan-sort-dxc", type=Path,
                         help="Use a FidelityFX sort Graph for single-view Vulkan CUDA training (SPIR-V DXC path)")
     parser.add_argument("--vulkan-adjoint-graph", action="store_true",
-                        help="Replay single-view RGB L1 gradients and Vulkan buffer clears in a Forge Graph")
+                        help="Replay batched RGB L1 gradients and Vulkan buffer clears in a Forge Graph")
     parser.add_argument("--cuda-rgb-batch", action="store_true",
                         help="Use the Forge CUDA multi-view RGB workspace for evaluation and L1 training")
     parser.add_argument("--cuda-device-count", action="store_true",
@@ -439,6 +439,7 @@ def main():
     Image.fromarray(preview).save(args.output / "heldout.png")
     steady = samples[min(5, len(samples) - 1):]
     report = {"backend": args.backend, "rgb_batch": rgb_training is not None, "auto_tune": args.auto_tune, "device": identity, "config": config, "start_step": start,
+              "rgb_adjoint_graph": args.vulkan_adjoint_graph,
               "train_views_used": len(train), "test_views_used": len(test), "test_data_sha256": test_digest,
               "heldout_psnr_before": before["psnr"], "heldout_psnr_after": after["psnr"],
               "heldout_before": before, "heldout_after": after, "selection": selection,

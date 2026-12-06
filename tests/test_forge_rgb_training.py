@@ -146,6 +146,23 @@ def worker():
         check_lifetime()
         return
 
+    # Change only the second view's scalars after reusing the same batch.
+    # The two sizes, targets and visibility lists are intentionally different.
+    with VulkanRGBTraining(1, adjoint_graph=True) as replay, VulkanRGBTraining(1) as eager:
+        zoom = cams[1]._replace(tanfovy=0.75 * cams[1].tanfovy, scale_modifier=1.5)
+        with torch.cuda.stream(other):
+            first = replay.l1_loss(cams, gpu_targets, *params)
+            compare(torch.autograd.grad(first, params), ref_l1)
+            assert replay.idle.adjoint_replay.graphs
+            changed = [cams[0], zoom]
+            second = replay.l1_loss(changed, gpu_targets, *params)
+            live = replay.l1_loss(cams, gpu_targets, *params)
+            compare(torch.autograd.grad(live, params), ref_l1)
+            expected = eager.l1_loss(changed, gpu_targets, *params)
+            want = [g.cpu() for g in torch.autograd.grad(expected, params)]
+            compare(torch.autograd.grad(second, params, retain_graph=True), want)
+            compare(torch.autograd.grad(second, params), want)
+
     compilers = [None]
     if dxc := os.environ.get("TI_TEST_PARALLEL_SORT_DXC"):
         compilers.append(dxc)

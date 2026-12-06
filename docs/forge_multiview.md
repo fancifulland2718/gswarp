@@ -78,7 +78,7 @@ Forge CUDA 和 Vulkan 的训练入口默认使用原生稳定基数排序，按 
 
 在 `forge-vulkan-cuda` 上，Torch CUDA 消费 RGB、计算 L1 并更新参数。Vulkan 端的两个 Graph 可以分别启用。
 
-- `--vulkan-adjoint-graph` 将 Vulkan 梯度缓冲清零、光栅反向、投影反向、协方差反向与参数梯度累加录入 Forge Graph。单视图 L1 反向重放已绑定的 Graph，切换相机内参或配对缓冲时重新绑定。多视图累积和任意 Torch 图像损失使用原有反向入口。
+- `--vulkan-adjoint-graph` 将整个 RGB L1 批次的梯度清零、光栅反向、投影反向、协方差反向及跨视图参数梯度累加录入一个 Forge Graph。每个视图可以使用不同的分辨率和内参。任一视图的内参、缩放系数或配对缓冲改变时重新绑定。任意 Torch 图像损失仍通过 `render()` 反传。
 - `--vulkan-sort-dxc PATH` 指定可输出 SPIR-V 的 DXC。对于需要检查容量的单视图，Graph 录入配对发射、两次 FidelityFX Parallel Sort 和 tile 区间写出。先按深度位排序，再按 tile 稳定排序，可保持原有 64 位键及相等键的顺序。固定容量的外部计划随工作区扩容重建。扫描生成的 64 位计数在排序前提交回读，到检查溢出时才消费。
 - `--cuda-device-count` 用于 `forge-cuda`。默认 CUDA 流先把两个真实计数异步复制到固定页内存，继续提交带有效长度的排序和区间写出，再等待该次复制的事件。容量不足会重试。其他流沿用已有的流间排序。这个选项适合已掌握配对数上界的工作负载。
 

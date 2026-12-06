@@ -1,4 +1,4 @@
-"""Bind the single-view RGB adjoint and its Vulkan buffer clears for Graph replay."""
+"""Bind the batched RGB adjoint and its Vulkan buffer clears for Graph replay."""
 
 from inspect import signature
 from math import prod
@@ -56,28 +56,32 @@ class _AdjointBindings:
 class RGBAdjointGraph:
     def __init__(self):
         self.graphs = {}
-        self.bindings = {}
 
     def run(self, batch, gradients):
-        view = batch.views[0]
-        kernel = view.adjoint
-        camera = view.settings
-        # All other inputs have the lifetime of this fixed-size batch.
-        key = (view.ids, camera.tanfovx, camera.tanfovy, camera.scale_modifier)
-        entry = self.bindings.get(kernel)
-        if entry is None or entry[0] != key:
-            graph = self.graphs.get(kernel)
-            builder = ti.graph.GraphBuilder() if graph is None else None
+        kernels = tuple(view.adjoint for view in batch.views)
+        # Camera buffers are stable. Intrinsics and the post-growth ID buffers
+        # can change independently on any view of a fixed-size batch.
+        key = tuple((v.ids, v.settings.tanfovx, v.settings.tanfovy, v.settings.scale_modifier)
+                    for v in batch.views)
+        entry = self.graphs.get(kernels)
+        if entry is None or entry[1] != key:
+            builder = ti.graph.GraphBuilder() if entry is None else None
             args = _AdjointBindings(builder)
             batch.dispatch_backward(gradients, True, args.dispatch, args.clear)
-            if builder is not None:
-                graph = builder.compile()
-                self.graphs[kernel] = graph
-            entry = self.bindings[kernel] = (key, graph.bind(args.values))
-        self.graphs[kernel].run(entry[1])
+            graph = entry[0] if entry is not None else builder.compile()
+            try:
+                binding = graph.bind(args.values)
+            except BaseException:
+                if entry is None:
+                    graph.close()
+                raise
+            if entry is None and len(self.graphs) == 2:
+                # Bound retention when views independently change raster kernels.
+                self.graphs.pop(next(iter(self.graphs)))[0].close()
+            entry = self.graphs[kernels] = graph, key, binding
+        entry[0].run(entry[2])
 
     def close(self):
-        self.bindings.clear()
-        for graph in self.graphs.values():
+        for graph, _, _ in self.graphs.values():
             graph.close()
         self.graphs.clear()
