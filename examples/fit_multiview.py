@@ -19,7 +19,7 @@ import torch.nn.functional as F
 from PIL import Image
 
 
-def load_views(scene, split, limit, width, device, *, silhouettes=None, foreground=None, require_alpha=True):
+def load_views(scene, split, limit, width, device, *, silhouettes=None, foreground=None, require_alpha=True, auto_tune=False):
     from gswarp import GaussianRasterizationSettings
 
     manifest_bytes = (scene / f"transforms_{split}.json").read_bytes()
@@ -75,7 +75,7 @@ def load_views(scene, split, limit, width, device, *, silhouettes=None, foregrou
             image_height=height, image_width=width, tanfovx=tanx, tanfovy=tany,
             bg=torch.ones(3, device=device), scale_modifier=1.0, viewmatrix=view.to(device),
             projmatrix=(view @ projection).to(device), sh_degree=0, campos=c2w[:3, 3].contiguous().to(device),
-            prefiltered=False, auto_tune=False, auto_tune_verbose=False, binning_sort_mode="warp_radix",
+            prefiltered=False, auto_tune=auto_tune, auto_tune_verbose=False, binning_sort_mode="warp_radix",
         )
         views.append((settings, target))
         if silhouettes is not None:
@@ -188,6 +188,7 @@ def main():
     parser.add_argument("scene", type=Path)
     parser.add_argument("output", type=Path, help="Fresh output directory for this run")
     parser.add_argument("--backend", choices=("forge-vulkan", "forge-vulkan-cuda", "forge-cuda", "warp-cuda"), required=True)
+    parser.add_argument("--auto-tune", action="store_true", help="Enable gswarp runtime tuning for these views")
     parser.add_argument("--points", type=int, default=8192)
     parser.add_argument("--width", type=int, default=192)
     parser.add_argument("--train-views", type=int, default=16)
@@ -288,13 +289,13 @@ def main():
             mode = "all"
     silhouettes = [] if mode != "all" else None
     train, train_digest = load_views(args.scene, "train", args.train_views, args.width, device,
-                                    silhouettes=silhouettes, require_alpha=mode != "auto")
+                                    silhouettes=silhouettes, require_alpha=mode != "auto", auto_tune=args.auto_tune)
     if mode == "auto":
         mode = "silhouette" if has_object_masks(silhouettes) else "all"
         if mode == "all":
             silhouettes = None
     foreground = []
-    test, test_digest = load_views(args.scene, "test", args.test_views, args.width, device, foreground=foreground)
+    test, test_digest = load_views(args.scene, "test", args.test_views, args.width, device, foreground=foreground, auto_tune=args.auto_tune)
     if args.batch > len(train):
         parser.error("batch exceeds the available training views")
     config = {"points": args.points, "width": args.width, "batch": args.batch,
@@ -422,7 +423,7 @@ def main():
     preview = image.detach().clamp(0, 1).mul(255).round().byte().permute(1, 2, 0).cpu().numpy()
     Image.fromarray(preview).save(args.output / "heldout.png")
     steady = samples[min(5, len(samples) - 1):]
-    report = {"backend": args.backend, "device": identity, "config": config, "start_step": start,
+    report = {"backend": args.backend, "auto_tune": args.auto_tune, "device": identity, "config": config, "start_step": start,
               "train_views_used": len(train), "test_views_used": len(test), "test_data_sha256": test_digest,
               "heldout_psnr_before": before["psnr"], "heldout_psnr_after": after["psnr"],
               "heldout_before": before, "heldout_after": after, "selection": selection,
