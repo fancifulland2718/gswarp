@@ -48,25 +48,8 @@ class _RasterizeGaussians(torch.autograd.Function):
         cov3Ds_precomp,
         raster_settings,
     ):
-        args = (
-            raster_settings.bg,
-            means3D,
-            colors_precomp,
-            opacities,
-            scales,
-            rotations,
-            raster_settings.scale_modifier,
-            cov3Ds_precomp,
-            raster_settings.viewmatrix,
-            raster_settings.projmatrix,
-            raster_settings.tanfovx,
-            raster_settings.tanfovy,
-            raster_settings.image_height,
-            raster_settings.image_width,
-            sh,
-            raster_settings.sh_degree,
-            raster_settings.campos,
-            raster_settings.prefiltered,
+        args = common.raster_forward_args(
+            raster_settings, means3D, colors_precomp, opacities, scales, rotations, cov3Ds_precomp, sh
         )
 
         if plan.spec.filtering == "mip":
@@ -180,6 +163,15 @@ class _RasterizeGaussians(torch.autograd.Function):
         checkpoint = getattr(ctx, "device_checkpoint", None)
         if checkpoint is not None:
             state = state._replace(device_checkpoint=checkpoint)
+        if state is None and plan.spec.filtering == "mip" and means3D.shape[0]:
+            # A retained Warp graph has released the projected state. Replay the
+            # original filtered projection using the options frozen by forward.
+            replay_args = common.raster_forward_args(
+                raster_settings, means3D, colors_precomp, opacities, scales, rotations, cov3Ds_precomp, sh
+            ) + (raster_settings.filter_variance,)
+            replay, _ = common.run_typed_forward(plan, raster_settings, replay_args, options=ctx.execution_options)
+            state = replay.state
+            del replay
         try:
             grads = common.run_typed_backward(
                 plan, raster_settings, args, ctx.execution_options,
