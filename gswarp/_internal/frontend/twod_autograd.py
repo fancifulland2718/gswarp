@@ -17,6 +17,8 @@ def _run_forward(
     opacities,
     scales,
     rotations,
+    *,
+    options=None,
 ):
     args = (
         raster_settings.bg,
@@ -41,9 +43,9 @@ def _run_forward(
         raster_settings.near_plane,
         raster_settings.far_plane,
     )
-    result, _options = common.run_typed_forward(plan, raster_settings, args)
+    result, options = common.run_typed_forward(plan, raster_settings, args, options=options)
     normal, distortion, median_depth = result.aux
-    return (
+    outputs = (
         result.color,
         result.radii,
         result.depth,
@@ -55,6 +57,7 @@ def _run_forward(
         result.conic_2d,
         result.conic_2d_inv,
     )
+    return outputs, options
 
 
 def rasterize_surfels(
@@ -100,7 +103,7 @@ class _TwoDSurfelRasterize(torch.autograd.Function):
         # In the standard CUDA API this tensor is a screen-space gradient
         # proxy, not a forward displacement. Keep it zero during rendering.
         screen_offsets = torch.zeros_like(means2d)
-        outputs = _run_forward(
+        outputs, ctx.execution_options = _run_forward(
             plan,
             raster_settings,
             means3d,
@@ -151,7 +154,7 @@ class _TwoDSurfelRasterize(torch.autograd.Function):
             replay_opacities = opacities.detach().requires_grad_(True)
             replay_scales = scales.detach().requires_grad_(True)
             replay_rotations = rotations.detach().requires_grad_(True)
-            outputs = _run_forward(
+            outputs, _ = _run_forward(
                 ctx.plan,
                 ctx.raster_settings,
                 replay_means3d,
@@ -161,6 +164,7 @@ class _TwoDSurfelRasterize(torch.autograd.Function):
                 replay_opacities,
                 replay_scales,
                 replay_rotations,
+                options=ctx.execution_options,
             )
             differentiable_outputs = (
                 outputs[0],

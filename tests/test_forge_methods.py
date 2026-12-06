@@ -1,6 +1,7 @@
 """Public method parity, including Flow contributor order and grad-prep modes."""
 
 import importlib.util
+import os
 import unittest
 from contextlib import nullcontext
 from unittest.mock import patch
@@ -54,6 +55,15 @@ class MethodTests(unittest.TestCase):
         self.compare(generated, _inputs(), _settings())
         self.compare(mip, scene(count=31), _settings(mip_filter=1.25))
         self.compare(rasterize_surfels, _twod_inputs(), _twod_settings(), flat=True)
+
+    def test_surfel_replay_keeps_forward_arch(self):
+        inputs = _twod_inputs()
+        with dsl("forge"), patch.dict(os.environ, GSWARP_FORGE_ARCH="cuda"):
+            image = rasterize_surfels(**inputs, raster_settings=_twod_settings()).color
+            expected = torch.autograd.grad(image.sum(), inputs["means3D"], retain_graph=True)[0]
+        with dsl("warp"), patch.dict(os.environ, GSWARP_FORGE_ARCH="cpu"):
+            actual = torch.autograd.grad(image.sum(), inputs["means3D"])[0]
+        torch.testing.assert_close(actual, expected)
 
     def test_flow(self):
         config = flow.GaussianRasterizationSettings(**settings()._asdict())
