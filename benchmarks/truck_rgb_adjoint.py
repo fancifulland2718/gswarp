@@ -184,6 +184,14 @@ def measure(data, c, target, repeats, blocks, reverse):
     return dict(auto=auto, pinned_forward=forward, diagnostics=diagnostics, block_mean_ms=timings)
 
 
+def checkpoint_sha256(path):
+    digest = hashlib.sha256()
+    with path.open("rb") as checkpoint:
+        for block in iter(lambda: checkpoint.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("checkpoint", type=Path)
@@ -203,8 +211,7 @@ def main():
     ply = args.checkpoint / "point_cloud/iteration_30000/point_cloud.ply"
     vertices = PlyData.read(ply)["vertex"].data
     frames = {f["img_name"]: f for f in json.loads((args.checkpoint/"cameras.json").read_text())}
-    with ply.open("rb") as f:
-        digest = hashlib.file_digest(f, "sha256").hexdigest()
+    digest = checkpoint_sha256(ply)
     report = dict(checkpoint=args.checkpoint.name, ply_sha256=digest, points=len(vertices), gpu=torch.cuda.get_device_name(),
                   torch=str(torch.__version__), warp=wp.__version__, python=sys.version.split()[0],
                   forge=list(ti.__version__), reverse=args.reverse, distributed=args.distributed, blocks=args.blocks, repeats=args.repeats, views={})
