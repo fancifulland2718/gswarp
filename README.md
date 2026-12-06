@@ -4,7 +4,7 @@
 
 gswarp implements 3D Gaussian rasterization, SSIM loss and exact KNN initialization in Python. **Warp is the default.** With no configuration, Torch CUDA inputs run on their GPU and CPU inputs run on the CPU. Standard and Flow use the stable Warp implementation.
 
-Set `GSWARP_DSL=forge` to select Taichi-Forge. `GSWARP_ARCH` can select `cpu` or `cuda` for either DSL, and `vulkan` for Forge. Forge uses a single execution device per process. CPU and CUDA callers receive outputs and gradients on their input device. Ordinary Vulkan operators stage Torch tensors through host memory. The Vulkan RGB training workspace can share device memory with Torch CUDA on the same GPU. Both DSLs use PyTorch for 2DGS surfel geometry. [Setup](docs/forge_backend.md) · [Single-device performance](docs/single_device_performance.md) · [Device selection](docs/forge_devices.md) · [Operator correspondence](docs/forge_operator_map.md)
+Set `GSWARP_DSL=forge` to select Taichi-Forge. `GSWARP_ARCH` can select `cpu` or `cuda` for either DSL, and `vulkan` for Forge. Forge uses a single execution device per process. CPU and CUDA callers receive outputs and gradients on their input device. Ordinary Vulkan operators stage Torch tensors through host memory. The Vulkan RGB training workspace can share device memory with Torch CUDA on the same GPU. The multi-view RGB training example supports Forge CUDA with `--cuda-rgb-batch`. Both DSLs use PyTorch for 2DGS surfel geometry. [Setup](docs/forge_backend.md) · [Single-device performance](docs/single_device_performance.md) · [Device selection](docs/forge_devices.md) · [Operator correspondence](docs/forge_operator_map.md)
 
 > **License**: [Apache License 2.0](LICENSE). Third-party attributions in [NOTICE](NOTICE).
 

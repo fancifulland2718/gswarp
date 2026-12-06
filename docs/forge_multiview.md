@@ -1,5 +1,25 @@
 # 用多视角图像拟合一份 3DGS 模型
 
+## 在 Forge CUDA 上按批训练 RGB
+
+初始化 Forge CUDA 后，`gswarp.forge.RGBTraining` 接受同卡 Torch CUDA 张量。工作区负责多个相机的标准 RGB 光栅、分箱和反向。训练可调用 `l1_loss(cameras, targets, means, colors, opacity, scales, rotations)`，Torch 在设备图像上计算 L1 并写入像素梯度。自定义损失可调用同参数顺序的 `render(cameras, means, colors, opacity, scales, rotations)` 获取每视图独立的 CUDA 图像。Adam 由调用方执行。固定拓扑、FP32 和常量相机等输入约束与 Vulkan RGB 接口一致。
+
+```python
+import taichi_forge as ti
+from gswarp.forge import RGBTraining
+
+ti.init(arch=ti.cuda, enable_fallback=False)
+with RGBTraining(pair_capacity=131072) as renderer:
+    optimizer.zero_grad(set_to_none=True)
+    loss = renderer.l1_loss(cameras, targets, means, colors, opacity, scales, rotations)
+    loss.backward()
+    optimizer.step()
+```
+
+CUDA 借用连续模型张量到本次反传结束，非连续布局按需整理。相机矩阵和背景保留快照。原生排序复用发射、填充、基数排序和区间写出的 Forge Graph。需要核实容量时，整批计数用固定页内存和 CUDA event 回读。溢出只重做受影响的视图。非默认 Torch 流在整个批次边界与 Forge 的默认 CUDA 流排序。
+
+训练示例通过 `--backend forge-cuda --cuda-rgb-batch` 开启该路径。不加后一个选项可运行原有逐视图对照。同一接口可在已初始化的 Forge Vulkan 上使用同卡 Torch CUDA 端点。[单卡整步与一致性实测](single_device_performance.md#forge-cuda-多视图-rgb-训练)
+
 ## 在主机验证配对计数前提交设备工作
 
 `VulkanRGBTraining` 在最后一个待查视角的扫描结束时，立即提交整批 64 位计数快照。排序和区间导出继续使用有容量保护的设备缓冲。数学上能证明容量充足的视角可以直接光栅化。其余视角复用同一视角槽位上次验证过的前向内核。新分配的槽位先取真实计数，内核发生切换后，连续两次选择一致才恢复提前光栅化。

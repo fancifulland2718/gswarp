@@ -1,0 +1,493 @@
+{
+  "revision": "625f100",
+  "base": "87f8b53",
+  "staged_model_revision": "1c8c310",
+  "date": "2026-12-06",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 5090",
+    "uuid": "a69ec1380e308d1ee2994a0f2a2a6645"
+  },
+  "driver": "610.88",
+  "python": "3.14.3",
+  "torch": "2.11.0+cu130",
+  "forge": {
+    "version": "0.7.1",
+    "git": "270846d4",
+    "build": "local development"
+  },
+  "scene": {
+    "name": "NeRF Synthetic Lego",
+    "train_sha256": "391767bd80d7b0a4add5645d78924700692e05b07bebf4527c9c49c09b933da7",
+    "test_sha256": "f8c2ed54c372660cb5516a21184ce590edecbee8618e366c989fe53a6427c403",
+    "points": 8192,
+    "width": 192,
+    "train_views": 16,
+    "test_views": 4,
+    "seed": 64,
+    "updates": 64,
+    "selection": "all",
+    "auto_tune": true,
+    "sort": "native radix",
+    "pair_capacity": 131072
+  },
+  "timing": "4 fresh processes per route per batch size, serial order [eager, cuda_batch, vulkan_batch], reversed on rounds 2 and 3; populated compilation caches. Per-process median of updates 6-64 from Torch CUDA events, including submission gaps. Training wall time includes all 64 updates and final loss transfer. Process wall time also includes process start, imports, loading, evaluation, saving and shutdown. All routes use CUDA fused Adam.",
+  "routes": {
+    "eager": "--backend forge-cuda",
+    "cuda_batch": "--backend forge-cuda --cuda-rgb-batch",
+    "vulkan_batch": "--backend forge-vulkan-cuda"
+  },
+  "by_batch_size": {
+    "4": {
+      "eager": [
+        {
+          "steady_median_ms": 6.7606401443481445,
+          "train_wall_s": 0.7287022999953479,
+          "process_wall_s": 4.986894299974665,
+          "psnr": 19.58235740661621,
+          "ssim": 0.6695511341094971
+        },
+        {
+          "steady_median_ms": 7.108160018920898,
+          "train_wall_s": 0.7722570998594165,
+          "process_wall_s": 5.111063900170848,
+          "psnr": 19.582202911376953,
+          "ssim": 0.6695452928543091
+        },
+        {
+          "steady_median_ms": 8.220671653747559,
+          "train_wall_s": 0.7715584998950362,
+          "process_wall_s": 5.0962096999865025,
+          "psnr": 19.582286834716797,
+          "ssim": 0.669547975063324
+        },
+        {
+          "steady_median_ms": 6.955552101135254,
+          "train_wall_s": 0.7512013998348266,
+          "process_wall_s": 5.0320047999266535,
+          "psnr": 19.582279205322266,
+          "ssim": 0.6695495247840881
+        }
+      ],
+      "cuda_batch": [
+        {
+          "steady_median_ms": 5.871359825134277,
+          "train_wall_s": 0.7048045000992715,
+          "process_wall_s": 5.137892600148916,
+          "psnr": 19.58230209350586,
+          "ssim": 0.6695458889007568
+        },
+        {
+          "steady_median_ms": 6.544000148773193,
+          "train_wall_s": 0.7504515000618994,
+          "process_wall_s": 5.214616500074044,
+          "psnr": 19.582361221313477,
+          "ssim": 0.6695525646209717
+        },
+        {
+          "steady_median_ms": 8.309503555297852,
+          "train_wall_s": 0.7601682001259178,
+          "process_wall_s": 5.279323100112379,
+          "psnr": 19.58230209350586,
+          "ssim": 0.669546365737915
+        },
+        {
+          "steady_median_ms": 5.863264083862305,
+          "train_wall_s": 0.7124041998758912,
+          "process_wall_s": 5.119441199814901,
+          "psnr": 19.58232879638672,
+          "ssim": 0.6695500612258911
+        }
+      ],
+      "vulkan_batch": [
+        {
+          "steady_median_ms": 5.835775852203369,
+          "train_wall_s": 0.5514558998402208,
+          "process_wall_s": 5.672474600141868,
+          "psnr": 19.58223533630371,
+          "ssim": 0.6695453524589539
+        },
+        {
+          "steady_median_ms": 5.6484479904174805,
+          "train_wall_s": 0.546087599825114,
+          "process_wall_s": 5.655429400037974,
+          "psnr": 19.58221435546875,
+          "ssim": 0.6695426106452942
+        },
+        {
+          "steady_median_ms": 5.72211217880249,
+          "train_wall_s": 0.5490654997993261,
+          "process_wall_s": 5.710620899917558,
+          "psnr": 19.582191467285156,
+          "ssim": 0.6695401668548584
+        },
+        {
+          "steady_median_ms": 5.759200096130371,
+          "train_wall_s": 0.5484042000025511,
+          "process_wall_s": 5.671292700106278,
+          "psnr": 19.58224105834961,
+          "ssim": 0.6695443987846375
+        }
+      ]
+    },
+    "1": {
+      "eager": [
+        {
+          "steady_median_ms": 2.47654390335083,
+          "train_wall_s": 0.44625009992159903,
+          "process_wall_s": 4.741482200101018,
+          "psnr": 17.975666046142578,
+          "ssim": 0.6185051798820496
+        },
+        {
+          "steady_median_ms": 2.4749441146850586,
+          "train_wall_s": 0.4471381998155266,
+          "process_wall_s": 4.791111700003967,
+          "psnr": 17.975677490234375,
+          "ssim": 0.618505597114563
+        },
+        {
+          "steady_median_ms": 2.23417592048645,
+          "train_wall_s": 0.4238311001099646,
+          "process_wall_s": 4.7080006001051515,
+          "psnr": 17.97568130493164,
+          "ssim": 0.6185041666030884
+        },
+        {
+          "steady_median_ms": 2.224384069442749,
+          "train_wall_s": 0.4177346001379192,
+          "process_wall_s": 4.820042399922386,
+          "psnr": 17.975677490234375,
+          "ssim": 0.6185047030448914
+        }
+      ],
+      "cuda_batch": [
+        {
+          "steady_median_ms": 1.9894720315933228,
+          "train_wall_s": 0.413781100185588,
+          "process_wall_s": 4.767049100017175,
+          "psnr": 17.97568702697754,
+          "ssim": 0.6185046434402466
+        },
+        {
+          "steady_median_ms": 2.0969278812408447,
+          "train_wall_s": 0.4178981001023203,
+          "process_wall_s": 4.822106000036001,
+          "psnr": 17.975664138793945,
+          "ssim": 0.61850506067276
+        },
+        {
+          "steady_median_ms": 1.9457279443740845,
+          "train_wall_s": 0.4057547999545932,
+          "process_wall_s": 4.780114799970761,
+          "psnr": 17.97567367553711,
+          "ssim": 0.6185041666030884
+        },
+        {
+          "steady_median_ms": 2.6764800548553467,
+          "train_wall_s": 0.42203080002218485,
+          "process_wall_s": 4.787922600051388,
+          "psnr": 17.975679397583008,
+          "ssim": 0.6185057163238525
+        }
+      ],
+      "vulkan_batch": [
+        {
+          "steady_median_ms": 2.8714559078216553,
+          "train_wall_s": 0.3494641000870615,
+          "process_wall_s": 5.475666200043634,
+          "psnr": 17.975677490234375,
+          "ssim": 0.6185052394866943
+        },
+        {
+          "steady_median_ms": 3.2158079147338867,
+          "train_wall_s": 0.36667949985712767,
+          "process_wall_s": 5.534480100031942,
+          "psnr": 17.975690841674805,
+          "ssim": 0.6185054779052734
+        },
+        {
+          "steady_median_ms": 2.3875839710235596,
+          "train_wall_s": 0.33656960004009306,
+          "process_wall_s": 5.461878199828789,
+          "psnr": 17.975677490234375,
+          "ssim": 0.618505597114563
+        },
+        {
+          "steady_median_ms": 2.3989439010620117,
+          "train_wall_s": 0.3301837001927197,
+          "process_wall_s": 5.480491499882191,
+          "psnr": 17.97567367553711,
+          "ssim": 0.6185047626495361
+        }
+      ]
+    }
+  },
+  "nsys": {
+    "scope": "One separately profiled four-view update, step 12. CUDA counts for the Vulkan route exclude the Vulkan queue.",
+    "version": "2026.1.2",
+    "routes": {
+      "eager": {
+        "cuda_kernel_count": 184,
+        "sum_cuda_kernel_ms": 1.252332,
+        "cuda_memcpy": {
+          "host_to_device": {
+            "copies": 36,
+            "bytes": 10080
+          },
+          "device_to_host": {
+            "copies": 4,
+            "bytes": 64
+          }
+        }
+      },
+      "cuda_batch": {
+        "cuda_kernel_count": 135,
+        "sum_cuda_kernel_ms": 1.204109,
+        "cuda_memcpy": {
+          "host_to_device": {
+            "copies": 52,
+            "bytes": 11328
+          },
+          "device_to_host": {
+            "copies": 1,
+            "bytes": 32
+          },
+          "device_to_device": {
+            "copies": 12,
+            "bytes": 560
+          }
+        }
+      },
+      "vulkan_batch": {
+        "cuda_kernel_count": 61,
+        "sum_cuda_kernel_ms": 0.118209,
+        "cuda_memcpy": {
+          "device_to_device": {
+            "copies": 17,
+            "bytes": 459312
+          }
+        }
+      }
+    },
+    "staged_cuda_batch": {
+      "cuda_kernel_count": 135,
+      "sum_cuda_kernel_ms": 1.21454,
+      "cuda_memcpy": {
+        "host_to_device": {
+          "copies": 52,
+          "bytes": 11328
+        },
+        "device_to_host": {
+          "copies": 1,
+          "bytes": 32
+        },
+        "device_to_device": {
+          "copies": 17,
+          "bytes": 459312
+        }
+      }
+    }
+  },
+  "staged_model_four_view": {
+    "eager": [
+      {
+        "steady_median_ms": 6.963903903961182,
+        "train_wall_s": 0.7605702001601458,
+        "process_wall_s": 5.621882500126958,
+        "psnr": 19.582365036010742,
+        "ssim": 0.6695491671562195
+      },
+      {
+        "steady_median_ms": 6.905663967132568,
+        "train_wall_s": 0.7755040999036282,
+        "process_wall_s": 5.730474000098184,
+        "psnr": 19.582412719726562,
+        "ssim": 0.6695508360862732
+      },
+      {
+        "steady_median_ms": 7.03545618057251,
+        "train_wall_s": 0.7387729999609292,
+        "process_wall_s": 5.3197764998767525,
+        "psnr": 19.582380294799805,
+        "ssim": 0.6695480942726135
+      },
+      {
+        "steady_median_ms": 8.270432472229004,
+        "train_wall_s": 0.8392592000309378,
+        "process_wall_s": 5.321483199950308,
+        "psnr": 19.582317352294922,
+        "ssim": 0.6695495843887329
+      }
+    ],
+    "cuda_batch": [
+      {
+        "steady_median_ms": 6.117472171783447,
+        "train_wall_s": 0.7620965999085456,
+        "process_wall_s": 5.70653049997054,
+        "psnr": 19.582340240478516,
+        "ssim": 0.6695491075515747
+      },
+      {
+        "steady_median_ms": 6.652544021606445,
+        "train_wall_s": 0.7508900999091566,
+        "process_wall_s": 5.949167300015688,
+        "psnr": 19.582374572753906,
+        "ssim": 0.669550895690918
+      },
+      {
+        "steady_median_ms": 5.974431991577148,
+        "train_wall_s": 0.6978797998744994,
+        "process_wall_s": 5.241957199992612,
+        "psnr": 19.582338333129883,
+        "ssim": 0.6695493459701538
+      },
+      {
+        "steady_median_ms": 6.032063961029053,
+        "train_wall_s": 0.705631900113076,
+        "process_wall_s": 5.332205299986526,
+        "psnr": 19.582447052001953,
+        "ssim": 0.6695493459701538
+      }
+    ],
+    "vulkan_batch": [
+      {
+        "steady_median_ms": 6.088575839996338,
+        "train_wall_s": 0.6079339999705553,
+        "process_wall_s": 6.706296999938786,
+        "psnr": 19.58220100402832,
+        "ssim": 0.6695446968078613
+      },
+      {
+        "steady_median_ms": 5.884928226470947,
+        "train_wall_s": 0.5823979999404401,
+        "process_wall_s": 6.7824450000189245,
+        "psnr": 19.58216094970703,
+        "ssim": 0.6695411205291748
+      },
+      {
+        "steady_median_ms": 6.009376049041748,
+        "train_wall_s": 0.5945123999845237,
+        "process_wall_s": 6.008743799990043,
+        "psnr": 19.582168579101562,
+        "ssim": 0.6695420145988464
+      },
+      {
+        "steady_median_ms": 5.898431777954102,
+        "train_wall_s": 0.5604580000508577,
+        "process_wall_s": 6.2328747001010925,
+        "psnr": 19.58211898803711,
+        "ssim": 0.6695424318313599
+      }
+    ]
+  },
+  "one_update_cuda_batch_vs_eager": {
+    "gradient_source": "First fused Adam moment divided by (1 - beta1) with zero initial moments, no weight decay.",
+    "rgb_l1_abs": 0.0,
+    "model": {
+      "position": {
+        "max_abs": 4.172325134277344e-07,
+        "relative_l2": 1.2070045111269278e-08
+      },
+      "color": {
+        "max_abs": 3.0100345611572266e-06,
+        "relative_l2": 8.32896532441414e-08
+      },
+      "log_scale": {
+        "max_abs": 4.76837158203125e-07,
+        "relative_l2": 4.17746051903668e-09
+      },
+      "rotation": {
+        "max_abs": 3.6789124635561166e-07,
+        "relative_l2": 4.580389564132483e-08
+      },
+      "opacity": {
+        "max_abs": 1.1920928955078125e-06,
+        "relative_l2": 1.2678497576395098e-08
+      }
+    },
+    "gradients": {
+      "position": {
+        "max_abs": 2.0372681319713593e-10,
+        "relative_l2": 2.577712538285529e-07
+      },
+      "color": {
+        "max_abs": 3.092281986027956e-11,
+        "relative_l2": 4.3200504076378445e-07
+      },
+      "log_scale": {
+        "max_abs": 1.4551915228366852e-11,
+        "relative_l2": 1.2769352679083393e-07
+      },
+      "rotation": {
+        "max_abs": 1.8396353776255203e-12,
+        "relative_l2": 1.28620267668178
+      },
+      "opacity": {
+        "max_abs": 8.003553375601768e-11,
+        "relative_l2": 4.0746390959996155e-07
+      }
+    },
+    "adam_exp_avg": {
+      "position": {
+        "max_abs": 2.1827872842550278e-11,
+        "relative_l2": 2.561137579809287e-07
+      },
+      "color": {
+        "max_abs": 3.069544618483633e-12,
+        "relative_l2": 4.3208791366432974e-07
+      },
+      "log_scale": {
+        "max_abs": 1.3642420526593924e-12,
+        "relative_l2": 1.2618501534287983e-07
+      },
+      "rotation": {
+        "max_abs": 1.839635350520466e-13,
+        "relative_l2": 1.2862026767902563
+      },
+      "opacity": {
+        "max_abs": 8.185452315956354e-12,
+        "relative_l2": 4.0709042816492e-07
+      }
+    },
+    "adam_exp_avg_sq": {
+      "position": {
+        "max_abs": 1.5265566588595902e-16,
+        "relative_l2": 3.635890781465676e-07
+      },
+      "color": {
+        "max_abs": 1.2468324983583301e-18,
+        "relative_l2": 9.147826732572468e-07
+      },
+      "log_scale": {
+        "max_abs": 1.734723475976807e-18,
+        "relative_l2": 2.140622632773784e-07
+      },
+      "rotation": {
+        "max_abs": 2.660300522531417e-27,
+        "relative_l2": 8.485010326067868e-07
+      },
+      "opacity": {
+        "max_abs": 1.1709383462843448e-17,
+        "relative_l2": 8.03257544264358e-07
+      }
+    }
+  },
+  "validation": {
+    "regression_warp": "1.20.0",
+    "pytest_passed": 159,
+    "subtests_passed": 122,
+    "deselected_multi_device": 2,
+    "rgb_tests": [
+      "images and five model gradients against per-view reference",
+      "partial/retained backward across explicit CUDA streams",
+      "capacity growth with native and prefix sort",
+      "zero model, version checks, workspace exit and runtime reset",
+      "strided model storage and idle-batch release",
+      "one Adam update and moments"
+    ],
+    "cli_combined_batch_and_device_count_smoke": {
+      "views_per_step": 2,
+      "updates": 2
+    }
+  }
+}
