@@ -97,9 +97,13 @@ def capture_chain(call, kernels):
             captured[kernel] = dict(zip((p.name for p in kernel._primal.arguments), args, strict=True))
         return original(kernel, args, *rest)
 
-    # Host-visible intermediates give us an independent oracle for every link in the chain.
-    with patch.dict(os.environ, GSWARP_FORGE_VULKAN_IO="external", GSWARP_FORGE_VULKAN_SORT="host"), \
-            patch.object(runtime, "_submit_borrowed", record):
+    # Capture unsorted emission in Torch tensors. A native sort mutates its
+    # Forge-owned keys and IDs before the standalone primitive replay reads them.
+    with (
+        patch.dict(os.environ, GSWARP_FORGE_VULKAN_IO="external"),
+        patch.object(tiles, "use_native_tile_sort", return_value=False),
+        patch.object(runtime, "_submit_borrowed", record),
+    ):
         call()
     if set(captured) != set(kernels):
         raise RuntimeError("Incomplete four-kernel capture")

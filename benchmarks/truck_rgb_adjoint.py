@@ -2,6 +2,7 @@
 import argparse
 from contextlib import contextmanager
 from dataclasses import replace
+from functools import partial
 import hashlib
 import json
 import math
@@ -127,7 +128,10 @@ def route(name, forward):
     plan = rasterizer._plan()
     if name == "warp_generic":
         # Restore the pre-port output materialization and general CUDA adjoint.
-        plan = replace(plan, capabilities=plan.capabilities - {"optional_output_grads"})
+        backward = partial(plan.stages.backward)
+        backward.accepts_input_grad_mask = plan.stages.backward.accepts_input_grad_mask
+        plan = replace(plan, stages=replace(plan.stages, backward=backward),
+                       capabilities=plan.capabilities - {"optional_output_grads"})
     with patch.object(rasterizer, "_plan", lambda: plan):
         yield
 
@@ -171,6 +175,29 @@ def measure(data, c, target, repeats, blocks, reverse):
                     raise ValueError(f"{candidate} changed {k} while switching the raster adjoint")
             diagnostics[candidate] = compare
         del ref
+    # Inspect one fresh recorded render launch per arm outside every timing block.
+    from gswarp._internal.backends.warp import backward_ops
+    import warp as wp
+
+    warp_kernels = {}
+    for arm, symbol in (("warp_generic", "_backward_render_tiles_warp32_kernel"),
+                        ("warp_rgb", "_backward_render_tiles_rgb_kernel")):
+        expected = getattr(backward_ops, symbol)
+        with (
+            route(arm, forward),
+            patch.dict(backward_ops._C4_LAUNCH_CACHE_RENDER_BWD, clear=True),
+            patch.object(wp, "launch", wraps=wp.launch) as launches,
+        ):
+            result = step(data, c, target)
+            if not any(call.kwargs.get("kernel") is expected for call in launches.call_args_list):
+                raise RuntimeError(f"{arm} did not launch {symbol}")
+            warp_kernels[arm] = {"binding": symbol, "module": expected.module.name, "key": expected.key}
+    with route("forge_auto", forward):
+        cross_dsl = errors(step(data, c, target), result)
+    del result
+    if not all(math.isfinite(v) for field in cross_dsl.values() for v in field.values()):
+        raise ValueError("Nonfinite cross-DSL photometric result")
+
     for i in range(blocks):
         order = arms[::-1] if (i % 2) ^ reverse else arms
         for arm in order:
@@ -182,7 +209,8 @@ def measure(data, c, target, repeats, blocks, reverse):
                     step(data, c, target)
                 torch.cuda.synchronize()
                 timings[arm].append((perf_counter() - start) * 1000 / repeats)
-    return dict(auto=auto, pinned_forward=forward, diagnostics=diagnostics, block_mean_ms=timings)
+    return dict(auto=auto, pinned_forward=forward, warp_kernels=warp_kernels, diagnostics=diagnostics,
+                cross_dsl_errors_vs_warp_rgb=cross_dsl, block_mean_ms=timings)
 
 
 def checkpoint_sha256(path):
