@@ -319,7 +319,7 @@ def native_tile_sort(emit_args, ids, ranges, *, packed, checkpoint=None):
     values = ti.ndarray(ti.i32, len(ids))
     from .runtime import launch
 
-    launch(emit, *emit_args, packed, keys, values)
+    launch(emit, *emit_args, packed, keys, values, outputs=())
     bits = tile_sort_end_bit(packed, ranges.shape[0])
     with prepare_tile_sort(keys, values, bits) as plan:
         plan.run()

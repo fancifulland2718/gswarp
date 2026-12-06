@@ -13,11 +13,11 @@
 | Warp（默认） | `cpu` 或 `cuda` | 对应的 CPU 或 CUDA 存储。CUDA 输入保留原 GPU，从 CPU 转入 CUDA 时使用 Torch 当前 GPU |
 | Forge | `cpu` | CPU，连续存储直接借用 |
 | Forge | `cuda` | Forge 运行时选定的 CUDA 设备，借用设备存储并与调用方 stream 排序 |
-| Forge | `vulkan` | CPU，经 external ndarray 暂存到 Vulkan 并回写输出 |
+| Forge | `vulkan` | 同卡 Torch CUDA 自动使用共享显存。CPU 输入及无法共享的设备使用主机暂存 |
 
 设置 `GSWARP_DSL` 选择实现，`GSWARP_ARCH` 选择计算架构。未指定架构时 Warp 跟随输入张量，Forge 优先沿用已初始化的运行时，再按输入张量选择。Forge 进程使用一个固定架构。光栅和 SSIM 反向沿用前向的选择。
 
-公开入口接受 Torch CPU 或 CUDA 张量。同一算子的相机和模型张量应在同一设备。存储不匹配时，普通入口在前向调用边界传入所需张量，将公开结果送回来源设备，Torch 在反向沿复制关系返回梯度。同设备调用直接借用原存储。CUDA 张量经普通 Vulkan 光栅入口会经过主机内存；需要同卡零拷贝的训练可使用 [Vulkan RGB 训练工作区](forge_multiview.md)。2DGS surfel 阶段共用 PyTorch 实现，在普通 Vulkan 配置下由 Torch CPU 执行。设备矩阵的 `operator_execution` 标出各项主计算的实现和设备，`--storage cpu|cuda` 可独立指定输入与梯度所在设备。
+公开入口接受 Torch CPU 或 CUDA 张量。同一算子的相机和模型张量应在同一设备。存储不匹配时，普通入口在前向调用边界传入所需张量，将公开结果送回来源设备，Torch 在反向沿复制关系返回梯度。Forge CUDA 直接绑定同卡连续张量。Forge Vulkan 自动验证 Torch CUDA 与 Vulkan 的外部内存和信号量交接，可共享时以 CUDA 张量执行 Torch 部分，普通张量与共享分配之间仍可能有卡内复制。CPU 来源或探测失败时使用主机暂存。2DGS surfel 阶段在所选 Torch 设备上执行。显式设置 `GSWARP_FORGE_VULKAN_IO=resident|device|external` 可以对照旧有主机路径，默认 `auto`。设备矩阵的 `operator_execution` 标出各项主计算的实现和设备，`--storage cpu|cuda` 可独立指定输入与梯度所在设备。
 
 ```powershell
 $env:GSWARP_DSL = 'forge'

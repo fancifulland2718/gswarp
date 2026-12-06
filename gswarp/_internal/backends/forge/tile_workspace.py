@@ -138,9 +138,10 @@ class _TileSortWorkspace:
         ids = rect.new_empty(self.capacity)
         ranges = rect.new_zeros((nx * ny, 2))
         launch(tiles.emit_prefix, rect, ends, projected.depth, record_ends, records, projected.coverage_mode,
-               nx, projected.radii, False, True, keys, values, extent.state)
+               nx, projected.radii, False, True, keys, values, extent.state, outputs=())
         run()
-        launch(tiles.export_sorted_prefix, keys, values, extent.state, ranges, ids)
+        launch(tiles.export_sorted_prefix, keys, values, extent.state, ranges, ids,
+               outputs=("ranges_out", "sorted_ids"), preserve=("ranges_out",))
         self.count_ready.synchronize()
         required, count = self.host_counts.tolist()
         if required > self.capacity or not 0 <= count <= self.capacity:
@@ -194,14 +195,15 @@ class _TileSortWorkspace:
         self.program = program
         keys, values, extent, run = self._plan(packed, ranges.shape[0])
         if extent is not None:
-            launch(tiles.emit_prefix, *emit_args, packed, keys, values, extent.state)
+            launch(tiles.emit_prefix, *emit_args, packed, keys, values, extent.state, outputs=())
         else:
-            launch(tiles.emit, *emit_args, packed, keys, values)
+            launch(tiles.emit, *emit_args, packed, keys, values, outputs=())
             if len(ids) < self.capacity:
                 pad_tile_pairs(keys, values, len(ids), packed)
         run()
         if checkpoint is None:
-            launch(tiles.export_ranges, keys, values, packed, ranges, ids)
+            launch(tiles.export_ranges, keys, values, packed, ranges, ids,
+                   outputs=("ranges_out", "sorted_ids"), preserve=("ranges_out",))
         else:
             tiles.export_tile_list(keys, values, packed, ranges, ids, checkpoint)
         return True

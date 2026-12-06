@@ -147,13 +147,25 @@ class ForgeSSIM(torch.autograd.Function):
             ctx.crop = crop
             ctx.train = train
             x, y = (t.reshape(b * c, h, w).contiguous() for t in (img1, img2))
-            out = x.new_empty((b * c, h - 2 * crop, w - 2 * crop))
-            grad = x.new_empty((*out.shape, 3) if train else (1, 1, 1, 3))
-            if out.numel():
-                launch(_vertical, x, y, crop, out, grad, train)
+            shape = (b * c, h - 2 * crop, w - 2 * crop)
+            grad = x.new_empty((*shape, 3) if train else (1, 1, 1, 3))
+            outputs = ("out", "grad") if train else ("out",)
+            if target.arch == "vulkan" and x.is_cuda and all(shape):
+                from .shared_storage import available_pool
+
+                pool = available_pool(ti.lang.impl.runtime_generation(), x.device)
+                with pool.temporary_f32(shape) as scores:
+                    launch(_vertical, x, y, crop, scores.ndarray, grad, train, outputs=outputs)
+                    with scores.torch_access() as values:
+                        mean = values.mean()
+            else:
+                out = x.new_empty(shape)
+                if out.numel():
+                    launch(_vertical, x, y, crop, out, grad, train, outputs=outputs)
+                mean = out.mean()
             if train:
                 ctx.save_for_backward(x, y, grad)
-            return out.mean()
+            return mean
 
     @staticmethod
     def backward(ctx, upstream):
@@ -171,6 +183,6 @@ class ForgeSSIM(torch.autograd.Function):
                     ctx.crop,
                     upstream.reshape(1),
                     1.0 / (grad.numel() // 3),
-                    out,
+                    out, outputs=("out",),
                 )
             return out.reshape(ctx.shape), None, None, None, None

@@ -111,14 +111,14 @@ def search(
 def distances(points):
     n = len(points)
     codes = points.new_empty(n, dtype=torch.int32)
-    launch(encode, points.contiguous(), points.amin(0), points.amax(0), codes)
+    launch(encode, points.contiguous(), points.amin(0), points.amax(0), codes, outputs=("codes",))
     order = codes.argsort(stable=True)
     sorted_points = points.new_empty((n, 3))
-    launch(gather, points.contiguous(), order, sorted_points)
+    launch(gather, points.contiguous(), order, sorted_points, outputs=("sorted_points",))
     shape = ((n + BOX_SIZE - 1) // BOX_SIZE, 3)
     lower = points.new_full(shape, float("inf"))
     upper = points.new_full(shape, -float("inf"))
-    launch(box_bounds, sorted_points, lower, upper, BOX_SIZE)
+    launch(box_bounds, sorted_points, lower, upper, BOX_SIZE, outputs=("lower", "upper"), preserve=("lower", "upper"))
     result = points.new_empty(n)
-    launch(search, sorted_points, order, lower, upper, BOX_SIZE, result)
+    launch(search, sorted_points, order, lower, upper, BOX_SIZE, result, outputs=("result",))
     return result

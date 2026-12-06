@@ -56,5 +56,5 @@ def _sweep(points):
     axis = (hi - lo).argmax().reshape(1)
     coordinates, order = points.index_select(1, axis).flatten().sort(stable=True)
     result = points.new_empty(points.shape[0])
-    launch(_search, points.index_select(0, order), order, coordinates, result)
+    launch(_search, points.index_select(0, order), order, coordinates, result, outputs=("result",))
     return result

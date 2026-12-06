@@ -1,5 +1,6 @@
 """Bind Torch storage to the selected Forge device and order CUDA streams."""
 
+import os
 from contextlib import contextmanager, nullcontext
 from functools import lru_cache
 from threading import RLock
@@ -24,6 +25,7 @@ _arch_names = {arch: name for name, arch in _arches.items()}
 # Kernel.reset() replaces compiled_kernels. Keep only Python lookup keys across
 # calls, never native contexts, tensor pointers, or execution handles.
 _layouts = {}
+_last_transport = None
 
 
 def active_arch():
@@ -73,13 +75,40 @@ def _ensure_arch(arch):
         raise RuntimeError("The active Forge runtime uses a different architecture; select one per process")
 
 
+def _storage_device(arch, source, *, auto_share=True):
+    generation = ti.lang.impl.runtime_generation()
+    if arch == ti.cuda:
+        return _cuda_storage_device(generation)
+    if arch == ti.vulkan and source.type == "cuda" and auto_share:
+        from .shared_storage import available_pool
+
+        device = source if source.index is not None else torch.device("cuda", torch.cuda.current_device())
+        if torch.cuda.is_current_stream_capturing():
+            raise RuntimeError("Forge eager execution does not support CUDA Graph capture")
+        if available_pool(generation, device) is not None:
+            return device
+    return _cpu
+
+
+def last_transport():
+    if _last_transport and _last_transport[0] == ti.lang.impl.runtime_generation():
+        return _last_transport[1]
+    return None
+
+
 def resolve_target(source):
     """Resolve the fixed Forge architecture and its directly bindable Torch storage."""
+    global _last_transport
     with _lock:
         name = select_execution_arch(source)
         arch = _arches[name]
         _ensure_arch(arch)
-        device = _cuda_storage_device(ti.lang.impl.runtime_generation()) if arch == ti.cuda else _cpu
+        device = _storage_device(arch, source, auto_share=os.getenv("GSWARP_FORGE_VULKAN_IO", "auto") == "auto")
+        if arch == ti.vulkan:
+            transport = "vulkan_shared" if device.type == "cuda" else "vulkan_host"
+        else:
+            transport = "cuda_pointer" if arch == ti.cuda else "cpu"
+        _last_transport = ti.lang.impl.runtime_generation(), transport
         return ExecutionTarget(name, device)
 
 
@@ -93,36 +122,49 @@ def execution_context(device, *, execution_arch=None):
         name = execution_arch if execution_arch is not None else select_execution_arch(device)
         arch = _arches[name]
         _ensure_arch(arch)
-        required = _cuda_storage_device(ti.lang.impl.runtime_generation()) if arch == ti.cuda else _cpu
+        required = _storage_device(arch, device)
         if device != required:
             raise ValueError(
                 f"Cannot bind {device} storage directly to Forge {name}; expected {required} at kernel submission"
             )
-        with torch.cuda.device(device) if arch == ti.cuda else nullcontext():
-            if arch == ti.cuda and torch.cuda.is_current_stream_capturing():
+        with torch.cuda.device(device) if device.type == "cuda" else nullcontext():
+            if device.type == "cuda" and torch.cuda.is_current_stream_capturing():
                 raise RuntimeError("Forge eager execution does not support CUDA Graph capture")
             yield name
 
 
-def launch(kernel, *args):
-    bound = tuple(arg.contiguous() if isinstance(arg, torch.Tensor) else arg for arg in args)
-    if active_arch() != ti.cuda:
-        # CPU kernels borrow host storage. Vulkan stages external host arrays and
-        # completes writeback before returning them to the Torch caller.
-        _submit_borrowed(kernel, bound, _cpu)
-        return
-    device = _cuda_storage_device(ti.lang.impl.runtime_generation())
-    caller = torch.cuda.current_stream(device)
-    if caller.cuda_stream == 0:
-        _submit_borrowed(kernel, bound, device)
+def launch(kernel, *args, outputs=None, preserve=()):
+    launch_batch(((kernel, args, outputs, preserve),))
+
+
+def launch_batch(commands, results=None):
+    """Submit dependent kernels together, with one handoff on a non-default stream."""
+    bound = [(kernel, tuple(a.contiguous() if isinstance(a, torch.Tensor) else a for a in args), outputs, keep)
+             for kernel, args, outputs, keep in commands]
+    arch = active_arch()
+    if arch == ti.vulkan:
+        device = next((a.device for _, args, _, _ in bound for a in args
+                       if isinstance(a, torch.Tensor) and a.is_cuda), None)
+        if device is not None:
+            from .shared_storage import submit_batch
+
+            with _lock:
+                submit_batch(bound, device, _submit_borrowed, results)
+            return
+    device = _cuda_storage_device(ti.lang.impl.runtime_generation()) if arch == ti.cuda else _cpu
+    caller = torch.cuda.current_stream(device) if arch == ti.cuda else None
+    if caller is None or caller.cuda_stream == 0:
+        for kernel, args, _, _ in bound:
+            _submit_borrowed(kernel, args, device)
         return
     default = torch.cuda.default_stream(device)
     default.wait_stream(caller)
-    for arg in bound:
-        if isinstance(arg, torch.Tensor):
-            arg.record_stream(default)
     try:
-        _submit_borrowed(kernel, bound, device)
+        for kernel, args, _, _ in bound:
+            for arg in args:
+                if isinstance(arg, torch.Tensor):
+                    arg.record_stream(default)
+            _submit_borrowed(kernel, args, device)
     finally:
         caller.wait_stream(default)
 

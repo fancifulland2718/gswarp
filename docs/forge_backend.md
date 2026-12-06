@@ -12,7 +12,7 @@
 
 连续视图可以用 Forge 工作区复用 tile 排序计划。Vulkan 根据设备原生 FP32 原子加和 compute subgroup 能力选择光栅反向。[变长排序工作区](forge_dynamic_binning.md) · [硬件分流与 CUDA/Vulkan 整步对照](forge_raster_hardware.md)
 
-Vulkan 默认让每个前向持有自己的设备光栅状态，供 Autograd 反向直接消费。原生排序还能把点列表与 tile 区间留在设备上。Torch 仍拥有公开张量，使用 saved-tensor hooks 时可取得完整的张量检查点。[RTX 5090 同卡耗时、等待次数与 Forge 接口需求](forge_vulkan_checkpoint.md)
+使用主机交接张量时，Vulkan 默认让每个前向持有自己的设备光栅状态，供 Autograd 反向直接消费。原生排序还能把点列表与 tile 区间留在设备上。Torch 仍拥有公开张量，使用 saved-tensor hooks 时可取得完整的张量检查点。[RTX 5090 同卡耗时、等待次数与 Forge 接口需求](forge_vulkan_checkpoint.md)
 
 标准 3DGS 及其 Generated、Mip 和 Flow 变体可显式选择 `binning_sort_mode="global_depth"`，每个像素直接遍历全局深度顺序。[无桶路径的结果一致性与性能](forge_global_depth.md)
 
@@ -46,9 +46,9 @@ RTX 5090 上，213 万点、979×546 的成熟 Truck 场景中，该选项使 To
 - **Standard 3DGS**。Forge kernels 处理可见性、投影、协方差变换、RGB 或 0–3 阶 SH、16×16 tile 展开、区间构建、颜色／深度／alpha 合成及手写反向。支持预计算协方差、尺度／四元数、屏幕坐标梯度代理和现有投影／conic 辅助输出。Torch 在输入设备上计算前缀和并读取配对数以分配变长缓冲。Forge Vulkan 根据键宽、配对数和运行时能力选择设备 radix 或主机排序。两种路径均保留等深度的输入次序。[当前排序策略与硬件验证](vulkan_primitives.md)
 - **SSIM**。11-tap 可分离卷积支持 `same` 和 `valid`。训练模式保存当前图的导数，只向第一幅图像返回梯度。推理模式仅计算分数。
 - **KNN**。按跨度最大的坐标轴稳定排序，每个点双向扫描，利用轴向距离下界剪枝，输出三个最近邻的平均平方距离。重合点按不同点处理。大量相同坐标仍可导致二次复杂度。
-- **资源与流**。Torch 拥有公开输入、输出和 Autograd 保存的张量。CPU/CUDA 的连续张量借用原存储，非连续输入在输入设备转为连续布局。CUDA kernel 在 legacy default stream 执行，调用方使用其他流时，通过事件双向排序并用 `record_stream` 保护存储。Vulkan 从 CPU 张量传入输入，在设备内传递光栅与投影的中间梯度，批量回读调用方需要的结果。原生排序的临时键值也在设备上。每张 Autograd 图保存前向的执行目标和所需张量，支持多个活图和 `retain_graph=True`。
+- **资源与流**。Torch 拥有公开输入、输出和 Autograd 保存的张量。CPU/CUDA 的连续张量借用原存储，非连续输入在输入设备转为连续布局。CUDA kernel 在 legacy default stream 执行，调用方使用其他流时，通过事件双向排序并用 `record_stream` 保护存储。Vulkan 在同卡 CUDA 输入上自动探测外部显存与成组信号量。成功时，普通 Torch 张量在卡内与共享缓冲交换数据，连续反向 kernel 直接复用缓冲内的结果。DSSIM 的分数图由 Torch 在同一块显存上求均值。暂存缓冲只在运行时内复用，空闲缓存上限为 2 GiB。CPU 输入或互操作不可用时仍支持设备中间量和批量回读。原生排序的临时键值也在设备上。每张 Autograd 图保存前向的执行目标和所需张量，支持多个活图和 `retain_graph=True`。
 - **方法与策略**。Generated 使用已有生成参数适配器并复用标准 3DGS 计算阶段，Mip 在有效投影上添加屏幕空间协方差滤波。Flow 支持逐像素前 K 个成功贡献者、权重、偏移和现有的梯度开关。2DGS 在两种选择下共享基线的 PyTorch surfel 实现，Forge 提供可见性入口。支持三种 tile 覆盖合同与三种排序配置。具体数据布局、分支和验证见[算子对应表](forge_operator_map.md)。
-- **设备**。用 `GSWARP_ARCH` 为 Forge 选择 CPU、CUDA 或 Vulkan。每个进程初始化一个 Forge 架构。普通算子接受同一设备上的 Torch CPU 或 CUDA 张量，按需在算子边界搬运，输出和梯度返回调用方设备。Vulkan RGB 训练工作区另有同卡共享显存入口。当前约束包括预滤波输入 `prefiltered=True` 和 CUDA Graph capture。[选择设备与实测数据](forge_devices.md)
+- **设备**。用 `GSWARP_ARCH` 为 Forge 选择 CPU、CUDA 或 Vulkan。每个进程初始化一个 Forge 架构。普通算子接受同一设备上的 Torch CPU 或 CUDA 张量，按需在算子边界搬运，输出和梯度返回调用方设备。普通光栅、DSSIM、KNN 与专用 RGB 工作区均可使用同卡显存。计算后可从 `gswarp.get_runtime_tuning_report()["tensor_transport"]` 查看最近一次普通算子的 `cuda_pointer`、`vulkan_shared`、`vulkan_host` 或 `cpu`。当前约束包括预滤波输入 `prefiltered=True` 和 CUDA Graph capture。[选择设备与实测数据](forge_devices.md)
 - **精确 KNN 策略**。默认 `GSWARP_FORGE_KNN=sweep`，也可选择 `morton`，通过十位坐标交织、稳定排序、每 1,024 点的 AABB、种子半径及包围盒下界计算同一个三近邻距离。在支持过程 AABB 与 Torch CUDA 互操作的 Vulkan 设备上也可选 `ray`，并通过工作区复用管线及存储。[RTX 5090 实测与用法](forge_ray_knn_minmax.md)
 
 ## 全量算子对照

@@ -17,7 +17,7 @@ from ...api.execution_options import (
     active_execution_options, get_active_compute_depth, get_active_depth_mode, get_compute_depth, set_compute_depth,
 )
 from . import appearance, geometry, tiles
-from .runtime import bind_target, launch, resolve_target  # noqa: F401
+from .runtime import bind_target, launch, launch_batch, resolve_target  # noqa: F401
 from .tile_workspace import current_tile_sort_workspace
 from .vulkan_buffers import (
     DeviceCountBins, DeviceOutputs, ResidentBins, ResidentRenderResult, VulkanRasterCheckpoint,
@@ -188,7 +188,7 @@ def mark_visible(positions, view, proj):
         raise ValueError("viewmatrix must have shape (4,4) on the positions device")
     mask = positions.new_empty(positions.shape[0], dtype=torch.int32)
     if mask.numel():
-        launch(geometry.visibility, positions, view, mask)
+        launch(geometry.visibility, positions, view, mask, outputs=("out",))
     return mask.bool()
 
 
@@ -233,7 +233,7 @@ def preprocess_stage(inputs, *, candidates=None, variance=0.0):
             inputs.tan_fovx,
             inputs.tan_fovy,
             "covariance",
-            *candidates,
+            *candidates, outputs=("mask", "ndc", "depth"),
         )
     workspace = current_tile_sort_workspace()
     keep_projection = (workspace is not None and workspace.device_count
@@ -288,10 +288,10 @@ def feature_stage(inputs, p):
         if m.is_cuda and os.environ.get("GSWARP_FORGE_PACK_RGB_MASK") == "1":
             p.features = torch.empty_like(m, memory_format=torch.contiguous_format)
             p.rgb_mask = m.new_empty(len(m), dtype=torch.uint8)
-            launch(appearance.evaluate_masked, *args, p.features, p.rgb_mask)
+            launch(appearance.evaluate_masked, *args, p.features, p.rgb_mask, outputs=("features", "masks"))
         else:
             p.raw_rgb = torch.empty_like(m, memory_format=torch.contiguous_format)
-            launch(appearance.evaluate, *args, p.raw_rgb)
+            launch(appearance.evaluate, *args, p.raw_rgb, outputs=("raw",))
             p.features = p.raw_rgb.clamp_min(0)
     return p.features
 
@@ -329,7 +329,7 @@ def _prepare_coverage(p, rect, capacity=None):
     sizes = rect.new_empty(len(rect), dtype=torch.int64)
     if not len(rect):
         return sizes, rect.new_empty((1, 2)), sizes
-    launch(tiles.record_sizes, rect, p.coverage_mode, sizes)
+    launch(tiles.record_sizes, rect, p.coverage_mode, sizes, outputs=("sizes",))
     record_ends = sizes.cumsum(0)
     if capacity is None:
         capacity = int(record_ends[-1])
@@ -343,7 +343,8 @@ def _count_coverage(p, rect, record_ends, counts, capacity):
     records = rect.new_empty((max(1, capacity), 2))
     declared = p.buffers.counts if isinstance(p, Projected) else p.counts
     launch(tiles.build_coverage, rect, p.proj_2d, p.conic_2d, p.opacity, p.coverage_mode,
-           record_ends, records, counts, declared if declared is not None else record_ends, declared is not None)
+           record_ends, records, counts, declared if declared is not None else record_ends, declared is not None,
+           outputs=("records", "counts"))
     return records
 
 
@@ -355,9 +356,9 @@ def _pair_prefix(p, counts, ordered):
     elif ordered:
         depth_keys = torch.empty_like(order)
         payload = torch.empty_like(counts)
-        launch(tiles.depth_payload, p.depth, counts, depth_keys, payload)
+        launch(tiles.depth_payload, p.depth, counts, depth_keys, payload, outputs=("depths", "payload"))
         order, counts = torch.empty_like(order), torch.empty_like(counts)
-        launch(tiles.unpack_payload, payload, depth_keys.argsort(stable=True), order, counts)
+        launch(tiles.unpack_payload, payload, depth_keys.argsort(stable=True), order, counts, outputs=("points_out", "counts_out"))
     return order, counts.cumsum(0, dtype=torch.int64)
 
 
@@ -409,15 +410,16 @@ def _build_known_size_bins(p, nx, ny, sort):
                 return ResidentBins(nx, ny, ids, ranges, count, checkpoint)
             return BinningState(nx, ny, ids, ranges, count)
         keys = ids.new_empty(count) if ordered else ends.new_empty(count)
-        launch(tiles.emit, *emit_args, packed, keys, ids)
+        launch(tiles.emit, *emit_args, packed, keys, ids, outputs=("keys", "ids"))
         if ordered and ids.device.type == "cpu":
             ids = tiles.host_ordered_ids(keys, ids, ranges)
             return BinningState(nx, ny, ids, ranges, count)
         if not (ordered or packed):
-            launch(tiles.pack_keys, keys, ids, p.depth)
+            launch(tiles.pack_keys, keys, ids, p.depth, outputs=("keys",), preserve=("keys",))
         keys, permutation = keys.sort(stable=True)
         sorted_ids = torch.empty_like(ids)
-        launch(tiles.ranges, keys, not ordered, ranges, ids, permutation, sorted_ids)
+        launch(tiles.ranges, keys, not ordered, ranges, ids, permutation, sorted_ids,
+               outputs=("ranges_out", "sorted_ids"), preserve=("ranges_out",))
         ids = sorted_ids
     return BinningState(nx, ny, ids, ranges, count)
 
@@ -495,7 +497,8 @@ def render_stage(inputs, p, bins, features, aux=()):
                 return render_stage(inputs, p, replacement, features, aux)
         if isinstance(bins, ResidentBins):
             bins.checkpoint.materialize(bins.kernel_args)
-        publish(render, *args, outputs=outputs)
+        flow = ("contributors", "weights", "offsets") if aux and aux[0].numel() else ()
+        publish(render, *args, outputs=outputs, preserve=flow)
     else:
         color.copy_(inputs.background.reshape(3, 1, 1))
         depth.zero_()
@@ -582,7 +585,9 @@ def rasterize_gaussians_backward_typed(
     scratch = means.new_zeros(6 * n)
     center, conic, depth_grad = scratch.split((2 * n, 3 * n, n))
     center_grad, conic_grad = center.view(n, 2), conic.view(n, 3)
-    gsh = zeros(sh)
+    active_sh = min(16, (degree + 1) ** 2)
+    full_sh = sh.numel() > 0 and sh.numel() == n * active_sh * 3
+    gsh = torch.empty_like(sh, memory_format=torch.contiguous_format) if full_sh else zeros(sh)
     commands = []
     ranges, ids, last, transmittance = (checkpoint.raster_args if checkpoint is not None else
                                         (p.raster_regions, p.point_list, p.last, p.transmittance))
@@ -651,13 +656,13 @@ def rasterize_gaussians_backward_typed(
             means,
             camera,
             sh.reshape(n, -1, 3),
-            min(16, (degree + 1) ** 2),
+            active_sh,
             p.rgb_mask if packed else p.raw_rgb,
             rgb_grad,
             gsh.reshape(n, -1, 3),
             gmean,
         )
-        commands.append((adjoint, args, ("g_sh",), ("g_sh",)))
+        commands.append((adjoint, args, ("g_sh", "g_mean"), () if full_sh else ("g_sh",)))
     results = (
         proxy,
         rgb_grad if colors.numel() else zeros(colors),
@@ -674,8 +679,7 @@ def rasterize_gaussians_backward_typed(
                 batch.launch(*command)
             batch.readback(results)
     else:
-        for kernel, args, _, _ in commands:
-            launch(kernel, *args)
+        launch_batch(commands, results)
     return results
 
 
@@ -736,14 +740,14 @@ def get_runtime_auto_tuning_config():
 
 
 def get_runtime_tuning_report(device=None):
-    from .runtime import ti
+    from .runtime import last_transport, ti
 
     report = {"backend": "forge", **get_default_parameter_info()}
     program = ti.lang.impl.get_runtime().prog
     if program is not None:
         arch = program.config().arch
         raster = "global_pixel" if get_binning_sort_mode() == "global_depth" else tiles.raster_route()
-        report.update(active_arch=arch.name, raster=raster, last_raster_selection=tiles.last_raster_selection())
+        report.update(active_arch=arch.name, tensor_transport=last_transport(), raster=raster, last_raster_selection=tiles.last_raster_selection())
         if arch == ti.vulkan:
             report["hardware"] = tiles.vulkan_raster_caps()
             report["native_sort_available"] = program.vulkan_radix_sort_available()
@@ -751,7 +755,7 @@ def get_runtime_tuning_report(device=None):
             report["sort_policy"] = policy
             report["sort_min_pairs"] = (tiles.native_sort_thresholds(report["hardware"]) if policy == "auto"
                                         else dict.fromkeys(("packed", "ordered"), None if policy == "host" else 1))
-            report["output_storage"] = io_mode()
+            report["output_storage"] = "shared" if last_transport() == "vulkan_shared" else io_mode()
         elif arch == ti.cuda:
             report["hardware"] = dict(program._cuda_device_identity())
     return report

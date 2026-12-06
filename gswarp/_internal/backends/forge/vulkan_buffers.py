@@ -15,12 +15,13 @@ def use_device_outputs(device):
         return False
     mode = io_mode()
     if mode not in ("external", "device", "resident"):
-        raise ValueError("GSWARP_FORGE_VULKAN_IO must be external, device or resident")
+        raise ValueError("GSWARP_FORGE_VULKAN_IO must be auto, external, device or resident")
     return mode != "external"
 
 
 def io_mode():
-    return os.environ.get("GSWARP_FORGE_VULKAN_IO", "resident")
+    mode = os.environ.get("GSWARP_FORGE_VULKAN_IO", "auto")
+    return "resident" if mode == "auto" else mode
 
 
 class DeviceOutputs:
@@ -241,10 +242,10 @@ def output_indices(kernel, names):
     return tuple(indices[name] for name in names)
 
 
-def publish(kernel, *args, outputs, zero=(), retain=()):
+def publish(kernel, *args, outputs, zero=(), retain=(), preserve=()):
     tensors = [args[i] for i in output_indices(kernel, outputs)]
     if not use_device_outputs(tensors[0].device):
-        launch(kernel, *args)
+        launch(kernel, *args, outputs=outputs + preserve, preserve=zero + preserve)
         return
     if retain:
         checkpoint = VulkanRasterCheckpoint.for_device(tensors[0].device)
