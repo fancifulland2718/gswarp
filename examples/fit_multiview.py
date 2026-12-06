@@ -248,10 +248,8 @@ def main():
         parser.error("--forge-sort requires a Forge GPU backend and is exclusive with --vulkan-sort-dxc")
     if (args.vulkan_sort_dxc or args.vulkan_adjoint_graph) and not shared:
         parser.error("Vulkan training Graph options require --backend forge-vulkan-cuda")
-    if args.cuda_rgb_batch and (args.backend != "forge-cuda" or args.cuda_device_count):
-        parser.error("--cuda-rgb-batch requires forge-cuda and already batches pair-count readback")
-    if args.cuda_device_count and args.backend != "forge-cuda":
-        parser.error("--cuda-device-count requires --backend forge-cuda")
+    if (args.cuda_rgb_batch or args.cuda_device_count) and args.backend != "forge-cuda":
+        parser.error("--cuda-rgb-batch and --cuda-device-count are available on --backend forge-cuda")
     dsl, arch = args.backend.split("-")[:2]
     if arch == "cpu" and args.profile_step is not None:
         parser.error("--profile-step uses the GPU profiler and requires GPU execution")
