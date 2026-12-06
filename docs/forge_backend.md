@@ -1,6 +1,8 @@
 # Taichi-Forge 后端
 
-在本地分支 `exp/taichi-forge-backend` 中，`GSWARP_DSL=forge` 选择 Taichi-Forge。默认值为 `warp`。两种实现使用相同的 `gswarp.rasterize_gaussians`、`GaussianRasterizer`、`fused_ssim` 和 `distCUDA2` 入口。每次前向确定 Method Plan，反向沿用这次前向的实现和状态。
+公开的光栅、SSIM 和 KNN 入口兼容 gswarp 1.0.5 至 1.1.0。导入 `gswarp` 只加载公共接口。首次计算时，`GSWARP_DSL` 选择 Warp（默认）或 Taichi-Forge，`GSWARP_ARCH` 选择计算架构。每次调用只使用所选 DSL。Torch 负责调用方张量、梯度以及与所选运行时的互操作。
+
+光栅前向按方法名绑定阶段，记录计算架构、可直接绑定的 Torch 设备和本次渲染选项。反向与保留图重放复用这份记录，并在提交时绑定调用方的当前流。Warp 管理自己的 launch 描述符与重放，Forge 管理保存的 Torch 张量与 Vulkan 设备检查点。两个后端可以独立选择数据布局和优化策略。
 
 ## 安装和复现
 

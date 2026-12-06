@@ -1,1 +1,1 @@
-"""Optional Taichi-Forge CUDA kernels."""
+"""Taichi-Forge stages for CPU, CUDA and Vulkan."""

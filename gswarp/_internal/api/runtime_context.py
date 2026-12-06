@@ -56,50 +56,10 @@ def resolve_execution_options(
 
 
 @contextmanager
-def runtime_overrides(
-    backend,
-    raster_settings,
-    *,
-    flow: bool = False,
-    coverage_contract: CoverageContract | None = None,
-    options: ExecutionOptions | None = None,
-):
-    """Bind one immutable option snapshot and the matching CUDA stream."""
-    if options is None:
-        if coverage_contract is None:
-            raise ValueError("coverage_contract is required when options are not pre-resolved")
-        options = resolve_execution_options(
-            backend,
-            raster_settings,
-            flow=flow,
-            coverage_contract=coverage_contract,
-        )
+def bind_execution_options(backend, options: ExecutionOptions):
+    """Bind the saved choices and the caller's current stream for this submission."""
     with backend.bind_target(options.target), execution_options(options):
         yield options
 
 
-def run_with_runtime_overrides(
-    backend,
-    raster_settings,
-    fn,
-    *,
-    flow: bool = False,
-    coverage_contract: CoverageContract | None = None,
-    options: ExecutionOptions | None = None,
-):
-    with runtime_overrides(
-        backend,
-        raster_settings,
-        flow=flow,
-        coverage_contract=coverage_contract,
-        options=options,
-    ):
-        return fn()
-
-
-__all__ = [
-    "ExecutionOptions",
-    "resolve_execution_options",
-    "runtime_overrides",
-    "run_with_runtime_overrides",
-]
+__all__ = ["ExecutionOptions", "resolve_execution_options", "bind_execution_options"]

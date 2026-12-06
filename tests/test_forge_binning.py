@@ -6,7 +6,7 @@ import unittest
 import torch
 from test_forge_cuda import dsl, parameters, render, scene, settings
 
-from gswarp._internal.api.runtime_context import runtime_overrides
+from gswarp._internal.api.runtime_context import bind_execution_options, resolve_execution_options
 from gswarp._internal.backends.select import resolve_backend
 from gswarp._internal.methods.contracts import RasterPipelineInputs
 
@@ -93,11 +93,12 @@ class BinningTests(unittest.TestCase):
                             prev = backend.get_tile_coverage_mode()
                             try:
                                 backend.set_tile_coverage_mode(coverage)
-                                with runtime_overrides(
+                                options = resolve_execution_options(
                                     backend,
                                     s._replace(binning_sort_mode=sort),
                                     coverage_contract=plan.spec.coverage,
-                                ):
+                                )
+                                with bind_execution_options(backend, options):
                                     pp = plan.stages.preprocess(p)
                                     bins = plan.stages.binning(pp, s.image_height, s.image_width)
                                     # Warp's cached workspace can be recycled by the following call.

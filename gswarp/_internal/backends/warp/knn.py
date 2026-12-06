@@ -17,9 +17,8 @@ No C++/CUDA compilation required.
 import torch
 import warp as wp
 
-from ...._stream import execution_context
+from ...._stream import bind_target, resolve_target
 from .capabilities import needs_torch_cuda_utils
-from ..dsl import warp_storage_device
 from ...._tuning import get_tuned_block_dim
 
 __all__ = ["distances"]
@@ -254,9 +253,11 @@ def _box_mean_dist_kernel(
 
 
 def distances(points):
-    target = warp_storage_device(points.device)
-    with execution_context(target):
-        return _distances(points.to(target)).to(points.device)
+    target = resolve_target(points.device)
+    with bind_target(target):
+        if target.device == points.device:
+            return _distances(points)
+        return _distances(points.to(target.device)).to(points.device)
 
 
 def _distances(points):

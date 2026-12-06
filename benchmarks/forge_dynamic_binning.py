@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import rasterizer_microbench as scene
 
 from gswarp import rasterize_gaussians
-from gswarp._internal.api.runtime_context import runtime_overrides
+from gswarp._internal.api.runtime_context import bind_execution_options, resolve_execution_options
 from gswarp._internal.backends.forge import standard
 from gswarp._internal.backends.forge.runtime import ti
 from gswarp._internal.backends.forge.tile_workspace import current_tile_sort_workspace
@@ -144,8 +144,10 @@ def main():
     elif device.type == "cuda":
         result["device"] = torch.cuda.get_device_name(device)
 
+    options = resolve_execution_options(standard, settings, coverage_contract=BASELINE_3DGS_COVERAGE)
+
     def bin_frame(index):
-        with runtime_overrides(standard, settings, coverage_contract=BASELINE_3DGS_COVERAGE):
+        with bind_execution_options(standard, options):
             return original(projected[index], args.side, args.side)
 
     for provider in args.providers:

@@ -11,6 +11,21 @@ from typing import Iterator
 import torch
 import warp as wp
 
+from ._internal.api.execution_options import ExecutionTarget
+from ._internal.backends.dsl import requested_arch
+
+
+def resolve_target(source: torch.device) -> ExecutionTarget:
+    arch = requested_arch("warp") or source.type
+    device = source
+    if arch != source.type:
+        device = torch.device("cuda", torch.cuda.current_device()) if arch == "cuda" else torch.device("cpu")
+    return ExecutionTarget(arch, device)
+
+
+def bind_target(target: ExecutionTarget):
+    return execution_context(target.device)
+
 
 @dataclass(frozen=True, slots=True)
 class ExecutionContext:

@@ -1,4 +1,4 @@
-"""Method-plan resolution for stable and advanced Warp backends."""
+"""Bind registered raster methods to one selected DSL provider."""
 
 from __future__ import annotations
 
@@ -6,107 +6,29 @@ from functools import lru_cache
 import importlib
 import os
 from collections.abc import Callable, Mapping
-from types import ModuleType
 from typing import Any
 
 from gswarp._internal.api.outputs import pack_flow_outputs, pack_standard_outputs
 from gswarp._internal.backends.dsl import selected_dsl
-from gswarp._internal.methods.registry import get_method
+from gswarp._internal.methods.registry import METHODS, get_method
 from gswarp._internal.methods.contracts import resolve_input_adapter
 from gswarp._internal.methods.spec import MethodPlan, MethodSpec, MethodStages
 
 
-_STABLE_BACKENDS = {
-    "warp_3dgs": "gswarp._internal.backends.warp.backend_3dgs",
-    "warp_3dgs_flow": "gswarp._internal.backends.warp.backend_3dgs_flow",
-    "warp_generated_3dgs": "gswarp._internal.backends.warp.backend_generated_3dgs",
-    "warp_mip_3dgs": "gswarp._internal.backends.warp.backend_mip_3dgs",
-    "warp_2dgs": "gswarp._internal.backends.warp.backend_2dgs",
-}
-
-_FORGE_BACKENDS = {
-    "warp_3dgs": "standard",
-    "warp_3dgs_flow": "flow",
-    "warp_generated_3dgs": "standard",
-    "warp_mip_3dgs": "mip",
-    "warp_2dgs": "backend_2dgs",
-}
-
-_STAGE_PROFILES = {
-    "warp_3dgs": {
-        "output_mode": "standard_meta",
-        "primitive": "gaussian_3d",
-        "projection": "perspective_3dgs",
-        "filtering": "none",
-        "appearance": "sh_or_rgb",
-        "pre_adapter": None,
-        "flow": False,
-        "empty_forward_name": "empty_forward_stage",
-        "preprocess_name": "preprocess_stage",
-        "features_name": "feature_stage",
-        "render_name": "render_stage",
-        "build_state_name": "build_state_stage",
-        "backward_name": "rasterize_gaussians_backward_typed",
+_PROVIDERS = {
+    "warp": {
+        "baseline_3dgs": "backend_3dgs",
+        "flow_aux": "backend_3dgs_flow",
+        "generated_3dgs": "backend_generated_3dgs",
+        "mip_3dgs": "backend_mip_3dgs",
+        "twodgs": "backend_2dgs",
     },
-    "warp_3dgs_flow": {
-        "output_mode": "flow_flat",
-        "primitive": "gaussian_3d",
-        "projection": "perspective_3dgs",
-        "filtering": "none",
-        "appearance": "sh_or_rgb",
-        "pre_adapter": None,
-        "flow": True,
-        "empty_forward_name": "empty_forward_stage",
-        "preprocess_name": "preprocess_stage",
-        "features_name": "feature_stage",
-        "render_name": "render_stage",
-        "build_state_name": "build_state_stage",
-        "backward_name": "rasterize_gaussians_flow_backward_typed",
-    },
-    "warp_generated_3dgs": {
-        "output_mode": "standard_meta",
-        "primitive": "gaussian_3d",
-        "projection": "perspective_3dgs",
-        "filtering": "none",
-        "appearance": "sh_or_rgb",
-        "pre_adapter": "generated_3dgs",
-        "flow": False,
-        "empty_forward_name": "empty_forward_stage",
-        "preprocess_name": "preprocess_stage",
-        "features_name": "feature_stage",
-        "render_name": "render_stage",
-        "build_state_name": "build_state_stage",
-        "backward_name": "rasterize_gaussians_backward_typed",
-    },
-    "warp_mip_3dgs": {
-        "output_mode": "standard_meta",
-        "primitive": "gaussian_3d",
-        "projection": "perspective_3dgs",
-        "filtering": "mip",
-        "appearance": "sh_or_rgb",
-        "pre_adapter": "mip_3dgs",
-        "flow": False,
-        "empty_forward_name": "empty_forward_stage",
-        "preprocess_name": "preprocess_stage",
-        "features_name": "feature_stage",
-        "render_name": "render_stage",
-        "build_state_name": "build_state_stage",
-        "backward_name": "rasterize_gaussians_backward_typed",
-    },
-    "warp_2dgs": {
-        "output_mode": "twodgs",
-        "primitive": "gaussian_2d",
-        "projection": "ray_splat",
-        "filtering": "none",
-        "appearance": "sh_or_rgb",
-        "pre_adapter": "twodgs",
-        "flow": False,
-        "empty_forward_name": "empty_forward_stage",
-        "preprocess_name": "preprocess_stage",
-        "features_name": "feature_stage",
-        "render_name": "render_stage",
-        "build_state_name": "build_state_stage",
-        "backward_name": "rasterize_gaussians_backward_typed",
+    "forge": {
+        "baseline_3dgs": "standard",
+        "flow_aux": "flow",
+        "generated_3dgs": "standard",
+        "mip_3dgs": "mip",
+        "twodgs": "backend_2dgs",
     },
 }
 
@@ -119,14 +41,6 @@ def _flow_output_adapter(outputs: tuple[Any, ...], _meta_type: type[Any] | None 
     return pack_flow_outputs(outputs)
 
 
-def _load_stable_backend(method: MethodSpec) -> ModuleType:
-    try:
-        module_name = _STABLE_BACKENDS[method.backend_family]
-    except KeyError as exc:
-        raise RuntimeError(f"Unsupported backend family: {method.backend_family!r}") from exc
-    return importlib.import_module(module_name)
-
-
 def _backend_mode() -> str:
     mode = os.environ.get("GSWARP_WARP_BACKEND", "auto").strip().lower()
     if mode not in {"auto", "stable", "advanced"}:
@@ -134,19 +48,14 @@ def _backend_mode() -> str:
     return mode
 
 
-def _validate_profile(spec: MethodSpec) -> dict[str, Any]:
-    try:
-        profile = _STAGE_PROFILES[spec.backend_family]
-    except KeyError as exc:
-        raise RuntimeError(f"Unsupported backend family: {spec.backend_family!r}") from exc
-
-    for field in ("output_mode", "primitive", "projection", "filtering", "appearance", "pre_adapter"):
-        if getattr(spec, field) != profile[field]:
-            raise RuntimeError(
-                f"Method {spec.name!r} requests {field}={getattr(spec, field)!r}, "
-                f"but {spec.backend_family!r} has no matching stage implementation"
-            )
-    return profile
+def _validate_stage_contract(spec: MethodSpec):
+    """Check custom stage combinations against the implemented method contracts."""
+    fields = ("output_mode", "primitive", "projection", "filtering", "appearance", "pre_adapter")
+    registered = METHODS.get(spec.name)
+    candidates = (registered,) if registered is not None else METHODS.values()
+    if any(all(getattr(spec, field) == getattr(method, field) for field in fields) for method in candidates):
+        return
+    raise RuntimeError(f"Method {spec.name!r} has no matching stage implementation")
 
 
 def _required_capabilities(spec: MethodSpec) -> frozenset[str]:
@@ -167,7 +76,8 @@ def build_method_plan(
     ``stage_overrides`` is internal and test-oriented: future method builders can
     replace one compatible stage while retaining the remaining bindings.
     """
-    profile = _validate_profile(spec)
+    _validate_stage_contract(spec)
+    flow = spec.output_mode == "flow_flat"
     capabilities = frozenset(getattr(backend, "BACKEND_CAPABILITIES", ()))
     missing = _required_capabilities(spec) - capabilities
     if missing:
@@ -176,14 +86,14 @@ def build_method_plan(
         )
 
     defaults = {
-        "empty_forward": getattr(backend, profile["empty_forward_name"]),
-        "preprocess": getattr(backend, profile["preprocess_name"]),
-        "features": getattr(backend, profile["features_name"]),
-        "binning": getattr(backend, "_build_binning_state"),
-        "render": getattr(backend, profile["render_name"]),
-        "build_state": getattr(backend, profile["build_state_name"]),
-        "backward": getattr(backend, profile["backward_name"]),
-        "mark_visible": getattr(backend, "mark_visible"),
+        "empty_forward": backend.empty_forward_stage,
+        "preprocess": backend.preprocess_stage,
+        "features": backend.feature_stage,
+        "binning": backend._build_binning_state,
+        "render": backend.render_stage,
+        "build_state": backend.build_state_stage,
+        "backward": backend.rasterize_gaussians_flow_backward_typed if flow else backend.rasterize_gaussians_backward_typed,
+        "mark_visible": backend.mark_visible,
     }
     if stage_overrides is not None:
         unknown = set(stage_overrides) - set(defaults)
@@ -196,23 +106,20 @@ def build_method_plan(
         backend=backend,
         input_adapter=resolve_input_adapter(spec.pre_adapter),
         stages=MethodStages(**defaults),
-        output_adapter=_flow_output_adapter if profile["flow"] else _standard_output_adapter,
-        state_schema=getattr(backend, "ForwardState"),
+        output_adapter=_flow_output_adapter if flow else _standard_output_adapter,
         capabilities=capabilities,
-        flow=profile["flow"],
+        flow=flow,
     )
 
 
 @lru_cache(maxsize=None)
 def _resolve_registered_plan(method_name: str, mode: str, dsl: str) -> MethodPlan:
     method = get_method(method_name)
-    if dsl == "forge":
-        provider = _FORGE_BACKENDS.get(method.backend_family)
-        if provider is None:
-            raise NotImplementedError(f"Forge does not implement {method.name!r}")
-        return build_method_plan(method, importlib.import_module(f"gswarp._internal.backends.forge.{provider}"))
-    stable = _load_stable_backend(method)
-    if mode == "stable":
+    module_name = _PROVIDERS[dsl].get(method.name)
+    if module_name is None:
+        raise NotImplementedError(f"{dsl} does not implement {method.name!r}")
+    stable = importlib.import_module(f"gswarp._internal.backends.{dsl}.{module_name}")
+    if dsl == "forge" or mode == "stable":
         return build_method_plan(method, stable)
 
     from gswarp._internal.backends.warp.advanced import resolve_advanced_backend

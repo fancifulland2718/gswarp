@@ -18,7 +18,7 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from gswarp import rasterizer
-from gswarp._internal.api.runtime_context import runtime_overrides
+from gswarp._internal.api.runtime_context import bind_execution_options, resolve_execution_options
 from gswarp._internal.methods.contracts import RasterPipelineInputs
 from gswarp.fused_ssim import fused_ssim
 
@@ -68,7 +68,8 @@ def tile_references(dsl, d, c, counts=None):
     inputs = RasterPipelineInputs(c.bg, d["means3D"], d["colors_precomp"], d["opacities"], d["scales"],
                                  d["rotations"], 1., d["cov3Ds_precomp"], c.viewmatrix, c.projmatrix,
                                  c.tanfovx, c.tanfovy, HEIGHT, WIDTH, d["sh"], 3, c.campos, False)
-    with runtime_overrides(p.backend, c, coverage_contract=p.spec.coverage):
+    options = resolve_execution_options(p.backend, c, coverage_contract=p.spec.coverage)
+    with bind_execution_options(p.backend, options):
         bins = p.stages.binning(p.stages.preprocess(inputs), HEIGHT, WIDTH)
         ranges = bins.ranges.reshape(-1, 2).cpu().numpy()
         ids = bins.point_list[:bins.num_rendered].cpu().numpy()

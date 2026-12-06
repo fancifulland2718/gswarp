@@ -307,7 +307,7 @@ def preprocess_gaussians(
     prefiltered=False,
     capture_backward_interop=False,
 ):
-        _runtime._require_warp()
+        _runtime._require_warp(means3D.device)
         coverage_mode = resolve_tile_coverage_mode_id(
             _runtime.get_active_tile_coverage_mode(),
             BASELINE_3DGS_COVERAGE,
@@ -596,8 +596,8 @@ def preprocess_gaussians(
 
 
 def mark_visible(*args: Any):
-    _runtime._require_warp()
     means3D, viewmatrix, projmatrix = args
+    _runtime._require_warp(means3D.device)
     points = means3D.contiguous()
 
     if points.ndim != 2 or points.shape[1] != 3:

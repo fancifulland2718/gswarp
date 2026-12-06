@@ -34,6 +34,13 @@ def rasterize_gaussians(
     )
 
 
+def _forward(plan, settings, options, means, colors, opacities, scales, rotations, cov, sh):
+    args = common.raster_forward_args(settings, means, colors, opacities, scales, rotations, cov, sh)
+    if plan.spec.filtering == "mip":
+        args += (settings.filter_variance,)
+    return common.run_typed_forward(plan, args, options)
+
+
 class _RasterizeGaussians(torch.autograd.Function):
     @staticmethod
     def forward(
@@ -50,15 +57,10 @@ class _RasterizeGaussians(torch.autograd.Function):
         raster_settings,
         execution_options,
     ):
-        args = common.raster_forward_args(
-            raster_settings, means3D, colors_precomp, opacities, scales, rotations, cov3Ds_precomp, sh
+        result = _forward(
+            plan, raster_settings, execution_options, means3D, colors_precomp, opacities, scales, rotations,
+            cov3Ds_precomp, sh,
         )
-
-        if plan.spec.filtering == "mip":
-            args += (raster_settings.filter_variance,)
-
-        result = common.run_typed_forward(plan, raster_settings, args, options=execution_options)
-
         if getattr(plan.stages.backward, "accepts_missing_grads", False) or (
             execution_options.target.arch == "cuda" and "optional_output_grads" in plan.capabilities
         ):
@@ -67,15 +69,7 @@ class _RasterizeGaussians(torch.autograd.Function):
         ctx.raster_settings = raster_settings
         ctx.execution_options = execution_options
         ctx.num_rendered = result.num_rendered
-        # Save Torch values through autograd. A backend may also own private
-        # device buffers for this forward (or supply all tensors for pack hooks).
-        tensor_state = getattr(plan.backend, "TENSOR_FORWARD_STATE", False)
-        state_tensors = result.state if tensor_state and result.state is not None else ()
-        checkpoint = getattr(state_tensors, "device_checkpoint", None)
-        if checkpoint is not None:
-            ctx.device_checkpoint = checkpoint
-            state_tensors = state_tensors._replace(device_checkpoint=None)
-        ctx.forward_state = None if tensor_state else result.state
+        state_tensors, owns_outputs = plan.backend.save_autograd_state(ctx, result.state)
         ctx.save_for_backward(
             colors_precomp,
             opacities,
@@ -88,7 +82,7 @@ class _RasterizeGaussians(torch.autograd.Function):
             result.alpha,
             *state_tensors,
         )
-        return common.raster_autograd_outputs(result, owns_outputs=ctx.forward_state is not None)
+        return common.raster_autograd_outputs(result, owns_outputs=owns_outputs)
 
     @staticmethod
     def backward(
@@ -154,31 +148,17 @@ class _RasterizeGaussians(torch.autograd.Function):
         if plan.flow:
             args += (raster_settings.enable_flow_grad,)
 
-        state = plan.state_schema(*state_tensors) if state_tensors else ctx.forward_state
-        checkpoint = getattr(ctx, "device_checkpoint", None)
-        if checkpoint is not None:
-            state = state._replace(device_checkpoint=checkpoint)
-        mip = plan.spec.filtering == "mip"
-        if state is None and means3D.shape[0] and (mip or ctx.execution_options.backward_mode == "deterministic"):
-            # Rebuild released Warp state with the same projection and reduction order.
-            replay_args = common.raster_forward_args(
-                raster_settings, means3D, colors_precomp, opacities, scales, rotations, cov3Ds_precomp, sh
-            )
-            if mip:
-                replay_args += (raster_settings.filter_variance,)
-            replay = common.run_typed_forward(plan, raster_settings, replay_args, options=ctx.execution_options)
-            state = replay.state
-            del replay
-        try:
+        def replay():
+            return _forward(
+                plan, raster_settings, ctx.execution_options, means3D, colors_precomp, opacities,
+                scales, rotations, cov3Ds_precomp, sh,
+            ).state
+
+        with plan.backend.backward_state(ctx, state_tensors, means3D.shape[0] > 0, replay) as state:
             grads = common.run_typed_backward(
-                plan, raster_settings, args, ctx.execution_options,
+                plan, args, ctx.execution_options,
                 state, input_grads=ctx.needs_input_grad[1:9],
             )
-        finally:
-            # Arbitrary autograd context attributes are not released by PyTorch.
-            ctx.forward_state = None
-        if checkpoint is not None and not torch._C._autograd._get_current_graph_task_keep_graph():
-            ctx.device_checkpoint = None
 
         (
             grad_means2D,

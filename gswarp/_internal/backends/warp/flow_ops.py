@@ -506,12 +506,12 @@ def _rasterize_gaussians_backward_python(*args: Any, forward_state=None):
 
 
 def rasterize_gaussians_flow_backward(*args: Any):
-    _runtime._require_warp()
+    _runtime._require_warp(args[0].device)
     return _rasterize_gaussians_backward_python(*args)
 
 
 def rasterize_gaussians_flow_backward_typed(*args: Any, forward_state):
-    _runtime._require_warp()
+    _runtime._require_warp(args[0].device)
     return _rasterize_gaussians_backward_python(*args, forward_state=forward_state)
 
 

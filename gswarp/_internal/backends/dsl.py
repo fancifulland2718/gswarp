@@ -2,8 +2,6 @@
 
 import os
 
-import torch
-
 
 def selected_dsl():
     value = os.environ.get("GSWARP_DSL", "warp").strip().lower()
@@ -21,12 +19,3 @@ def requested_arch(dsl):
     if value not in supported:
         raise ValueError(f"{dsl} supports {', '.join(supported)}; requested {value!r}")
     return value
-
-
-def warp_storage_device(source):
-    arch = requested_arch("warp")
-    if arch is None or arch == source.type:
-        return source
-    if arch == "cuda":
-        return torch.device("cuda", torch.cuda.current_device())
-    return torch.device("cpu")

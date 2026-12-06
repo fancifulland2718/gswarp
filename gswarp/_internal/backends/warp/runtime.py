@@ -1,17 +1,16 @@
 from __future__ import annotations
 
-import os
 from typing import Any
 
 import torch
 import warp as wp
 
 from ...api.execution_options import (
-    ExecutionOptions, ExecutionTarget, active_execution_options, execution_options, get_active_compute_depth,
+    ExecutionOptions, active_execution_options, execution_options, get_active_compute_depth,
     get_active_depth_mode, get_active_compute_flow_aux, get_compute_depth, set_compute_depth,
 )
-from ...._stream import execution_context
-from ..dsl import requested_arch, warp_storage_device
+from ...._stream import bind_target, resolve_target
+from ..dsl import requested_arch
 from .rgb_schedule import last_rgb_adjoint
 
 from ...coverage import normalize_tile_coverage_mode
@@ -46,15 +45,6 @@ _RUNTIME_BINNING_POLICY_STATE: dict[str, dict[str, Any]] = {}
 _AUTO_TUNE_ENABLED = True
 _AUTO_TUNE_VERBOSE = True
 _WARP_INITIALIZED = False
-
-
-def resolve_target(source):
-    device = warp_storage_device(source)
-    return ExecutionTarget(device.type, device)
-
-
-def bind_target(target):
-    return execution_context(target.device)
 
 
 def get_active_backward_mode() -> str:
@@ -435,24 +425,13 @@ def set_tile_coverage_mode(mode: str) -> None:
     _TILE_COVERAGE_MODE = normalize_tile_coverage_mode(mode)
 
 
-def _require_warp() -> None:
-    """Ensure Warp is imported AND runtime tuning has been executed.
-
-    Designed to be called at public entry points only.  After the first
-    successful invocation the function short-circuits via *_WARP_INITIALIZED*
-    so that repeated calls in a training loop have near-zero overhead (one
-    global bool check)."""
+def _require_warp(device: torch.device) -> None:
+    """Initialize on first use and tune each requested execution device once."""
     global _WARP_INITIALIZED
-    if _WARP_INITIALIZED:
-        return
-    if wp is None:
-        raise ImportError("warp-lang is required for the Warp backend.")
-    auto_tune, auto_tune_verbose = get_active_auto_tuning_config()
-    if auto_tune:
-        options = active_execution_options.get()
-        device = options.target.device if options is not None else None
-        initialize_runtime_tuning(device, verbose=auto_tune_verbose)
-    else:
+    auto_tune, verbose = get_active_auto_tuning_config()
+    if auto_tune and str(device) not in _RUNTIME_TUNING_CACHE:
+        initialize_runtime_tuning(device, verbose=verbose)
+    elif not _WARP_INITIALIZED:
         wp.init()
     _WARP_INITIALIZED = True
 

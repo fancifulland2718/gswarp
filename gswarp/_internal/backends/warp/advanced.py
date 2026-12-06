@@ -8,8 +8,8 @@ from typing import Any
 from .capabilities import WarpFeatureSet, detect_warp_features
 
 _ADVANCED_MODULES = {
-    "warp_3dgs": "gswarp._internal.backends.warp.backend_3dgs_advanced",
-    "warp_3dgs_flow": "gswarp._internal.backends.warp.backend_3dgs_flow_advanced",
+    "baseline_3dgs": "gswarp._internal.backends.warp.backend_3dgs_advanced",
+    "flow_aux": "gswarp._internal.backends.warp.backend_3dgs_flow_advanced",
 }
 
 
@@ -38,9 +38,9 @@ def validate_advanced_backend_module(
 
 
 def resolve_advanced_backend(method, *, automatic: bool = False) -> tuple[Any | None, str | None]:
-    module_name = _ADVANCED_MODULES.get(method.backend_family)
+    module_name = _ADVANCED_MODULES.get(method.name)
     if module_name is None:
-        return None, f"no advanced backend is registered for {method.backend_family!r}"
+        return None, f"no advanced backend is registered for {method.name!r}"
     module = importlib.import_module(module_name)
     if automatic and not getattr(module, "AUTO_SELECT", True):
         return None, "requires explicit advanced selection"

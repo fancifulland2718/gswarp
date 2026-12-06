@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 import torch
 
-from gswarp._internal.api.runtime_context import resolve_execution_options, runtime_overrides
+from gswarp._internal.api.runtime_context import bind_execution_options, resolve_execution_options
 from gswarp._internal.backends.warp import memory, runtime
 from gswarp._internal.coverage import BASELINE_3DGS_COVERAGE, CONSERVATIVE_COVERAGE
 
@@ -76,15 +76,13 @@ class RuntimeOptionsTests(unittest.TestCase):
         outer_settings = _settings(binning_sort_mode="torch", auto_tune=False)
         inner_settings = _settings(binning_sort_mode="warp_radix", auto_tune=True)
 
-        with runtime_overrides(
-            backend, outer_settings, coverage_contract=BASELINE_3DGS_COVERAGE
-        ):
+        outer = resolve_execution_options(backend, outer_settings, coverage_contract=BASELINE_3DGS_COVERAGE)
+        inner = resolve_execution_options(backend, inner_settings, coverage_contract=BASELINE_3DGS_COVERAGE)
+        with bind_execution_options(backend, outer):
             self.assertEqual(runtime.get_active_binning_sort_mode(), "torch")
             self.assertEqual(runtime.get_active_tile_coverage_mode(), "accutile_sweep")
             self.assertEqual(runtime.get_active_auto_tuning_config(), (False, True))
-            with runtime_overrides(
-                backend, inner_settings, coverage_contract=BASELINE_3DGS_COVERAGE
-            ):
+            with bind_execution_options(backend, inner):
                 self.assertEqual(runtime.get_active_binning_sort_mode(), "warp_radix")
                 self.assertEqual(runtime.get_active_auto_tuning_config(), (True, True))
             self.assertEqual(runtime.get_active_binning_sort_mode(), "torch")
@@ -102,7 +100,7 @@ class RuntimeOptionsTests(unittest.TestCase):
             coverage_contract=CONSERVATIVE_COVERAGE,
         )
         self.assertEqual(options.tile_coverage_mode, "snugbox")
-        with runtime_overrides(backend, settings, options=options):
+        with bind_execution_options(backend, options):
             self.assertEqual(runtime.get_active_tile_coverage_mode(), "snugbox")
         self.assertEqual(runtime.get_active_tile_coverage_mode(), runtime.get_tile_coverage_mode())
 
@@ -110,12 +108,13 @@ class RuntimeOptionsTests(unittest.TestCase):
         backend = _BackendDefaults()
         settings = _settings(compute_flow_aux=False)
 
-        with runtime_overrides(
+        options = resolve_execution_options(
             backend,
             settings,
             flow=True,
             coverage_contract=BASELINE_3DGS_COVERAGE,
-        ):
+        )
+        with bind_execution_options(backend, options):
             self.assertFalse(runtime.get_active_compute_flow_aux(True))
         self.assertTrue(runtime.get_active_compute_flow_aux(True))
 
@@ -148,6 +147,28 @@ class RuntimeOptionsTests(unittest.TestCase):
         report = memory.get_warp_cache_report()
         self.assertEqual(report["by_cache"]["_SEQUENCE_BUFFER_CACHE"]["entries"], 0)
         self.assertEqual(report["by_cache"]["_C4_LAUNCH_CACHE_SH"]["entries"], 0)
+
+    def test_tuning_is_deferred_and_scoped_to_the_execution_device(self):
+        cache = {}
+        def tune(device, verbose):
+            cache[str(device)] = {}
+
+        cpu, cuda = torch.device("cpu"), torch.device("cuda:0")
+        with (
+            patch.object(runtime, "_WARP_INITIALIZED", False),
+            patch.object(runtime, "_RUNTIME_TUNING_CACHE", cache),
+            patch.object(runtime.wp, "init") as initialize,
+            patch.object(runtime, "initialize_runtime_tuning", side_effect=tune) as tuning,
+            patch.object(runtime, "get_active_auto_tuning_config") as config,
+        ):
+            config.return_value = (False, False)
+            runtime._require_warp(cpu)
+            initialize.assert_called_once_with()
+            tuning.assert_not_called()
+            config.return_value = (True, False)
+            for device in (cpu, cuda, cuda, cpu):
+                runtime._require_warp(device)
+            self.assertEqual([call.args[0] for call in tuning.call_args_list], [cpu, cuda])
 
     def test_warp_allocation_device_does_not_refresh_tuning_report(self) -> None:
         with (

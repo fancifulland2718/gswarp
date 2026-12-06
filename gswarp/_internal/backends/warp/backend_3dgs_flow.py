@@ -43,6 +43,7 @@ from .flow_ops import (
     set_flow_topk,
     rasterize_gaussians_flow_backward_typed,
 )
+from .state import backward_state, save_autograd_state
 from .state import ForwardResult, ForwardState, RenderStageResult
 
 BACKEND_CAPABILITIES = frozenset(
@@ -113,7 +114,7 @@ def clear_warp_caches() -> None:
 
 
 def _rasterize_gaussians(*args: Any, pack_compatibility_state: bool):
-        _runtime._require_warp()
+        _runtime._require_warp(args[0].device)
         (
             _background,
             means3D,

@@ -43,7 +43,7 @@ def _run_forward(
         raster_settings.near_plane,
         raster_settings.far_plane,
     )
-    result = common.run_typed_forward(plan, raster_settings, args, options=options)
+    result = common.run_typed_forward(plan, args, options)
     normal, distortion, median_depth = result.aux
     outputs = (
         result.color,

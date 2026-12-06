@@ -6,7 +6,7 @@ from copy import copy
 from dataclasses import is_dataclass, replace
 
 from gswarp._internal.backends.select import resolve_backend
-from gswarp._internal.api.runtime_context import resolve_execution_options, run_with_runtime_overrides
+from gswarp._internal.api.runtime_context import bind_execution_options, resolve_execution_options
 from gswarp._internal.methods.pipeline import execute_typed_forward
 
 
@@ -49,28 +49,17 @@ def raster_forward_args(raster_settings, means3D, colors_precomp, opacities, sca
     )
 
 
-def run_typed_forward(plan, raster_settings, args, *, options):
-    result = run_with_runtime_overrides(
-        plan.backend,
-        raster_settings,
-        lambda: execute_typed_forward(plan, args),
-        flow=plan.flow,
-        options=options,
-    )
-    return result
+def run_typed_forward(plan, args, options):
+    with bind_execution_options(plan.backend, options):
+        return execute_typed_forward(plan, args)
 
 
-def run_typed_backward(plan, raster_settings, args, options, forward_state, *, input_grads=None):
+def run_typed_backward(plan, args, options, forward_state, *, input_grads=None):
     kwargs = {"forward_state": forward_state}
     if input_grads is not None and getattr(plan.stages.backward, "accepts_input_grad_mask", False):
         kwargs["input_grads"] = input_grads
-    return run_with_runtime_overrides(
-        plan.backend,
-        raster_settings,
-        lambda: plan.stages.backward(*args, **kwargs),
-        flow=plan.flow,
-        options=options,
-    )
+    with bind_execution_options(plan.backend, options):
+        return plan.stages.backward(*args, **kwargs)
 
 
 def raster_autograd_outputs(result, *, owns_outputs):

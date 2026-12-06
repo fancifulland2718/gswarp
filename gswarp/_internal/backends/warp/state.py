@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
@@ -76,6 +77,26 @@ class ForwardState:
     binning: BinningState
     n_contrib: torch.Tensor
     backward_interop: StandardBackwardInterop | None = None
+
+
+def save_autograd_state(ctx, state):
+    # These launch descriptors own tensor views. Detach public outputs so they
+    # cannot form a cycle through their grad_fn back to this context.
+    ctx.forward_state = state
+    return (), state is not None
+
+
+@contextmanager
+def backward_state(ctx, saved, has_points, replay):
+    state = ctx.forward_state
+    try:
+        if state is None and has_points and (
+            ctx.plan.spec.filtering == "mip" or ctx.execution_options.backward_mode == "deterministic"
+        ):
+            state = replay()
+        yield state
+    finally:
+        ctx.forward_state = None
 
 
 __all__ = [

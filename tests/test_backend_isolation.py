@@ -33,6 +33,13 @@ def _check_isolation(dsl, arch):
     assert all(name not in sys.modules for name in blocked)
     blocked.difference_update(providers[dsl])
     with patch.object(routing, "requested_arch", wraps=routing.requested_arch) as choose:
+        points = torch.tensor([[0., 0., 2.]], device=arch)
+        camera = torch.eye(4, device=arch)
+        settings = gswarp.GaussianRasterizationSettings(
+            16, 16, 1., 1., points[0], 1., camera, camera, 0, points[0], False,
+        )
+        assert gswarp.GaussianRasterizer(settings).markVisible(points).item()
+        choose.assert_called_once_with(dsl)
         for name, run in operations(arch):
             choose.reset_mock()
             run()

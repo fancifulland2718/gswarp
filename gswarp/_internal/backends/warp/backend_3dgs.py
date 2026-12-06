@@ -40,6 +40,7 @@ from .preprocess_ops import (
 from .binning_ops import _build_binning_state
 from .render_ops import _render_tiles_warp
 from .backward_ops import rasterize_gaussians_backward, rasterize_gaussians_backward_typed
+from .state import backward_state, save_autograd_state
 from .state import ForwardResult, ForwardState, RenderStageResult, StandardBackwardInterop
 
 BACKEND_CAPABILITIES = frozenset({"stable_warp", "optional_output_grads", "typed_forward", "typed_backward", "mark_visible"})
@@ -112,7 +113,7 @@ def clear_warp_caches() -> None:
 
 
 def _rasterize_gaussians(*args: Any, pack_compatibility_state: bool):
-        _runtime._require_warp()
+        _runtime._require_warp(args[0].device)
         (
             _background,
             means3D,

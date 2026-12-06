@@ -1,6 +1,7 @@
 """Forge implementation of the registered standard 3DGS stage protocol."""
 
 import os
+from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import NamedTuple
 
@@ -134,7 +135,24 @@ class ForwardState(NamedTuple):
     rgb_mask: torch.Tensor | None = None
 
 
-TENSOR_FORWARD_STATE = True
+def save_autograd_state(ctx, state):
+    if state is None:
+        return (), False
+    if state.device_checkpoint is not None:
+        ctx.device_checkpoint = state.device_checkpoint
+        state = state._replace(device_checkpoint=None)
+    return state, False
+
+
+@contextmanager
+def backward_state(ctx, saved, has_points, replay):
+    state = ForwardState(*saved) if saved else None
+    checkpoint = getattr(ctx, "device_checkpoint", None)
+    if checkpoint is not None:
+        state = state._replace(device_checkpoint=checkpoint)
+    yield state
+    if checkpoint is not None and not torch._C._autograd._get_current_graph_task_keep_graph():
+        ctx.device_checkpoint = None
 
 
 def get_active_binning_sort_mode():

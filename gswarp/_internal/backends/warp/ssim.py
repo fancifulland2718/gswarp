@@ -24,11 +24,11 @@ from ...._stream import (
     TransientLaunchArrayScope,
     current_execution_context,
     execution_context,
+    resolve_target,
     set_launch_params,
     submission_guard,
     torch_launch_array,
 )
-from ..dsl import warp_storage_device
 from ...._tuning import get_tuned_block_dim
 
 __all__ = ["fused_ssim"]
@@ -1168,7 +1168,7 @@ class FusedSSIMMap(torch.autograd.Function):
 
 
 def fused_ssim(img1, img2, padding, train):
-    device = warp_storage_device(img1.device)
+    device = resolve_target(img1.device).device
     if device == img1.device:
         return _fused_ssim(img1, img2, padding, train)
     result = _fused_ssim(img1.to(device), img2.to(device), padding, train)
