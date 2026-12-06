@@ -23,6 +23,19 @@ def resolve_execution_options(
     validate = getattr(backend, "validate_execution_modes", None)
     if validate is not None:
         validate(backward_mode, binning_sort_mode)
+        if backward_mode == "auto":
+            backward_mode = None
+    if backward_mode is None:
+        backward_mode = backend.get_backward_mode()
+    if backward_mode not in ("manual", "deterministic"):
+        raise ValueError("backward_mode must be manual or deterministic")
+    if backward_mode == "deterministic" and (
+        not raster_settings.bg.is_cuda or "deterministic_backward" not in getattr(backend, "BACKEND_CAPABILITIES", ())
+    ):
+        raise ValueError(
+            "backward_mode='deterministic' requires GSWARP_WARP_BACKEND=advanced "
+            "with standard 3DGS on Warp CUDA 1.20+"
+        )
     tile_coverage_mode = resolve_tile_coverage_mode(
         backend.get_tile_coverage_mode(), coverage_contract
     )
@@ -30,7 +43,7 @@ def resolve_execution_options(
     select_arch = getattr(backend, "select_execution_arch", None)
     return ExecutionOptions(
         execution_arch=select_arch(raster_settings.bg.device) if select_arch else None,
-        backward_mode=backend.get_backward_mode() if backward_mode is None else backward_mode,
+        backward_mode=backward_mode,
         binning_sort_mode=backend.get_binning_sort_mode() if binning_sort_mode is None else binning_sort_mode,
         tile_coverage_mode=tile_coverage_mode,
         depth_mode=resolve_depth_mode(getattr(raster_settings, "depth_mode", None), backend.get_compute_depth()),

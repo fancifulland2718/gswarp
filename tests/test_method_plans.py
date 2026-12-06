@@ -184,15 +184,21 @@ class MethodPlanTests(unittest.TestCase):
             build_method_plan(advanced_only, baseline.backend)
 
     @patch.dict(os.environ, GSWARP_DSL="warp")
-    def test_auto_falls_back_and_forced_advanced_fails_clearly(self) -> None:
+    def test_bounded_radix_is_explicit_and_capability_gated(self) -> None:
         os.environ["GSWARP_WARP_BACKEND"] = "auto"
         clear_method_plan_cache()
-        self.assertIn("stable_warp", resolve_backend(BASELINE_3DGS).capabilities)
+        stable = resolve_backend(BASELINE_3DGS)
+        self.assertNotIn("bounded_radix", stable.capabilities)
 
         os.environ["GSWARP_WARP_BACKEND"] = "advanced"
         clear_method_plan_cache()
-        with self.assertRaisesRegex(RuntimeError, "Advanced Warp backend unavailable"):
-            resolve_backend(BASELINE_3DGS)
+        if "bounded_radix" in detect_warp_features().capabilities:
+            for method in (BASELINE_3DGS, FLOW_AUX):
+                self.assertIn("bounded_radix", resolve_backend(method).capabilities)
+            self.assertIs(stable.stages.backward, resolve_backend(BASELINE_3DGS).stages.backward)
+        else:
+            with self.assertRaisesRegex(RuntimeError, "Advanced Warp backend unavailable"):
+                resolve_backend(BASELINE_3DGS)
 
     def test_warp_feature_detection_is_version_and_symbol_gated(self) -> None:
         fake_warp = SimpleNamespace(

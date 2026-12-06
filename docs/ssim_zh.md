@@ -128,6 +128,8 @@ Train 的实际初始化点云包含 182,686 个点，Warp KNN 与原生 `simple
 
 ## 已知限制
 
+same padding 训练可在导入 gswarp 前设置 `GSWARP_SSIM_REGISTER_CAP=80`，限制垂直前向与反向两个 tiled kernel 的寄存器。Warp 1.17 引入该装饰器选项，编译所用 CUDA Toolkit 需为 12.4+ 才能生效。本次实测组合为 Warp 1.20 与 Ada GPU。默认值为 `auto`。valid padding 和推理走各自的 kernel。[寄存器读数与完整训练步计时](warp_optional_paths.md)
+
 - stable 实现保留四阶段可分离算法，因此需要物化与图像尺寸相关的中间缓冲区。
 - 训练 plan 池有界，但每个存活的 autograd graph 都需要独占 lease，直到 graph 被释放。
 - `padding="valid"` 要求两个空间维度均不小于 11。

@@ -187,17 +187,11 @@ for j in range(batch_count):
     ...
 ```
 
-这在效果上等价于 CUDA 的共享内存协作获取模式——全局内存读取被分摊到瓦片中的所有线程。但受限于 Warp Tile API 的约束：
-- `wp.tile()` 总是创建 block 级别的 tile，无法创建 warp 级别的 tile
-- 每次 `wp.tile()` 调用会隐式涉及 `__syncthreads`
-- 无法直接控制共享内存的布局或对齐方式
+前向的 256 个线程共享每批粒子的位置、conic、颜色与深度。Gaussian ID 只在加载这些字段时使用，继续向各像素广播 ID 是冗余操作。移除该 tile 后，Warp 1.20 在 sm_89 上生成的前向 kernel 从 14 个静态屏障位置降至 12 个。把字段放入一个 struct 可进一步降至 6 个，固定缓冲区的计时则随覆盖密度变化。当前实现保留分字段加载。屏障数取决于生成代码、块大小与编译版本。[反汇编和计时](warp_tile_backward.md)
 
-**反向渲染 kernel** 使用 block_dim=32（单 warp），采用 `wp.tile_reduce()` 进行梯度归约。在单 warp 配置下，`tile_reduce` 编译为纯 warp shuffle（`__shfl_down_sync`），无需 `__syncthreads` 或共享内存，是 Warp API 下反向梯度归约的最优配置。
+默认反向在 32 线程块内归约，XY、conic/opacity 和 RGB 已使用向量 tile 原子累加。可重复模式先由完整像素 tile 为每条引用产生一份贡献，再跨 tile 固定顺序求和。
 
-**影响**：
-- 前向渲染在所有规模下都已接近 CUDA 基线的效率，协作加载消除了原先每高斯 256× 的冗余全局内存读取。
-- 反向渲染同样高效——warp 级归约将 atomic 写入减少了 32 倍。
-- 但 Warp Tile API 在灵活性上仍不如直接操作 `__shared__` 内存，例如无法实现复杂的 double buffering 或自定义 bank conflict 规避策略。
+标准和 Mip 会结合 loss 使用的输出，以及前向时输入的 `requires_grad` 来选择反向路径。只拟合 SH 时，在渲染前冻结位置、屏幕空间梯度占位张量、透明度、尺度或协方差以及旋转。若增密需要屏幕空间梯度，则让 `means2D` 继续参与求导。冻结 SH、继续训练位置时，仍会计算颜色对观察方向的导数。在 PyTorch 2.7 中，前向后只缩短 `torch.autograd.grad` 的输入名单，仍会沿用建图时的输入掩码。[机制与实测](raster_input_grads.md)
 
 ### 3. 排序差异
 
@@ -340,7 +334,7 @@ README 分开报告独立训练质量与冻结 checkpoint 的 CUDA/Warp 对比�
 
 ### 2. 手写反向与原子累积顺序
 
-当前仅支持 `backward_mode="manual"`。梯度累积使用原子操作，因此重复运行可能因浮点累积顺序产生微小差异，CUDA 基线也有相同行为。typed forward state 与显式反向通过自定义 PyTorch autograd function 接入。
+默认 `manual` 反向中，多个块向同一粒子累加的先后顺序会变化，CUDA 基线也有同类行为。Warp 1.20+ 的 standard 3DGS advanced 后端可在已有设置中使用 `backward_mode="deterministic"`。它沿用相同的解析导数，为每条引用单独存储贡献，按粒子编号稳定排序后，由单个写入者依次求和。每个 autograd 图独立保存设置。逐位重复性适用于同设备、同软件构建、相同输入及上游梯度。[耗时、显存及 CUDA 对照](warp_tile_backward.md)
 
 ### 3. 固定瓦片形状与首次 JIT
 
@@ -350,12 +344,14 @@ README 分开报告独立训练质量与冻结 checkpoint 的 CUDA/Warp 对比�
 
 CUDA 基线的大部分编排发生在 C++。gswarp 仍需从 Python 提交多个 Warp kernel 和 PyTorch 操作；分箱阶段还要把精确的渲染引用数量读回主机，再分配并启动后续工作。recorded launch 与 ownerless descriptor 能降低但不能消除这部分开销。
 
+Graphdeco CUDA 同样回读精确计数。300K、中等重叠时，时间线上从标量拷贝结束到 duplicate 开始，CUDA 同流空档为 27 µs，gswarp 为 91 µs。上一轮 backward 已入队时，Host 在这一行等待的时间可达毫秒级。[原生 CUDA 对照与回读实验](binning_readback.md)
+
 ### 5. 缓存高水位
 
 可复用 workspace 按设备和 stream 数量有界，launch cache 也有条目上限。每个 workspace slot 内的 buffer 会保留该 slot 曾请求的最大容量，直到被淘汰或显式调用 `clear_warp_caches()`。可以用 `get_warp_cache_report()` 检查保留字节和 stream 分布。
 
 ### 6. Advanced Warp 后端
 
-resolver 可以按 Warp 版本和公开能力门控可选实现。当前发行版未包含可选的高版本后端，因此自动选择使用 stable 后端。
+在 Warp 1.20+ 且 `wp.utils.radix_sort_pairs` 支持 `end_bit` 时，standard 与 flow 3DGS 可用 `GSWARP_WARP_BACKEND=advanced`。若网格有 T 个 tile，稳定排序的第二遍只需处理 `(T - 1).bit_length()` 位。packed key 模式另保留全部 32 位深度。收益落在引用生成后的排序阶段，scan、精确引用数的 Host 回读以及每个计算图持有的 point list 仍有成本。`auto` 与 `stable` 使用全宽排序。显式选择 advanced 时要求方法族提供该实现。[计时与正确性证据](warp_optional_paths.md)
 
 ---

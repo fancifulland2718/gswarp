@@ -125,3 +125,9 @@ The source-inventory test checks both sides of every row. The CUDA tests exercis
 | `group_max` | `tiles_subgroup.group_max` | Last contributor across neighboring pixels |
 | `_group_sum` | `tiles_subgroup.group_sum` | Sum one gradient component across the group |
 | `add_rgb_gradients` | `tiles_subgroup.backward` | The group leader accumulates position, conic, opacity and RGB derivatives |
+
+## gswarp/_internal/backends/warp/deterministic.py
+
+| Warp definition | Forge definitions | Contract |
+| --- | --- | --- |
+| `_sum_references` | `tiles.accumulate_adjoint`, `tiles_subgroup.backward` | Accumulate tile contributions into per-Gaussian gradients. Warp's optional deterministic mode sums references in tile order. Forge accumulates during raster backward and supports manual mode. |

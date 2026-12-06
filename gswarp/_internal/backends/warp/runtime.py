@@ -88,6 +88,12 @@ def get_active_depth_mode() -> int:
     return int(_COMPUTE_DEPTH) if options is None else options.depth_mode
 
 
+def get_active_backward_mode() -> str:
+    options = _ACTIVE_EXECUTION_OPTIONS.get()
+    # Raw backend calls have no provider or per-graph option snapshot.
+    return DEFAULT_BACKWARD_MODE if options is None else options.backward_mode
+
+
 def get_active_binning_sort_mode() -> str:
     options = _ACTIVE_EXECUTION_OPTIONS.get()
     return _BINNING_SORT_MODE if options is None else options.binning_sort_mode
@@ -141,7 +147,7 @@ def get_default_parameter_info() -> dict[str, dict[str, Any]]:
             "value": DEFAULT_BACKWARD_MODE,
             "category": "experimental",
             "auto_tunable": False,
-            "description": "Backward implementation mode. The current backend only supports 'manual'.",
+            "description": "Backward implementation mode. Use 'deterministic' with the advanced standard 3DGS backend for repeatable gradients.",
         },
         "DEFAULT_BINNING_SORT_MODE": {
             "value": DEFAULT_BINNING_SORT_MODE,
@@ -457,8 +463,8 @@ def get_backward_mode() -> str:
 
 def set_backward_mode(mode: str) -> None:
     global _BACKWARD_MODE
-    if mode != "manual":
-        raise ValueError("mode must be 'manual'")
+    if mode not in ("manual", "deterministic"):
+        raise ValueError("mode must be manual or deterministic")
     _BACKWARD_MODE = mode
 
 

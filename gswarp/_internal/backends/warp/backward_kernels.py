@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+from functools import lru_cache
 from typing import Any
 
 import torch
 import warp as wp
 
+from .math_kernels import depth_feature, depth_feature_grad
 from .rgb_subgroup import add_rgb_gradients, group_max
 
 from .constants import (
@@ -28,7 +30,6 @@ from .constants import (
     sh_c3_6,
 )
 from .math_kernels import _compute_alpha, _compute_power, _conic_denom2inv_wp, _dnormvdv_wp
-from .math_kernels import depth_feature, depth_feature_grad
 
 
 if wp is not None:
@@ -49,8 +50,9 @@ if wp is not None:
         if has_sh != 0:
             acc = acc + grad_sh_means[i]
         grad_means3D[i] = acc
-        rp = render_grad_points[i]
-        grad_means2D[i] = wp.vec3(rp[0], rp[1], 0.0)
+        if grad_means2D.shape[0] != 0:
+            rp = render_grad_points[i]
+            grad_means2D[i] = wp.vec3(rp[0], rp[1], 0.0)
 
     @wp.kernel
     def _fused_backward_preprocess_accumulate_warp_kernel(
@@ -294,111 +296,127 @@ if wp is not None:
         if has_sh != 0:
             acc = acc + grad_sh_means[tid]
         grad_means3D[tid] = acc
-        rp = render_grad_points[tid]
-        grad_means2D[tid] = wp.vec3(rp[0], rp[1], 0.0)
+        if grad_means2D.shape[0] != 0:
+            rp = render_grad_points[tid]
+            grad_means2D[tid] = wp.vec3(rp[0], rp[1], 0.0)
 
-    @wp.kernel
-    def _backward_rgb_from_sh_v3_warp_kernel(
-        means3d: wp.array(dtype=wp.vec3),
-        campos_flat: wp.array(dtype=wp.float32),
-        shs_v3: wp.array(dtype=wp.vec3),
-        degree: wp.int32,
-        coeff_count: wp.int32,
-        point_count: wp.int32,
-        grad_color_v3: wp.array(dtype=wp.vec3),
-        clamped_flat: wp.array(dtype=wp.int32),
-        grad_means: wp.array(dtype=wp.vec3),
-        grad_sh_v3: wp.array(dtype=wp.vec3),
-    ):
-        tid = wp.tid()
+    @lru_cache(maxsize=None)
+    def _sh_adjoint_kernel(write_position, write_coefficients):
+        @wp.kernel(module="unique", enable_backward=False)
+        def _backward_rgb_from_sh_v3_warp_kernel(
+            means3d: wp.array(dtype=wp.vec3),
+            campos_flat: wp.array(dtype=wp.float32),
+            shs_v3: wp.array(dtype=wp.vec3),
+            degree: wp.int32,
+            coeff_count: wp.int32,
+            radii: wp.array(dtype=wp.int32),
+            grad_color_v3: wp.array(dtype=wp.vec3),
+            clamped_flat: wp.array(dtype=wp.int32),
+            grad_means: wp.array(dtype=wp.vec3),
+            grad_sh_v3: wp.array(dtype=wp.vec3),
+        ):
+            tid = wp.tid()
+            if radii[tid] <= 0:
+                if wp.static(write_position):
+                    grad_means[tid] = wp.vec3(0.0)
+                return
+            sh_base = tid * coeff_count
 
-        dir_orig = means3d[tid] - wp.vec3(campos_flat[0], campos_flat[1], campos_flat[2])
-        dir_len_sq = wp.dot(dir_orig, dir_orig)
-        inv_dir_len = 1.0 / wp.sqrt(wp.max(dir_len_sq, 1.0e-20))
-        direction = dir_orig * inv_dir_len
-        x = direction[0]
-        y = direction[1]
-        z = direction[2]
+            dir_orig = means3d[tid] - wp.vec3(campos_flat[0], campos_flat[1], campos_flat[2])
+            dir_len_sq = wp.dot(dir_orig, dir_orig)
+            inv_dir_len = 1.0 / wp.sqrt(wp.max(dir_len_sq, 1.0e-20))
+            direction = dir_orig * inv_dir_len
+            x = direction[0]
+            y = direction[1]
+            z = direction[2]
 
-        # M2: inline clamp masking (avoids _masked_grad allocation)
-        _gc = grad_color_v3[tid]
-        grad_rgb = wp.vec3(
-            _gc[0] * (1.0 - wp.float32(clamped_flat[tid * 3])),
-            _gc[1] * (1.0 - wp.float32(clamped_flat[tid * 3 + 1])),
-            _gc[2] * (1.0 - wp.float32(clamped_flat[tid * 3 + 2])),
-        )
+            # M2: inline clamp masking (avoids _masked_grad allocation)
+            _gc = grad_color_v3[tid]
+            grad_rgb = wp.vec3(
+                _gc[0] * (1.0 - wp.float32(clamped_flat[tid * 3])),
+                _gc[1] * (1.0 - wp.float32(clamped_flat[tid * 3 + 1])),
+                _gc[2] * (1.0 - wp.float32(clamped_flat[tid * 3 + 2])),
+            )
 
-        acc_dx = wp.vec3(0.0, 0.0, 0.0)
-        acc_dy = wp.vec3(0.0, 0.0, 0.0)
-        acc_dz = wp.vec3(0.0, 0.0, 0.0)
+            acc_dx = wp.vec3(0.0, 0.0, 0.0)
+            acc_dy = wp.vec3(0.0, 0.0, 0.0)
+            acc_dz = wp.vec3(0.0, 0.0, 0.0)
 
-        # SoA stride: shs_v3 and grad_sh_v3 are (K, P, 3) layout
-        # shs_v3[k * _P + tid] gives coalesced access (adjacent threads 鈫?adjacent vec3s)
-        _P = point_count
+            if coeff_count > 0:
+                if wp.static(write_coefficients):
+                    grad_sh_v3[sh_base] = sh_c0 * grad_rgb
 
-        if coeff_count > 0:
-            grad_sh_v3[tid] = sh_c0 * grad_rgb
+            if degree > 0 and coeff_count > 3:
+                if wp.static(write_coefficients):
+                    grad_sh_v3[sh_base + 1] = (-sh_c1 * y) * grad_rgb
+                    grad_sh_v3[sh_base + 2] = (sh_c1 * z) * grad_rgb
+                    grad_sh_v3[sh_base + 3] = (-sh_c1 * x) * grad_rgb
 
-        if degree > 0 and coeff_count > 3:
-            grad_sh_v3[_P + tid] = (-sh_c1 * y) * grad_rgb
-            grad_sh_v3[2 * _P + tid] = (sh_c1 * z) * grad_rgb
-            grad_sh_v3[3 * _P + tid] = (-sh_c1 * x) * grad_rgb
+                if wp.static(write_position):
+                    acc_dx = (-sh_c1) * shs_v3[sh_base + 3]
+                    acc_dy = (-sh_c1) * shs_v3[sh_base + 1]
+                    acc_dz = sh_c1 * shs_v3[sh_base + 2]
 
-            acc_dx = (-sh_c1) * shs_v3[3 * _P + tid]
-            acc_dy = (-sh_c1) * shs_v3[_P + tid]
-            acc_dz = sh_c1 * shs_v3[2 * _P + tid]
+            if degree > 1 and coeff_count > 8:
+                xx = x * x
+                yy = y * y
+                zz = z * z
+                xy = x * y
+                yz = y * z
+                xz = x * z
 
-        if degree > 1 and coeff_count > 8:
-            xx = x * x
-            yy = y * y
-            zz = z * z
-            xy = x * y
-            yz = y * z
-            xz = x * z
+                if wp.static(write_coefficients):
+                    grad_sh_v3[sh_base + 4] = (sh_c2_0 * xy) * grad_rgb
+                    grad_sh_v3[sh_base + 5] = (sh_c2_1 * yz) * grad_rgb
+                    grad_sh_v3[sh_base + 6] = (sh_c2_2 * (2.0 * zz - xx - yy)) * grad_rgb
+                    grad_sh_v3[sh_base + 7] = (sh_c2_3 * xz) * grad_rgb
+                    grad_sh_v3[sh_base + 8] = (sh_c2_4 * (xx - yy)) * grad_rgb
 
-            grad_sh_v3[4 * _P + tid] = (sh_c2_0 * xy) * grad_rgb
-            grad_sh_v3[5 * _P + tid] = (sh_c2_1 * yz) * grad_rgb
-            grad_sh_v3[6 * _P + tid] = (sh_c2_2 * (2.0 * zz - xx - yy)) * grad_rgb
-            grad_sh_v3[7 * _P + tid] = (sh_c2_3 * xz) * grad_rgb
-            grad_sh_v3[8 * _P + tid] = (sh_c2_4 * (xx - yy)) * grad_rgb
+                if wp.static(write_position):
+                    s4 = shs_v3[sh_base + 4]
+                    s5 = shs_v3[sh_base + 5]
+                    s6 = shs_v3[sh_base + 6]
+                    s7 = shs_v3[sh_base + 7]
+                    s8 = shs_v3[sh_base + 8]
 
-            s4 = shs_v3[4 * _P + tid]
-            s5 = shs_v3[5 * _P + tid]
-            s6 = shs_v3[6 * _P + tid]
-            s7 = shs_v3[7 * _P + tid]
-            s8 = shs_v3[8 * _P + tid]
+                    acc_dx = acc_dx + (sh_c2_0 * y) * s4 + (sh_c2_2 * (-2.0 * x)) * s6 + (sh_c2_3 * z) * s7 + (sh_c2_4 * (2.0 * x)) * s8
+                    acc_dy = acc_dy + (sh_c2_0 * x) * s4 + (sh_c2_1 * z) * s5 + (sh_c2_2 * (-2.0 * y)) * s6 + (sh_c2_4 * (-2.0 * y)) * s8
+                    acc_dz = acc_dz + (sh_c2_1 * y) * s5 + (sh_c2_2 * (4.0 * z)) * s6 + (sh_c2_3 * x) * s7
 
-            acc_dx = acc_dx + (sh_c2_0 * y) * s4 + (sh_c2_2 * (-2.0 * x)) * s6 + (sh_c2_3 * z) * s7 + (sh_c2_4 * (2.0 * x)) * s8
-            acc_dy = acc_dy + (sh_c2_0 * x) * s4 + (sh_c2_1 * z) * s5 + (sh_c2_2 * (-2.0 * y)) * s6 + (sh_c2_4 * (-2.0 * y)) * s8
-            acc_dz = acc_dz + (sh_c2_1 * y) * s5 + (sh_c2_2 * (4.0 * z)) * s6 + (sh_c2_3 * x) * s7
+                if degree > 2 and coeff_count > 15:
+                    if wp.static(write_coefficients):
+                        grad_sh_v3[sh_base + 9] = (sh_c3_0 * y * (3.0 * xx - yy)) * grad_rgb
+                        grad_sh_v3[sh_base + 10] = (sh_c3_1 * xy * z) * grad_rgb
+                        grad_sh_v3[sh_base + 11] = (sh_c3_2 * y * (4.0 * zz - xx - yy)) * grad_rgb
+                        grad_sh_v3[sh_base + 12] = (sh_c3_3 * z * (2.0 * zz - 3.0 * xx - 3.0 * yy)) * grad_rgb
+                        grad_sh_v3[sh_base + 13] = (sh_c3_4 * x * (4.0 * zz - xx - yy)) * grad_rgb
+                        grad_sh_v3[sh_base + 14] = (sh_c3_5 * z * (xx - yy)) * grad_rgb
+                        grad_sh_v3[sh_base + 15] = (sh_c3_6 * x * (xx - 3.0 * yy)) * grad_rgb
 
-            if degree > 2 and coeff_count > 15:
-                grad_sh_v3[9 * _P + tid] = (sh_c3_0 * y * (3.0 * xx - yy)) * grad_rgb
-                grad_sh_v3[10 * _P + tid] = (sh_c3_1 * xy * z) * grad_rgb
-                grad_sh_v3[11 * _P + tid] = (sh_c3_2 * y * (4.0 * zz - xx - yy)) * grad_rgb
-                grad_sh_v3[12 * _P + tid] = (sh_c3_3 * z * (2.0 * zz - 3.0 * xx - 3.0 * yy)) * grad_rgb
-                grad_sh_v3[13 * _P + tid] = (sh_c3_4 * x * (4.0 * zz - xx - yy)) * grad_rgb
-                grad_sh_v3[14 * _P + tid] = (sh_c3_5 * z * (xx - yy)) * grad_rgb
-                grad_sh_v3[15 * _P + tid] = (sh_c3_6 * x * (xx - 3.0 * yy)) * grad_rgb
+                    if wp.static(write_position):
+                        s9 = shs_v3[sh_base + 9]
+                        s10 = shs_v3[sh_base + 10]
+                        s11 = shs_v3[sh_base + 11]
+                        s12 = shs_v3[sh_base + 12]
+                        s13 = shs_v3[sh_base + 13]
+                        s14 = shs_v3[sh_base + 14]
+                        s15 = shs_v3[sh_base + 15]
 
-                s9 = shs_v3[9 * _P + tid]
-                s10 = shs_v3[10 * _P + tid]
-                s11 = shs_v3[11 * _P + tid]
-                s12 = shs_v3[12 * _P + tid]
-                s13 = shs_v3[13 * _P + tid]
-                s14 = shs_v3[14 * _P + tid]
-                s15 = shs_v3[15 * _P + tid]
+                        acc_dx = acc_dx + (sh_c3_0 * (6.0 * xy)) * s9 + (sh_c3_1 * yz) * s10 + (sh_c3_2 * (-2.0 * xy)) * s11 + (sh_c3_3 * (-6.0 * xz)) * s12 + (sh_c3_4 * (-3.0 * xx + 4.0 * zz - yy)) * s13 + (sh_c3_5 * (2.0 * xz)) * s14 + (sh_c3_6 * (3.0 * (xx - yy))) * s15
+                        acc_dy = acc_dy + (sh_c3_0 * (3.0 * (xx - yy))) * s9 + (sh_c3_1 * xz) * s10 + (sh_c3_2 * (-3.0 * yy + 4.0 * zz - xx)) * s11 + (sh_c3_3 * (-6.0 * yz)) * s12 + (sh_c3_4 * (-2.0 * xy)) * s13 + (sh_c3_5 * (-2.0 * yz)) * s14 + (sh_c3_6 * (-6.0 * xy)) * s15
+                        acc_dz = acc_dz + (sh_c3_1 * xy) * s10 + (sh_c3_2 * (8.0 * yz)) * s11 + (sh_c3_3 * (3.0 * (2.0 * zz - xx - yy))) * s12 + (sh_c3_4 * (8.0 * xz)) * s13 + (sh_c3_5 * (xx - yy)) * s14
 
-                acc_dx = acc_dx + (sh_c3_0 * (6.0 * xy)) * s9 + (sh_c3_1 * yz) * s10 + (sh_c3_2 * (-2.0 * xy)) * s11 + (sh_c3_3 * (-6.0 * xz)) * s12 + (sh_c3_4 * (-3.0 * xx + 4.0 * zz - yy)) * s13 + (sh_c3_5 * (2.0 * xz)) * s14 + (sh_c3_6 * (3.0 * (xx - yy))) * s15
-                acc_dy = acc_dy + (sh_c3_0 * (3.0 * (xx - yy))) * s9 + (sh_c3_1 * xz) * s10 + (sh_c3_2 * (-3.0 * yy + 4.0 * zz - xx)) * s11 + (sh_c3_3 * (-6.0 * yz)) * s12 + (sh_c3_4 * (-2.0 * xy)) * s13 + (sh_c3_5 * (-2.0 * yz)) * s14 + (sh_c3_6 * (-6.0 * xy)) * s15
-                acc_dz = acc_dz + (sh_c3_1 * xy) * s10 + (sh_c3_2 * (8.0 * yz)) * s11 + (sh_c3_3 * (3.0 * (2.0 * zz - xx - yy))) * s12 + (sh_c3_4 * (8.0 * xz)) * s13 + (sh_c3_5 * (xx - yy)) * s14
+            if wp.static(write_position):
+                dL_ddir = wp.vec3(
+                    wp.dot(acc_dx, grad_rgb),
+                    wp.dot(acc_dy, grad_rgb),
+                    wp.dot(acc_dz, grad_rgb),
+                )
+                grad_means[tid] = _dnormvdv_wp(dir_orig, dL_ddir)
 
-        dL_ddir = wp.vec3(
-            wp.dot(acc_dx, grad_rgb),
-            wp.dot(acc_dy, grad_rgb),
-            wp.dot(acc_dz, grad_rgb),
-        )
-        grad_means[tid] = _dnormvdv_wp(dir_orig, dL_ddir)
+        return _backward_rgb_from_sh_v3_warp_kernel
+
+    _backward_rgb_from_sh_v3_warp_kernel = _sh_adjoint_kernel(True, True)
 
     @wp.kernel
     def _backward_rgb_from_sh_warp_kernel(
@@ -550,7 +568,8 @@ if wp is not None:
     def _count_rgb_hits(hit: wp.int32) -> wp.int32:
         ...
 
-    def _make_render_adjoint(rgb_only, packed_rgb=False):
+    @lru_cache(maxsize=None)
+    def _render_adjoint_kernel(write_footprint, write_features, rgb_only=False, packed_rgb=False):
         @wp.kernel(module="unique", enable_backward=False)
         def _backward_render_tiles_warp32_kernel(
             ranges_flat: wp.array(dtype=wp.int32),
@@ -570,6 +589,8 @@ if wp is not None:
             grid_x: wp.int32,
             num_tiles: wp.int32,
             compute_depth: wp.int32,
+            has_alpha_grad: wp.int32,
+            per_reference: wp.int32,
             grad_points_xy: wp.array(dtype=wp.vec2),
             grad_depths: wp.array(dtype=wp.float32),
             grad_conic_opacity: wp.array(dtype=wp.vec4),
@@ -590,6 +611,9 @@ if wp is not None:
                 lane = local_id % 32
                 pix_x = tile_x * BLOCK_X + (group % 2) * 8 + lane % 8
                 pix_y = tile_y * BLOCK_Y + (group // 2) * 4 + lane // 8
+                compute_depth = 0
+                has_alpha_grad = 0
+                per_reference = 0
             else:
                 pix_x = tile_x * BLOCK_X + (local_id % BLOCK_X)
                 pix_y = tile_y * BLOCK_Y + (local_id // BLOCK_X)
@@ -638,9 +662,9 @@ if wp is not None:
                     grad_color_flat[total_pixels + pixel_id],
                     grad_color_flat[2 * total_pixels + pixel_id],
                 )
-                if not wp.static(rgb_only) and compute_depth != 0:
+                if compute_depth != 0:
                     dL_dpixel_depth = grad_depth_flat[pixel_id]
-                if wp.static(not rgb_only):
+                if has_alpha_grad != 0:
                     dL_dalpha = grad_alpha_flat[pixel_id]
                 bg = wp.vec3(background[0], background[1], background[2])
                 bg_dot = wp.dot(bg, dL_dpixel)
@@ -678,39 +702,40 @@ if wp is not None:
                             T = T / one_minus_alpha
                             dchannel_dcolor = alpha * T
 
-                            feature_base = coll_id * NUM_CHANNELS
-                            color = wp.vec3(
-                                features_flat[feature_base + 0],
-                                features_flat[feature_base + 1],
-                                features_flat[feature_base + 2],
-                            )
-                            accum_rec = last_alpha * last_color + (1.0 - last_alpha) * accum_rec
-                            last_color = color
-                            dL_dopa = wp.dot(color - accum_rec, dL_dpixel)
                             my_grad_feat = dchannel_dcolor * dL_dpixel
+                            if wp.static(write_footprint):
+                                feature_base = coll_id * NUM_CHANNELS
+                                color = wp.vec3(
+                                    features_flat[feature_base + 0],
+                                    features_flat[feature_base + 1],
+                                    features_flat[feature_base + 2],
+                                )
+                                accum_rec = last_alpha * last_color + (1.0 - last_alpha) * accum_rec
+                                last_color = color
+                                dL_dopa = wp.dot(color - accum_rec, dL_dpixel)
 
-                            if not wp.static(rgb_only) and compute_depth != 0:
-                                depth_value = depth_feature(depths[coll_id], compute_depth)
-                                accum_depth_rec = last_alpha * last_depth + (1.0 - last_alpha) * accum_depth_rec
-                                last_depth = depth_value
-                                dL_dopa = dL_dopa + (depth_value - accum_depth_rec) * dL_dpixel_depth
-                                my_grad_depth = depth_feature_grad(depth_value, compute_depth, dchannel_dcolor * dL_dpixel_depth)
+                                if compute_depth != 0:
+                                    depth_value = depth_feature(depths[coll_id], compute_depth)
+                                    accum_depth_rec = last_alpha * last_depth + (1.0 - last_alpha) * accum_depth_rec
+                                    last_depth = depth_value
+                                    dL_dopa = dL_dopa + (depth_value - accum_depth_rec) * dL_dpixel_depth
+                                    my_grad_depth = depth_feature_grad(depth_value, compute_depth, dchannel_dcolor * dL_dpixel_depth)
 
-                            if wp.static(not rgb_only):
-                                accum_alpha_rec = last_alpha + (1.0 - last_alpha) * accum_alpha_rec
-                                dL_dopa = dL_dopa + (1.0 - accum_alpha_rec) * dL_dalpha
-                            dL_dopa = dL_dopa * T
-                            last_alpha = alpha
-                            dL_dopa = dL_dopa + (-T_final / one_minus_alpha) * bg_dot
+                                if has_alpha_grad != 0:
+                                    accum_alpha_rec = last_alpha + (1.0 - last_alpha) * accum_alpha_rec
+                                    dL_dopa = dL_dopa + (1.0 - accum_alpha_rec) * dL_dalpha
+                                dL_dopa = dL_dopa * T
+                                last_alpha = alpha
+                                dL_dopa = dL_dopa + (-T_final / one_minus_alpha) * bg_dot
 
-                            dL_dG = con_o[3] * dL_dopa
-                            gdx = G * d_x
-                            gdy = G * d_y
-                            dG_ddelx = -gdx * con_o[0] - gdy * con_o[1]
-                            dG_ddely = -gdy * con_o[2] - gdx * con_o[1]
+                                dL_dG = con_o[3] * dL_dopa
+                                gdx = G * d_x
+                                gdy = G * d_y
+                                dG_ddelx = -gdx * con_o[0] - gdy * con_o[1]
+                                dG_ddely = -gdy * con_o[2] - gdx * con_o[1]
 
-                            my_grad_xy = wp.vec2(dL_dG * dG_ddelx * ddelx_dx, dL_dG * dG_ddely * ddely_dy)
-                            my_grad_co = wp.vec4(-0.5 * gdx * d_x * dL_dG, -0.5 * gdx * d_y * dL_dG, -0.5 * gdy * d_y * dL_dG, G * dL_dopa)
+                                my_grad_xy = wp.vec2(dL_dG * dG_ddelx * ddelx_dx, dL_dG * dG_ddely * ddely_dy)
+                                my_grad_co = wp.vec4(-0.5 * gdx * d_x * dL_dG, -0.5 * gdx * d_y * dL_dG, -0.5 * gdy * d_y * dL_dG, G * dL_dopa)
 
                 if wp.static(rgb_only):
                     # One full warp per 8x4 group. All lanes reach the vote
@@ -731,28 +756,31 @@ if wp is not None:
                 elif contributors > 0:
                     # The vote is warp-uniform. Contributor steps with no valid
                     # footprint skip three vector reductions and zero atomics.
-                    t_feat = wp.tile(my_grad_feat, preserve_type=True)
-                    s_feat = wp.tile_reduce(wp.add, t_feat)
-                    wp.tile_atomic_add(grad_feature, s_feat, offset=coll_id)
+                    destination = start + pos if per_reference != 0 else coll_id
+                    if wp.static(write_features):
+                        t_feat = wp.tile(my_grad_feat, preserve_type=True)
+                        s_feat = wp.tile_reduce(wp.add, t_feat)
+                        wp.tile_atomic_add(grad_feature, s_feat, offset=destination)
 
-                    if not wp.static(rgb_only) and compute_depth != 0:
+                    if compute_depth != 0:
                         t_depth = wp.tile(my_grad_depth)
                         s_depth = wp.tile_sum(t_depth)
-                        wp.tile_atomic_add(grad_depths, s_depth, offset=coll_id)
+                        wp.tile_atomic_add(grad_depths, s_depth, offset=destination)
 
-                    t_xy = wp.tile(my_grad_xy, preserve_type=True)
-                    s_xy = wp.tile_reduce(wp.add, t_xy)
-                    wp.tile_atomic_add(grad_points_xy, s_xy, offset=coll_id)
+                    if wp.static(write_footprint):
+                        t_xy = wp.tile(my_grad_xy, preserve_type=True)
+                        s_xy = wp.tile_reduce(wp.add, t_xy)
+                        wp.tile_atomic_add(grad_points_xy, s_xy, offset=destination)
 
-                    t_co = wp.tile(my_grad_co, preserve_type=True)
-                    s_co = wp.tile_reduce(wp.add, t_co)
-                    wp.tile_atomic_add(grad_conic_opacity, s_co, offset=coll_id)
+                        t_co = wp.tile(my_grad_co, preserve_type=True)
+                        s_co = wp.tile_reduce(wp.add, t_co)
+                        wp.tile_atomic_add(grad_conic_opacity, s_co, offset=destination)
 
         return _backward_render_tiles_warp32_kernel
 
-    _backward_render_tiles_warp32_kernel = _make_render_adjoint(False)
-    _backward_render_rgb_kernel = _make_render_adjoint(True)
-    _backward_render_rgb_packed_kernel = _make_render_adjoint(True, packed_rgb=True)
+    _backward_render_tiles_warp32_kernel = _render_adjoint_kernel(True, True)
+    _backward_render_tiles_rgb_kernel = _render_adjoint_kernel(True, True, rgb_only=True)
+    _backward_render_rgb_packed_kernel = _render_adjoint_kernel(True, True, rgb_only=True, packed_rgb=True)
 
     @wp.kernel
     def _backward_cov2d_warp_kernel(

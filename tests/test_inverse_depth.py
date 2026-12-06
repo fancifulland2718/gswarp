@@ -101,6 +101,36 @@ def check(dsl, arch):
         torch.testing.assert_close(grad, (plus - minus) / .002, atol=3e-5, rtol=.001)
         assert render("inverse", xyz[:0])[2].inverse_depth.count_nonzero() == 0
 
+    if dsl == "warp" and arch == "cpu":
+        colors = torch.eye(3, requires_grad=True)
+        rgb = GaussianRasterizer(camera)(
+            xyz.detach(), torch.zeros_like(xyz), opacity.detach(), colors_precomp=colors,
+            scales=tensor([[.22, .15, .16]]).expand(3, -1).contiguous(),
+            rotations=tensor([[1, 0, 0, 0]]).expand(3, -1).contiguous(),
+        )[0]
+        dc, = torch.autograd.grad(rgb[:, 16, 16].sum(), colors)
+        torch.testing.assert_close(dc, tensor([[.3] * 3, [.4] * 3, [0.] * 3]))
+
+    if dsl == "warp":
+        from unittest.mock import patch
+        from gswarp._internal.backends.warp.capabilities import detect_warp_features
+
+        if "bounded_radix" in detect_warp_features().capabilities:
+            with patch.dict(os.environ, GSWARP_WARP_BACKEND="advanced"):
+                settings = camera._replace(depth_mode="inverse", backward_mode="deterministic")
+                raster = GaussianRasterizer(settings)
+                if arch == "cuda":
+                    fixed = render("inverse", raster=raster)[2].inverse_depth
+                    first = torch.autograd.grad(fixed[at], (xyz, opacity), retain_graph=True)
+                    second = torch.autograd.grad(fixed[at], (xyz, opacity))
+                    torch.testing.assert_close(first[0][:, 2], tensor([-.01875, -.1, 0]), atol=2e-6, rtol=1e-5)
+                    torch.testing.assert_close(first[1][:, 0], tensor([.15, .375, 0]), atol=2e-6, rtol=1e-5)
+                    for a, b in zip(first, second):
+                        torch.testing.assert_close(a, b, atol=0, rtol=0)
+                else:
+                    with unittest.TestCase().assertRaisesRegex(ValueError, "Warp CUDA"):
+                        render("inverse", raster=raster)
+
     from gswarp import rasterizer_flow as flow
     from gswarp.methods.generated_3dgs import GeneratedGaussianRasterizer
     from gswarp.methods.mip_3dgs import MipGaussianRasterizationSettings, MipGaussianRasterizer
@@ -111,7 +141,7 @@ def check(dsl, arch):
     variants = [GeneratedGaussianRasterizer(inverse_camera), MipGaussianRasterizer(mip),
                 flow.GaussianRasterizer(flow_camera)]
     if dsl == "forge":
-        variants.append(GaussianRasterizer(inverse_camera._replace(binning_sort_mode="global_depth")))
+        variants.append(GaussianRasterizer(inverse_camera._replace(binning_sort_mode="global_depth", backward_mode="auto")))
     for raster in variants:
         output = render("inverse", raster=raster)[2]
         depth = output if isinstance(output, torch.Tensor) else output.inverse_depth

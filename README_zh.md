@@ -49,9 +49,15 @@ gswarp 是一个基于 **NVIDIA Warp** 的 3D Gaussian Splatting 加速后端，
 
 标准 3DGS 与可选 flow 后端共用预处理、分箱、调用级运行时选项、stream 互操作、workspace 管理和大部分反向实现。方法专属后端只适配阶段输入输出、辅助数据和需要保留的反向状态。
 
-每次调用都会冻结自己的运行时选项，并将 Warp 绑定到当前 PyTorch CUDA 设备和 stream。可复用 workspace 与 recorded launch 按设备和 stream 有界缓存；forward 所有的张量随 autograd graph 保留，直到 backward 释放。`clear_warp_caches()` 和 `get_warp_cache_report()` 用于显式管理缓存生命周期。
+每次调用都会冻结自己的运行时选项，并将 Warp 绑定到当前 PyTorch CUDA 设备和 stream。可复用 workspace 与 recorded launch 按设备和 stream 有界缓存。每个活跃的 forward 图持有自己的反向状态，直接丢弃图也会释放这份引用。`clear_warp_caches()` 和 `get_warp_cache_report()` 用于显式管理缓存生命周期。
 
-stable 后端面向声明的最低 Warp 版本。可选 advanced 后端只有在最低版本与所需 Warp 能力同时满足时才会启用；当前发布尚未启用任何 advanced 后端。
+Warp 1.20+ 下，standard 和 flow 3DGS 可设置 `GSWARP_WARP_BACKEND=advanced`，让 radix sort 只处理 tile 编号占用的位，适合粒子覆盖大量 tile 的输入。默认 `auto` 选择 stable。SSIM 训练另有独立选项 `GSWARP_SSIM_REGISTER_CAP=80`，在导入 gswarp 前设置，仅作用于两个垂直 tiled kernel。[工作负载对照与适用条件](docs/warp_optional_paths.md)
+
+在同一 GPU 和软件版本上做逐位梯度对照时，可用 Warp CUDA 1.20+ 上 standard 3DGS 的 advanced 后端，并在 `GaussianRasterizationSettings` 中设置 `backward_mode="deterministic"`。该模式按 tile 引用数分配额外缓冲区，反向耗时也更长。[重复性、显存和原生 CUDA 对照](docs/warp_tile_backward.md)
+
+二阶、三阶 SH 反向直接读取按粒子排列的系数，并跳过屏幕半径为零的粒子。300K 粒子的 SH3 测试中，SH 反向阶段相对入口的 Torch 显存分配峰值从 168 MiB 降到 58–59 MiB。[集成复测与 Graphdeco CUDA 对照](docs/sh_backward_integration.md)
+
+RGB 光度训练的反向将像素按 8×4 分组。若组内至多四个像素对同一高斯有贡献，命中的像素直接写回梯度。在 RTX 4060 Laptop、Warp 1.20 上，Lego（31.3 万粒子）与 Truck（206 万粒子）各 144 个光度步的累计时间均缩短约 8%。[连续光度步、原生 CUDA 对照与适用边界](docs/pixel_adjoint_pipeline.md)
 
 ---
 
@@ -65,6 +71,8 @@ stable 后端面向声明的最低 Warp 版本。可选 advanced 后端只有在
 | NVIDIA GPU | 计算能力 ≥ 7.0 (Volta) |
 | PyTorch | 1.13+（含 CUDA 支持） |
 | NVIDIA Warp | 1.8.0+ |
+
+训练性能基线为 Warp 1.12.0。Python 3.11+ 上需要在 PyTorch 侧流使用 Warp 原生排序时，建议测试 1.20.0。其默认 wheel 需要 Turing 或更新架构及 R580 系列或更新驱动。x86-64 上的 Volta 需要 CUDA 12 构建及支持该架构的 PyTorch。本次 Windows 实测中，可运行 Rasterizer 的最早版本为 1.8.1。[版本选择报告](docs/warp_version_selection.md)
 
 ---
 

@@ -13,6 +13,7 @@ No C++/CUDA compilation required.
 """
 
 from collections import OrderedDict
+import os
 from threading import RLock
 import weakref
 
@@ -275,9 +276,15 @@ class _SSIMPlan:
 
         return self.t_ssim.mean(), w_img1, w_img2
 
-    def backward(self, w_img1, w_img2, opt_grad):
+    def backward(self, img1, img2, w_img1, w_img2, opt_grad):
         """Run backward. Returns dL/dimg1 tensor."""
         dynamic_arrays = TransientLaunchArrayScope()
+        # Saved tensor hooks can restore the image values into new storage.
+        # The forward descriptors are reusable only for the original flat views.
+        if not img1.is_contiguous() or img1.data_ptr() != w_img1.data:
+            w_img1 = dynamic_arrays.array(img1.contiguous().view(-1))
+        if not img2.is_contiguous() or img2.data_ptr() != w_img2.data:
+            w_img2 = dynamic_arrays.array(img2.contiguous().view(-1))
         w_up = dynamic_arrays.array(opt_grad.reshape(1))
         t_dL = torch.empty(
             self._output_shape, dtype=torch.float32, device=self._device
@@ -518,7 +525,23 @@ def _fwd_h(
     h3[tid] = a3
 
 
-@wp.kernel
+def _vertical_train_options():
+    setting = os.environ.get("GSWARP_SSIM_REGISTER_CAP", "auto").strip().lower()
+    if setting == "auto":
+        return {}
+    if setting != "80":
+        raise ValueError("GSWARP_SSIM_REGISTER_CAP must be auto or 80")
+    from inspect import signature
+
+    if "cuda_max_registers" not in signature(wp.kernel).parameters:
+        raise RuntimeError("GSWARP_SSIM_REGISTER_CAP=80 requires Warp with @wp.kernel(cuda_max_registers=...)")
+    return {"cuda_max_registers": 80}
+
+
+_VERTICAL_TRAIN_OPTIONS = _vertical_train_options()
+
+
+@wp.kernel(**_VERTICAL_TRAIN_OPTIONS)
 def _fwd_v_train_tiled(
     h0: wp.array3d(dtype=wp.float32),
     h1: wp.array3d(dtype=wp.float32),
@@ -981,7 +1004,7 @@ def _bwd_v(
     dL_dimg1[tid] = a0 + wp.float32(2.0) * pix1 * a1 + pix2 * a2
 
 
-@wp.kernel
+@wp.kernel(**_VERTICAL_TRAIN_OPTIONS)
 def _bwd_v_tiled(
     img1: wp.array(dtype=wp.float32),
     img2: wp.array(dtype=wp.float32),
@@ -1100,7 +1123,7 @@ class FusedSSIMMap(torch.autograd.Function):
             ctx.plan_lease = lease
             ctx.w_img1 = w_img1
             ctx.w_img2 = w_img2
-            ctx.save_for_backward(img1.detach(), img2)  # prevent data GC
+            ctx.save_for_backward(img1.detach(), img2)
             return loss
 
         # --- Inference path (rare) ---
@@ -1137,16 +1160,13 @@ class FusedSSIMMap(torch.autograd.Function):
 
     @staticmethod
     def backward(ctx, opt_grad):
-        device = ctx.saved_tensors[0].device if ctx.train else opt_grad.device
-        with execution_context(device):
-            return FusedSSIMMap._backward_impl(ctx, opt_grad)
-
-    @staticmethod
-    def _backward_impl(ctx, opt_grad):
         if not ctx.train:
             return None, None, None, None, None, None
-        plan = ctx.plan_lease.plan
-        dL_dimg1 = plan.backward(ctx.w_img1, ctx.w_img2, opt_grad)
+        img1, img2 = ctx.saved_tensors
+        with execution_context(img1.device):
+            dL_dimg1 = ctx.plan_lease.plan.backward(
+                img1, img2, ctx.w_img1, ctx.w_img2, opt_grad
+            )
         return None, None, dL_dimg1, None, None, None
 
 

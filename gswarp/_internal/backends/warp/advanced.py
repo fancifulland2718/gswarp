@@ -37,11 +37,13 @@ def validate_advanced_backend_module(
     return backend, None
 
 
-def resolve_advanced_backend(method) -> tuple[Any | None, str | None]:
+def resolve_advanced_backend(method, *, automatic: bool = False) -> tuple[Any | None, str | None]:
     module_name = _ADVANCED_MODULES.get(method.backend_family)
     if module_name is None:
         return None, f"no advanced backend is registered for {method.backend_family!r}"
     module = importlib.import_module(module_name)
+    if automatic and not getattr(module, "AUTO_SELECT", True):
+        return None, "requires explicit advanced selection"
     return validate_advanced_backend_module(module)
 
 

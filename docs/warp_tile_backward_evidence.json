@@ -1,0 +1,2295 @@
+{
+  "comparison": "identical seeded RGB upstream gradient; public autograd backward after drained forward",
+  "graphdeco_parent": "54c035f7834b564019656c3e3fcc3646292f727d",
+  "graphdeco_rasterizer": "9c5c2028f6fbee2be239bc4c9421ff894fe4fbe0",
+  "paired": {
+    "65536_5": {
+      "points": 65536,
+      "scale": 5.0,
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "torch": "2.7.0+cu126",
+      "warp": "1.20.0",
+      "cuda_binary_sha256": "c58628546b560ca774d335fdc7792def03fba88a7cbef3c70a5a33672a5d9f47",
+      "warmups": 3,
+      "repeats": 6,
+      "pairs": {
+        "cuda": 182729,
+        "manual": 128935,
+        "deterministic": 128935
+      },
+      "blocks": [
+        {
+          "order": [
+            "cuda",
+            "manual",
+            "deterministic"
+          ],
+          "mode": "cuda",
+          "host_ms": 0.5701500001578097,
+          "event_ms": 50.608543395996094
+        },
+        {
+          "order": [
+            "cuda",
+            "manual",
+            "deterministic"
+          ],
+          "mode": "manual",
+          "host_ms": 1.0723000002599292,
+          "event_ms": 19.48313617706299
+        },
+        {
+          "order": [
+            "cuda",
+            "manual",
+            "deterministic"
+          ],
+          "mode": "deterministic",
+          "host_ms": 1.5843999999560765,
+          "event_ms": 55.81670379638672
+        },
+        {
+          "order": [
+            "cuda",
+            "deterministic",
+            "manual"
+          ],
+          "mode": "cuda",
+          "host_ms": 0.5203000000619795,
+          "event_ms": 36.18966484069824
+        },
+        {
+          "order": [
+            "cuda",
+            "deterministic",
+            "manual"
+          ],
+          "mode": "deterministic",
+          "host_ms": 1.4902999998867017,
+          "event_ms": 52.84966468811035
+        },
+        {
+          "order": [
+            "cuda",
+            "deterministic",
+            "manual"
+          ],
+          "mode": "manual",
+          "host_ms": 1.066800000216972,
+          "event_ms": 26.850255966186523
+        },
+        {
+          "order": [
+            "manual",
+            "cuda",
+            "deterministic"
+          ],
+          "mode": "manual",
+          "host_ms": 1.0194500000579865,
+          "event_ms": 24.32972812652588
+        },
+        {
+          "order": [
+            "manual",
+            "cuda",
+            "deterministic"
+          ],
+          "mode": "cuda",
+          "host_ms": 0.4851999999573309,
+          "event_ms": 49.28153610229492
+        },
+        {
+          "order": [
+            "manual",
+            "cuda",
+            "deterministic"
+          ],
+          "mode": "deterministic",
+          "host_ms": 1.6279000001304667,
+          "event_ms": 37.785966873168945
+        },
+        {
+          "order": [
+            "manual",
+            "deterministic",
+            "cuda"
+          ],
+          "mode": "manual",
+          "host_ms": 1.111999999920954,
+          "event_ms": 26.842623710632324
+        },
+        {
+          "order": [
+            "manual",
+            "deterministic",
+            "cuda"
+          ],
+          "mode": "deterministic",
+          "host_ms": 1.5354500001194538,
+          "event_ms": 38.461374282836914
+        },
+        {
+          "order": [
+            "manual",
+            "deterministic",
+            "cuda"
+          ],
+          "mode": "cuda",
+          "host_ms": 0.5066000001079374,
+          "event_ms": 48.86835289001465
+        },
+        {
+          "order": [
+            "deterministic",
+            "cuda",
+            "manual"
+          ],
+          "mode": "deterministic",
+          "host_ms": 1.6617500000393193,
+          "event_ms": 37.29510498046875
+        },
+        {
+          "order": [
+            "deterministic",
+            "cuda",
+            "manual"
+          ],
+          "mode": "cuda",
+          "host_ms": 0.557250000156273,
+          "event_ms": 48.71628952026367
+        },
+        {
+          "order": [
+            "deterministic",
+            "cuda",
+            "manual"
+          ],
+          "mode": "manual",
+          "host_ms": 1.1844999999084393,
+          "event_ms": 25.656319618225098
+        },
+        {
+          "order": [
+            "deterministic",
+            "manual",
+            "cuda"
+          ],
+          "mode": "deterministic",
+          "host_ms": 1.7018499997902836,
+          "event_ms": 48.08089637756348
+        },
+        {
+          "order": [
+            "deterministic",
+            "manual",
+            "cuda"
+          ],
+          "mode": "manual",
+          "host_ms": 1.6218000000662869,
+          "event_ms": 31.97439956665039
+        },
+        {
+          "order": [
+            "deterministic",
+            "manual",
+            "cuda"
+          ],
+          "mode": "cuda",
+          "host_ms": 0.520900000083202,
+          "event_ms": 35.82566261291504
+        }
+      ],
+      "deterministic_gradient_error": {
+        "cuda": {
+          "means3D": {
+            "max_abs": 4.4673652155324817e-07,
+            "rel_l1": 0.000549488183066069
+          },
+          "means2D": {
+            "max_abs": 4.4875923776999116e-07,
+            "rel_l1": 0.0005505158037676676
+          },
+          "sh": {
+            "max_abs": 7.415474101435393e-08,
+            "rel_l1": 0.000660113058236588
+          },
+          "opacities": {
+            "max_abs": 2.7625901566352695e-08,
+            "rel_l1": 0.0005668505084536222
+          },
+          "scales": {
+            "max_abs": 2.0412653611856513e-07,
+            "rel_l1": 0.0004910112980188395
+          },
+          "rotations": {
+            "max_abs": 8.770257409196347e-09,
+            "rel_l1": 0.0004830871669348956
+          }
+        },
+        "manual": {
+          "means3D": {
+            "max_abs": 1.7462298274040222e-10,
+            "rel_l1": 1.9490363464315842e-07
+          },
+          "means2D": {
+            "max_abs": 1.7462298274040222e-10,
+            "rel_l1": 1.9418971474793487e-07
+          },
+          "sh": {
+            "max_abs": 1.8189894035458565e-11,
+            "rel_l1": 2.0370552718958799e-07
+          },
+          "opacities": {
+            "max_abs": 1.0913936421275139e-11,
+            "rel_l1": 1.9355431256419108e-07
+          },
+          "scales": {
+            "max_abs": 1.4551915228366852e-10,
+            "rel_l1": 1.938008792396524e-07
+          },
+          "rotations": {
+            "max_abs": 4.092726157978177e-12,
+            "rel_l1": 2.19487762017726e-07
+          }
+        }
+      }
+    },
+    "300000_1": {
+      "points": 300000,
+      "scale": 1.0,
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "torch": "2.7.0+cu126",
+      "warp": "1.20.0",
+      "cuda_binary_sha256": "c58628546b560ca774d335fdc7792def03fba88a7cbef3c70a5a33672a5d9f47",
+      "warmups": 3,
+      "repeats": 6,
+      "pairs": {
+        "cuda": 117039,
+        "manual": 98028,
+        "deterministic": 98028
+      },
+      "blocks": [
+        {
+          "order": [
+            "cuda",
+            "manual",
+            "deterministic"
+          ],
+          "mode": "cuda",
+          "host_ms": 0.510800000256495,
+          "event_ms": 9.161727905273438
+        },
+        {
+          "order": [
+            "cuda",
+            "manual",
+            "deterministic"
+          ],
+          "mode": "manual",
+          "host_ms": 1.1426000000938075,
+          "event_ms": 22.86131191253662
+        },
+        {
+          "order": [
+            "cuda",
+            "manual",
+            "deterministic"
+          ],
+          "mode": "deterministic",
+          "host_ms": 1.6112499997689156,
+          "event_ms": 31.251376152038574
+        },
+        {
+          "order": [
+            "cuda",
+            "deterministic",
+            "manual"
+          ],
+          "mode": "cuda",
+          "host_ms": 0.473050000209696,
+          "event_ms": 9.731071949005127
+        },
+        {
+          "order": [
+            "cuda",
+            "deterministic",
+            "manual"
+          ],
+          "mode": "deterministic",
+          "host_ms": 1.7881999999644904,
+          "event_ms": 34.524160385131836
+        },
+        {
+          "order": [
+            "cuda",
+            "deterministic",
+            "manual"
+          ],
+          "mode": "manual",
+          "host_ms": 1.2477499999477004,
+          "event_ms": 14.61020803451538
+        },
+        {
+          "order": [
+            "manual",
+            "cuda",
+            "deterministic"
+          ],
+          "mode": "manual",
+          "host_ms": 1.1893500000041968,
+          "event_ms": 15.729664325714111
+        },
+        {
+          "order": [
+            "manual",
+            "cuda",
+            "deterministic"
+          ],
+          "mode": "cuda",
+          "host_ms": 0.526049999962197,
+          "event_ms": 9.051136016845703
+        },
+        {
+          "order": [
+            "manual",
+            "cuda",
+            "deterministic"
+          ],
+          "mode": "deterministic",
+          "host_ms": 1.82184999994206,
+          "event_ms": 44.780033111572266
+        },
+        {
+          "order": [
+            "manual",
+            "deterministic",
+            "cuda"
+          ],
+          "mode": "manual",
+          "host_ms": 1.0534499999721447,
+          "event_ms": 13.524991989135742
+        },
+        {
+          "order": [
+            "manual",
+            "deterministic",
+            "cuda"
+          ],
+          "mode": "deterministic",
+          "host_ms": 1.5472499999305,
+          "event_ms": 43.692543029785156
+        },
+        {
+          "order": [
+            "manual",
+            "deterministic",
+            "cuda"
+          ],
+          "mode": "cuda",
+          "host_ms": 0.8721499998500803,
+          "event_ms": 10.168688297271729
+        },
+        {
+          "order": [
+            "deterministic",
+            "cuda",
+            "manual"
+          ],
+          "mode": "deterministic",
+          "host_ms": 1.7686000001049251,
+          "event_ms": 31.122431755065918
+        },
+        {
+          "order": [
+            "deterministic",
+            "cuda",
+            "manual"
+          ],
+          "mode": "cuda",
+          "host_ms": 0.4340000000411237,
+          "event_ms": 9.488384246826172
+        },
+        {
+          "order": [
+            "deterministic",
+            "cuda",
+            "manual"
+          ],
+          "mode": "manual",
+          "host_ms": 1.1246500000652304,
+          "event_ms": 23.748576164245605
+        },
+        {
+          "order": [
+            "deterministic",
+            "manual",
+            "cuda"
+          ],
+          "mode": "deterministic",
+          "host_ms": 1.677949999930206,
+          "event_ms": 38.1030387878418
+        },
+        {
+          "order": [
+            "deterministic",
+            "manual",
+            "cuda"
+          ],
+          "mode": "manual",
+          "host_ms": 1.0116000000834902,
+          "event_ms": 14.530016422271729
+        },
+        {
+          "order": [
+            "deterministic",
+            "manual",
+            "cuda"
+          ],
+          "mode": "cuda",
+          "host_ms": 0.49345000002176675,
+          "event_ms": 9.185791969299316
+        }
+      ],
+      "deterministic_gradient_error": {
+        "cuda": {
+          "means3D": {
+            "max_abs": 1.8516293494030833e-06,
+            "rel_l1": 1.5159713833231374e-05
+          },
+          "means2D": {
+            "max_abs": 1.850741682574153e-06,
+            "rel_l1": 1.5161192435056855e-05
+          },
+          "sh": {
+            "max_abs": 4.467949565878371e-09,
+            "rel_l1": 1.0081617087565295e-05
+          },
+          "opacities": {
+            "max_abs": 4.3934278437518515e-09,
+            "rel_l1": 1.2123982614883585e-05
+          },
+          "scales": {
+            "max_abs": 1.8655700841918588e-06,
+            "rel_l1": 1.549578153491743e-05
+          },
+          "rotations": {
+            "max_abs": 3.6679796977523438e-09,
+            "rel_l1": 1.6677196462172265e-05
+          }
+        },
+        "manual": {
+          "means3D": {
+            "max_abs": 1.7462298274040222e-10,
+            "rel_l1": 5.2070817368859325e-08
+          },
+          "means2D": {
+            "max_abs": 1.7462298274040222e-10,
+            "rel_l1": 5.1979356104228396e-08
+          },
+          "sh": {
+            "max_abs": 2.7284841053187847e-12,
+            "rel_l1": 5.478618188773515e-08
+          },
+          "opacities": {
+            "max_abs": 1.3642420526593924e-12,
+            "rel_l1": 5.2397317898428294e-08
+          },
+          "scales": {
+            "max_abs": 1.1641532182693481e-10,
+            "rel_l1": 5.406024682915583e-08
+          },
+          "rotations": {
+            "max_abs": 1.8189894035458565e-12,
+            "rel_l1": 7.203702503678841e-08
+          }
+        }
+      }
+    },
+    "300000_5": {
+      "points": 300000,
+      "scale": 5.0,
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "torch": "2.7.0+cu126",
+      "warp": "1.20.0",
+      "cuda_binary_sha256": "c58628546b560ca774d335fdc7792def03fba88a7cbef3c70a5a33672a5d9f47",
+      "warmups": 3,
+      "repeats": 6,
+      "pairs": {
+        "cuda": 843002,
+        "manual": 595028,
+        "deterministic": 595028
+      },
+      "blocks": [
+        {
+          "order": [
+            "cuda",
+            "manual",
+            "deterministic"
+          ],
+          "mode": "cuda",
+          "host_ms": 0.5725999999413034,
+          "event_ms": 52.76611137390137
+        },
+        {
+          "order": [
+            "cuda",
+            "manual",
+            "deterministic"
+          ],
+          "mode": "manual",
+          "host_ms": 1.2967000000116968,
+          "event_ms": 41.74479866027832
+        },
+        {
+          "order": [
+            "cuda",
+            "manual",
+            "deterministic"
+          ],
+          "mode": "deterministic",
+          "host_ms": 1.7051500001343811,
+          "event_ms": 78.44147109985352
+        },
+        {
+          "order": [
+            "cuda",
+            "deterministic",
+            "manual"
+          ],
+          "mode": "cuda",
+          "host_ms": 0.45899999986431794,
+          "event_ms": 46.65292739868164
+        },
+        {
+          "order": [
+            "cuda",
+            "deterministic",
+            "manual"
+          ],
+          "mode": "deterministic",
+          "host_ms": 1.9369000001461245,
+          "event_ms": 69.72364807128906
+        },
+        {
+          "order": [
+            "cuda",
+            "deterministic",
+            "manual"
+          ],
+          "mode": "manual",
+          "host_ms": 1.2263000000984903,
+          "event_ms": 27.141632080078125
+        },
+        {
+          "order": [
+            "manual",
+            "cuda",
+            "deterministic"
+          ],
+          "mode": "manual",
+          "host_ms": 1.1255000001710869,
+          "event_ms": 27.124223709106445
+        },
+        {
+          "order": [
+            "manual",
+            "cuda",
+            "deterministic"
+          ],
+          "mode": "cuda",
+          "host_ms": 0.4928000000745669,
+          "event_ms": 44.7959041595459
+        },
+        {
+          "order": [
+            "manual",
+            "cuda",
+            "deterministic"
+          ],
+          "mode": "deterministic",
+          "host_ms": 1.6870499998731248,
+          "event_ms": 54.448638916015625
+        },
+        {
+          "order": [
+            "manual",
+            "deterministic",
+            "cuda"
+          ],
+          "mode": "manual",
+          "host_ms": 1.1710000001130538,
+          "event_ms": 27.627519607543945
+        },
+        {
+          "order": [
+            "manual",
+            "deterministic",
+            "cuda"
+          ],
+          "mode": "deterministic",
+          "host_ms": 2.1901499999330554,
+          "event_ms": 54.87718391418457
+        },
+        {
+          "order": [
+            "manual",
+            "deterministic",
+            "cuda"
+          ],
+          "mode": "cuda",
+          "host_ms": 0.49720000015440746,
+          "event_ms": 47.98975944519043
+        },
+        {
+          "order": [
+            "deterministic",
+            "cuda",
+            "manual"
+          ],
+          "mode": "deterministic",
+          "host_ms": 1.6920999999001651,
+          "event_ms": 54.918575286865234
+        },
+        {
+          "order": [
+            "deterministic",
+            "cuda",
+            "manual"
+          ],
+          "mode": "cuda",
+          "host_ms": 0.5809499998576939,
+          "event_ms": 45.39238357543945
+        },
+        {
+          "order": [
+            "deterministic",
+            "cuda",
+            "manual"
+          ],
+          "mode": "manual",
+          "host_ms": 1.063899999962814,
+          "event_ms": 27.210240364074707
+        },
+        {
+          "order": [
+            "deterministic",
+            "manual",
+            "cuda"
+          ],
+          "mode": "deterministic",
+          "host_ms": 1.7096499998388026,
+          "event_ms": 59.22047996520996
+        },
+        {
+          "order": [
+            "deterministic",
+            "manual",
+            "cuda"
+          ],
+          "mode": "manual",
+          "host_ms": 1.2547000001177366,
+          "event_ms": 29.36575984954834
+        },
+        {
+          "order": [
+            "deterministic",
+            "manual",
+            "cuda"
+          ],
+          "mode": "cuda",
+          "host_ms": 0.4839000002903049,
+          "event_ms": 44.52761650085449
+        }
+      ],
+      "deterministic_gradient_error": {
+        "cuda": {
+          "means3D": {
+            "max_abs": 6.421105354093015e-07,
+            "rel_l1": 0.0009347534403286479
+          },
+          "means2D": {
+            "max_abs": 6.393147486960515e-07,
+            "rel_l1": 0.0009365105572492989
+          },
+          "sh": {
+            "max_abs": 8.057986633502878e-08,
+            "rel_l1": 0.0011233953619392797
+          },
+          "opacities": {
+            "max_abs": 2.4391738406848162e-08,
+            "rel_l1": 0.0010560325688002044
+          },
+          "scales": {
+            "max_abs": 3.8259895518422127e-07,
+            "rel_l1": 0.0008442111919050757
+          },
+          "rotations": {
+            "max_abs": 1.6081457943073474e-08,
+            "rel_l1": 0.0008303825874690042
+          }
+        },
+        "manual": {
+          "means3D": {
+            "max_abs": 1.0186340659856796e-10,
+            "rel_l1": 1.9271249373131517e-07
+          },
+          "means2D": {
+            "max_abs": 1.0186340659856796e-10,
+            "rel_l1": 1.9234773643778172e-07
+          },
+          "sh": {
+            "max_abs": 1.4551915228366852e-11,
+            "rel_l1": 2.0298727049970332e-07
+          },
+          "opacities": {
+            "max_abs": 1.0913936421275139e-11,
+            "rel_l1": 1.9299285399754184e-07
+          },
+          "scales": {
+            "max_abs": 1.1641532182693481e-10,
+            "rel_l1": 1.919493214911312e-07
+          },
+          "rotations": {
+            "max_abs": 4.092726157978177e-12,
+            "rel_l1": 2.1123582873053385e-07
+          }
+        }
+      }
+    },
+    "300000_12": {
+      "points": 300000,
+      "scale": 12.0,
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "torch": "2.7.0+cu126",
+      "warp": "1.20.0",
+      "cuda_binary_sha256": "c58628546b560ca774d335fdc7792def03fba88a7cbef3c70a5a33672a5d9f47",
+      "warmups": 3,
+      "repeats": 6,
+      "pairs": {
+        "cuda": 3749099,
+        "manual": 2466304,
+        "deterministic": 2466304
+      },
+      "blocks": [
+        {
+          "order": [
+            "cuda",
+            "manual",
+            "deterministic"
+          ],
+          "mode": "cuda",
+          "host_ms": 0.5483500001446373,
+          "event_ms": 80.63582611083984
+        },
+        {
+          "order": [
+            "cuda",
+            "manual",
+            "deterministic"
+          ],
+          "mode": "manual",
+          "host_ms": 1.3616499998079235,
+          "event_ms": 44.25772666931152
+        },
+        {
+          "order": [
+            "cuda",
+            "manual",
+            "deterministic"
+          ],
+          "mode": "deterministic",
+          "host_ms": 1.9618999999693187,
+          "event_ms": 149.90745544433594
+        },
+        {
+          "order": [
+            "cuda",
+            "deterministic",
+            "manual"
+          ],
+          "mode": "cuda",
+          "host_ms": 0.5367999999634776,
+          "event_ms": 119.48851013183594
+        },
+        {
+          "order": [
+            "cuda",
+            "deterministic",
+            "manual"
+          ],
+          "mode": "deterministic",
+          "host_ms": 1.6175500002191256,
+          "event_ms": 118.53055953979492
+        },
+        {
+          "order": [
+            "cuda",
+            "deterministic",
+            "manual"
+          ],
+          "mode": "manual",
+          "host_ms": 1.2033999998948275,
+          "event_ms": 39.99692726135254
+        },
+        {
+          "order": [
+            "manual",
+            "cuda",
+            "deterministic"
+          ],
+          "mode": "manual",
+          "host_ms": 1.1375999999927444,
+          "event_ms": 40.00603103637695
+        },
+        {
+          "order": [
+            "manual",
+            "cuda",
+            "deterministic"
+          ],
+          "mode": "cuda",
+          "host_ms": 0.5194500001834967,
+          "event_ms": 82.38745498657227
+        },
+        {
+          "order": [
+            "manual",
+            "cuda",
+            "deterministic"
+          ],
+          "mode": "deterministic",
+          "host_ms": 1.7852999999377062,
+          "event_ms": 82.58793640136719
+        },
+        {
+          "order": [
+            "manual",
+            "deterministic",
+            "cuda"
+          ],
+          "mode": "manual",
+          "host_ms": 1.1033499997665785,
+          "event_ms": 38.69334411621094
+        },
+        {
+          "order": [
+            "manual",
+            "deterministic",
+            "cuda"
+          ],
+          "mode": "deterministic",
+          "host_ms": 1.5795000001617154,
+          "event_ms": 82.75032043457031
+        },
+        {
+          "order": [
+            "manual",
+            "deterministic",
+            "cuda"
+          ],
+          "mode": "cuda",
+          "host_ms": 0.5965499999547319,
+          "event_ms": 91.21792221069336
+        },
+        {
+          "order": [
+            "deterministic",
+            "cuda",
+            "manual"
+          ],
+          "mode": "deterministic",
+          "host_ms": 1.8637000000580883,
+          "event_ms": 98.9515495300293
+        },
+        {
+          "order": [
+            "deterministic",
+            "cuda",
+            "manual"
+          ],
+          "mode": "cuda",
+          "host_ms": 0.7442000000992266,
+          "event_ms": 88.2949104309082
+        },
+        {
+          "order": [
+            "deterministic",
+            "cuda",
+            "manual"
+          ],
+          "mode": "manual",
+          "host_ms": 1.4585500000521279,
+          "event_ms": 48.20211219787598
+        },
+        {
+          "order": [
+            "deterministic",
+            "manual",
+            "cuda"
+          ],
+          "mode": "deterministic",
+          "host_ms": 1.948249999941254,
+          "event_ms": 118.01395034790039
+        },
+        {
+          "order": [
+            "deterministic",
+            "manual",
+            "cuda"
+          ],
+          "mode": "manual",
+          "host_ms": 1.279500000009648,
+          "event_ms": 53.972991943359375
+        },
+        {
+          "order": [
+            "deterministic",
+            "manual",
+            "cuda"
+          ],
+          "mode": "cuda",
+          "host_ms": 0.6523500001094362,
+          "event_ms": 100.74163055419922
+        }
+      ],
+      "deterministic_gradient_error": {
+        "cuda": {
+          "means3D": {
+            "max_abs": 4.897810867987573e-07,
+            "rel_l1": 0.0009794138468176103
+          },
+          "means2D": {
+            "max_abs": 4.932953743264079e-07,
+            "rel_l1": 0.0009951105868461969
+          },
+          "sh": {
+            "max_abs": 1.1213705874979496e-07,
+            "rel_l1": 0.0012607407591147376
+          },
+          "opacities": {
+            "max_abs": 4.735011316370219e-08,
+            "rel_l1": 0.0010757117807461674
+          },
+          "scales": {
+            "max_abs": 3.0438241083174944e-07,
+            "rel_l1": 0.0008168743771006806
+          },
+          "rotations": {
+            "max_abs": 2.910701368818991e-08,
+            "rel_l1": 0.0008454907010751667
+          }
+        },
+        "manual": {
+          "means3D": {
+            "max_abs": 2.6193447411060333e-10,
+            "rel_l1": 3.7782434180529927e-07
+          },
+          "means2D": {
+            "max_abs": 2.6193447411060333e-10,
+            "rel_l1": 3.8415629957837865e-07
+          },
+          "sh": {
+            "max_abs": 1.2369127944111824e-10,
+            "rel_l1": 4.2336085007522686e-07
+          },
+          "opacities": {
+            "max_abs": 2.9103830456733704e-11,
+            "rel_l1": 3.7934473662609836e-07
+          },
+          "scales": {
+            "max_abs": 1.1641532182693481e-10,
+            "rel_l1": 3.552441199624747e-07
+          },
+          "rotations": {
+            "max_abs": 1.2732925824820995e-11,
+            "rel_l1": 3.7429752987603e-07
+          }
+        }
+      }
+    }
+  },
+  "standalone": {
+    "65536_5": {
+      "cuda": {
+        "mode": "cuda",
+        "points": 65536,
+        "scale": 5.0,
+        "pairs": 182729,
+        "warmups": 4,
+        "repeats": 12,
+        "warp": "1.20.0",
+        "torch": "2.7.0+cu126",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "differing_fp32_words": {
+          "means3D": 22913,
+          "means2D": 15289,
+          "sh": 364053,
+          "opacities": 7630,
+          "scales": 22511,
+          "rotations": 22122
+        },
+        "backward_host_ms": 0.520849999929851,
+        "backward_event_ms": 9.8984956741333,
+        "peak_extra_torch_bytes": 23236608
+      },
+      "advanced_manual": {
+        "mode": "manual",
+        "points": 65536,
+        "scale": 5.0,
+        "pairs": 128935,
+        "warmups": 4,
+        "repeats": 12,
+        "warp": "1.20.0",
+        "torch": "2.7.0+cu126",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "differing_fp32_words": {
+          "means3D": 18238,
+          "means2D": 12347,
+          "sh": 286430,
+          "opacities": 6156,
+          "scales": 17151,
+          "rotations": 16292
+        },
+        "backward_host_ms": 1.0851499998807412,
+        "backward_event_ms": 4.921344041824341,
+        "peak_extra_torch_bytes": 49127424,
+        "warp_pool_high_bytes": 3916911,
+        "max_abs": {
+          "means3D": 4.4670014176517725e-07,
+          "means2D": 4.487301339395344e-07,
+          "sh": 7.417111191898584e-08,
+          "opacities": 2.7615897124633193e-08,
+          "scales": 2.0412653611856513e-07,
+          "rotations": 8.772076398599893e-09
+        },
+        "rel_l1": {
+          "means3D": 0.0005494749585474037,
+          "means2D": 0.0005505034085271207,
+          "sh": 0.0006601399275223056,
+          "opacities": 0.0005668320136255018,
+          "scales": 0.0004910289797885794,
+          "rotations": 0.0004830421354276805
+        }
+      },
+      "native_scatter_trial": {
+        "mode": "deterministic",
+        "points": 65536,
+        "scale": 5.0,
+        "pairs": 128935,
+        "warmups": 4,
+        "repeats": 12,
+        "warp": "1.20.0",
+        "torch": "2.7.0+cu126",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "differing_fp32_words": {
+          "means3D": 0,
+          "means2D": 0,
+          "sh": 0,
+          "opacities": 0,
+          "scales": 0,
+          "rotations": 0
+        },
+        "backward_host_ms": 15.726350000022649,
+        "backward_event_ms": 15.648240089416504,
+        "peak_extra_torch_bytes": 49127424,
+        "warp_pool_high_bytes": 34635895,
+        "max_abs": {
+          "means3D": 4.4670014176517725e-07,
+          "means2D": 4.487301339395344e-07,
+          "sh": 7.41656549507752e-08,
+          "opacities": 2.7619080356089398e-08,
+          "scales": 2.0412790036061779e-07,
+          "rotations": 8.771621651249006e-09
+        },
+        "rel_l1": {
+          "means3D": 0.0005494728977421113,
+          "means2D": 0.0005505003975933779,
+          "sh": 0.0006601407879399789,
+          "opacities": 0.0005668315326229277,
+          "scales": 0.000491025412524371,
+          "rotations": 0.0004830442209317398
+        }
+      },
+      "ordered_gather_trial": {
+        "mode": "deterministic",
+        "points": 65536,
+        "scale": 5.0,
+        "pairs": 128935,
+        "warmups": 4,
+        "repeats": 12,
+        "warp": "1.20.0",
+        "torch": "2.7.0+cu126",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "differing_fp32_words": {
+          "means3D": 0,
+          "means2D": 0,
+          "sh": 0,
+          "opacities": 0,
+          "scales": 0,
+          "rotations": 0
+        },
+        "backward_host_ms": 1.565849999906277,
+        "backward_event_ms": 9.274367809295654,
+        "peak_extra_torch_bytes": 49127424,
+        "warp_pool_high_bytes": 3916911,
+        "max_abs": {
+          "means3D": 4.4670741772279143e-07,
+          "means2D": 4.487374098971486e-07,
+          "sh": 7.416656444547698e-08,
+          "opacities": 2.7617261366685852e-08,
+          "scales": 2.0412790036061779e-07,
+          "rotations": 8.771621651249006e-09
+        },
+        "rel_l1": {
+          "means3D": 0.0005494737748714924,
+          "means2D": 0.0005505011916304857,
+          "sh": 0.0006601394004508444,
+          "opacities": 0.0005668295435640719,
+          "scales": 0.0004910287158537156,
+          "rotations": 0.00048304562519429394
+        }
+      },
+      "shipped_gather": {
+        "mode": "deterministic",
+        "points": 65536,
+        "scale": 5.0,
+        "pairs": 128935,
+        "warmups": 4,
+        "repeats": 12,
+        "warp": "1.20.0",
+        "torch": "2.7.0+cu126",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "differing_fp32_words": {
+          "means3D": 0,
+          "means2D": 0,
+          "sh": 0,
+          "opacities": 0,
+          "scales": 0,
+          "rotations": 0
+        },
+        "backward_host_ms": 1.6785000000254513,
+        "backward_event_ms": 49.108991622924805,
+        "peak_extra_torch_bytes": 49127424,
+        "warp_pool_high_bytes": 3916911,
+        "max_abs": {
+          "means3D": 4.4670741772279143e-07,
+          "means2D": 4.487374098971486e-07,
+          "sh": 7.416656444547698e-08,
+          "opacities": 2.7617261366685852e-08,
+          "scales": 2.0412790036061779e-07,
+          "rotations": 8.771621651249006e-09
+        },
+        "rel_l1": {
+          "means3D": 0.0005494737748714924,
+          "means2D": 0.0005505011916304857,
+          "sh": 0.0006601394004508444,
+          "opacities": 0.0005668295435640719,
+          "scales": 0.0004910287158537156,
+          "rotations": 0.00048304562519429394
+        }
+      }
+    },
+    "300000_1": {
+      "cuda": {
+        "mode": "cuda",
+        "points": 300000,
+        "scale": 1.0,
+        "pairs": 117039,
+        "warmups": 4,
+        "repeats": 12,
+        "warp": "1.20.0",
+        "torch": "2.7.0+cu126",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "differing_fp32_words": {
+          "means3D": 84520,
+          "means2D": 55841,
+          "sh": 1297973,
+          "opacities": 27769,
+          "scales": 78964,
+          "rotations": 77576
+        },
+        "backward_host_ms": 0.45999999997548,
+        "backward_event_ms": 3.2429920434951782,
+        "peak_extra_torch_bytes": 96743424
+      },
+      "advanced_manual": {
+        "mode": "manual",
+        "points": 300000,
+        "scale": 1.0,
+        "pairs": 98028,
+        "warmups": 4,
+        "repeats": 12,
+        "warp": "1.20.0",
+        "torch": "2.7.0+cu126",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "differing_fp32_words": {
+          "means3D": 42293,
+          "means2D": 27782,
+          "sh": 622826,
+          "opacities": 13729,
+          "scales": 37583,
+          "rotations": 36978
+        },
+        "backward_host_ms": 1.0750999999800115,
+        "backward_event_ms": 6.411263942718506,
+        "peak_extra_torch_bytes": 207922176,
+        "warp_pool_high_bytes": 8445566,
+        "max_abs": {
+          "means3D": 1.8516002455726266e-06,
+          "means2D": 1.8507125787436962e-06,
+          "sh": 4.467977987587801e-09,
+          "opacities": 4.393541530589573e-09,
+          "scales": 1.8655846361070871e-06,
+          "rotations": 3.667949499686074e-09
+        },
+        "rel_l1": {
+          "means3D": 1.5160818551917964e-05,
+          "means2D": 1.5162313313114805e-05,
+          "sh": 1.0082851402410095e-05,
+          "opacities": 1.2124430485382528e-05,
+          "scales": 1.5495458007038094e-05,
+          "rotations": 1.667764171276885e-05
+        }
+      },
+      "native_scatter_trial": {
+        "mode": "deterministic",
+        "points": 300000,
+        "scale": 1.0,
+        "pairs": 98028,
+        "warmups": 4,
+        "repeats": 12,
+        "warp": "1.20.0",
+        "torch": "2.7.0+cu126",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "differing_fp32_words": {
+          "means3D": 0,
+          "means2D": 0,
+          "sh": 0,
+          "opacities": 0,
+          "scales": 0,
+          "rotations": 0
+        },
+        "backward_host_ms": 10.617500000080327,
+        "backward_event_ms": 13.619199752807617,
+        "peak_extra_torch_bytes": 207922176,
+        "warp_pool_high_bytes": 32607727,
+        "max_abs": {
+          "means3D": 1.851614797487855e-06,
+          "means2D": 1.8507271306589246e-06,
+          "sh": 4.467949565878371e-09,
+          "opacities": 4.393541530589573e-09,
+          "scales": 1.8655919120647013e-06,
+          "rotations": 3.667949499686074e-09
+        },
+        "rel_l1": {
+          "means3D": 1.5161043300656903e-05,
+          "means2D": 1.5162543826394376e-05,
+          "sh": 1.0082335461465283e-05,
+          "opacities": 1.212331450816474e-05,
+          "scales": 1.5495620243361503e-05,
+          "rotations": 1.6677347065491994e-05
+        }
+      },
+      "ordered_gather_trial": {
+        "mode": "deterministic",
+        "points": 300000,
+        "scale": 1.0,
+        "pairs": 98028,
+        "warmups": 4,
+        "repeats": 12,
+        "warp": "1.20.0",
+        "torch": "2.7.0+cu126",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "differing_fp32_words": {
+          "means3D": 0,
+          "means2D": 0,
+          "sh": 0,
+          "opacities": 0,
+          "scales": 0,
+          "rotations": 0
+        },
+        "backward_host_ms": 1.316600000109247,
+        "backward_event_ms": 10.124239921569824,
+        "peak_extra_torch_bytes": 207922176,
+        "warp_pool_high_bytes": 8445566,
+        "max_abs": {
+          "means3D": 1.851614797487855e-06,
+          "means2D": 1.8507271306589246e-06,
+          "sh": 4.467949565878371e-09,
+          "opacities": 4.393541530589573e-09,
+          "scales": 1.8655919120647013e-06,
+          "rotations": 3.667949499686074e-09
+        },
+        "rel_l1": {
+          "means3D": 1.5161056386123133e-05,
+          "means2D": 1.5162547735631589e-05,
+          "sh": 1.0082273096674206e-05,
+          "opacities": 1.2123509953573642e-05,
+          "scales": 1.5495322715139926e-05,
+          "rotations": 1.667675149610566e-05
+        }
+      },
+      "shipped_gather": {
+        "mode": "deterministic",
+        "points": 300000,
+        "scale": 1.0,
+        "pairs": 98028,
+        "warmups": 4,
+        "repeats": 12,
+        "warp": "1.20.0",
+        "torch": "2.7.0+cu126",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "differing_fp32_words": {
+          "means3D": 0,
+          "means2D": 0,
+          "sh": 0,
+          "opacities": 0,
+          "scales": 0,
+          "rotations": 0
+        },
+        "backward_host_ms": 1.8575500000679313,
+        "backward_event_ms": 30.754304885864258,
+        "peak_extra_torch_bytes": 207922176,
+        "warp_pool_high_bytes": 8445566,
+        "max_abs": {
+          "means3D": 1.851614797487855e-06,
+          "means2D": 1.8507271306589246e-06,
+          "sh": 4.467949565878371e-09,
+          "opacities": 4.393541530589573e-09,
+          "scales": 1.8655919120647013e-06,
+          "rotations": 3.667949499686074e-09
+        },
+        "rel_l1": {
+          "means3D": 1.5161056386123133e-05,
+          "means2D": 1.5162547735631589e-05,
+          "sh": 1.0082273096674206e-05,
+          "opacities": 1.2123509953573642e-05,
+          "scales": 1.5495322715139926e-05,
+          "rotations": 1.667675149610566e-05
+        }
+      }
+    },
+    "300000_5": {
+      "cuda": {
+        "mode": "cuda",
+        "points": 300000,
+        "scale": 5.0,
+        "pairs": 843002,
+        "warmups": 4,
+        "repeats": 12,
+        "warp": "1.20.0",
+        "torch": "2.7.0+cu126",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "differing_fp32_words": {
+          "means3D": 36258,
+          "means2D": 24245,
+          "sh": 576102,
+          "opacities": 12135,
+          "scales": 35542,
+          "rotations": 34606
+        },
+        "backward_host_ms": 0.4979000000275846,
+        "backward_event_ms": 13.613455772399902,
+        "peak_extra_torch_bytes": 97297920
+      },
+      "advanced_manual": {
+        "mode": "manual",
+        "points": 300000,
+        "scale": 5.0,
+        "pairs": 595028,
+        "warmups": 4,
+        "repeats": 12,
+        "warp": "1.20.0",
+        "torch": "2.7.0+cu126",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "differing_fp32_words": {
+          "means3D": 25731,
+          "means2D": 17394,
+          "sh": 405034,
+          "opacities": 8772,
+          "scales": 24359,
+          "rotations": 23030
+        },
+        "backward_host_ms": 0.9286999998039391,
+        "backward_event_ms": 9.234351634979248,
+        "peak_extra_torch_bytes": 207444992,
+        "warp_pool_high_bytes": 17998783,
+        "max_abs": {
+          "means3D": 6.420341378543526e-07,
+          "means2D": 6.392401701305062e-07,
+          "sh": 8.05694071459584e-08,
+          "opacities": 2.4395376385655254e-08,
+          "scales": 3.8273719837889075e-07,
+          "rotations": 1.6081685316748917e-08
+        },
+        "rel_l1": {
+          "means3D": 0.0009347500496368796,
+          "means2D": 0.0009365076294172946,
+          "sh": 0.0011234347731941007,
+          "opacities": 0.0010561034393534261,
+          "scales": 0.0008442052801589399,
+          "rotations": 0.0008303649297165094
+        }
+      },
+      "native_scatter_trial": {
+        "mode": "deterministic",
+        "points": 300000,
+        "scale": 5.0,
+        "pairs": 595028,
+        "warmups": 4,
+        "repeats": 12,
+        "warp": "1.20.0",
+        "torch": "2.7.0+cu126",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "differing_fp32_words": {
+          "means3D": 0,
+          "means2D": 0,
+          "sh": 0,
+          "opacities": 0,
+          "scales": 0,
+          "rotations": 0
+        },
+        "backward_host_ms": 23.569599999973434,
+        "backward_event_ms": 25.87289524078369,
+        "peak_extra_torch_bytes": 208025088,
+        "warp_pool_high_bytes": 159625071,
+        "max_abs": {
+          "means3D": 6.420650606742129e-07,
+          "means2D": 6.392692739609629e-07,
+          "sh": 8.056849765125662e-08,
+          "opacities": 2.4395376385655254e-08,
+          "scales": 3.8273719837889075e-07,
+          "rotations": 1.6081685316748917e-08
+        },
+        "rel_l1": {
+          "means3D": 0.0009347438778580412,
+          "means2D": 0.0009365023579122388,
+          "sh": 0.0011234338464057659,
+          "opacities": 0.0010561074901986973,
+          "scales": 0.0008442056062528527,
+          "rotations": 0.0008303725367750399
+        }
+      },
+      "ordered_gather_trial": {
+        "mode": "deterministic",
+        "points": 300000,
+        "scale": 5.0,
+        "pairs": 595028,
+        "warmups": 4,
+        "repeats": 12,
+        "warp": "1.20.0",
+        "torch": "2.7.0+cu126",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "differing_fp32_words": {
+          "means3D": 0,
+          "means2D": 0,
+          "sh": 0,
+          "opacities": 0,
+          "scales": 0,
+          "rotations": 0
+        },
+        "backward_host_ms": 1.7037499999332795,
+        "backward_event_ms": 17.399200439453125,
+        "peak_extra_torch_bytes": 207536640,
+        "warp_pool_high_bytes": 17998783,
+        "max_abs": {
+          "means3D": 6.420705176424235e-07,
+          "means2D": 6.392747309291735e-07,
+          "sh": 8.056895239860751e-08,
+          "opacities": 2.4395376385655254e-08,
+          "scales": 3.8273719837889075e-07,
+          "rotations": 1.6081685316748917e-08
+        },
+        "rel_l1": {
+          "means3D": 0.0009347450949031904,
+          "means2D": 0.0009365033114103839,
+          "sh": 0.0011234336222148227,
+          "opacities": 0.0010561128434788695,
+          "scales": 0.0008442031472777388,
+          "rotations": 0.0008303748355025871
+        }
+      },
+      "shipped_gather": {
+        "mode": "deterministic",
+        "points": 300000,
+        "scale": 5.0,
+        "pairs": 595028,
+        "warmups": 4,
+        "repeats": 12,
+        "warp": "1.20.0",
+        "torch": "2.7.0+cu126",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "differing_fp32_words": {
+          "means3D": 0,
+          "means2D": 0,
+          "sh": 0,
+          "opacities": 0,
+          "scales": 0,
+          "rotations": 0
+        },
+        "backward_host_ms": 1.711800000293806,
+        "backward_event_ms": 54.82339286804199,
+        "peak_extra_torch_bytes": 207802880,
+        "warp_pool_high_bytes": 17998783,
+        "max_abs": {
+          "means3D": 6.420705176424235e-07,
+          "means2D": 6.392747309291735e-07,
+          "sh": 8.056895239860751e-08,
+          "opacities": 2.4395376385655254e-08,
+          "scales": 3.8273719837889075e-07,
+          "rotations": 1.6081685316748917e-08
+        },
+        "rel_l1": {
+          "means3D": 0.0009347450949031904,
+          "means2D": 0.0009365033114103839,
+          "sh": 0.0011234336222148227,
+          "opacities": 0.0010561128434788695,
+          "scales": 0.0008442031472777388,
+          "rotations": 0.0008303748355025871
+        }
+      }
+    },
+    "300000_12": {
+      "cuda": {
+        "mode": "cuda",
+        "points": 300000,
+        "scale": 12.0,
+        "pairs": 3749099,
+        "warmups": 4,
+        "repeats": 12,
+        "warp": "1.20.0",
+        "torch": "2.7.0+cu126",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "differing_fp32_words": {
+          "means3D": 26042,
+          "means2D": 17437,
+          "sh": 415933,
+          "opacities": 8745,
+          "scales": 25676,
+          "rotations": 25046
+        },
+        "backward_host_ms": 0.5547000000660773,
+        "backward_event_ms": 24.500608444213867,
+        "peak_extra_torch_bytes": 96743424
+      },
+      "advanced_manual": {
+        "mode": "manual",
+        "points": 300000,
+        "scale": 12.0,
+        "pairs": 2466304,
+        "warmups": 4,
+        "repeats": 12,
+        "warp": "1.20.0",
+        "torch": "2.7.0+cu126",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "differing_fp32_words": {
+          "means3D": 19662,
+          "means2D": 13468,
+          "sh": 314241,
+          "opacities": 6752,
+          "scales": 18767,
+          "rotations": 17729
+        },
+        "backward_host_ms": 0.9714500001791748,
+        "backward_event_ms": 12.155391693115234,
+        "peak_extra_torch_bytes": 207442944,
+        "warp_pool_high_bytes": 48176767,
+        "max_abs": {
+          "means3D": 4.899484338238835e-07,
+          "means2D": 4.93499101139605e-07,
+          "sh": 1.1221686690987553e-07,
+          "opacities": 4.733465175377205e-08,
+          "scales": 3.044769982807338e-07,
+          "rotations": 2.9106558940839022e-08
+        },
+        "rel_l1": {
+          "means3D": 0.0009794172100227032,
+          "means2D": 0.0009951236166582521,
+          "sh": 0.0012607653210498454,
+          "opacities": 0.0010757674318870561,
+          "scales": 0.0008168061434807298,
+          "rotations": 0.0008454033400304145
+        }
+      },
+      "native_scatter_trial": {
+        "mode": "deterministic",
+        "points": 300000,
+        "scale": 12.0,
+        "pairs": 2466304,
+        "warmups": 4,
+        "repeats": 12,
+        "warp": "1.20.0",
+        "torch": "2.7.0+cu126",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "differing_fp32_words": {
+          "means3D": 0,
+          "means2D": 0,
+          "sh": 0,
+          "opacities": 0,
+          "scales": 0,
+          "rotations": 0
+        },
+        "backward_host_ms": 51.83194999972329,
+        "backward_event_ms": 54.2105598449707,
+        "peak_extra_torch_bytes": 207501824,
+        "warp_pool_high_bytes": 650149007,
+        "max_abs": {
+          "means3D": 4.89846570417285e-07,
+          "means2D": 4.934117896482348e-07,
+          "sh": 1.1221914064662997e-07,
+          "opacities": 4.7336470743175596e-08,
+          "scales": 3.04484274238348e-07,
+          "rotations": 2.9108377930242568e-08
+        },
+        "rel_l1": {
+          "means3D": 0.0009794023056733218,
+          "means2D": 0.0009951147865208893,
+          "sh": 0.0012607366244309518,
+          "opacities": 0.0010757696911327772,
+          "scales": 0.000816799610923504,
+          "rotations": 0.0008454268575509127
+        }
+      },
+      "ordered_gather_trial": {
+        "mode": "deterministic",
+        "points": 300000,
+        "scale": 12.0,
+        "pairs": 2466304,
+        "warmups": 4,
+        "repeats": 12,
+        "warp": "1.20.0",
+        "torch": "2.7.0+cu126",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "differing_fp32_words": {
+          "means3D": 0,
+          "means2D": 0,
+          "sh": 0,
+          "opacities": 0,
+          "scales": 0,
+          "rotations": 0
+        },
+        "backward_host_ms": 1.3991499999974621,
+        "backward_event_ms": 22.236720085144043,
+        "peak_extra_torch_bytes": 206812160,
+        "warp_pool_high_bytes": 48176767,
+        "max_abs": {
+          "means3D": 4.89846570417285e-07,
+          "means2D": 4.934045136906207e-07,
+          "sh": 1.1221732165722642e-07,
+          "opacities": 4.7341927711386234e-08,
+          "scales": 3.044988261535764e-07,
+          "rotations": 2.9110196919646114e-08
+        },
+        "rel_l1": {
+          "means3D": 0.0009794104118047355,
+          "means2D": 0.0009951232098681223,
+          "sh": 0.0012607418627081925,
+          "opacities": 0.0010757690725917268,
+          "scales": 0.000816802374185054,
+          "rotations": 0.0008454238920749441
+        }
+      },
+      "shipped_gather": {
+        "mode": "deterministic",
+        "points": 300000,
+        "scale": 12.0,
+        "pairs": 2466304,
+        "warmups": 4,
+        "repeats": 12,
+        "warp": "1.20.0",
+        "torch": "2.7.0+cu126",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "differing_fp32_words": {
+          "means3D": 0,
+          "means2D": 0,
+          "sh": 0,
+          "opacities": 0,
+          "scales": 0,
+          "rotations": 0
+        },
+        "backward_host_ms": 1.7517500000394648,
+        "backward_event_ms": 83.55276489257812,
+        "peak_extra_torch_bytes": 206812160,
+        "warp_pool_high_bytes": 48176767,
+        "max_abs": {
+          "means3D": 4.89846570417285e-07,
+          "means2D": 4.934045136906207e-07,
+          "sh": 1.1221732165722642e-07,
+          "opacities": 4.7341927711386234e-08,
+          "scales": 3.044988261535764e-07,
+          "rotations": 2.9110196919646114e-08
+        },
+        "rel_l1": {
+          "means3D": 0.0009794104118047355,
+          "means2D": 0.0009951232098681223,
+          "sh": 0.0012607418627081925,
+          "opacities": 0.0010757690725917268,
+          "scales": 0.000816802374185054,
+          "rotations": 0.0008454238920749441
+        }
+      }
+    }
+  },
+  "pre_change_manual": {
+    "300000_1": {
+      "0b13c11": {
+        "mode": "manual",
+        "points": 300000,
+        "scale": 1.0,
+        "pairs": 98028,
+        "warmups": 4,
+        "repeats": 12,
+        "warp": "1.20.0",
+        "torch": "2.7.0+cu126",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "differing_fp32_words": {
+          "means3D": 41510,
+          "means2D": 27185,
+          "sh": 606958,
+          "opacities": 13416,
+          "scales": 36994,
+          "rotations": 36517
+        },
+        "backward_host_ms": 1.3487500000337604,
+        "backward_event_ms": 14.961664199829102,
+        "peak_extra_torch_bytes": 207922176,
+        "warp_pool_high_bytes": 8445566,
+        "max_abs": {
+          "means3D": 1.8516002455726266e-06,
+          "means2D": 1.8507125787436962e-06,
+          "sh": 4.467977987587801e-09,
+          "opacities": 4.393541530589573e-09,
+          "scales": 1.8655846361070871e-06,
+          "rotations": 3.667949499686074e-09
+        },
+        "rel_l1": {
+          "means3D": 1.5160796929136096e-05,
+          "means2D": 1.5162287489876536e-05,
+          "sh": 1.008277007873032e-05,
+          "opacities": 1.212421621433265e-05,
+          "scales": 1.5494461109352274e-05,
+          "rotations": 1.66781768876092e-05
+        }
+      },
+      "revised": {
+        "mode": "manual",
+        "points": 300000,
+        "scale": 1.0,
+        "pairs": 98028,
+        "warmups": 4,
+        "repeats": 12,
+        "warp": "1.20.0",
+        "torch": "2.7.0+cu126",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "differing_fp32_words": {
+          "means3D": 41030,
+          "means2D": 26929,
+          "sh": 602524,
+          "opacities": 13289,
+          "scales": 36696,
+          "rotations": 36211
+        },
+        "backward_host_ms": 1.1031999999886466,
+        "backward_event_ms": 13.739903926849365,
+        "peak_extra_torch_bytes": 207922176,
+        "warp_pool_high_bytes": 8445566,
+        "max_abs": {
+          "means3D": 1.8516002455726266e-06,
+          "means2D": 1.8507125787436962e-06,
+          "sh": 4.4680064092972316e-09,
+          "opacities": 4.393541530589573e-09,
+          "scales": 1.8655919120647013e-06,
+          "rotations": 3.66793173611768e-09
+        },
+        "rel_l1": {
+          "means3D": 1.516045231772366e-05,
+          "means2D": 1.5161916617316516e-05,
+          "sh": 1.008251769677338e-05,
+          "opacities": 1.2123938643130228e-05,
+          "scales": 1.549528468144652e-05,
+          "rotations": 1.6677120381771446e-05
+        }
+      }
+    },
+    "300000_5": {
+      "0b13c11": {
+        "mode": "manual",
+        "points": 300000,
+        "scale": 5.0,
+        "pairs": 595028,
+        "warmups": 4,
+        "repeats": 12,
+        "warp": "1.20.0",
+        "torch": "2.7.0+cu126",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "differing_fp32_words": {
+          "means3D": 25717,
+          "means2D": 17345,
+          "sh": 401499,
+          "opacities": 8706,
+          "scales": 24292,
+          "rotations": 22982
+        },
+        "backward_host_ms": 1.3374000000112574,
+        "backward_event_ms": 32.4422721862793,
+        "peak_extra_torch_bytes": 207444992,
+        "warp_pool_high_bytes": 17998783,
+        "max_abs": {
+          "means3D": 6.420359568437561e-07,
+          "means2D": 6.392401701305062e-07,
+          "sh": 8.056713340920396e-08,
+          "opacities": 2.439446689095348e-08,
+          "scales": 3.8274447433650494e-07,
+          "rotations": 1.6081685316748917e-08
+        },
+        "rel_l1": {
+          "means3D": 0.000934748999799686,
+          "means2D": 0.000936507930943459,
+          "sh": 0.0011234388708393779,
+          "opacities": 0.0010561078520530702,
+          "scales": 0.0008441982482899343,
+          "rotations": 0.0008303631344584296
+        }
+      },
+      "revised": {
+        "mode": "manual",
+        "points": 300000,
+        "scale": 5.0,
+        "pairs": 595028,
+        "warmups": 4,
+        "repeats": 12,
+        "warp": "1.20.0",
+        "torch": "2.7.0+cu126",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "differing_fp32_words": {
+          "means3D": 25697,
+          "means2D": 17364,
+          "sh": 401475,
+          "opacities": 8670,
+          "scales": 24138,
+          "rotations": 22981
+        },
+        "backward_host_ms": 1.0174000001370587,
+        "backward_event_ms": 27.528063774108887,
+        "peak_extra_torch_bytes": 207759872,
+        "warp_pool_high_bytes": 17998783,
+        "max_abs": {
+          "means3D": 6.420505087589845e-07,
+          "means2D": 6.392547220457345e-07,
+          "sh": 8.056895239860751e-08,
+          "opacities": 2.439446689095348e-08,
+          "scales": 3.827153705060482e-07,
+          "rotations": 1.6081003195722587e-08
+        },
+        "rel_l1": {
+          "means3D": 0.0009347486805281265,
+          "means2D": 0.0009365066940572224,
+          "sh": 0.0011234396234365922,
+          "opacities": 0.0010561006818981288,
+          "scales": 0.0008442026852469799,
+          "rotations": 0.0008303684727779158
+        }
+      }
+    },
+    "300000_12": {
+      "0b13c11": {
+        "mode": "manual",
+        "points": 300000,
+        "scale": 12.0,
+        "pairs": 2466304,
+        "warmups": 4,
+        "repeats": 12,
+        "warp": "1.20.0",
+        "torch": "2.7.0+cu126",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "differing_fp32_words": {
+          "means3D": 19694,
+          "means2D": 13466,
+          "sh": 313494,
+          "opacities": 6783,
+          "scales": 18889,
+          "rotations": 17786
+        },
+        "backward_host_ms": 1.2317499999880965,
+        "backward_event_ms": 53.13017463684082,
+        "peak_extra_torch_bytes": 207118336,
+        "warp_pool_high_bytes": 48176767,
+        "max_abs": {
+          "means3D": 4.898975021205842e-07,
+          "means2D": 4.934481694363058e-07,
+          "sh": 1.1221322893106844e-07,
+          "opacities": 4.733556124847382e-08,
+          "scales": 3.04484274238348e-07,
+          "rotations": 2.9106558940839022e-08
+        },
+        "rel_l1": {
+          "means3D": 0.0009794078212516084,
+          "means2D": 0.000995116934517044,
+          "sh": 0.0012607543229745841,
+          "opacities": 0.0010757742956296566,
+          "scales": 0.0008168078412305973,
+          "rotations": 0.0008454169230502815
+        }
+      },
+      "revised": {
+        "mode": "manual",
+        "points": 300000,
+        "scale": 12.0,
+        "pairs": 2466304,
+        "warmups": 4,
+        "repeats": 12,
+        "warp": "1.20.0",
+        "torch": "2.7.0+cu126",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "differing_fp32_words": {
+          "means3D": 19629,
+          "means2D": 13423,
+          "sh": 313759,
+          "opacities": 6749,
+          "scales": 18786,
+          "rotations": 17797
+        },
+        "backward_host_ms": 1.1483000000680477,
+        "backward_event_ms": 39.964609146118164,
+        "peak_extra_torch_bytes": 207118336,
+        "warp_pool_high_bytes": 48176767,
+        "max_abs": {
+          "means3D": 4.899411578662694e-07,
+          "means2D": 4.934918251819909e-07,
+          "sh": 1.1221686690987553e-07,
+          "opacities": 4.734374670078978e-08,
+          "scales": 3.04484274238348e-07,
+          "rotations": 2.9105194698786363e-08
+        },
+        "rel_l1": {
+          "means3D": 0.000979405525917996,
+          "means2D": 0.0009951118483068771,
+          "sh": 0.0012607500699387021,
+          "opacities": 0.001075763634782996,
+          "scales": 0.0008168042553598499,
+          "rotations": 0.0008454045349437973
+        }
+      }
+    }
+  },
+  "forward_tile": {
+    "kernel_us": {
+      "tile-stable-1": {
+        "count": 24,
+        "median": 1825.267
+      },
+      "tile-noid-1": {
+        "count": 24,
+        "median": 1819.075
+      },
+      "tile-struct-1": {
+        "count": 24,
+        "median": 1793.316
+      },
+      "tile-stable-5": {
+        "count": 24,
+        "median": 5881.255
+      },
+      "tile-noid-5": {
+        "count": 24,
+        "median": 5835.9755000000005
+      },
+      "tile-struct-5": {
+        "count": 24,
+        "median": 4304.947
+      },
+      "tile-stable-12": {
+        "count": 24,
+        "median": 7291.8060000000005
+      },
+      "tile-noid-12": {
+        "count": 24,
+        "median": 5784.120500000001
+      },
+      "tile-struct-12": {
+        "count": 24,
+        "median": 5637.385
+      }
+    },
+    "warm": [
+      [
+        1,
+        "stable",
+        {
+          "host_ms": 4.8569999999017455,
+          "event_ms": 6.933504104614258,
+          "n": 35
+        }
+      ],
+      [
+        1,
+        "noid",
+        {
+          "host_ms": 3.092999999807944,
+          "event_ms": 4.832096099853516,
+          "n": 35
+        }
+      ],
+      [
+        1,
+        "struct",
+        {
+          "host_ms": 3.1009999997877458,
+          "event_ms": 4.835328102111816,
+          "n": 35
+        }
+      ],
+      [
+        1,
+        "struct",
+        {
+          "host_ms": 3.2204999997702544,
+          "event_ms": 5.005248069763184,
+          "n": 35
+        }
+      ],
+      [
+        1,
+        "noid",
+        {
+          "host_ms": 3.4645000000637083,
+          "event_ms": 5.261312007904053,
+          "n": 35
+        }
+      ],
+      [
+        1,
+        "stable",
+        {
+          "host_ms": 3.0706000002282963,
+          "event_ms": 4.817920207977295,
+          "n": 35
+        }
+      ],
+      [
+        5,
+        "stable",
+        {
+          "host_ms": 3.674900000078196,
+          "event_ms": 8.126463890075684,
+          "n": 35
+        }
+      ],
+      [
+        5,
+        "noid",
+        {
+          "host_ms": 3.4158999997089268,
+          "event_ms": 8.113151550292969,
+          "n": 35
+        }
+      ],
+      [
+        5,
+        "struct",
+        {
+          "host_ms": 3.344799999922543,
+          "event_ms": 7.93990421295166,
+          "n": 35
+        }
+      ],
+      [
+        5,
+        "struct",
+        {
+          "host_ms": 3.800499999670137,
+          "event_ms": 8.767423629760742,
+          "n": 35
+        }
+      ],
+      [
+        5,
+        "noid",
+        {
+          "host_ms": 3.407699999570468,
+          "event_ms": 8.863743782043457,
+          "n": 35
+        }
+      ],
+      [
+        5,
+        "stable",
+        {
+          "host_ms": 4.791800000020885,
+          "event_ms": 11.908896446228027,
+          "n": 35
+        }
+      ],
+      [
+        12,
+        "stable",
+        {
+          "host_ms": 4.806599999938044,
+          "event_ms": 17.748992919921875,
+          "n": 35
+        }
+      ],
+      [
+        12,
+        "noid",
+        {
+          "host_ms": 5.301499999859516,
+          "event_ms": 18.584575653076172,
+          "n": 35
+        }
+      ],
+      [
+        12,
+        "struct",
+        {
+          "host_ms": 5.751199999849632,
+          "event_ms": 19.15670394897461,
+          "n": 35
+        }
+      ],
+      [
+        12,
+        "struct",
+        {
+          "host_ms": 4.987599999822123,
+          "event_ms": 17.325824737548828,
+          "n": 35
+        }
+      ],
+      [
+        12,
+        "noid",
+        {
+          "host_ms": 5.7332000001224515,
+          "event_ms": 19.404800415039062,
+          "n": 35
+        }
+      ],
+      [
+        12,
+        "stable",
+        {
+          "host_ms": 5.932700000357727,
+          "event_ms": 18.702239990234375,
+          "n": 35
+        }
+      ]
+    ],
+    "sass": {
+      "stable": {
+        "cubin": "wp_gswarp._internal.backends.warp.render_kernels_ec48279.sm89.cubin",
+        "static_barriers": 14,
+        "instructions": 859
+      },
+      "noid": {
+        "cubin": "wp_tile_noid_fe70b7b.sm89.cubin",
+        "static_barriers": 12,
+        "instructions": 848
+      },
+      "struct": {
+        "cubin": "wp_tile_struct_9271454.sm89.cubin",
+        "static_barriers": 6,
+        "instructions": 816
+      }
+    }
+  },
+  "forward_fixed_buffer_ms": {
+    "1": {
+      "original": [
+        5.254655838012695,
+        6.362368106842041,
+        0.5306879878044128,
+        0.45555201172828674,
+        0.4561919867992401,
+        0.4559360146522522
+      ],
+      "noid": [
+        5.941376209259033,
+        0.45478400588035583,
+        0.45555201172828674,
+        0.4540160000324249,
+        0.5369600057601929,
+        0.45452800393104553
+      ],
+      "packed": [
+        4.937727928161621,
+        1.2202240228652954,
+        0.510591983795166,
+        0.4472320079803467,
+        0.44761601090431213,
+        0.48844799399375916
+      ]
+    },
+    "5": {
+      "original": [
+        1.1503360271453857,
+        1.0131200551986694,
+        1.159168004989624,
+        1.0124800205230713,
+        0.8706560134887695,
+        0.8599039912223816
+      ],
+      "noid": [
+        1.0117119550704956,
+        1.0127359628677368,
+        1.0109440088272095,
+        1.014016032218933,
+        0.9619200229644775,
+        0.8647680282592773
+      ],
+      "packed": [
+        0.9881600141525269,
+        1.0615040063858032,
+        0.987775981426239,
+        1.0618879795074463,
+        1.1706880331039429,
+        0.8887040019035339
+      ]
+    },
+    "12": {
+      "original": [
+        1.235584020614624,
+        1.2299519777297974,
+        1.233407974243164,
+        1.2732160091400146,
+        1.333888053894043,
+        1.2423679828643799
+      ],
+      "noid": [
+        1.188223958015442,
+        1.2592639923095703,
+        1.2806400060653687,
+        1.2311040163040161,
+        1.3226239681243896,
+        1.3463040590286255
+      ],
+      "packed": [
+        1.1276799440383911,
+        1.129855990409851,
+        1.2373759746551514,
+        1.2885760068893433,
+        1.2035839557647705,
+        1.2047359943389893
+      ]
+    }
+  },
+  "validation": {
+    "120": {
+      "tests": 76,
+      "skipped": 1
+    },
+    "112": {
+      "tests": 76,
+      "skipped": 3
+    },
+    "181": {
+      "tests": 76,
+      "skipped": 3
+    },
+    "120cu12": {
+      "tests": 76,
+      "skipped": 1
+    },
+    "memcheck_stream_ordered_errors": 0
+  }
+}

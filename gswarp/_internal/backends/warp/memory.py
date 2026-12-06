@@ -77,12 +77,12 @@ _WORKSPACE_SLOT_LOCK = RLock()
 _WORKSPACE_EVICTIONS = 0
 _C4_LAUNCH_CACHE_SH: dict[tuple[str, int], Any] = _BoundedCache(_MAX_LAUNCH_CACHE_ENTRIES)
 _C4_LAUNCH_CACHE_COV3D: dict[tuple[str, int], Any] = _BoundedCache(_MAX_LAUNCH_CACHE_ENTRIES)
-_C4_LAUNCH_CACHE_RENDER_BWD: dict[tuple[Any, str, int], Any] = _BoundedCache(_MAX_LAUNCH_CACHE_ENTRIES)
+_C4_LAUNCH_CACHE_RENDER_BWD: dict[tuple[int, str, int, bool, bool, bool], Any] = _BoundedCache(_MAX_LAUNCH_CACHE_ENTRIES)
 _C4_LAUNCH_CACHE_PROJ_MEANS: dict[tuple[str, int], Any] = _BoundedCache(_MAX_LAUNCH_CACHE_ENTRIES)
 _C4_LAUNCH_CACHE_COV2D: dict[tuple[str, int], Any] = _BoundedCache(_MAX_LAUNCH_CACHE_ENTRIES)
 _C4_LAUNCH_CACHE_ACCUM: dict[tuple[str, int, int], Any] = _BoundedCache(_MAX_LAUNCH_CACHE_ENTRIES)
 _C4_LAUNCH_CACHE_BWD_FUSED_PREPROCESS: dict[tuple[str, int, int], Any] = _BoundedCache(_MAX_LAUNCH_CACHE_ENTRIES)
-_C4_LAUNCH_CACHE_SH_V3: dict[tuple[str, int], Any] = _BoundedCache(_MAX_LAUNCH_CACHE_ENTRIES)
+_C4_LAUNCH_CACHE_SH_V3: dict[tuple[str, int, bool, bool], Any] = _BoundedCache(_MAX_LAUNCH_CACHE_ENTRIES)
 _C4_LAUNCH_CACHE_FWD_SH: dict[tuple[str, int], Any] = _BoundedCache(_MAX_LAUNCH_CACHE_ENTRIES)
 _C4_LAUNCH_CACHE_FWD_PREPROCESS: dict[tuple[str, int], Any] = _BoundedCache(_MAX_LAUNCH_CACHE_ENTRIES)
 _C4_LAUNCH_CACHE_FWD_RENDER: dict[tuple[str, int], Any] = _BoundedCache(_MAX_LAUNCH_CACHE_ENTRIES)
@@ -247,7 +247,12 @@ def clear_flow_warp_caches(device: torch.device | str | None = None) -> None:
 
 
 def _can_use_warp_scalar_alloc(device: torch.device | str) -> bool:
-    return wp is not None and _normalize_runtime_device(device).type == "cuda"
+    context = current_execution_context()
+    if context is None:
+        context = resolve_execution_context(device)
+    # Public Warp arrays can be destroyed on the NULL stream even on 1.20.
+    # PyTorch's allocator reuses side-stream storage in allocation-stream order.
+    return context is not None and context.stream_handle == 0
 
 
 def _get_runtime_warp_device(device: torch.device | str) -> str:
@@ -330,7 +335,7 @@ def _pack_binning_sort_keys(tile_ids: torch.Tensor, point_list: torch.Tensor, de
             inputs=[
                 wp.from_torch(tile_ids_i32, dtype=wp.int32),
                 wp.from_torch(point_list_i32, dtype=wp.int32),
-                wp.from_torch(depths_f32, dtype=wp.float32),
+                wp.from_torch(depths_f32.view(torch.int32), dtype=wp.int32),
             ],
             outputs=[
                 packed_keys_warp if packed_keys_warp is not None else wp.from_torch(packed_keys, dtype=wp.int64),
@@ -577,29 +582,15 @@ def _warp_radix_sort_pairs_in_place(
     count: int,
     key_warp=None,
     value_warp=None,
+    *,
+    end_bit: int | None = None,
 ):
-    wp.utils.radix_sort_pairs(
-        key_warp if key_warp is not None else wp.from_torch(key_buffer, dtype=wp.int64),
-        value_warp if value_warp is not None else wp.from_torch(value_buffer, dtype=wp.int32),
-        count,
-    )
-    return key_buffer[:count], value_buffer[:count]
-
-
-def _warp_radix_sort_i32_pairs_in_place(
-    key_buffer: torch.Tensor,
-    value_buffer: torch.Tensor,
-    count: int,
-    key_warp=None,
-    value_warp=None,
-):
-    _key_arr = key_warp if key_warp is not None else wp.from_torch(key_buffer, dtype=wp.int32)
-    _val_arr = value_warp if value_warp is not None else wp.from_torch(value_buffer, dtype=wp.int32)
-    wp.utils.radix_sort_pairs(
-        _key_arr,
-        _val_arr,
-        count,
-    )
+    keys = key_warp if key_warp is not None else wp.from_torch(key_buffer)
+    values = value_warp if value_warp is not None else wp.from_torch(value_buffer)
+    if end_bit is None:
+        wp.utils.radix_sort_pairs(keys, values, count)
+    else:
+        wp.utils.radix_sort_pairs(keys, values, count, end_bit=end_bit)
     return key_buffer[:count], value_buffer[:count]
 
 

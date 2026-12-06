@@ -25,7 +25,7 @@ class ExecutionContext:
 
 
 class TransientLaunchArrayScope:
-    """Build ownerless array descriptors while retaining inputs until launch."""
+    """Build ownerless launch descriptors while this scope owns their tensor views."""
 
     __slots__ = ("_owners",)
 

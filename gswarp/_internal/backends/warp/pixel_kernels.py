@@ -93,6 +93,9 @@ def backward_pixels(
     grid_x: wp.int32,
     num_tiles: wp.int32,
     compute_depth: wp.int32,
+    has_alpha_grad: wp.int32,
+    write_footprint: wp.int32,
+    write_features: wp.int32,
     grad_points_xy: wp.array(dtype=wp.vec2),
     grad_depths: wp.array(dtype=wp.float32),
     grad_conic_opacity: wp.array(dtype=wp.vec4),
@@ -107,7 +110,7 @@ def backward_pixels(
         grad_color_flat[pixel], grad_color_flat[plane + pixel], grad_color_flat[2 * plane + pixel]
     )
     gz = grad_depth_flat[pixel] if compute_depth != 0 else 0.0
-    ga = grad_alpha_flat[pixel]
+    ga = grad_alpha_flat[pixel] if has_alpha_grad != 0 else 0.0
     behind = wp.dot(wp.vec3(background[0], background[1], background[2]), gc)
     trans = 1.0 - out_alpha_flat[pixel]
     last = n_contrib[pixel]
@@ -121,6 +124,10 @@ def backward_pixels(
             a = _compute_alpha(q, power)
             if a >= 1.0 / 255.0:
                 trans /= 1.0 - a
+                if write_features != 0:
+                    wp.atomic_add(grad_feature, i, trans * a * gc)
+                if write_footprint == 0:
+                    continue
                 rgb = wp.vec3(
                     features_flat[3 * i], features_flat[3 * i + 1], features_flat[3 * i + 2]
                 )
@@ -130,7 +137,6 @@ def backward_pixels(
                 behind = a * local + (1.0 - a) * behind
                 g = wp.exp(power)
                 dp = -0.5 * q[3] * g * da
-                wp.atomic_add(grad_feature, i, trans * a * gc)
                 if compute_depth:
                     wp.atomic_add(grad_depths, i, depth_feature_grad(value, compute_depth, trans * a * gz))
                 wp.atomic_add(

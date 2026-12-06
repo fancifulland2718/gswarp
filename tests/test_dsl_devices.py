@@ -144,6 +144,16 @@ class DeviceTests(unittest.TestCase):
             self.assertIn(devices["forge-cpu"]["active_device"], ("x64", "arm64"))
             self.assertEqual(devices["forge-cpu"]["errors"]["flow"]["ids"]["mismatches"], 0)
 
+    def test_legacy_warp_cpu_sort_runs_without_cuda_context(self):
+        from gswarp._internal.backends.warp import capabilities
+
+        with (
+            patch.object(capabilities, "_LEGACY_CUDA_UTILS", True),
+            patch.object(capabilities, "current_execution_context", side_effect=AssertionError),
+            patch.object(torch.cuda, "current_stream", side_effect=AssertionError),
+        ):
+            self.assertFalse(capabilities.needs_torch_cuda_utils(torch.device("cpu")))
+
     def test_warp_cpu_knn_oracle(self):
         from gswarp import distCUDA2
 

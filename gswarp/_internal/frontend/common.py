@@ -45,14 +45,27 @@ def run_typed_forward(plan, raster_settings, args, *, options=None):
     return result, options
 
 
-def run_typed_backward(plan, raster_settings, args, options, forward_state):
+def run_typed_backward(plan, raster_settings, args, options, forward_state, *, input_grads=None):
+    kwargs = {"forward_state": forward_state}
+    if input_grads is not None and getattr(plan.stages.backward, "accepts_input_grad_mask", False):
+        kwargs["input_grads"] = input_grads
     return run_with_runtime_overrides(
         plan.backend,
         raster_settings,
-        lambda: plan.stages.backward(*args, forward_state=forward_state),
+        lambda: plan.stages.backward(*args, **kwargs),
         flow=plan.flow,
         options=options,
     )
+
+
+def raster_autograd_outputs(result, *, owns_outputs):
+    values = (result.color, result.depth, result.alpha, result.proj_2d,
+              result.conic_2d, result.conic_2d_inv, *result.aux)
+    if owns_outputs:
+        # An opaque forward state or launch descriptor can own Tensor objects.
+        # Return views over the same storage to avoid ctx -> output -> ctx.
+        values = tuple(value.detach() for value in values)
+    return (values[0], result.radii, *values[1:])
 
 
 def adapt_outputs(plan, outputs, meta_type=None):
@@ -73,6 +86,7 @@ __all__ = [
     "backend_for",
     "mark_visible",
     "plan_for",
+    "raster_autograd_outputs",
     "raster_forward_args",
     "run_typed_backward",
     "run_typed_forward",

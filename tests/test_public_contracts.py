@@ -38,6 +38,18 @@ class GaussianInputNormalizationTests(unittest.TestCase):
 
 
 class KNNContractTests(unittest.TestCase):
+    @unittest.skipUnless(torch.cuda.is_available(), "requires CUDA")
+    def test_side_stream_morton_sort_matches_three_neighbors(self) -> None:
+        stream = torch.cuda.Stream()
+        with torch.cuda.stream(stream):
+            gen = torch.Generator(device="cuda").manual_seed(2262)
+            points = torch.rand((128, 3), device="cuda", generator=gen)
+            distances = (points[:, None] - points[None, :]).square().sum(dim=-1)
+            distances.fill_diagonal_(float("inf"))
+            expected = distances.topk(3, largest=False).values.mean(dim=1)
+            actual = distCUDA2(points)
+            torch.testing.assert_close(actual, expected)
+
     def test_empty_and_singleton_inputs_preserve_defined_results(self) -> None:
         empty = distCUDA2(torch.empty((0, 3), dtype=torch.float32))
         singleton = distCUDA2(torch.tensor([[1.0, 2.0, 3.0]], dtype=torch.float32))

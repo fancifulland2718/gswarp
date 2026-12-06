@@ -49,9 +49,17 @@ public API -> validation/autograd -> method plan
 
 Standard 3DGS and the optional flow backend share preprocessing, binning, runtime options, stream interop, workspace management, and most backward operations. Method-specific backend modules only adapt stage inputs, outputs, auxiliary data, and retained backward state.
 
-Every call snapshots its runtime options and binds Warp to the current PyTorch CUDA device and stream. Reusable workspaces and recorded launches are bounded by device/stream keys; forward-owned tensors remain attached to their autograd graph until backward releases them. `clear_warp_caches()` and `get_warp_cache_report()` provide explicit cache lifecycle control.
+Every call snapshots its runtime options and binds Warp to the current PyTorch CUDA device and stream. Reusable workspaces and recorded launches are bounded by device/stream keys. Each live forward graph owns its backward state. Discarding the graph releases that ownership even if backward never ran. `clear_warp_caches()` and `get_warp_cache_report()` provide explicit cache lifecycle control.
 
-The stable backend targets the declared minimum Warp version. Optional advanced backends are selected only when both their minimum version and required Warp capabilities are available; no advanced backend is enabled in the current release.
+Training code can use PyTorch CUDA Graphs for a fixed-shape photometric loss when each forward is followed by its backward. On 16K and 65K point subsets at 320 pixels wide, loss capture reduced ordinary step time including Adam by 10–13%. The benefit varied on full-size checkpoints. Capturing the full rasterizer on Warp 1.12 or 1.20 stops at the exact tile-reference count readback. [Capture measurements and lifetime requirements](docs/training_graph_capture.md)
+
+On Warp 1.20+, set `GSWARP_WARP_BACKEND=advanced` for standard or flow 3DGS to sort only the occupied tile-key bits. This is most useful when Gaussians cover many tiles. The default `auto` uses the stable plan. SSIM training has an independent opt-in, `GSWARP_SSIM_REGISTER_CAP=80`, for the two vertical tiled kernels. Set it before importing gswarp. See the [workload comparisons and compatibility notes](docs/warp_optional_paths.md).
+
+For reproducible gradient comparisons on a fixed GPU and software build, select the advanced standard 3DGS backend on Warp CUDA 1.20+ and set `backward_mode="deterministic"` in `GaussianRasterizationSettings`. It uses additional reference-sized buffers and takes longer than the default backward. [Repeatability and CUDA comparisons](docs/warp_tile_backward.md)
+
+Degree-2 and degree-3 SH backward now reads particle-major coefficients directly and skips particles with zero screen radius. On a 300K-particle SH3 workload this reduced peak additional Torch allocations within SH backward from 168 MiB to 58–59 MiB. [Integration measurements and Graphdeco comparison](docs/sh_backward_integration.md)
+
+RGB photometric training uses a CUDA warp ballot to count contributing pixels in each 8×4 group. Up to four pixels write gradients directly. Denser groups reduce their gradients before writing. On an RTX 4060 Laptop with Warp 1.20, replacing the previous tile sum shortened 144 Lego photometric steps (313K Gaussians, 800×800) by 9.7% and 12.6% in two runs. [Repeated steps, native CUDA timings and workload limits](docs/pixel_adjoint_pipeline.md)
 
 ---
 
@@ -65,6 +73,8 @@ The table below describes the Warp CUDA configuration. The CPU and Forge configu
 | NVIDIA GPU | Compute capability ≥ 7.0 (Volta) |
 | PyTorch | 1.13+ (with CUDA support) |
 | NVIDIA Warp | 1.8.0+ |
+
+Warp 1.12.0 is the training performance reference. Test Warp 1.20.0 on Python 3.11+ for native sorting on PyTorch side streams. Its default wheel requires Turing or newer and an R580-series driver. Volta on x86-64 requires a CUDA 12 build and compatible PyTorch. On the tested Windows system, Warp 1.8.1 is the earliest working rasterizer wheel. See the measurements and installation notes in the [version study](docs/warp_version_selection.md).
 
 ---
 
@@ -272,6 +282,8 @@ Then switch backends at each usage site using the `GSWARP_AVAILABLE` flag. A ref
 ---
 
 ## Benchmarks
+
+For end-to-end timing, the Truck study compares gswarp with native Graphdeco CUDA across nine training phases, including density updates, Adam and the final evaluation and save. It reports 30K and 50K projections alongside a backtest against archived full runs. [Phase timings, assumptions and estimates](docs/training_time_projection.md)
 
 The current package artifact was retested from a locally built installation, not from a checkout import. The CUDA reference was the native `diff_gaussian_rasterization` extension; gswarp was installed into a separate target directory and its source hash was checked before training. This prevents either package from shadowing the other through `PYTHONPATH`.
 

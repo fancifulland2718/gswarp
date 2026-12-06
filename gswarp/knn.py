@@ -9,9 +9,8 @@ Algorithm (mirrors original CUDA exactly):
 6. For each point: find 3 nearest neighbours using box pruning
 7. Return mean of the 3 nearest-neighbour squared distances per point
 
-GPU kernels use NVIDIA Warp.  torch is used only for:
-  - global min/max reduction (equivalent to CUB DeviceReduce)
-  - GPU memory allocation  (equivalent to cudaMalloc / thrust::device_vector)
+GPU kernels use NVIDIA Warp. PyTorch provides the global min/max reduction,
+storage, and a stable sort on streams/devices affected by older Warp releases.
 No C++/CUDA compilation required.
 """
 
@@ -19,6 +18,7 @@ import torch
 import warp as wp
 
 from ._stream import execution_context
+from ._internal.backends.warp.capabilities import needs_torch_cuda_utils
 from ._tuning import register_kernel_class, get_tuned_block_dim, FAMILY_COMPUTE, FAMILY_MEMORY, FAMILY_ATOMIC
 
 wp.init()
@@ -319,7 +319,8 @@ def _distCUDA2_impl(points: torch.Tensor, dsl="warp") -> torch.Tensor:
         max_z = min_z + eps
 
     # Step 2: Morton codes
-    codes = torch.empty(2 * P, dtype=torch.int32, device=device)
+    torch_sort = needs_torch_cuda_utils(device)
+    codes = torch.empty(P if torch_sort else 2 * P, dtype=torch.int32, device=device)
     wp_points = wp.from_torch(points)
 
     wp.launch(
@@ -336,15 +337,17 @@ def _distCUDA2_impl(points: torch.Tensor, dsl="warp") -> torch.Tensor:
     )
 
     # Step 3: radix sort by Morton code
-    sort_buf = torch.empty(2 * P, dtype=torch.int32, device=device)
-    sort_buf[:P] = torch.arange(P, dtype=torch.int32, device=device)
-    wp.utils.radix_sort_pairs(
-        wp.from_torch(codes, dtype=wp.int32),
-        wp.from_torch(sort_buf, dtype=wp.int32),
-        P,
-    )
-
-    sort_indices = sort_buf[:P].contiguous()
+    if torch_sort:
+        sort_indices = torch.argsort(codes, stable=True).to(torch.int32)
+    else:
+        sort_buf = torch.empty(2 * P, dtype=torch.int32, device=device)
+        sort_buf[:P] = torch.arange(P, dtype=torch.int32, device=device)
+        wp.utils.radix_sort_pairs(
+            wp.from_torch(codes, dtype=wp.int32),
+            wp.from_torch(sort_buf, dtype=wp.int32),
+            P,
+        )
+        sort_indices = sort_buf[:P]
     wp_sort_idx = wp.from_torch(sort_indices, dtype=wp.int32)
 
     # Step 4: gather into sorted SoA layout

@@ -57,7 +57,9 @@ class _RasterizeGaussians(torch.autograd.Function):
 
         result, execution_options = common.run_typed_forward(plan, raster_settings, args)
 
-        if means3D.is_cuda and "optional_output_grads" in plan.capabilities:
+        if getattr(plan.stages.backward, "accepts_missing_grads", False) or (
+            means3D.is_cuda and "optional_output_grads" in plan.capabilities
+        ):
             ctx.set_materialize_grads(False)
         ctx.plan = plan
         ctx.raster_settings = raster_settings
@@ -84,16 +86,7 @@ class _RasterizeGaussians(torch.autograd.Function):
             result.alpha,
             *state_tensors,
         )
-        return (
-            result.color,
-            result.radii,
-            result.depth,
-            result.alpha,
-            result.proj_2d,
-            result.conic_2d,
-            result.conic_2d_inv,
-            *result.aux,
-        )
+        return common.raster_autograd_outputs(result, owns_outputs=ctx.forward_state is not None)
 
     @staticmethod
     def backward(
@@ -163,19 +156,21 @@ class _RasterizeGaussians(torch.autograd.Function):
         checkpoint = getattr(ctx, "device_checkpoint", None)
         if checkpoint is not None:
             state = state._replace(device_checkpoint=checkpoint)
-        if state is None and plan.spec.filtering == "mip" and means3D.shape[0]:
-            # A retained Warp graph has released the projected state. Replay the
-            # original filtered projection using the options frozen by forward.
+        mip = plan.spec.filtering == "mip"
+        if state is None and means3D.shape[0] and (mip or ctx.execution_options.backward_mode == "deterministic"):
+            # Rebuild released Warp state with the same projection and reduction order.
             replay_args = common.raster_forward_args(
                 raster_settings, means3D, colors_precomp, opacities, scales, rotations, cov3Ds_precomp, sh
-            ) + (raster_settings.filter_variance,)
+            )
+            if mip:
+                replay_args += (raster_settings.filter_variance,)
             replay, _ = common.run_typed_forward(plan, raster_settings, replay_args, options=ctx.execution_options)
             state = replay.state
             del replay
         try:
             grads = common.run_typed_backward(
                 plan, raster_settings, args, ctx.execution_options,
-                state,
+                state, input_grads=ctx.needs_input_grad[1:9],
             )
         finally:
             # Arbitrary autograd context attributes are not released by PyTorch.

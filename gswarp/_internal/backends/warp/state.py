@@ -1,12 +1,14 @@
 from __future__ import annotations
 
-from typing import Any
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
 
 import torch
 
-from dataclasses import dataclass
-
 from ...methods.results import BinningState, ForwardResult, RenderStageResult
+
+if TYPE_CHECKING:
+    from ...._stream import TransientLaunchArrayScope
 
 
 @dataclass(slots=True)
@@ -37,6 +39,7 @@ class PreprocessBackwardInterop:
     cov3d: Any | None = None
     campos: Any | None = None
     clamped: Any | None = None
+    projection_owners: TransientLaunchArrayScope | None = None
 
 
 @dataclass(slots=True)
