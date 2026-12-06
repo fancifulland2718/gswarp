@@ -237,7 +237,9 @@ def main():
         from gswarp._internal.backends.dsl import requested_arch, selected_dsl
 
         dsl = selected_dsl()
-        arch = requested_arch(dsl) or ("cuda" if torch.cuda.is_available() else "cpu")
+        arch = requested_arch(dsl)
+        if arch is None:
+            arch = "cuda" if torch.cuda.is_available() and torch.cuda.device_count() > 0 else "cpu"
         args.backend = f"{dsl}-{arch}"
     shared = args.backend == "forge-vulkan-cuda"
     if args.forge_sort and (args.backend not in ("forge-cuda", "forge-vulkan", "forge-vulkan-cuda") or args.vulkan_sort_dxc):
