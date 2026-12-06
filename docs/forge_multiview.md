@@ -94,7 +94,11 @@ python examples/fit_multiview.py $scene runs/chair-graph --backend forge-vulkan-
 
 在装有本分支、Pillow、NumPy 和匹配的 Forge 运行时的 Python 3.14 环境中，从仓库根目录运行。每次使用一个新的输出目录。
 
+省略 `--backend` 时，示例沿用 `GSWARP_DSL` 与 `GSWARP_ARCH`。两个变量均未设置时，默认选择 Warp，在 CUDA 可用时使用 CUDA，其余情况使用 CPU。可用 `--backend warp-cpu` 或 `forge-cpu` 对照 CPU 上的完整训练，GPU 路径在一张卡上运行。
+
 ```powershell
+python examples/fit_multiview.py D:/new_test_gswarp/data/lego runs/lego-default
+python examples/fit_multiview.py D:/new_test_gswarp/data/lego runs/lego-cpu --backend forge-cpu
 python examples/fit_multiview.py D:/new_test_gswarp/data/lego runs/lego-vk --backend forge-vulkan
 python examples/fit_multiview.py D:/new_test_gswarp/data/lego runs/lego-shared --backend forge-vulkan-cuda
 python examples/fit_multiview.py D:/new_test_gswarp/data/lego runs/lego-next --backend forge-vulkan --resume runs/lego-vk/model.pt --steps 64

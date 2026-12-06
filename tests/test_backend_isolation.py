@@ -40,6 +40,9 @@ def _check_isolation(dsl, arch):
         )
         assert gswarp.GaussianRasterizer(settings).markVisible(points).item()
         choose.assert_called_once_with(dsl)
+        if "GSWARP_DSL" not in os.environ:
+            from gswarp._internal.backends.select import resolve_backend
+            assert resolve_backend("baseline_3dgs").backend.__name__.endswith(".warp.backend_3dgs")
         for name, run in operations(arch):
             choose.reset_mock()
             run()
@@ -49,8 +52,11 @@ def _check_isolation(dsl, arch):
 
 
 class BackendIsolationTests(unittest.TestCase):
-    def run_backend(self, dsl, arch="cpu"):
+    def run_backend(self, dsl, arch="cpu", *, use_defaults=False):
         env = dict(os.environ, GSWARP_DSL=dsl, GSWARP_ARCH=arch, GSWARP_WARP_BACKEND="stable")
+        if use_defaults:
+            for key in ("GSWARP_DSL", "GSWARP_ARCH", "GSWARP_WARP_BACKEND"):
+                env.pop(key, None)
         if dsl == "forge":
             # A Warp-only compiler option must have no effect on a Forge run.
             env["GSWARP_SSIM_REGISTER_CAP"] = "80"
@@ -60,12 +66,12 @@ class BackendIsolationTests(unittest.TestCase):
                                 capture_output=True, text=True, errors="replace", timeout=180)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
-    def test_warp_public_operators(self):
-        self.run_backend("warp")
+    def test_default_warp_public_operators_on_cpu(self):
+        self.run_backend("warp", use_defaults=True)
 
     @unittest.skipUnless(torch.cuda.is_available(), "CUDA is optional")
     def test_cold_warp_cuda_submission(self):
-        self.run_backend("warp", "cuda")
+        self.run_backend("warp", "cuda", use_defaults=True)
 
     @unittest.skipUnless(importlib.util.find_spec("taichi_forge"), "Forge is optional")
     def test_forge_public_operators(self):

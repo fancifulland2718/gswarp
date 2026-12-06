@@ -2,9 +2,9 @@
 
 [English](README.md) · **中文**
 
-Warp 支持 CUDA 和 CPU。设置 `GSWARP_DSL=forge` 可为 Standard、Generated、Mip、Flow、SSIM 和精确 KNN 选择 Taichi-Forge，再用 `GSWARP_ARCH=cpu`、`cuda` 或 `vulkan` 选择设备。Forge Vulkan 接收 CPU 张量并将数据传到 GPU。两种 DSL 共享 PyTorch 的 2DGS surfel 实现。[安装说明](docs/forge_backend.md) · [设备验证与性能](docs/forge_devices.md) · [逐项算子对照](docs/forge_operator_map.md)
+gswarp 用 Python 实现 3D Gaussian 光栅化、SSIM 损失和精确 KNN 初始化。**默认后端是 Warp。** 直接传入 Torch CUDA 张量就在该 GPU 上计算，传入 CPU 张量就在 CPU 上计算。Standard 与 Flow 默认使用 Warp stable 实现。
 
-gswarp 是一个基于 **NVIDIA Warp** 的 3D Gaussian Splatting 加速后端，用纯 Python 重新实现了 3DGS 训练管线中的三个核心 CUDA 模块——光栅化器、SSIM 损失和 KNN 初始化。无需 C++/CUDA 编译，通过 pip 安装后即可直接替换原有 CUDA 实现。
+设置 `GSWARP_DSL=forge` 可选择 Taichi-Forge。`GSWARP_ARCH` 可为两种 DSL 指定 `cpu` 或 `cuda`，Forge 还支持 `vulkan`。Forge 每个进程使用一个计算设备，目前仅支持单卡执行。输出与梯度返回输入所在设备。普通 Vulkan 算子通过主机暂存 Torch 张量，Vulkan RGB 训练工作区可与同卡 Torch CUDA 共享显存。两种 DSL 的 2DGS surfel 几何均使用 PyTorch。[安装说明](docs/forge_backend.md) · [单卡实测与设备选择](docs/forge_devices.md) · [逐项算子对照](docs/forge_operator_map.md)
 
 > **许可证**：[Apache License 2.0](LICENSE)。第三方归属见 [NOTICE](NOTICE)。
 

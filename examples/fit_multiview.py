@@ -187,7 +187,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scene", type=Path)
     parser.add_argument("output", type=Path, help="Fresh output directory for this run")
-    parser.add_argument("--backend", choices=("forge-vulkan", "forge-vulkan-cuda", "forge-cuda", "warp-cuda"), required=True)
+    parser.add_argument(
+        "--backend", choices=("warp-cpu", "warp-cuda", "forge-cpu", "forge-cuda", "forge-vulkan", "forge-vulkan-cuda"),
+        help="Override GSWARP_DSL and GSWARP_ARCH. By default use Warp on CUDA when available, otherwise CPU.",
+    )
     parser.add_argument("--auto-tune", action="store_true", help="Enable gswarp runtime tuning for these views")
     parser.add_argument("--points", type=int, default=8192)
     parser.add_argument("--width", type=int, default=192)
@@ -230,14 +233,22 @@ def main():
     if args.resume_lr_factor is not None and (args.resume is None or not math.isfinite(args.resume_lr_factor)
                                                or args.resume_lr_factor <= 0):
         parser.error("resume-lr-factor requires --resume and a positive finite factor")
+    if args.backend is None:
+        from gswarp._internal.backends.dsl import requested_arch, selected_dsl
+
+        dsl = selected_dsl()
+        arch = requested_arch(dsl) or ("cuda" if torch.cuda.is_available() else "cpu")
+        args.backend = f"{dsl}-{arch}"
     shared = args.backend == "forge-vulkan-cuda"
-    if args.forge_sort and (args.backend == "warp-cuda" or args.vulkan_sort_dxc):
-        parser.error("--forge-sort requires a Forge backend and is exclusive with --vulkan-sort-dxc")
+    if args.forge_sort and (args.backend not in ("forge-cuda", "forge-vulkan", "forge-vulkan-cuda") or args.vulkan_sort_dxc):
+        parser.error("--forge-sort requires a Forge GPU backend and is exclusive with --vulkan-sort-dxc")
     if (args.vulkan_sort_dxc or args.vulkan_adjoint_graph) and not shared:
         parser.error("Vulkan training Graph options require --backend forge-vulkan-cuda")
     if args.cuda_device_count and args.backend != "forge-cuda":
         parser.error("--cuda-device-count requires --backend forge-cuda")
     dsl, arch = args.backend.split("-")[:2]
+    if arch == "cpu" and args.profile_step is not None:
+        parser.error("--profile-step uses the GPU profiler and requires GPU execution")
     os.environ.update(GSWARP_DSL=dsl, GSWARP_ARCH=arch)
     from gswarp.rasterizer import set_compute_depth
 
@@ -256,7 +267,7 @@ def main():
 
             interop = scope = VulkanRGBTraining(args.pair_capacity, sort_compiler_path=args.vulkan_sort_dxc,
                                                adjoint_graph=args.vulkan_adjoint_graph, sort_provider=args.forge_sort)
-        else:
+        elif arch != "cpu":
             provider = args.forge_sort or "native"
             if arch == "vulkan" or args.cuda_device_count:
                 provider = "device_" + provider
@@ -275,7 +286,7 @@ def main():
     def fence():
         if device.type == "cuda":
             torch.cuda.current_stream(device).synchronize()
-        else:
+        elif dsl == "forge":
             ti.sync()
 
     set_compute_depth(False)

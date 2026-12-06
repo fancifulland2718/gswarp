@@ -28,17 +28,18 @@ class ForgeBindingTests(unittest.TestCase):
         torch.testing.assert_close(actual, expected.cpu())
         torch.testing.assert_close(host_grad, gpu_grad.cpu())
 
-    def test_cuda_binding_matches_forge_uuid_across_visible_ordinals(self):
-        from types import SimpleNamespace
+    def test_cuda_binding_matches_the_active_gpu(self):
         from uuid import UUID
         from gswarp._internal.backends.forge import runtime
 
-        ids = [UUID(int=1), UUID(int=2)]
-        interop = SimpleNamespace(current_cuda_device_uuid=lambda: ids[1].bytes)
-        with patch.object(runtime.ti, "interop", interop, create=True), \
-             patch.object(torch.cuda, "device_count", return_value=2), \
-             patch.object(torch.cuda, "get_device_properties", side_effect=lambda i: SimpleNamespace(uuid=ids[i])):
-            self.assertEqual(runtime._cuda_storage_device.__wrapped__(0), torch.device("cuda", 1))
+        with patch.dict("os.environ", GSWARP_ARCH="cuda"):
+            target = runtime.resolve_target(torch.device("cpu"))
+        self.assertEqual(target.arch, "cuda")
+        torch_uuid = getattr(torch.cuda.get_device_properties(target.device), "uuid", None)
+        forge_uuid = getattr(getattr(runtime.ti, "interop", None), "current_cuda_device_uuid", None)
+        if torch_uuid is None or forge_uuid is None:
+            self.skipTest("Both runtimes must expose a UUID to compare physical devices")
+        self.assertEqual(UUID(str(torch_uuid)), UUID(bytes=forge_uuid()))
 
     def test_mark_visible_with_host_camera_and_cuda_execution(self):
         from test_classic_variant_methods_cuda import _settings
