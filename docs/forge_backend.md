@@ -81,6 +81,10 @@ RTX 5090 上，213 万点、979×546 的成熟 Truck 场景中，该选项使 To
 
 ### 张量所有权的实测差异
 
-直接调用 Forge 0.7.1 的 eager kernel 并传 Torch Tensor 时，绑定器会尝试创建 managed DLPack view。本机 4,096 点前反向循环在 Torch 同步后仍每步多持有约 1.88 MB，显式 `ti.sync()` 后下降。可用同一 CUDA kernel 重复接收新分配的 Torch 输出，分别在 `torch.cuda.synchronize()` 与 `ti.sync()` 后记录 `torch.cuda.memory_allocated()` 来定位该现象。
+此前用 Forge 0.7.1 的 eager kernel 直接接收 Torch Tensor 时，绑定器会创建 managed DLPack view。该版本在本机 4,096 点前反向循环中，Torch 同步后仍每步多持有约 1.88 MB，显式 `ti.sync()` 后下降。
+
+Forge 开发提交 `44a4e36d7` 加入了按 CUDA 流完成情况释放临时持有者的机制。用本地 `270846d4` 在 RTX 5090 上复测 4,096 点、192 次前反向，每 16 次等 Torch 流完成后采样，公开 eager 入口比热身基线多持有的 Torch 显存稳定在 688 KiB，借用入口为 0。结束时显式排空，两者都回到基线。两条路径在循环内的 Forge 程序同步和凭据等待计数增量均为 0。
+
+绑定开销仍会影响完整调用。另一次 256 点、64×48、非默认 CUDA 流的正反序对照中，含损失和反向的耗时中位数为借用入口 2.31–2.79 ms、公开 eager 入口 7.74–7.90 ms、公开入口复用 8 个 DLPack view 时 6.61–6.76 ms。更换入口时应同时复核原位更新、存储替换、非默认流上的梯度和整步耗时。
 
 本分支复用 Forge 的 JIT 类型检查与编译入口，并在一处绑定借用的连续 Torch 存储。它将生命周期交还给本来就拥有这些分配的 Torch stream allocator。回归测试在释放计算图后检查重复运行的显存，快速迭代无需在每次 kernel 后同步整个设备。该适配使用版本相关的 launch context 接口，所以可选依赖固定在 0.7.1。

@@ -88,9 +88,9 @@ def launch(kernel, *args):
 def _submit_borrowed(kernel, args, device=_cuda, native_bindings=None):
     """Bind borrowed Torch buffers and Forge-owned ndarrays in the same launch.
 
-    The eager managed DLPack route retires owners on Program synchronization.
-    Our manual, void kernels only borrow dense arrays during this submission.
-    Torch stream order and record_stream cover the allocation lifetime.
+    These void kernels reuse their argument layout and borrow dense tensors.
+    When the caller uses a non-default CUDA stream, launch() orders the two
+    streams and records borrowed storage with the Torch allocator.
     """
     primal = kernel._primal
     if len(args) != len(primal.arguments):
