@@ -9,7 +9,7 @@
 | 常规训练与性能对照 | 已验证的 Warp 1.12.0，支持 Python 3.10 | 使用默认配置 |
 | Standard 或 flow 3DGS 的 tile 排序 | Warp ≥1.20、公开 radix 接口暴露 `end_bit` | `GSWARP_WARP_BACKEND=advanced`。支持两种 Warp sort mode；显式 `torch` 使用原有 Torch 路径 |
 | Standard 3DGS 逐位重复的反向 | Warp ≥1.20，advanced 后端 | 在现有设置中设 `backward_mode="deterministic"`，适用于梯度对照。[代价和覆盖范围](warp_tile_backward.md) |
-| Same-padding SSIM 的垂直训练 kernel | Warp 的 `@wp.kernel` 暴露 `cuda_max_registers`（自 1.17），编译 Toolkit ≥12.4；性能验证使用 1.20 | **导入 gswarp 前**设置 `GSWARP_SSIM_REGISTER_CAP=80`，默认 `auto` |
+| Same-padding SSIM 的垂直训练 kernel | Warp 的 `@wp.kernel` 暴露 `cuda_max_registers`（自 1.17），编译 Toolkit ≥12.4；性能验证使用 1.20 | **首次调用 Warp SSIM 前**设置 `GSWARP_SSIM_REGISTER_CAP=80`，默认 `auto` |
 
 Rasterizer 的 `auto` 和 `stable` 都保留全宽排序。显式 `advanced` 只对已接入的 standard、flow 方法族生效，其他方法族或不满足版本条件的安装会报明原因。1.19 已有位区间形参，但 1.20 同时修复了原生工具的侧流资源生命周期和设备选择问题，因此将这条 gswarp 路径验证在 1.20 上。Python 3.10、最低依赖、GPU 架构及默认 wheel 与 CUDA 12 wheel 的安装策略沿用首轮结论。1.8.0 是元数据下界，1.8.1 是这台机器上通过 Rasterizer 的最低补丁版。[版本与安装报告](warp_version_selection.md) · [Warp 1.20 排序实现](https://github.com/NVIDIA/warp/blob/v1.20.0/warp/_src/utils.py#L331-L445) · [设备修复 GH-2262](https://github.com/NVIDIA/warp/issues/2262)
 

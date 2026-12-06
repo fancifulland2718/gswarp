@@ -51,7 +51,7 @@ gswarp 是一个基于 **NVIDIA Warp** 的 3D Gaussian Splatting 加速后端，
 
 每次调用都会冻结自己的运行时选项，并将 Warp 绑定到当前 PyTorch CUDA 设备和 stream。可复用 workspace 与 recorded launch 按设备和 stream 有界缓存。每个活跃的 forward 图持有自己的反向状态，直接丢弃图也会释放这份引用。`clear_warp_caches()` 和 `get_warp_cache_report()` 用于显式管理缓存生命周期。
 
-Warp 1.20+ 下，standard 和 flow 3DGS 可设置 `GSWARP_WARP_BACKEND=advanced`，让 radix sort 只处理 tile 编号占用的位，适合粒子覆盖大量 tile 的输入。默认 `auto` 选择 stable。SSIM 训练另有独立选项 `GSWARP_SSIM_REGISTER_CAP=80`，在导入 gswarp 前设置，仅作用于两个垂直 tiled kernel。[工作负载对照与适用条件](docs/warp_optional_paths.md)
+Warp 1.20+ 下，standard 和 flow 3DGS 可设置 `GSWARP_WARP_BACKEND=advanced`，让 radix sort 只处理 tile 编号占用的位，适合粒子覆盖大量 tile 的输入。默认 `auto` 选择 stable。SSIM 训练另有独立选项 `GSWARP_SSIM_REGISTER_CAP=80`，在首次调用 Warp SSIM 前设置，仅作用于两个垂直 tiled kernel。[工作负载对照与适用条件](docs/warp_optional_paths.md)
 
 在同一 GPU 和软件版本上做逐位梯度对照时，可用 Warp CUDA 1.20+ 上 standard 3DGS 的 advanced 后端，并在 `GaussianRasterizationSettings` 中设置 `backward_mode="deterministic"`。该模式按 tile 引用数分配额外缓冲区，反向耗时也更长。[重复性、显存和原生 CUDA 对照](docs/warp_tile_backward.md)
 

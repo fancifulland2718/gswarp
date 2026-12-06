@@ -128,7 +128,7 @@ Regression tests additionally cover multiple live forwards, retained graphs, non
 
 ## Known Limitations
 
-For same-padding training, set `GSWARP_SSIM_REGISTER_CAP=80` before importing gswarp to cap registers in the tiled vertical forward and backward kernels. Warp introduced the decorator option in 1.17, and its compiler requires CUDA Toolkit 12.4+ for the cap to take effect. The measured configuration uses Warp 1.20 on Ada. The default is `auto`. Valid padding and inference use separate kernels. [Measured registers and training-step times](warp_optional_paths.md)
+For same-padding training, set `GSWARP_SSIM_REGISTER_CAP=80` before the first Warp SSIM call to cap registers in the tiled vertical forward and backward kernels. Warp introduced the decorator option in 1.17, and its compiler requires CUDA Toolkit 12.4+ for the cap to take effect. The measured configuration uses Warp 1.20 on Ada. The default is `auto`. Valid padding and inference use separate kernels. [Measured registers and training-step times](warp_optional_paths.md)
 
 - The stable implementation keeps the four-pass separable algorithm and therefore materializes intermediate image-sized buffers.
 - Training plans are bounded, but each live autograd graph requires a private lease until that graph is released.
