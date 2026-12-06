@@ -587,10 +587,14 @@ def rasterize_gaussians_backward_typed(
     center_grad, conic_grad = center.view(n, 2), conic.view(n, 3)
     active_sh = min(16, (degree + 1) ** 2)
     full_sh = sh.numel() > 0 and sh.numel() == n * active_sh * 3
-    gsh = torch.empty_like(sh, memory_format=torch.contiguous_format) if full_sh else zeros(sh)
     commands = []
     ranges, ids, last, transmittance = (checkpoint.raster_args if checkpoint is not None else
                                         (p.raster_regions, p.point_list, p.last, p.transmittance))
+    sparse_sh = bool(sh.numel() and not get_active_compute_depth()
+                     and get_active_binning_sort_mode() != "global_depth"
+                     and tiles.prefer_sparse_sh((ranges.shape[0], n, pair_count)))
+    clear_sh = sparse_sh or not full_sh
+    gsh = zeros(sh) if clear_sh else torch.empty_like(sh, memory_format=torch.contiguous_format)
     if ids.numel():
         if get_active_binning_sort_mode() == "global_depth":
             mode = resolve_tile_coverage_mode_id(get_active_tile_coverage_mode(), BASELINE_3DGS_COVERAGE)
@@ -651,7 +655,7 @@ def rasterize_gaussians_backward_typed(
         commands.append((geometry.covariance_backward, args, ("gs", "gq"), ()))
     if sh.numel():
         packed = p.rgb_mask is not None
-        adjoint = appearance.backward_masked if packed else appearance.backward
+        adjoint = appearance.backward_kernel(packed, sparse_sh)
         args = (
             means,
             camera,
@@ -662,7 +666,7 @@ def rasterize_gaussians_backward_typed(
             gsh.reshape(n, -1, 3),
             gmean,
         )
-        commands.append((adjoint, args, ("g_sh", "g_mean"), () if full_sh else ("g_sh",)))
+        commands.append((adjoint, args, ("g_sh", "g_mean"), ("g_sh",) if clear_sh else ()))
     results = (
         proxy,
         rgb_grad if colors.numel() else zeros(colors),
@@ -679,7 +683,8 @@ def rasterize_gaussians_backward_typed(
                 batch.launch(*command)
             batch.readback(results)
     else:
-        launch_batch(commands, results)
+        zeroed = (center_grad, conic_grad, depth_grad, gopacity, rgb_grad)
+        launch_batch(commands, results, zeroed=(*zeroed, gsh) if clear_sh else zeroed)
     return results
 
 

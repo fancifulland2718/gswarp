@@ -149,6 +149,24 @@ class ForgeCUDA(unittest.TestCase):
             for actual, reference in zip(packed, ordinary, strict=True):
                 self.assertTrue(torch.equal(actual.view(torch.int32), reference.view(torch.int32)))
 
+    def test_sparse_sh_preserves_zero_rows_and_unused_degrees(self):
+        from gswarp._internal.backends.forge import tiles
+
+        data = scene(sh=True, count=97)
+        with dsl("forge"):
+            for degree in (1, 3):
+                config = settings()._replace(depth_mode="none", sh_degree=degree)
+                grads = []
+                for sparse in (False, True):
+                    with patch.object(tiles, "prefer_sparse_sh", return_value=sparse):
+                        radii, outputs = render(data, config)
+                        grads.append(torch.autograd.grad(outputs[0].sum(), (data["sh"], data["means3D"])))
+                for got, ref in zip(grads[1], grads[0]):
+                    torch.testing.assert_close(got, ref, rtol=3e-5, atol=2e-6)
+                self.assertTrue((radii == 0).any())
+                self.assertEqual(grads[1][0][radii == 0].count_nonzero().item(), 0)
+                self.assertEqual(grads[1][0][:, (degree + 1) ** 2:].count_nonzero().item(), 0)
+
     def test_standard_outputs_and_gradients(self):
         s = settings()
         # Nontrivial camera rotation, perspective division, hidden points and edge tiles.

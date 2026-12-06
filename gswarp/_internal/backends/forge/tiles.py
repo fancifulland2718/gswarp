@@ -639,7 +639,8 @@ def _cuda_raster_caps(generation):
 # Gaussian count and mean pairs per tile). An unknown class keeps the device default.
 _grouped_5090 = frozenset({(1024, 65536, 256), (1024, 4096, 16),
                            (4096, 65536, 128), (4096, 4096, 8)})
-_grouped_no_depth_cuda_5090 = frozenset({(4096, 131072, 256), (4096, 262144, 256)})
+_dense_rgb_5090 = frozenset({(4096, 2097152, 512), (4096, 2097152, 1024)})
+_grouped_no_depth_cuda_5090 = _dense_rgb_5090 | {(4096, 131072, 256), (4096, 262144, 256)}
 _shared_cuda_5090 = frozenset({(512, 65536, 512), (1024, 65536, 256), (4096, 65536, 128)})
 _shared_vulkan_5090 = _shared_cuda_5090 | _grouped_5090 | {
     (128, 4096, 64), (128, 65536, 1024), (512, 4096, 32),
@@ -655,6 +656,16 @@ def _is_5090(arch, caps):
         return caps.get("device_name") == "NVIDIA GeForce RTX 5090" and caps.get("device_compute_capability") == 120
     identity = caps.get("vendor_id"), caps.get("device_id"), caps.get("subgroup_size")
     return arch == ti.vulkan and identity == (0x10de, 0x2b85, 32)
+
+
+def prefer_sparse_sh(workload):
+    if _workload_key(workload) not in _dense_rgb_5090:
+        return False
+    arch = active_arch()
+    generation = ti.lang.impl.runtime_generation()
+    if arch == ti.cuda:
+        return _is_5090(arch, _cuda_raster_caps(generation))
+    return arch == ti.vulkan and _is_5090(arch, _vulkan_raster_caps(generation))
 
 
 def select_raster(mode, arch, caps=None, workload=None, *, with_depth=True):
@@ -681,12 +692,14 @@ def select_raster(mode, arch, caps=None, workload=None, *, with_depth=True):
             raise ValueError("subgroup raster requires Vulkan compute subgroup arithmetic and 256 threads per block")
         return "subgroup"
     if capable:
-        if not caps["native_f32_atomic_add"] or (_is_5090(arch, caps) and _workload_key(workload) in _grouped_5090):
+        key = _workload_key(workload)
+        grouped = key in _grouped_5090 or (not with_depth and key in _dense_rgb_5090)
+        if not caps["native_f32_atomic_add"] or (_is_5090(arch, caps) and grouped):
             return "subgroup"
     return "pixel"
 
 
-def select_forward(request, mode, route, arch, caps, workload):
+def select_forward(request, mode, route, arch, caps, workload, *, with_depth=True):
     original = "warp32" if route.startswith("warp32") else "pixel"
     if request == "device" or (request == "auto" and mode != "auto"):
         return original
@@ -701,6 +714,8 @@ def select_forward(request, mode, route, arch, caps, workload):
         raise ValueError("GSWARP_FORGE_FORWARD must be auto, device, shared or pixel")
     if shared_ok and _is_5090(arch, caps):
         key = _workload_key(workload)
+        if not with_depth and key in _dense_rgb_5090:
+            return "shared"
         if key in (_shared_cuda_5090 if arch == ti.cuda else _shared_vulkan_5090):
             return "shared"
         if arch == ti.cuda and key == (4096, 4096, 8):
@@ -720,7 +735,7 @@ def _raster_selection(workload, *, backward_only=False, with_depth=True):
         caps = _cuda_raster_caps(generation)
     route = select_raster(mode, arch, caps, workload, with_depth=with_depth)
     request = os.environ.get("GSWARP_FORGE_FORWARD", "auto")
-    forward = select_forward(request, mode, route, arch, caps, workload)
+    forward = select_forward(request, mode, route, arch, caps, workload, with_depth=with_depth)
     if workload is not None:
         source = "override" if mode != "auto" else "device_default"
         if mode == "auto" and route != select_raster(mode, arch, caps):

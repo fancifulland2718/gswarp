@@ -191,6 +191,10 @@ def run_case(target, repeats, directory, storage=None):
     if dsl == "forge":
         import taichi_forge as ti
 
+        from gswarp._internal.backends.forge.runtime import last_transport, resolve_target
+
+        torch_execution = resolve_target(torch.device(device)).device.type
+        details["tensor_transport"] = last_transport()
         actual = ti.lang.impl.get_runtime().prog.config().arch
         if actual != getattr(ti, arch):
             raise RuntimeError(f"Requested {arch}, Forge ran on {actual.name}")
@@ -214,11 +218,12 @@ def run_case(target, repeats, directory, storage=None):
         import warp as wp
 
         active = str(wp.get_device(arch))
+        torch_execution = arch
     # The shared surfel stages use Torch on the eager binding device.
     # Other entries identify the main compute provider and may also use Torch helpers.
     details["torch_input_device"] = device
     details["operator_execution"] = {
-        name: {"provider": "torch", "device": "cuda" if arch == "cuda" else "cpu"}
+        name: {"provider": "torch", "device": torch_execution}
         if name == "surfel" else {"provider": dsl, "device": arch}
         for name in times
     }

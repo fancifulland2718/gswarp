@@ -93,7 +93,7 @@ def _transfer(rows, stream, upload):
                 dst.copy_(src, non_blocking=True)
 
 
-def submit_batch(commands, device, submit, results=None):
+def submit_batch(commands, device, submit, results, zeroed):
     """Keep intermediate writes in Vulkan until the last command has consumed them."""
     pool = available_pool(ti.lang.impl.runtime_generation(), device)
     if pool is None:
@@ -134,7 +134,17 @@ def submit_batch(commands, device, submit, results=None):
             for row in writes:
                 row.written = True
             launches.append((kernel, args, native))
-        _transfer([row for row in rows.values() if row.upload], stream, True)
+        # A fresh zero accumulator can be initialized on the Vulkan queue.
+        # Keep ordinary read/modify/write arguments on the upload path.
+        zeros = {t.data_ptr() for t in zeroed}
+        inputs = []
+        for (ptr, _), row in rows.items():
+            if row.upload:
+                if ptr in zeros:
+                    ti.lang.impl.get_runtime().prog.fill_int(row.owner.ndarray.arr, 0)
+                else:
+                    inputs.append(row)
+        _transfer(inputs, stream, True)
         for kernel, args, native in launches:
             submit(kernel, args, device, native)
         wanted = None if results is None else {t.data_ptr() for t in results}

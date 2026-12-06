@@ -137,7 +137,7 @@ def launch(kernel, *args, outputs=None, preserve=()):
     launch_batch(((kernel, args, outputs, preserve),))
 
 
-def launch_batch(commands, results=None):
+def launch_batch(commands, results=None, *, zeroed=()):
     """Submit dependent kernels together, with one handoff on a non-default stream."""
     bound = [(kernel, tuple(a.contiguous() if isinstance(a, torch.Tensor) else a for a in args), outputs, keep)
              for kernel, args, outputs, keep in commands]
@@ -149,7 +149,7 @@ def launch_batch(commands, results=None):
             from .shared_storage import submit_batch
 
             with _lock:
-                submit_batch(bound, device, _submit_borrowed, results)
+                submit_batch(bound, device, _submit_borrowed, results, zeroed)
             return
     device = _cuda_storage_device(ti.lang.impl.runtime_generation()) if arch == ti.cuda else _cpu
     caller = torch.cuda.current_stream(device) if arch == ti.cuda else None

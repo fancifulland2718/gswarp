@@ -1,5 +1,7 @@
 """Real SH through degree three; basis value followed by Cartesian derivatives."""
 
+from functools import lru_cache
+
 from .geometry import array, points, scalars, vec3, vec4
 from .runtime import ti
 
@@ -95,7 +97,8 @@ def normalized_adjoint(vector, grad):
     return (squared * grad - vector * vector.dot(grad)) / ti.sqrt(ti.max(squared**3, 1e-20))
 
 
-def _backward_kernel(packed):
+@lru_cache(maxsize=4)
+def backward_kernel(packed, precleared):
     saved_rgb = rgb_masks if packed else points
 
     @ti.kernel
@@ -110,10 +113,6 @@ def _backward_kernel(packed):
         g_mean: points,
     ):
         for i in range(means.shape[0]):
-            d = means[i] - vec3(camera[0], camera[1], camera[2])
-            inv_length = 1 / ti.sqrt(ti.max(d.dot(d), 1e-20))
-            original = d
-            d *= inv_length
             grad = vec3(0)
             if ti.static(packed):
                 mask = ti.i32(raw[i])
@@ -121,6 +120,13 @@ def _backward_kernel(packed):
                     grad[channel] = ti.select((mask & (1 << channel)) != 0, g_rgb[i][channel], 0.0)
             else:
                 grad = ti.select(raw[i] >= 0, g_rgb[i], 0.0)
+            if ti.static(precleared):
+                if not grad.any():
+                    continue
+            d = means[i] - vec3(camera[0], camera[1], camera[2])
+            inv_length = 1 / ti.sqrt(ti.max(d.dot(d), 1e-20))
+            original = d
+            d *= inv_length
             gd = vec3(0)
             for k in range(count):
                 h = harmonic(k, d)
@@ -131,5 +137,5 @@ def _backward_kernel(packed):
     return backward
 
 
-backward = _backward_kernel(False)
-backward_masked = _backward_kernel(True)
+backward = backward_kernel(False, False)
+backward_masked = backward_kernel(True, False)

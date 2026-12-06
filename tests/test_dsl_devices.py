@@ -76,6 +76,16 @@ class DeviceTests(unittest.TestCase):
             self.assertEqual(tiles.select_raster("warp32", tiles.ti.cuda, cuda, work, with_depth=False), "warp32")
             self.assertEqual(tiles.select_raster("auto", tiles.ti.vulkan, vk, work, with_depth=False), "pixel")
             self.assertEqual(tiles.select_raster("auto", tiles.ti.cuda, {}, work, with_depth=False), "warp32")
+        for arch, caps, grouped, original in (
+            (tiles.ti.cuda, cuda, "warp32_subgroup", "warp32"), (tiles.ti.vulkan, vk, "subgroup", "pixel"),
+        ):
+            for pairs in (983356, 1347618):
+                work = (2170, 1512714, pairs)
+                for depth, expected in ((False, grouped), (True, original)):
+                    route = tiles.select_raster("auto", arch, caps, work, with_depth=depth)
+                    self.assertEqual(route, expected)
+                    self.assertEqual(tiles.select_forward("auto", "auto", route, arch, caps, work, with_depth=depth),
+                                     original if depth else "shared")
         for arch, caps, base, grouped in ((tiles.ti.cuda, cuda, "warp32", "warp32_subgroup"),
                                           (tiles.ti.vulkan, vk, "pixel", "subgroup")):
             for work in (large, (1024, 65536, 180000), (1024, 4096, 12000), (2500, 4096, 17500)):
