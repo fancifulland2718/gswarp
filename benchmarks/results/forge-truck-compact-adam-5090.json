@@ -1,0 +1,2011 @@
+{
+  "scene": "Truck",
+  "checkpoint": 5000,
+  "python": "3.14.3",
+  "torch": "2.11.0+cu130",
+  "gpu": "RTX 5090",
+  "device_uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+  "source_base": "b866bdd",
+  "archive_state": "Experiments, production defaults unchanged",
+  "standard_configuration": "SH3, L1+DSSIM, dense fused Adam, 1512714 initial points, resumed 5001..5101 with densification at 5100",
+  "vulkan_first": {
+    "method": "Each arm visits each contiguous camera block once across rotated fresh resumes. Actual model/Adam state advances inside a block. A block boundary waits for completion. Arm changes can produce small training-trajectory differences.",
+    "means_ms": {
+      "baseline": 25.232735227539457,
+      "compact": 24.980395455548372,
+      "ssim": 25.171934092544358,
+      "combined": 24.15245908989825
+    },
+    "comparisons": {
+      "compact": {
+        "mean_change_percent": -1.0000492206476141,
+        "median_paired_block_change_percent": -0.20212233805964042,
+        "faster_blocks": 4,
+        "blocks": 8
+      },
+      "ssim": {
+        "mean_change_percent": -0.24096133235980144,
+        "median_paired_block_change_percent": 1.1175640405190534,
+        "faster_blocks": 4,
+        "blocks": 8
+      },
+      "combined": {
+        "mean_change_percent": -4.2812486553664435,
+        "median_paired_block_change_percent": -2.901759499697154,
+        "faster_blocks": 6,
+        "blocks": 8
+      }
+    },
+    "sources": [
+      {
+        "tag": "tri-joint-0-r0",
+        "blocks": [
+          {
+            "block": 0,
+            "first": 5006,
+            "last": 5016,
+            "arm": "baseline",
+            "compact_updates": 0,
+            "retained_partials": 0,
+            "step_ms": 26.775063650513236
+          },
+          {
+            "block": 1,
+            "first": 5017,
+            "last": 5027,
+            "arm": "compact",
+            "compact_updates": 11,
+            "retained_partials": 0,
+            "step_ms": 24.7955818194896
+          },
+          {
+            "block": 2,
+            "first": 5028,
+            "last": 5038,
+            "arm": "combined",
+            "compact_updates": 11,
+            "retained_partials": 11,
+            "step_ms": 24.469300003891643
+          },
+          {
+            "block": 3,
+            "first": 5039,
+            "last": 5049,
+            "arm": "ssim",
+            "compact_updates": 0,
+            "retained_partials": 11,
+            "step_ms": 25.47529090026563
+          },
+          {
+            "block": 4,
+            "first": 5050,
+            "last": 5060,
+            "arm": "ssim",
+            "compact_updates": 0,
+            "retained_partials": 11,
+            "step_ms": 24.566227273846213
+          },
+          {
+            "block": 5,
+            "first": 5061,
+            "last": 5071,
+            "arm": "combined",
+            "compact_updates": 11,
+            "retained_partials": 11,
+            "step_ms": 24.150018178095873
+          },
+          {
+            "block": 6,
+            "first": 5072,
+            "last": 5082,
+            "arm": "compact",
+            "compact_updates": 11,
+            "retained_partials": 0,
+            "step_ms": 24.719645459712908
+          },
+          {
+            "block": 7,
+            "first": 5083,
+            "last": 5093,
+            "arm": "baseline",
+            "compact_updates": 0,
+            "retained_partials": 0,
+            "step_ms": 25.271990907971155
+          }
+        ],
+        "isolation": {
+          "returncode": 0,
+          "foreign": [],
+          "observed": [
+            68528
+          ],
+          "gpu_seen": true,
+          "polls": 153,
+          "device_memory_before_mib": 423.21484375,
+          "sampled_device_memory_peak_mib": 7952.96875,
+          "own": 68528
+        },
+        "first_ms": 1331.9689000491053,
+        "densify_step_ms": 125.96380012109876,
+        "total_101_steps_s": 4.049207899952307,
+        "final_points": 1535294,
+        "last_loss": 0.0564388781785965
+      },
+      {
+        "tag": "tri-joint-1-r0",
+        "blocks": [
+          {
+            "block": 0,
+            "first": 5006,
+            "last": 5016,
+            "arm": "compact",
+            "compact_updates": 11,
+            "retained_partials": 0,
+            "step_ms": 28.90385454520583
+          },
+          {
+            "block": 1,
+            "first": 5017,
+            "last": 5027,
+            "arm": "ssim",
+            "compact_updates": 0,
+            "retained_partials": 11,
+            "step_ms": 25.89898181825199
+          },
+          {
+            "block": 2,
+            "first": 5028,
+            "last": 5038,
+            "arm": "baseline",
+            "compact_updates": 0,
+            "retained_partials": 0,
+            "step_ms": 24.91418181241236
+          },
+          {
+            "block": 3,
+            "first": 5039,
+            "last": 5049,
+            "arm": "combined",
+            "compact_updates": 11,
+            "retained_partials": 11,
+            "step_ms": 21.582718176597897
+          },
+          {
+            "block": 4,
+            "first": 5050,
+            "last": 5060,
+            "arm": "combined",
+            "compact_updates": 11,
+            "retained_partials": 11,
+            "step_ms": 20.33479998565533
+          },
+          {
+            "block": 5,
+            "first": 5061,
+            "last": 5071,
+            "arm": "baseline",
+            "compact_updates": 0,
+            "retained_partials": 0,
+            "step_ms": 22.48319090259346
+          },
+          {
+            "block": 6,
+            "first": 5072,
+            "last": 5082,
+            "arm": "ssim",
+            "compact_updates": 0,
+            "retained_partials": 11,
+            "step_ms": 21.092018197205935
+          },
+          {
+            "block": 7,
+            "first": 5083,
+            "last": 5093,
+            "arm": "compact",
+            "compact_updates": 11,
+            "retained_partials": 0,
+            "step_ms": 21.40307271937755
+          }
+        ],
+        "isolation": {
+          "returncode": 0,
+          "foreign": [],
+          "observed": [
+            30648
+          ],
+          "gpu_seen": true,
+          "polls": 145,
+          "device_memory_before_mib": 423.21484375,
+          "sampled_device_memory_peak_mib": 7708.21875,
+          "own": 30648
+        },
+        "first_ms": 1208.1251998897642,
+        "densify_step_ms": 118.00269992090762,
+        "total_101_steps_s": 3.7444996999111027,
+        "final_points": 1535298,
+        "last_loss": 0.05667974054813385
+      },
+      {
+        "tag": "tri-joint-2-r0",
+        "blocks": [
+          {
+            "block": 0,
+            "first": 5006,
+            "last": 5016,
+            "arm": "ssim",
+            "compact_updates": 0,
+            "retained_partials": 11,
+            "step_ms": 25.651136370883748
+          },
+          {
+            "block": 1,
+            "first": 5017,
+            "last": 5027,
+            "arm": "combined",
+            "compact_updates": 11,
+            "retained_partials": 11,
+            "step_ms": 24.33190001598136
+          },
+          {
+            "block": 2,
+            "first": 5028,
+            "last": 5038,
+            "arm": "compact",
+            "compact_updates": 11,
+            "retained_partials": 0,
+            "step_ms": 25.33942727710713
+          },
+          {
+            "block": 3,
+            "first": 5039,
+            "last": 5049,
+            "arm": "baseline",
+            "compact_updates": 0,
+            "retained_partials": 0,
+            "step_ms": 26.837118181654
+          },
+          {
+            "block": 4,
+            "first": 5050,
+            "last": 5060,
+            "arm": "baseline",
+            "compact_updates": 0,
+            "retained_partials": 0,
+            "step_ms": 23.408872731537983
+          },
+          {
+            "block": 5,
+            "first": 5061,
+            "last": 5071,
+            "arm": "compact",
+            "compact_updates": 11,
+            "retained_partials": 0,
+            "step_ms": 23.83095455694605
+          },
+          {
+            "block": 6,
+            "first": 5072,
+            "last": 5082,
+            "arm": "combined",
+            "compact_updates": 11,
+            "retained_partials": 11,
+            "step_ms": 24.524736366319384
+          },
+          {
+            "block": 7,
+            "first": 5083,
+            "last": 5093,
+            "arm": "ssim",
+            "compact_updates": 0,
+            "retained_partials": 11,
+            "step_ms": 26.646236359903757
+          }
+        ],
+        "isolation": {
+          "returncode": 0,
+          "foreign": [],
+          "observed": [
+            67884
+          ],
+          "gpu_seen": true,
+          "polls": 151,
+          "device_memory_before_mib": 423.21484375,
+          "sampled_device_memory_peak_mib": 8031.96875,
+          "own": 67884
+        },
+        "first_ms": 1251.412499928847,
+        "densify_step_ms": 127.6893001049757,
+        "total_101_steps_s": 3.967265199869871,
+        "final_points": 1535295,
+        "last_loss": 0.05669266730546951
+      },
+      {
+        "tag": "tri-joint-3-r0",
+        "blocks": [
+          {
+            "block": 0,
+            "first": 5006,
+            "last": 5016,
+            "arm": "combined",
+            "compact_updates": 11,
+            "retained_partials": 11,
+            "step_ms": 28.724736364727672
+          },
+          {
+            "block": 1,
+            "first": 5017,
+            "last": 5027,
+            "arm": "baseline",
+            "compact_updates": 0,
+            "retained_partials": 0,
+            "step_ms": 26.62010907872834
+          },
+          {
+            "block": 2,
+            "first": 5028,
+            "last": 5038,
+            "arm": "ssim",
+            "compact_updates": 0,
+            "retained_partials": 11,
+            "step_ms": 27.172472730109636
+          },
+          {
+            "block": 3,
+            "first": 5039,
+            "last": 5049,
+            "arm": "compact",
+            "compact_updates": 11,
+            "retained_partials": 0,
+            "step_ms": 26.27056362954053
+          },
+          {
+            "block": 4,
+            "first": 5050,
+            "last": 5060,
+            "arm": "compact",
+            "compact_updates": 11,
+            "retained_partials": 0,
+            "step_ms": 24.580063637007367
+          },
+          {
+            "block": 5,
+            "first": 5061,
+            "last": 5071,
+            "arm": "ssim",
+            "compact_updates": 0,
+            "retained_partials": 11,
+            "step_ms": 24.873109089887954
+          },
+          {
+            "block": 6,
+            "first": 5072,
+            "last": 5082,
+            "arm": "baseline",
+            "compact_updates": 0,
+            "retained_partials": 0,
+            "step_ms": 25.55135455490513
+          },
+          {
+            "block": 7,
+            "first": 5083,
+            "last": 5093,
+            "arm": "combined",
+            "compact_updates": 11,
+            "retained_partials": 11,
+            "step_ms": 25.101463627916846
+          }
+        ],
+        "isolation": {
+          "returncode": 0,
+          "foreign": [],
+          "observed": [
+            21828
+          ],
+          "gpu_seen": true,
+          "polls": 146,
+          "device_memory_before_mib": 423.21484375,
+          "sampled_device_memory_peak_mib": 7450.0859375,
+          "own": 21828
+        },
+        "first_ms": 1210.458599962294,
+        "densify_step_ms": 122.55999981425703,
+        "total_101_steps_s": 4.020018999930471,
+        "final_points": 1535299,
+        "last_loss": 0.056488797068595886
+      }
+    ],
+    "camera_sequence_sha256": "9c8be396d3513d0791b2358e62e7916368ae6e0d6c26d4bf3a154a77908a60c0"
+  },
+  "cuda_first": {
+    "method": "Each arm visits each contiguous camera block once across rotated fresh resumes. Actual model/Adam state advances inside a block. A block boundary waits for completion. Arm changes can produce small training-trajectory differences.",
+    "means_ms": {
+      "dense": 13.836038099335772,
+      "compact": 14.228982144101922,
+      "vec": 14.491627380872766
+    },
+    "comparisons": {
+      "compact": {
+        "mean_change_percent": 2.8400040672409865,
+        "median_paired_block_change_percent": 0.2718202758403121,
+        "faster_blocks": 3,
+        "blocks": 6
+      },
+      "vec": {
+        "mean_change_percent": 4.738273173506702,
+        "median_paired_block_change_percent": 4.966968228916735,
+        "faster_blocks": 1,
+        "blocks": 6
+      }
+    },
+    "sources": [
+      {
+        "tag": "tri-adam-cuda-0-r0",
+        "blocks": [
+          {
+            "block": 0,
+            "first": 5006,
+            "last": 5019,
+            "arm": "dense",
+            "compact_updates": 0,
+            "step_ms": 12.575128581374884
+          },
+          {
+            "block": 1,
+            "first": 5020,
+            "last": 5033,
+            "arm": "compact",
+            "compact_updates": 14,
+            "step_ms": 13.525335716881923
+          },
+          {
+            "block": 2,
+            "first": 5034,
+            "last": 5047,
+            "arm": "vec",
+            "compact_updates": 14,
+            "step_ms": 14.826871421454209
+          },
+          {
+            "block": 3,
+            "first": 5048,
+            "last": 5061,
+            "arm": "vec",
+            "compact_updates": 14,
+            "step_ms": 15.743271431087383
+          },
+          {
+            "block": 4,
+            "first": 5062,
+            "last": 5075,
+            "arm": "compact",
+            "compact_updates": 14,
+            "step_ms": 13.293421428118434
+          },
+          {
+            "block": 5,
+            "first": 5076,
+            "last": 5089,
+            "arm": "dense",
+            "compact_updates": 0,
+            "step_ms": 13.356278567308825
+          }
+        ],
+        "isolation": {
+          "returncode": 0,
+          "foreign": [],
+          "observed": [
+            53704
+          ],
+          "gpu_seen": true,
+          "polls": 133,
+          "device_memory_before_mib": 423.21484375,
+          "sampled_device_memory_peak_mib": 7034.4296875,
+          "own": 53704
+        },
+        "first_ms": 1654.1879998985678,
+        "densify_step_ms": 107.99069982022047,
+        "total_101_steps_s": 3.353946499992162,
+        "final_points": 1535294,
+        "last_loss": 0.05684785544872284
+      },
+      {
+        "tag": "tri-adam-cuda-1-r0",
+        "blocks": [
+          {
+            "block": 0,
+            "first": 5006,
+            "last": 5019,
+            "arm": "compact",
+            "compact_updates": 14,
+            "step_ms": 15.421114296519331
+          },
+          {
+            "block": 1,
+            "first": 5020,
+            "last": 5033,
+            "arm": "vec",
+            "compact_updates": 14,
+            "step_ms": 14.748657155515891
+          },
+          {
+            "block": 2,
+            "first": 5034,
+            "last": 5047,
+            "arm": "dense",
+            "compact_updates": 0,
+            "step_ms": 14.816821436397731
+          },
+          {
+            "block": 3,
+            "first": 5048,
+            "last": 5061,
+            "arm": "dense",
+            "compact_updates": 0,
+            "step_ms": 14.535392867401242
+          },
+          {
+            "block": 4,
+            "first": 5062,
+            "last": 5075,
+            "arm": "vec",
+            "compact_updates": 14,
+            "step_ms": 14.350557150984448
+          },
+          {
+            "block": 5,
+            "first": 5076,
+            "last": 5089,
+            "arm": "compact",
+            "compact_updates": 14,
+            "step_ms": 13.583592854307167
+          }
+        ],
+        "isolation": {
+          "returncode": 0,
+          "foreign": [],
+          "observed": [
+            78992
+          ],
+          "gpu_seen": true,
+          "polls": 133,
+          "device_memory_before_mib": 423.21484375,
+          "sampled_device_memory_peak_mib": 7034.4296875,
+          "own": 78992
+        },
+        "first_ms": 1652.441600104794,
+        "densify_step_ms": 110.96600000746548,
+        "total_101_steps_s": 3.2859668999444693,
+        "final_points": 1535297,
+        "last_loss": 0.056669868528842926
+      },
+      {
+        "tag": "tri-adam-cuda-2-r0",
+        "blocks": [
+          {
+            "block": 0,
+            "first": 5006,
+            "last": 5019,
+            "arm": "vec",
+            "compact_updates": 14,
+            "step_ms": 14.057664283817369
+          },
+          {
+            "block": 1,
+            "first": 5020,
+            "last": 5033,
+            "arm": "dense",
+            "compact_updates": 0,
+            "step_ms": 14.245264282050941
+          },
+          {
+            "block": 2,
+            "first": 5034,
+            "last": 5047,
+            "arm": "compact",
+            "compact_updates": 14,
+            "step_ms": 14.645200006530754
+          },
+          {
+            "block": 3,
+            "first": 5048,
+            "last": 5061,
+            "arm": "compact",
+            "compact_updates": 14,
+            "step_ms": 14.905228562253926
+          },
+          {
+            "block": 4,
+            "first": 5062,
+            "last": 5075,
+            "arm": "dense",
+            "compact_updates": 0,
+            "step_ms": 13.487342861481011
+          },
+          {
+            "block": 5,
+            "first": 5076,
+            "last": 5089,
+            "arm": "vec",
+            "compact_updates": 14,
+            "step_ms": 13.222742842377297
+          }
+        ],
+        "isolation": {
+          "returncode": 0,
+          "foreign": [],
+          "observed": [
+            55684
+          ],
+          "gpu_seen": true,
+          "polls": 134,
+          "device_memory_before_mib": 423.21484375,
+          "sampled_device_memory_peak_mib": 7034.4296875,
+          "own": 55684
+        },
+        "first_ms": 1661.7360999807715,
+        "densify_step_ms": 106.56130011193454,
+        "total_101_steps_s": 3.381429099943489,
+        "final_points": 1535291,
+        "last_loss": 0.05666826665401459
+      }
+    ],
+    "camera_sequence_sha256": "9c8be396d3513d0791b2358e62e7916368ae6e0d6c26d4bf3a154a77908a60c0"
+  },
+  "vulkan_repeat": {
+    "method": "Each arm visits each contiguous camera block once across rotated fresh resumes. Actual model/Adam state advances inside a block. A block boundary waits for completion. Arm changes can produce small training-trajectory differences.",
+    "means_ms": {
+      "baseline": 20.80054545976137,
+      "compact": 21.53637386138805,
+      "ssim": 20.767001136184923,
+      "combined": 20.965334088859063
+    },
+    "comparisons": {
+      "compact": {
+        "mean_change_percent": 3.5375437776386187,
+        "median_paired_block_change_percent": 13.006858653491214,
+        "faster_blocks": 4,
+        "blocks": 8
+      },
+      "ssim": {
+        "mean_change_percent": -0.16126655736666828,
+        "median_paired_block_change_percent": -1.6072158196786035,
+        "faster_blocks": 5,
+        "blocks": 8
+      },
+      "combined": {
+        "mean_change_percent": 0.7922322489882561,
+        "median_paired_block_change_percent": 10.306460937486136,
+        "faster_blocks": 4,
+        "blocks": 8
+      }
+    },
+    "sources": [
+      {
+        "tag": "tri-joint-0-repeat-r0",
+        "blocks": [
+          {
+            "block": 0,
+            "first": 5006,
+            "last": 5016,
+            "arm": "baseline",
+            "compact_updates": 0,
+            "retained_partials": 0,
+            "step_ms": 15.992663652551444
+          },
+          {
+            "block": 1,
+            "first": 5017,
+            "last": 5027,
+            "arm": "compact",
+            "compact_updates": 11,
+            "retained_partials": 0,
+            "step_ms": 15.20879092541608
+          },
+          {
+            "block": 2,
+            "first": 5028,
+            "last": 5038,
+            "arm": "combined",
+            "compact_updates": 11,
+            "retained_partials": 11,
+            "step_ms": 14.42575454711914
+          },
+          {
+            "block": 3,
+            "first": 5039,
+            "last": 5049,
+            "arm": "ssim",
+            "compact_updates": 0,
+            "retained_partials": 11,
+            "step_ms": 16.667809083380483
+          },
+          {
+            "block": 4,
+            "first": 5050,
+            "last": 5060,
+            "arm": "ssim",
+            "compact_updates": 0,
+            "retained_partials": 11,
+            "step_ms": 14.825263632122766
+          },
+          {
+            "block": 5,
+            "first": 5061,
+            "last": 5071,
+            "arm": "combined",
+            "compact_updates": 11,
+            "retained_partials": 11,
+            "step_ms": 15.054345448416742
+          },
+          {
+            "block": 6,
+            "first": 5072,
+            "last": 5082,
+            "arm": "compact",
+            "compact_updates": 11,
+            "retained_partials": 0,
+            "step_ms": 15.524445440281522
+          },
+          {
+            "block": 7,
+            "first": 5083,
+            "last": 5093,
+            "arm": "baseline",
+            "compact_updates": 0,
+            "retained_partials": 0,
+            "step_ms": 15.562963629649444
+          }
+        ],
+        "isolation": {
+          "returncode": 0,
+          "foreign": [],
+          "observed": [
+            86708
+          ],
+          "gpu_seen": true,
+          "polls": 98,
+          "device_memory_before_mib": 423.21484375,
+          "sampled_device_memory_peak_mib": 8128.65625,
+          "own": 86708
+        },
+        "first_ms": 739.5779001526535,
+        "densify_step_ms": 87.46970002539456,
+        "total_101_steps_s": 2.419736900134012,
+        "final_points": 1535297,
+        "last_loss": 0.05667995661497116
+      },
+      {
+        "tag": "tri-joint-1-repeat-r0",
+        "blocks": [
+          {
+            "block": 0,
+            "first": 5006,
+            "last": 5016,
+            "arm": "compact",
+            "compact_updates": 11,
+            "retained_partials": 0,
+            "step_ms": 26.890636358240787
+          },
+          {
+            "block": 1,
+            "first": 5017,
+            "last": 5027,
+            "arm": "ssim",
+            "compact_updates": 0,
+            "retained_partials": 11,
+            "step_ms": 23.936709092760626
+          },
+          {
+            "block": 2,
+            "first": 5028,
+            "last": 5038,
+            "arm": "baseline",
+            "compact_updates": 0,
+            "retained_partials": 0,
+            "step_ms": 26.317445455457676
+          },
+          {
+            "block": 3,
+            "first": 5039,
+            "last": 5049,
+            "arm": "combined",
+            "compact_updates": 11,
+            "retained_partials": 11,
+            "step_ms": 28.984681830148805
+          },
+          {
+            "block": 4,
+            "first": 5050,
+            "last": 5060,
+            "arm": "combined",
+            "compact_updates": 11,
+            "retained_partials": 11,
+            "step_ms": 24.62541817856783
+          },
+          {
+            "block": 5,
+            "first": 5061,
+            "last": 5071,
+            "arm": "baseline",
+            "compact_updates": 0,
+            "retained_partials": 0,
+            "step_ms": 23.75892727551135
+          },
+          {
+            "block": 6,
+            "first": 5072,
+            "last": 5082,
+            "arm": "ssim",
+            "compact_updates": 0,
+            "retained_partials": 11,
+            "step_ms": 25.538527258587155
+          },
+          {
+            "block": 7,
+            "first": 5083,
+            "last": 5093,
+            "arm": "compact",
+            "compact_updates": 11,
+            "retained_partials": 0,
+            "step_ms": 24.83759998259219
+          }
+        ],
+        "isolation": {
+          "returncode": 0,
+          "foreign": [],
+          "observed": [
+            49844
+          ],
+          "gpu_seen": true,
+          "polls": 147,
+          "device_memory_before_mib": 423.21484375,
+          "sampled_device_memory_peak_mib": 7761.21875,
+          "own": 49844
+        },
+        "first_ms": 1579.0616001468152,
+        "densify_step_ms": 322.3082998301834,
+        "total_101_steps_s": 4.515236499952152,
+        "final_points": 1535298,
+        "last_loss": 0.05669432878494263
+      },
+      {
+        "tag": "tri-joint-2-repeat-r0",
+        "blocks": [
+          {
+            "block": 0,
+            "first": 5006,
+            "last": 5016,
+            "arm": "ssim",
+            "compact_updates": 0,
+            "retained_partials": 11,
+            "step_ms": 15.519509091973305
+          },
+          {
+            "block": 1,
+            "first": 5017,
+            "last": 5027,
+            "arm": "combined",
+            "compact_updates": 11,
+            "retained_partials": 11,
+            "step_ms": 15.076490902257236
+          },
+          {
+            "block": 2,
+            "first": 5028,
+            "last": 5038,
+            "arm": "compact",
+            "compact_updates": 11,
+            "retained_partials": 0,
+            "step_ms": 15.31773636286909
+          },
+          {
+            "block": 3,
+            "first": 5039,
+            "last": 5049,
+            "arm": "baseline",
+            "compact_updates": 0,
+            "retained_partials": 0,
+            "step_ms": 16.665727281096306
+          },
+          {
+            "block": 4,
+            "first": 5050,
+            "last": 5060,
+            "arm": "baseline",
+            "compact_updates": 0,
+            "retained_partials": 0,
+            "step_ms": 15.530127291144295
+          },
+          {
+            "block": 5,
+            "first": 5061,
+            "last": 5071,
+            "arm": "compact",
+            "compact_updates": 11,
+            "retained_partials": 0,
+            "step_ms": 15.780545453625647
+          },
+          {
+            "block": 6,
+            "first": 5072,
+            "last": 5082,
+            "arm": "combined",
+            "compact_updates": 11,
+            "retained_partials": 11,
+            "step_ms": 14.771936355497349
+          },
+          {
+            "block": 7,
+            "first": 5083,
+            "last": 5093,
+            "arm": "ssim",
+            "compact_updates": 0,
+            "retained_partials": 11,
+            "step_ms": 15.509681818498807
+          }
+        ],
+        "isolation": {
+          "returncode": 0,
+          "foreign": [],
+          "observed": [
+            58840
+          ],
+          "gpu_seen": true,
+          "polls": 98,
+          "device_memory_before_mib": 423.21484375,
+          "sampled_device_memory_peak_mib": 7867.8359375,
+          "own": 58840
+        },
+        "first_ms": 754.7006998211145,
+        "densify_step_ms": 94.92400009185076,
+        "total_101_steps_s": 2.459158099954948,
+        "final_points": 1535296,
+        "last_loss": 0.056678250432014465
+      },
+      {
+        "tag": "tri-joint-3-repeat-r0",
+        "blocks": [
+          {
+            "block": 0,
+            "first": 5006,
+            "last": 5016,
+            "arm": "combined",
+            "compact_updates": 11,
+            "retained_partials": 11,
+            "step_ms": 30.31128181398592
+          },
+          {
+            "block": 1,
+            "first": 5017,
+            "last": 5027,
+            "arm": "baseline",
+            "compact_updates": 0,
+            "retained_partials": 0,
+            "step_ms": 27.23234544762156
+          },
+          {
+            "block": 2,
+            "first": 5028,
+            "last": 5038,
+            "arm": "ssim",
+            "compact_updates": 0,
+            "retained_partials": 11,
+            "step_ms": 31.061954563483596
+          },
+          {
+            "block": 3,
+            "first": 5039,
+            "last": 5049,
+            "arm": "compact",
+            "compact_updates": 11,
+            "retained_partials": 0,
+            "step_ms": 30.01084544865245
+          },
+          {
+            "block": 4,
+            "first": 5050,
+            "last": 5060,
+            "arm": "compact",
+            "compact_updates": 11,
+            "retained_partials": 0,
+            "step_ms": 28.720390919426624
+          },
+          {
+            "block": 5,
+            "first": 5061,
+            "last": 5071,
+            "arm": "ssim",
+            "compact_updates": 0,
+            "retained_partials": 11,
+            "step_ms": 23.076554548672654
+          },
+          {
+            "block": 6,
+            "first": 5072,
+            "last": 5082,
+            "arm": "baseline",
+            "compact_updates": 0,
+            "retained_partials": 0,
+            "step_ms": 25.34416364505887
+          },
+          {
+            "block": 7,
+            "first": 5083,
+            "last": 5093,
+            "arm": "combined",
+            "compact_updates": 11,
+            "retained_partials": 11,
+            "step_ms": 24.47276363487948
+          }
+        ],
+        "isolation": {
+          "returncode": 0,
+          "foreign": [],
+          "observed": [
+            23676
+          ],
+          "gpu_seen": true,
+          "polls": 179,
+          "device_memory_before_mib": 423.21484375,
+          "sampled_device_memory_peak_mib": 7650.09375,
+          "own": 23676
+        },
+        "first_ms": 1895.3517999034375,
+        "densify_step_ms": 149.36149981804192,
+        "total_101_steps_s": 4.964093300048262,
+        "final_points": 1535299,
+        "last_loss": 0.05683646351099014
+      }
+    ],
+    "camera_sequence_sha256": "9c8be396d3513d0791b2358e62e7916368ae6e0d6c26d4bf3a154a77908a60c0"
+  },
+  "cuda_repeat": {
+    "method": "Each arm visits each contiguous camera block once across rotated fresh resumes. Actual model/Adam state advances inside a block. A block boundary waits for completion. Arm changes can produce small training-trajectory differences.",
+    "means_ms": {
+      "dense": 11.4417952385598,
+      "compact": 11.387969051221653,
+      "vec": 12.025964285601818
+    },
+    "comparisons": {
+      "compact": {
+        "mean_change_percent": -0.47043480691516537,
+        "median_paired_block_change_percent": -3.083801734815439,
+        "faster_blocks": 4,
+        "blocks": 6
+      },
+      "vec": {
+        "mean_change_percent": 5.10557158961662,
+        "median_paired_block_change_percent": 5.147623990168116,
+        "faster_blocks": 3,
+        "blocks": 6
+      }
+    },
+    "sources": [
+      {
+        "tag": "tri-adam-cuda-0-repeat-r0",
+        "blocks": [
+          {
+            "block": 0,
+            "first": 5006,
+            "last": 5019,
+            "arm": "dense",
+            "compact_updates": 0,
+            "step_ms": 11.47489286293941
+          },
+          {
+            "block": 1,
+            "first": 5020,
+            "last": 5033,
+            "arm": "compact",
+            "compact_updates": 14,
+            "step_ms": 11.180764280392655
+          },
+          {
+            "block": 2,
+            "first": 5034,
+            "last": 5047,
+            "arm": "vec",
+            "compact_updates": 14,
+            "step_ms": 13.508821421835039
+          },
+          {
+            "block": 3,
+            "first": 5048,
+            "last": 5061,
+            "arm": "vec",
+            "compact_updates": 14,
+            "step_ms": 12.90227856952697
+          },
+          {
+            "block": 4,
+            "first": 5062,
+            "last": 5075,
+            "arm": "compact",
+            "compact_updates": 14,
+            "step_ms": 13.020914297417871
+          },
+          {
+            "block": 5,
+            "first": 5076,
+            "last": 5089,
+            "arm": "dense",
+            "compact_updates": 0,
+            "step_ms": 11.606364294753543
+          }
+        ],
+        "isolation": {
+          "returncode": 0,
+          "foreign": [],
+          "observed": [
+            82648
+          ],
+          "gpu_seen": true,
+          "polls": 158,
+          "device_memory_before_mib": 423.21484375,
+          "sampled_device_memory_peak_mib": 7034.4296875,
+          "own": 82648
+        },
+        "first_ms": 1911.8302001152188,
+        "densify_step_ms": 126.5985001809895,
+        "total_101_steps_s": 3.4346600000280887,
+        "final_points": 1535295,
+        "last_loss": 0.05667003244161606
+      },
+      {
+        "tag": "tri-adam-cuda-1-repeat-r0",
+        "blocks": [
+          {
+            "block": 0,
+            "first": 5006,
+            "last": 5019,
+            "arm": "compact",
+            "compact_updates": 14,
+            "step_ms": 12.454885723335403
+          },
+          {
+            "block": 1,
+            "first": 5020,
+            "last": 5033,
+            "arm": "vec",
+            "compact_updates": 14,
+            "step_ms": 11.195900001829225
+          },
+          {
+            "block": 2,
+            "first": 5034,
+            "last": 5047,
+            "arm": "dense",
+            "compact_updates": 0,
+            "step_ms": 11.340114288032055
+          },
+          {
+            "block": 3,
+            "first": 5048,
+            "last": 5061,
+            "arm": "dense",
+            "compact_updates": 0,
+            "step_ms": 11.058042856997677
+          },
+          {
+            "block": 4,
+            "first": 5062,
+            "last": 5075,
+            "arm": "vec",
+            "compact_updates": 14,
+            "step_ms": 10.961057152599096
+          },
+          {
+            "block": 5,
+            "first": 5076,
+            "last": 5089,
+            "arm": "compact",
+            "compact_updates": 14,
+            "step_ms": 10.50381428961243
+          }
+        ],
+        "isolation": {
+          "returncode": 0,
+          "foreign": [],
+          "observed": [
+            25860
+          ],
+          "gpu_seen": true,
+          "polls": 122,
+          "device_memory_before_mib": 423.21484375,
+          "sampled_device_memory_peak_mib": 7392.4296875,
+          "own": 25860
+        },
+        "first_ms": 1453.2606001012027,
+        "densify_step_ms": 93.73520012013614,
+        "total_101_steps_s": 2.7383202998898923,
+        "final_points": 1535293,
+        "last_loss": 0.05667337775230408
+      },
+      {
+        "tag": "tri-adam-cuda-2-repeat-r0",
+        "blocks": [
+          {
+            "block": 0,
+            "first": 5006,
+            "last": 5019,
+            "arm": "vec",
+            "compact_updates": 14,
+            "step_ms": 13.145807132657085
+          },
+          {
+            "block": 1,
+            "first": 5020,
+            "last": 5033,
+            "arm": "dense",
+            "compact_updates": 0,
+            "step_ms": 11.694828563901995
+          },
+          {
+            "block": 2,
+            "first": 5034,
+            "last": 5047,
+            "arm": "compact",
+            "compact_updates": 14,
+            "step_ms": 10.305335711953896
+          },
+          {
+            "block": 3,
+            "first": 5048,
+            "last": 5061,
+            "arm": "compact",
+            "compact_updates": 14,
+            "step_ms": 10.862100004617657
+          },
+          {
+            "block": 4,
+            "first": 5062,
+            "last": 5075,
+            "arm": "dense",
+            "compact_updates": 0,
+            "step_ms": 11.476528564734119
+          },
+          {
+            "block": 5,
+            "first": 5076,
+            "last": 5089,
+            "arm": "vec",
+            "compact_updates": 14,
+            "step_ms": 10.44192143516349
+          }
+        ],
+        "isolation": {
+          "returncode": 0,
+          "foreign": [],
+          "observed": [
+            37084
+          ],
+          "gpu_seen": true,
+          "polls": 114,
+          "device_memory_before_mib": 423.21484375,
+          "sampled_device_memory_peak_mib": 7034.4296875,
+          "own": 37084
+        },
+        "first_ms": 1331.4961001742631,
+        "densify_step_ms": 104.52069994062185,
+        "total_101_steps_s": 2.6157541000284255,
+        "final_points": 1535295,
+        "last_loss": 0.05657224357128143
+      }
+    ],
+    "camera_sequence_sha256": "9c8be396d3513d0791b2358e62e7916368ae6e0d6c26d4bf3a154a77908a60c0"
+  },
+  "kernel": "Dense Adam math on the same compact SH factors agrees bitwise with Torch fused Adam for parameters, both moments and step.",
+  "sources": {
+    "tri_joint_crossover.py": "6c643bf54e6b1dca037f5b5b51af2c900f338e8eb04f507871e3efdb3ad4f5d7",
+    "tri_adam_crossover.py": "a70b432f2eabc52966fa78eb39e010208f5bd135fc0ec96ffdb21627efabdaff",
+    "tri_self_suite.py": "52a7c4fa0142d53d83d327fa2f4fb7968a31368a315bc83340aa48eaa6da0e98",
+    "tri_compact_dispatch.py": "260f384649001e83e15ea286c396371a629c69c0f0df9a1abd30b4175484444b",
+    "tri_compact_vec/compactadam.cu": "282a1cadff44b8ff027a22340cdd03e23c74ef8b2d6d88f394f64e404de9a188",
+    "compactadam_probe.py": "fb6027173549c682aee83e6420676734e75e2d103bd4f14f5d99d8b84ea5a368",
+    "compactadam_cuda.py": "36afb90276ae663dfb2ebe0eaf350d957f04a4b8ea41b0dc7704866412a326fe",
+    "compactadam.cu": "e5cfa7199f5c64719801bfbdd2a230ab58875eb0f3515f76389b40a9542012eb",
+    "ssimlife-publish/ssim.py": "05aeb0e62608e07aa1d57d050882b49eb5342939c5c1901bac377afc2328077a",
+    "covlife_probe.py": "0a991492e83ef07f931bf110267577d17911473fc7b797f541254b6a0b5d72ea"
+  },
+  "scope_notes": [
+    "Warm complete training blocks and single-kernel profiler replays answer different timing questions.",
+    "The repeated run records clocks and temperature. Its first processes began near 16ms Vulkan, then rose toward 25ms. No second compute PID was observed. The source of the remaining host/system timing drift is unresolved.",
+    "Raw per-run records are retained. Performance changes from different regimes are not combined into one speedup claim.",
+    "Scalar and vector CUDA consumers use the same gradient and optimizer math. Vector variant applies only to aligned SH3 buffers; other layouts use scalar.",
+    "The compact training prototype admits one backward per optimizer step, with the optimizer exclusively consuming higher-order SH gradients. Accumulation, hooks that consume those gradients, AMP and arbitrary optimizers need the ordinary materialized path."
+  ],
+  "isolated_windows_and_profiles": {
+    "scene": "Truck",
+    "step": 5000,
+    "GPU": "RTX 5090",
+    "scope": "Single-stream RGB/SH3/L1+DSSIM, same camera sequence, one fused Adam step per view. Explicit nonaccumulating optimizer-owned high-SH gradient. Dense moments advance on every row. Topology replacement skips the obsolete update.",
+    "baseline": "Forge CUDA split SH / Forge Vulkan shares SH inputs and SH gradient output, PyTorch CUDA fused Adam.",
+    "variant": "Store scalar SH basis and RGB derivative in native buffers. A CUDA kernel constructs each high-SH gradient from the two factors inside dense Adam; autograd returns no materialized high-order gradient during normal windows.",
+    "windows": {
+      "compactadam-window-0-base-cuda": {
+        "first_ms": 1126.8061001319438,
+        "steady_5006_5099_ms": 9.4252404251552,
+        "densify_step_ms": 106.06300015933812,
+        "total_s": 2.173010100144893,
+        "final_points": 1535292,
+        "uuid": "a69ec138-0e30-8d1e-e299-4a0f2a2a6645",
+        "nvml": {
+          "returncode": 0,
+          "foreign": [],
+          "observed": [
+            71996
+          ],
+          "gpu_seen": true,
+          "polls": 89,
+          "device_memory_before_mib": 423.21484375,
+          "sampled_device_memory_peak_mib": 6910.4296875,
+          "own": 71996
+        },
+        "last_loss": 0.05667082220315933,
+        "usable_timing": true
+      },
+      "compactadam-window-0-base-vulkan": {
+        "first_ms": 829.636599868536,
+        "steady_5006_5099_ms": 15.973882980030426,
+        "densify_step_ms": 120.30399986542761,
+        "total_s": 2.5537364999763668,
+        "final_points": 1535295,
+        "uuid": "a69ec138-0e30-8d1e-e299-4a0f2a2a6645",
+        "nvml": {
+          "returncode": 0,
+          "foreign": [],
+          "observed": [
+            33476
+          ],
+          "gpu_seen": true,
+          "polls": 101,
+          "device_memory_before_mib": 423.21484375,
+          "sampled_device_memory_peak_mib": 7487.03125,
+          "own": 33476
+        },
+        "last_loss": 0.05644023418426514,
+        "usable_timing": true
+      },
+      "compactadam-window-1-compact-cuda": {
+        "first_ms": 1114.3098999746144,
+        "steady_5006_5099_ms": 8.98309680880939,
+        "densify_step_ms": 80.30840009450912,
+        "total_s": 2.090358499903232,
+        "final_points": 1535292,
+        "uuid": "a69ec138-0e30-8d1e-e299-4a0f2a2a6645",
+        "compactadam": {
+          "issued": 101,
+          "consumed": 100,
+          "topology_replaced": 1,
+          "grad_checks": []
+        },
+        "nvml": {
+          "returncode": 0,
+          "foreign": [],
+          "observed": [
+            30980
+          ],
+          "gpu_seen": true,
+          "polls": 89,
+          "device_memory_before_mib": 423.21484375,
+          "sampled_device_memory_peak_mib": 6600.4296875,
+          "own": 30980
+        },
+        "last_loss": 0.0566665418446064,
+        "usable_timing": true
+      },
+      "compactadam-window-1-compact-vulkan": {
+        "first_ms": 754.3148999102414,
+        "steady_5006_5099_ms": 15.271091489418549,
+        "densify_step_ms": 97.57500002160668,
+        "total_s": 2.3881449999753386,
+        "final_points": 1535298,
+        "uuid": "a69ec138-0e30-8d1e-e299-4a0f2a2a6645",
+        "compactadam": {
+          "issued": 101,
+          "consumed": 100,
+          "topology_replaced": 1,
+          "grad_checks": []
+        },
+        "nvml": {
+          "returncode": 0,
+          "foreign": [],
+          "observed": [
+            40824
+          ],
+          "gpu_seen": true,
+          "polls": 98,
+          "device_memory_before_mib": 423.21484375,
+          "sampled_device_memory_peak_mib": 7450.0859375,
+          "own": 40824
+        },
+        "last_loss": 0.0566650927066803,
+        "usable_timing": true
+      },
+      "compactadam-window-2-compact-cuda": {
+        "first_ms": 1052.1011999808252,
+        "steady_5006_5099_ms": 8.804084042067382,
+        "densify_step_ms": 87.12760009802878,
+        "total_s": 2.016071799909696,
+        "final_points": 1535295,
+        "uuid": "a69ec138-0e30-8d1e-e299-4a0f2a2a6645",
+        "compactadam": {
+          "issued": 101,
+          "consumed": 100,
+          "topology_replaced": 1,
+          "grad_checks": []
+        },
+        "nvml": {
+          "returncode": 0,
+          "foreign": [],
+          "observed": [
+            6320
+          ],
+          "gpu_seen": true,
+          "polls": 86,
+          "device_memory_before_mib": 423.21484375,
+          "sampled_device_memory_peak_mib": 6600.4296875,
+          "own": 6320
+        },
+        "last_loss": 0.05686689913272858,
+        "usable_timing": true
+      },
+      "compactadam-window-2-compact-vulkan": {
+        "first_ms": 778.4158999565989,
+        "steady_5006_5099_ms": 14.999819149144312,
+        "densify_step_ms": 78.48480017855763,
+        "total_s": 2.3592554999049753,
+        "final_points": 1535295,
+        "uuid": "a69ec138-0e30-8d1e-e299-4a0f2a2a6645",
+        "compactadam": {
+          "issued": 101,
+          "consumed": 100,
+          "topology_replaced": 1,
+          "grad_checks": []
+        },
+        "nvml": {
+          "returncode": 0,
+          "foreign": [],
+          "observed": [
+            34904
+          ],
+          "gpu_seen": true,
+          "polls": 97,
+          "device_memory_before_mib": 423.21484375,
+          "sampled_device_memory_peak_mib": 7490.34375,
+          "own": 34904
+        },
+        "last_loss": 0.05677131563425064,
+        "usable_timing": true
+      },
+      "compactadam-window-3-base-cuda": {
+        "first_ms": 1097.861200105399,
+        "steady_5006_5099_ms": 9.12780957445106,
+        "densify_step_ms": 83.33320007659495,
+        "total_s": 2.0899710000958294,
+        "final_points": 1535296,
+        "uuid": "a69ec138-0e30-8d1e-e299-4a0f2a2a6645",
+        "nvml": {
+          "returncode": 0,
+          "foreign": [
+            70280
+          ],
+          "observed": [
+            50444,
+            70280
+          ],
+          "gpu_seen": true,
+          "polls": 87,
+          "device_memory_before_mib": 423.21484375,
+          "sampled_device_memory_peak_mib": 7301.64453125,
+          "own": 50444
+        },
+        "last_loss": 0.05666787922382355,
+        "usable_timing": false
+      },
+      "compactadam-window-3b0-base-cuda": {
+        "first_ms": 1855.8078999631107,
+        "steady_5006_5099_ms": 13.765179787445417,
+        "densify_step_ms": 114.55449997447431,
+        "total_s": 3.3905633001122624,
+        "final_points": 1535296,
+        "uuid": "a69ec138-0e30-8d1e-e299-4a0f2a2a6645",
+        "nvml": {
+          "returncode": 0,
+          "foreign": [],
+          "observed": [
+            81528
+          ],
+          "gpu_seen": true,
+          "polls": 139,
+          "device_memory_before_mib": 423.21484375,
+          "sampled_device_memory_peak_mib": 6910.4296875,
+          "own": 81528
+        },
+        "last_loss": 0.056848540902137756,
+        "usable_timing": true
+      },
+      "compactadam-window-3b0-base-vulkan": {
+        "first_ms": 1223.3653999865055,
+        "steady_5006_5099_ms": 25.613860638336615,
+        "densify_step_ms": 129.05340013094246,
+        "total_s": 3.909772500162944,
+        "final_points": 1535297,
+        "uuid": "a69ec138-0e30-8d1e-e299-4a0f2a2a6645",
+        "nvml": {
+          "returncode": 0,
+          "foreign": [],
+          "observed": [
+            63868
+          ],
+          "gpu_seen": true,
+          "polls": 151,
+          "device_memory_before_mib": 423.21484375,
+          "sampled_device_memory_peak_mib": 7909.71875,
+          "own": 63868
+        },
+        "last_loss": 0.056836485862731934,
+        "usable_timing": true
+      }
+    },
+    "parity": {
+      "compactadam-sharedhost-verify-cuda-compactadam.json": {
+        "issued": 1,
+        "consumed": 1,
+        "topology_replaced": 0,
+        "grad_checks": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "compactadam-sharedhost-verify-cuda-parity.json": {
+        "xyz": 9.130125377167171e-07,
+        "f_dc": 3.715821411993843e-07,
+        "f_rest": 3.755149263407995e-07,
+        "opacity": 2.686367028296981e-07,
+        "scaling": 1.2813135153771276e-05,
+        "rotation": 8.29445593945136e-06,
+        "screen_xy": 5.626759330270144e-08,
+        "rgb": true,
+        "radii": true
+      },
+      "compactadam-sharedhost-verify-vulkan-compactadam.json": {
+        "issued": 1,
+        "consumed": 1,
+        "topology_replaced": 0,
+        "grad_checks": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "compactadam-sharedhost-verify-vulkan-parity.json": {
+        "xyz": 4.1301343706046724e-07,
+        "f_dc": 1.332995314596047e-07,
+        "f_rest": 1.2489538036868185e-07,
+        "opacity": 1.28813178336198e-07,
+        "scaling": 5.56088172574814e-06,
+        "rotation": 3.005746906994563e-06,
+        "screen_xy": 3.196707666711819e-08,
+        "rgb": true,
+        "radii": true
+      }
+    },
+    "units": {
+      "compactadam-cpu-unit.json": [
+        [
+          5.960464477539063e-08,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          5.960464477539063e-08,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          5.960464477539063e-08,
+          4.656612873077393e-10,
+          0.0,
+          0.0
+        ],
+        [
+          5.960464477539063e-08,
+          4.656612873077393e-10,
+          0.0,
+          0.0
+        ],
+        [
+          5.960464477539063e-08,
+          4.656612873077393e-10,
+          0.0,
+          0.0
+        ]
+      ],
+      "compactadam-cuda-unit.json": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    "kernel_source_sha256": "e5cfa7199f5c64719801bfbdd2a230ab58875eb0f3515f76389b40a9542012eb",
+    "compiled_sm_120_sha256": "0d0fcca71ff0fb537d423d66f8212e0cf6b9c06589c13de1a5b227d5213e9677",
+    "torch": "2.11.0+cu130",
+    "python_runtime": "3.14.3",
+    "gswarp_tested_tree": "b866bdd",
+    "sources": [
+      "compactadam_probe.py",
+      "compactadam_driver.py",
+      "compactadam_cuda.py",
+      "compactadam.cu",
+      "compactadam_study.py",
+      "compactadam_profile.py",
+      "compactadam_finish.py",
+      "compactadam_unit.py",
+      "compactadam_factors_cpu.py"
+    ],
+    "notes": [
+      "Fixed camera verify mode materializes a diagnostic gradient and compares the updated model and moments to Torch fused Adam on the exact same factors. Normal 101-step windows never materialize the higher-SH gradient in the compact arm.",
+      "Exclude windows with usable_timing=false. NSYS traces enclose one warmed complete update, independent of the 101-step window."
+    ],
+    "traces": {
+      "compactadam-nsys-cuda": {
+        "kernels": [
+          [
+            "backward_c534_0_kernel_1_range_for",
+            1,
+            2.109
+          ],
+          [
+            "compact_adam",
+            1,
+            1.189
+          ],
+          [
+            "render_c500_0_kernel_1_range_for",
+            1,
+            0.596
+          ],
+          [
+            "multi_tensor_apply_kernel",
+            10,
+            0.453
+          ],
+          [
+            "evaluate_split_c456_0_kernel_0_range_for",
+            1,
+            0.312
+          ],
+          [
+            "vectorized_elementwise_kernel",
+            42,
+            0.232
+          ],
+          [
+            "compact_factors_c560_0_kernel_0_range_for",
+            1,
+            0.229
+          ],
+          [
+            "elementwise_kernel",
+            18,
+            0.17
+          ],
+          [
+            "radix_scatter4_u64",
+            11,
+            0.131
+          ],
+          [
+            "project_c446_0_kernel_0_range_for",
+            1,
+            0.113
+          ],
+          [
+            "reduce_kernel",
+            5,
+            0.086
+          ],
+          [
+            "project_backward_c518_0_kernel_0_range_for",
+            1,
+            0.076
+          ]
+        ],
+        "dcopies": [
+          [
+            1,
+            13,
+            3248
+          ],
+          [
+            2,
+            1,
+            16
+          ]
+        ]
+      },
+      "compactadam-nsys-vulkan": {
+        "kernels": [
+          [
+            "compact_adam",
+            1,
+            1.169
+          ],
+          [
+            "multi_tensor_apply_kernel",
+            10,
+            0.444
+          ],
+          [
+            "reduce_kernel",
+            5,
+            0.32
+          ],
+          [
+            "vectorized_elementwise_kernel",
+            37,
+            0.207
+          ],
+          [
+            "elementwise_kernel",
+            18,
+            0.173
+          ],
+          [
+            "unrolled_elementwise_kernel",
+            1,
+            0.011
+          ]
+        ],
+        "dcopies": [
+          [
+            8,
+            66,
+            687271228
+          ]
+        ]
+      },
+      "compactadam-ncu": {
+        "gpu__time_duration.sum": [
+          "1.144992",
+          "ms"
+        ],
+        "dram__throughput.avg.pct_of_peak_sustained_elapsed": [
+          "81.093060",
+          "%"
+        ],
+        "sm__throughput.avg.pct_of_peak_sustained_elapsed": [
+          "13.202470",
+          "%"
+        ]
+      }
+    }
+  },
+  "vector_update_gpu_parity": [
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  ],
+  "telemetry_scope": "120ms polling outside the worker process. Sampling spans startup, preparation and training; clock ranges cannot be assigned to an individual training block.",
+  "repeat_telemetry": {
+    "tri-adam-cuda-0-repeat-r0-telemetry.json": {
+      "samples": 158,
+      "high_utilization_samples": 20,
+      "sha256": "c3fce4bf68d37258620a2a37d05f872c78d971d31bbd693e81b0f447538bea58",
+      "ranges": {
+        "sm_mhz": {
+          "min": 855,
+          "mean": 2447.8,
+          "max": 2917
+        },
+        "memory_mhz": {
+          "min": 810,
+          "mean": 11202.8,
+          "max": 13801
+        },
+        "temperature": {
+          "min": 41,
+          "mean": 44.2,
+          "max": 48
+        }
+      }
+    },
+    "tri-adam-cuda-1-repeat-r0-telemetry.json": {
+      "samples": 122,
+      "high_utilization_samples": 17,
+      "sha256": "a285f5c19a47cdcbaf60ecc141efb045809f80462d96fdc93e2ae87936cbd4c5",
+      "ranges": {
+        "sm_mhz": {
+          "min": 1507,
+          "mean": 2571.3529411764707,
+          "max": 2917
+        },
+        "memory_mhz": {
+          "min": 13801,
+          "mean": 13801,
+          "max": 13801
+        },
+        "temperature": {
+          "min": 43,
+          "mean": 45.588235294117645,
+          "max": 49
+        }
+      }
+    },
+    "tri-adam-cuda-2-repeat-r0-telemetry.json": {
+      "samples": 114,
+      "high_utilization_samples": 12,
+      "sha256": "90d1e8755561788731571646b793277bff6540db3b2c181e207b555564aabaa7",
+      "ranges": {
+        "sm_mhz": {
+          "min": 2880,
+          "mean": 2892.3333333333335,
+          "max": 2902
+        },
+        "memory_mhz": {
+          "min": 13801,
+          "mean": 13801,
+          "max": 13801
+        },
+        "temperature": {
+          "min": 44,
+          "mean": 47.333333333333336,
+          "max": 50
+        }
+      }
+    },
+    "tri-joint-0-repeat-r0-telemetry.json": {
+      "samples": 98,
+      "high_utilization_samples": 38,
+      "sha256": "9e7633e81a3d328b795044b9dbcfb48e46dc9c765e121143189d45e4787142e0",
+      "ranges": {
+        "sm_mhz": {
+          "min": 2730,
+          "mean": 2871.6052631578946,
+          "max": 2910
+        },
+        "memory_mhz": {
+          "min": 13801,
+          "mean": 13801,
+          "max": 13801
+        },
+        "temperature": {
+          "min": 40,
+          "mean": 41.81578947368421,
+          "max": 46
+        }
+      }
+    },
+    "tri-joint-1-repeat-r0-telemetry.json": {
+      "samples": 147,
+      "high_utilization_samples": 24,
+      "sha256": "5b274ab19af5c966e32ef7ad753536125fa0a4bf1401aab53d77c4e60f89d13d",
+      "ranges": {
+        "sm_mhz": {
+          "min": 2670,
+          "mean": 2858.6666666666665,
+          "max": 2910
+        },
+        "memory_mhz": {
+          "min": 13801,
+          "mean": 13801,
+          "max": 13801
+        },
+        "temperature": {
+          "min": 42,
+          "mean": 44.5,
+          "max": 46
+        }
+      }
+    },
+    "tri-joint-2-repeat-r0-telemetry.json": {
+      "samples": 98,
+      "high_utilization_samples": 41,
+      "sha256": "708cb2af76fb4f2c85a8f62238af5b7165321d2562b59e58ee76194c00bd67fa",
+      "ranges": {
+        "sm_mhz": {
+          "min": 2730,
+          "mean": 2874,
+          "max": 2910
+        },
+        "memory_mhz": {
+          "min": 13801,
+          "mean": 13801,
+          "max": 13801
+        },
+        "temperature": {
+          "min": 41,
+          "mean": 42.36585365853659,
+          "max": 46
+        }
+      }
+    },
+    "tri-joint-3-repeat-r0-telemetry.json": {
+      "samples": 179,
+      "high_utilization_samples": 24,
+      "sha256": "7e83cfb0dd47864303e546a1063fb289e618c4fcc8859cb34a0a479070ba1c03",
+      "ranges": {
+        "sm_mhz": {
+          "min": 1005,
+          "mean": 2587.3333333333335,
+          "max": 2917
+        },
+        "memory_mhz": {
+          "min": 810,
+          "mean": 11635.833333333334,
+          "max": 13801
+        },
+        "temperature": {
+          "min": 41,
+          "mean": 43.666666666666664,
+          "max": 46
+        }
+      }
+    }
+  },
+  "decision": "Retain the compact and vector consumers as local training experiments. End-to-end gains reverse across the paired repetitions."
+}

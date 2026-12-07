@@ -1,0 +1,425 @@
+{
+  "scope": "Standard Truck, checkpoint 5000 -> 5101, RTX 5090, Forge Vulkan, Torch CUDA.",
+  "steady": "Unprofiled fresh process, 94 training steps 5006..5099. Densification step 5100 reported separately.",
+  "abba": [
+    {
+      "arch": "vulkan",
+      "uuid": "a69ec138-0e30-8d1e-e299-4a0f2a2a6645",
+      "final_points": 1535298,
+      "torch_peak_bytes": 5183797248,
+      "first_ms": 742.0881001744419,
+      "steady_5006_5099_ms": 15.688098937352287,
+      "densify_step_ms": 84.7979998216033,
+      "total_s": 2.3980159000493586,
+      "tag": "ssimlife-exclusive-0-base-window-0",
+      "arm": "base",
+      "monitor": {
+        "returncode": 0,
+        "foreign": [],
+        "observed_gpu": true,
+        "device_memory_before_mib": 4,
+        "sampled_device_memory_peak_mib": 7328
+      },
+      "last_loss": 0.05683733522891998
+    },
+    {
+      "arch": "vulkan",
+      "uuid": "a69ec138-0e30-8d1e-e299-4a0f2a2a6645",
+      "final_points": 1535296,
+      "torch_peak_bytes": 5184154112,
+      "first_ms": 766.3827000651509,
+      "steady_5006_5099_ms": 15.525237233576147,
+      "densify_step_ms": 79.7985999379307,
+      "total_s": 2.4008383001200855,
+      "tag": "ssimlife-exclusive-1-native-window-0",
+      "arm": "native",
+      "monitor": {
+        "returncode": 0,
+        "foreign": [],
+        "observed_gpu": true,
+        "device_memory_before_mib": 4,
+        "sampled_device_memory_peak_mib": 6197
+      },
+      "last_loss": 0.05643736198544502,
+      "counts": {
+        "native_forward": 101,
+        "native_backward": 101
+      }
+    },
+    {
+      "arch": "vulkan",
+      "uuid": "a69ec138-0e30-8d1e-e299-4a0f2a2a6645",
+      "final_points": 1535292,
+      "torch_peak_bytes": 5184154112,
+      "first_ms": 740.3669999912381,
+      "steady_5006_5099_ms": 15.289152127769874,
+      "densify_step_ms": 85.43289988301694,
+      "total_s": 2.36139680002816,
+      "tag": "ssimlife-exclusive-2-native-window-0",
+      "arm": "native",
+      "monitor": {
+        "returncode": 0,
+        "foreign": [],
+        "observed_gpu": true,
+        "device_memory_before_mib": 4,
+        "sampled_device_memory_peak_mib": 7326
+      },
+      "last_loss": 0.05668143182992935,
+      "counts": {
+        "native_forward": 101,
+        "native_backward": 101
+      }
+    },
+    {
+      "arch": "vulkan",
+      "uuid": "a69ec138-0e30-8d1e-e299-4a0f2a2a6645",
+      "final_points": 1535294,
+      "torch_peak_bytes": 5183797248,
+      "first_ms": 762.3835999984294,
+      "steady_5006_5099_ms": 16.103044679844157,
+      "densify_step_ms": 103.24280010536313,
+      "total_s": 2.4790787000674754,
+      "tag": "ssimlife-exclusive-3-base-window-0",
+      "arm": "base",
+      "monitor": {
+        "returncode": 0,
+        "foreign": [],
+        "observed_gpu": true,
+        "device_memory_before_mib": 4,
+        "sampled_device_memory_peak_mib": 6203
+      },
+      "last_loss": 0.056616105139255524
+    }
+  ],
+  "mean_steady_ms": {
+    "base": 15.895571808598222,
+    "native": 15.407194680673012
+  },
+  "mean_steady_reduction_percent": 3.0724099378484637,
+  "mean_101_step_s": {
+    "base": 2.438547300058417,
+    "native": 2.381117550074123
+  },
+  "mean_elapsed_reduction_percent": 2.3550804195152764,
+  "fixed_camera_000085": {
+    "xyz": 3.358353166311475e-07,
+    "f_dc": 1.284552512844246e-07,
+    "f_rest": 1.1873611874993932e-07,
+    "opacity": 1.3437553329985195e-07,
+    "scaling": 4.44775514190106e-06,
+    "rotation": 7.870152872704109e-06,
+    "screen_xy": 3.090599710990135e-08,
+    "rgb": true,
+    "radii": true
+  },
+  "saved_tensor_contract": {
+    "rows": [
+      {
+        "padding": "same",
+        "max_error": 0.0
+      },
+      {
+        "padding": "valid",
+        "max_error": 0.0
+      }
+    ],
+    "counts": {
+      "native_forward": 10,
+      "native_backward": 10,
+      "fallback_forward": 1,
+      "regenerated": 1
+    },
+    "saved_hook_shapes": [
+      [
+        3,
+        23,
+        31
+      ],
+      [
+        3,
+        23,
+        31
+      ],
+      [
+        3,
+        23,
+        31,
+        3
+      ]
+    ]
+  },
+  "nsys_full_training": [
+    {
+      "trace": "ssimlife-nsys-base.sqlite",
+      "steps": 20,
+      "profiled_step_ms": 19.46661895,
+      "d2d": {
+        "calls_per_step": 67.0,
+        "MB_per_step": 960.2027878,
+        "gpu_ms_per_step": 1.2828914
+      },
+      "matching_size_copies_per_step": {
+        "ssim_partials": 2.0,
+        "project_cov": 2.0,
+        "SH3_rest": 1.0
+      },
+      "torch_dense_adam_ms_per_step": 2.12810875,
+      "cuda_compact_adam_ms_per_step": 0,
+      "native_compact_adam_calls_per_step": 0.0,
+      "vk_submits_per_step": 41.75,
+      "main_fence_wait_ms_per_step": 4.7860939,
+      "cuda_external_semaphores_per_step": {
+        "cuSignalExternalSemaphoresAsync": 16.1,
+        "cuWaitExternalSemaphoresAsync": 16.1
+      }
+    },
+    {
+      "trace": "ssimlife-nsys-native.sqlite",
+      "steps": 20,
+      "profiled_step_ms": 20.56273925,
+      "d2d": {
+        "calls_per_step": 65.0,
+        "MB_per_step": 921.7163392,
+        "gpu_ms_per_step": 1.2312753
+      },
+      "matching_size_copies_per_step": {
+        "ssim_partials": 0.0,
+        "project_cov": 2.0,
+        "SH3_rest": 1.0
+      },
+      "torch_dense_adam_ms_per_step": 2.116552,
+      "cuda_compact_adam_ms_per_step": 0,
+      "native_compact_adam_calls_per_step": 0.0,
+      "vk_submits_per_step": 39.75,
+      "main_fence_wait_ms_per_step": 4.42231545,
+      "cuda_external_semaphores_per_step": {
+        "cuSignalExternalSemaphoresAsync": 15.1,
+        "cuWaitExternalSemaphoresAsync": 15.1
+      }
+    }
+  ],
+  "nsys_20_step_totals": {
+    "base": {
+      "d2d_calls": 1340,
+      "d2d_bytes": 19204055756,
+      "vk_queue_submits": 835,
+      "external_semaphore_calls": {
+        "cuSignalExternalSemaphoresAsync": 322,
+        "cuWaitExternalSemaphoresAsync": 322
+      }
+    },
+    "native": {
+      "d2d_calls": 1300,
+      "d2d_bytes": 18434326784,
+      "vk_queue_submits": 795,
+      "external_semaphore_calls": {
+        "cuSignalExternalSemaphoresAsync": 302,
+        "cuWaitExternalSemaphoresAsync": 302
+      }
+    }
+  },
+  "interpretation": "Fixed camera parity and 101-step timings qualify this checkpoint. End losses and densified counts differ across independent runs, including same-arm repetitions.",
+  "published_overlay_contract": "ssimlife-publish-contract.log",
+  "nsys_kernel_call_sites": {
+    "base": {
+      "_vertical": {
+        "calls": 20,
+        "d2d": [
+          60,
+          641440800,
+          0.43338
+        ],
+        "cuda_apis": {
+          "cuSignalExternalSemaphoresAsync": 40,
+          "cuWaitExternalSemaphoresAsync": 40
+        },
+        "vulkan_apis": {
+          "vkQueueSubmit": 100
+        }
+      },
+      "_adjoint_y": {
+        "calls": 20,
+        "d2d": [
+          100,
+          769729040,
+          1.519694
+        ],
+        "cuda_apis": {
+          "cuSignalExternalSemaphoresAsync": 40,
+          "cuWaitExternalSemaphoresAsync": 40
+        },
+        "vulkan_apis": {
+          "vkQueueSubmit": 100
+        }
+      }
+    },
+    "native": {
+      "_vertical": {
+        "calls": 20,
+        "d2d": [
+          40,
+          256576320,
+          0.228513
+        ],
+        "cuda_apis": {
+          "cuSignalExternalSemaphoresAsync": 20,
+          "cuWaitExternalSemaphoresAsync": 20
+        },
+        "vulkan_apis": {
+          "vkQueueSubmit": 40
+        }
+      },
+      "_adjoint_y": {
+        "calls": 20,
+        "d2d": [
+          80,
+          384864560,
+          0.357954
+        ],
+        "cuda_apis": {
+          "cuSignalExternalSemaphoresAsync": 40,
+          "cuWaitExternalSemaphoresAsync": 40
+        },
+        "vulkan_apis": {
+          "vkQueueSubmit": 100
+        }
+      }
+    }
+  },
+  "sha256": {
+    "ssimlife_probe.py": "d80bf4924dcdfe262f55e93f5319d2dd07f93b6097bbeaa0d7cda8d74c556464",
+    "ssimlife_driver.py": "730faae8bd062f971b2f893eecbaa630ce4470bc7ba0179544d754e78dc98281",
+    "ssimlife-nsys-base.sqlite": "f7491f93f04576a92abc3fcfd5cb3c518a5d4b5d68bec6ebc526dac7e826139a",
+    "ssimlife-nsys-native.sqlite": "53cc1a278b3ea0a5b63cfd27758e636cb1b8cea7032fd2fdd93536e7aed42691",
+    "ssimlife-publish/ssim.py": "05aeb0e62608e07aa1d57d050882b49eb5342939c5c1901bac377afc2328077a"
+  },
+  "published_crossover": {
+    "rotations": [
+      "ssimlife-publish-rot0",
+      "ssimlife-publish-rot1"
+    ],
+    "monitors": [
+      {
+        "returncode": 0,
+        "foreign": [],
+        "observed_gpu": true,
+        "device_memory_before_mib": 4,
+        "sampled_device_memory_peak_mib": 7846
+      },
+      {
+        "returncode": 0,
+        "foreign": [],
+        "observed_gpu": true,
+        "device_memory_before_mib": 4,
+        "sampled_device_memory_peak_mib": 6226
+      }
+    ],
+    "camera_blocks": [
+      {
+        "baseline": 27.584945465522733,
+        "retained": 24.69031817533753,
+        "first": 5006,
+        "last": 5016,
+        "saved_step_ms": 2.894627290185202
+      },
+      {
+        "retained": 22.693718169731174,
+        "baseline": 22.076018175787546,
+        "first": 5017,
+        "last": 5027,
+        "saved_step_ms": -0.6176999939436278
+      },
+      {
+        "retained": 23.1983818071471,
+        "baseline": 22.174690913578328,
+        "first": 5028,
+        "last": 5038,
+        "saved_step_ms": -1.023690893568773
+      },
+      {
+        "baseline": 22.77934544889087,
+        "retained": 22.79031818563288,
+        "first": 5039,
+        "last": 5049,
+        "saved_step_ms": -0.010972736742012046
+      },
+      {
+        "retained": 22.528636375103485,
+        "baseline": 21.846872712062165,
+        "first": 5050,
+        "last": 5060,
+        "saved_step_ms": -0.6817636630413197
+      },
+      {
+        "baseline": 22.06580908122388,
+        "retained": 21.66236363436011,
+        "first": 5061,
+        "last": 5071,
+        "saved_step_ms": 0.4034454468637705
+      },
+      {
+        "baseline": 21.88005455007607,
+        "retained": 23.072145455940202,
+        "first": 5072,
+        "last": 5082,
+        "saved_step_ms": -1.1920909058641307
+      },
+      {
+        "retained": 22.671300007707693,
+        "baseline": 22.531054554168474,
+        "first": 5083,
+        "last": 5093,
+        "saved_step_ms": -0.1402454535392188
+      }
+    ],
+    "baseline_ms": 22.867348862663757,
+    "retained_ms": 22.91339772637002,
+    "reduction_percent": -0.2013738627193895,
+    "faster_block_pairs": 2
+  },
+  "paired_factorial": {
+    "vulkan_first": {
+      "means_ms": {
+        "baseline": 25.232735227539457,
+        "compact": 24.980395455548372,
+        "ssim": 25.171934092544358,
+        "combined": 24.15245908989825
+      },
+      "ssim": {
+        "mean_change_percent": -0.24096133235980144,
+        "median_paired_block_change_percent": 1.1175640405190534,
+        "faster_blocks": 4,
+        "blocks": 8
+      },
+      "combined": {
+        "mean_change_percent": -4.2812486553664435,
+        "median_paired_block_change_percent": -2.901759499697154,
+        "faster_blocks": 6,
+        "blocks": 8
+      }
+    },
+    "vulkan_repeat": {
+      "means_ms": {
+        "baseline": 20.80054545976137,
+        "compact": 21.53637386138805,
+        "ssim": 20.767001136184923,
+        "combined": 20.965334088859063
+      },
+      "ssim": {
+        "mean_change_percent": -0.16126655736666828,
+        "median_paired_block_change_percent": -1.6072158196786035,
+        "faster_blocks": 5,
+        "blocks": 8
+      },
+      "combined": {
+        "mean_change_percent": 0.7922322489882561,
+        "median_paired_block_change_percent": 10.306460937486136,
+        "faster_blocks": 4,
+        "blocks": 8
+      }
+    }
+  },
+  "decision": "Retain the tested SSIM source and tests as an isolated candidate. Traffic and handoffs are reduced; isolated SSIM has not shown a repeatable full-step gain.",
+  "production_source_file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\ssimlife-publish\\ssim.py",
+  "production_source_sha256": "05aeb0e62608e07aa1d57d050882b49eb5342939c5c1901bac377afc2328077a"
+}
