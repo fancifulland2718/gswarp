@@ -210,7 +210,11 @@ def _submit_borrowed(kernel, args, device, native_bindings=None):
     for i, slot, ndim in arrays:
         arg = args[i]
         if native_bindings and i in native_bindings:
-            context.set_arg_ndarray(slot, native_bindings[i])
+            binding = native_bindings[i]
+            if getattr(binding, "_is_dense_ndarray_view", False):
+                context.set_arg_runtime_storage(slot, binding.runtime_argument)
+            else:
+                context.set_arg_ndarray(slot, binding)
             continue
         if not isinstance(arg, torch.Tensor):
             context.set_arg_ndarray(slot, arg.arr)

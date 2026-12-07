@@ -91,6 +91,54 @@ def check_transport():
     assert runtime.resolve_target(device).device == device
     torch.testing.assert_close(forward(cases[0])[1], expected[0][1], atol=2e-6, rtol=3e-5)
 
+    device_pool = available_pool(runtime.ti.lang.impl.runtime_generation(), device)
+    scan = check_shared_bins(device)
+    with torch.no_grad():
+        hidden = scene(sh=True, count=5)
+        hidden["means3D"][:, 2] = -1
+    _, _, loss = forward(hidden)
+    for grad in torch.autograd.grad(loss, parameters(hidden)):
+        assert torch.count_nonzero(grad) == 0
+    runtime.ti.reset()
+    assert device_pool.bytes == 0 and len(device_pool.views) == 0
+    assert scan is None or (scan.ends is None and scan.records is None and scan.totals is None)
+
+
+def check_shared_bins(device):
+    import torch
+    from gswarp._internal.backends.forge import standard, tiles
+    from gswarp._internal.backends.forge.tile_workspace import _shared_coverage_scan, shared_native_bins
+
+    prog = tiles.ti.lang.impl.get_runtime().prog
+    if not (prog.vulkan_scan_available() and prog.vulkan_radix_sort_available()):
+        return
+    # These point counts share one physical prefix bucket. The second view
+    # must observe its own logical length, including its final Gaussian.
+    for n, mode in [(65539, 1), (65563, 2), (65539, 0)]:
+        ids = torch.arange(n, dtype=torch.int32, device=device)
+        rect = torch.zeros((n, 4), dtype=torch.int32, device=device)
+        rect[::3, 2:] = 1
+        rect[::17, 2:] = 3
+        rect[-1, 2:] = 2
+        xy = torch.full((n, 2), 16., device=device)
+        conic = torch.tensor([0.003, 0., 0.003], device=device).expand(n, 3).contiguous()
+        depth = (ids % 7).float() + 1
+        buffers = standard.ProjectionBuffers(None, ids, xy, conic, None, depth, rect, None)
+        p = standard.Projected(buffers, torch.ones_like(depth), mode)
+        actual = standard._build_binning_state(p, 48, 48)
+        expected = standard._build_known_size_bins(p, 3, 3, "auto")
+        torch.testing.assert_close(actual.ranges, expected.ranges, atol=0, rtol=0)
+        torch.testing.assert_close(actual.point_list, expected.point_list, atol=0, rtol=0)
+    # Genuine record overflow must retry before exporting a partial tile list.
+    p.coverage_mode = 1
+    rect[:, 2:] = 3
+    assert shared_native_bins(p, 3, 3) is None
+    actual = standard._build_binning_state(p, 48, 48)
+    reference = standard._build_known_size_bins(p, 3, 3, "auto")
+    torch.testing.assert_close(actual.point_list, reference.point_list, atol=0, rtol=0)
+    torch.testing.assert_close(actual.ranges, reference.ranges, atol=0, rtol=0)
+    return _shared_coverage_scan(tiles.ti.lang.impl.runtime_generation(), 2 * n)
+
 
 if __name__ == "__main__":
     check_transport()

@@ -5,6 +5,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from functools import lru_cache
 from math import prod
+from weakref import WeakKeyDictionary
 
 import torch
 
@@ -14,10 +15,12 @@ from .runtime import ti
 class _Pool:
     """Only idle buffers are cached. Active work may exceed the retention budget."""
 
-    def __init__(self, device):
+    def __init__(self, device, prefix_view):
         self.device = device
         self.idle = OrderedDict()
         self.bytes = 0
+        self.views = WeakKeyDictionary()
+        self.view = prefix_view
         self.budget = 2 * 1024**3
         ti.lang.impl.get_runtime().register_runtime_object(self)
 
@@ -34,6 +37,51 @@ class _Pool:
             return owner
         self.trim(self.budget - size)
         return ti.interop.TorchVulkanBuffer(dtype, shape, device=self.device)
+
+    def allocation_shape(self, shape, size):
+        # Only round the leading (point / pair) extent. A compact prefix then
+        # preserves every stride and the kernel still sees the exact dimensions.
+        if self.view is None or not shape or shape[0] < 65536:
+            return shape
+        n = shape[0]
+        quantum = 1 << (n.bit_length() - 5)
+        capacity = (n + quantum - 1) // quantum * quantum
+        if capacity * (size // n) > 0x7fffffff:
+            return shape
+        return (capacity, *shape[1:])
+
+    def binding(self, owner, shape):
+        if owner.ndarray.shape == shape:
+            return owner.ndarray
+        cached = self.views.get(owner)
+        if cached is None or cached.shape != shape:
+            slices = (slice(shape[0]),) + (slice(None),) * (len(shape) - 1)
+            cached = self.view(owner.ndarray, slices=slices)
+            self.views[owner] = cached
+        return cached
+
+    def lease_tensor(self, tensor, dtype, shape, counts, leases):
+        size = tensor.nbytes
+        physical = self.allocation_shape(shape, size)
+        bucket = (str(dtype), physical)
+        slot = bucket, counts[bucket]
+        counts[bucket] += 1
+        if physical != shape:
+            size = size // shape[0] * physical[0]
+        owner = self.take(slot, dtype, physical, size)
+        leases[slot] = owner, size
+        return _Binding(tensor, owner, self.binding(owner, shape))
+
+    @contextmanager
+    def read_inputs(self, inputs):
+        leases, counts = {}, Counter()
+        try:
+            rows = [self.lease_tensor(t.contiguous(), dtype, (len(t),), counts, leases)
+                    for t, dtype in inputs]
+            _transfer(rows, torch.cuda.current_stream(self.device), True)
+            yield [row.native for row in rows]
+        finally:
+            self.release(leases)
 
     def release(self, leases):
         for key, (owner, size) in leases.items():
@@ -55,6 +103,7 @@ class _Pool:
             self.release({key: (owner, size)})
 
     def _invalidate_runtime(self):
+        self.views.clear()
         self.trim(0)
 
 
@@ -67,13 +116,19 @@ def available_pool(generation, device):
     if provider.get("candidate") and provider.get("grouped_access"):
         # Opening checks the physical UUID, CUDA context and exportable handles.
         # Exercise the actual semaphore handoff before selecting this transport.
+        prefix_view = getattr(getattr(ti, "experimental", None), "ndarray_view", None)
         try:
-            with interop.TorchVulkanBuffer(ti.i32, (1,), device=device) as probe:
+            with interop.TorchVulkanBuffer(ti.i32, (2,), device=device) as probe:
+                if prefix_view is not None:
+                    try:
+                        prefix_view(probe.ndarray, slices=slice(1))
+                    except (RuntimeError, ValueError):
+                        prefix_view = None
                 with interop.torch_access((probe,), torch.cuda.current_stream(device)):
                     pass
         except (RuntimeError, ValueError):
             return None
-        return _Pool(device)
+        return _Pool(device, prefix_view)
     return None
 
 
@@ -81,6 +136,7 @@ def available_pool(generation, device):
 class _Binding:
     tensor: torch.Tensor
     owner: object
+    native: object
     upload: bool = False
     written: bool = False
 
@@ -89,6 +145,8 @@ def _transfer(rows, stream, upload):
     if rows:
         with torch.no_grad(), ti.interop.torch_access([row.owner for row in rows], stream) as views:
             for row, view in zip(rows, views):
+                if view.shape != row.tensor.shape:
+                    view = view[:row.tensor.shape[0]]
                 dst, src = (view, row.tensor) if upload else (row.tensor, view)
                 dst.copy_(src, non_blocking=True)
 
@@ -119,18 +177,14 @@ def submit_batch(commands, device, submit, results, zeroed):
                 layout = (str(dtype), shape)
                 alias = (arg.data_ptr(), layout)
                 if alias not in rows:
-                    slot = (layout, counts[layout])
-                    counts[layout] += 1
-                    owner = pool.take(slot, dtype, shape, arg.nbytes)
-                    leases[slot] = owner, arg.nbytes
-                    rows[alias] = _Binding(arg, owner)
+                    rows[alias] = pool.lease_tensor(arg, dtype, shape, counts, leases)
                 row = rows[alias]
                 writing = param.name in outputs
                 if not row.written and (not writing or param.name in preserve):
                     row.upload = True
                 if writing:
                     writes.append(row)
-                native[i] = row.owner.ndarray.arr
+                native[i] = getattr(row.native, "arr", row.native)
             for row in writes:
                 row.written = True
             launches.append((kernel, args, native))

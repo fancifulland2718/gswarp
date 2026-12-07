@@ -2,8 +2,10 @@
 
 from contextlib import ExitStack, contextmanager
 from contextvars import ContextVar
-from functools import partial
+from dataclasses import replace
+from functools import lru_cache, partial
 
+import numpy as np
 import torch
 
 from . import tiles
@@ -25,9 +27,36 @@ def pad_tile_pairs(
         ids[i] = 0
 
 
-class _TileSortWorkspace:
-    def __init__(self, capacity, provider, compiler_path):
+class _CoverageScan:
+    def __init__(self, capacity):
         self.capacity = capacity
+        self._invalidate_runtime()
+
+    def _invalidate_runtime(self):
+        self.scan = self.record_ends = self.ends = self.records = None
+        self.totals = None
+
+    def scan_projected(self, n, buffers, opacity, coverage_mode, submit):
+        if self.scan is None or self.scan.sorting_length != n:
+            self.scan = ti.algorithms.PrefixSumExecutor(n)
+            self.ends = ti.ndarray(ti.i64, n)
+            self.record_ends = ti.ndarray(ti.i64, n)
+        if self.records is None:
+            self.records = ti.ndarray(ti.math.ivec2, self.capacity)
+        ends = self.ends
+        submit(tiles.record_sizes, buffers.rect, coverage_mode, self.record_ends)
+        self.scan.run(self.record_ends)
+        declared = getattr(buffers, "counts", None)
+        submit(tiles.build_coverage, buffers.rect, buffers.proj_2d, buffers.conic_2d, opacity,
+               coverage_mode, self.record_ends, self.records, ends,
+               declared if declared is not None else self.record_ends, declared is not None)
+        self.scan.run(ends)
+        return ends
+
+
+class _TileSortWorkspace(_CoverageScan):
+    def __init__(self, capacity, provider, compiler_path):
+        super().__init__(capacity)
         self.provider = provider
         self.device_count = provider in ("device_native", "device_prefix")
         self.compiler_path = compiler_path
@@ -36,10 +65,6 @@ class _TileSortWorkspace:
         self.graph_sort = None
         self.graph_sorts = {}
         self.host_counts = self.count_ready = None
-        self.scan = None
-        self.ends = None
-        self.record_ends = None
-        self.records = None
         self.owners = ExitStack()
         self.closed = False
 
@@ -91,21 +116,7 @@ class _TileSortWorkspace:
         if self.closed or (self.program is not None and self.program is not program):
             raise RuntimeError("Open a new tile sort workspace after closing or resetting Forge")
         self.program = program
-        if self.scan is None or self.scan.sorting_length != n:
-            self.scan = ti.algorithms.PrefixSumExecutor(n)
-            self.ends = ti.ndarray(ti.i64, n)
-            self.record_ends = ti.ndarray(ti.i64, n)
-        if self.records is None:
-            self.records = ti.ndarray(ti.math.ivec2, self.capacity)
-        ends = self.ends
-        submit(tiles.record_sizes, buffers.rect, coverage_mode, self.record_ends)
-        self.scan.run(self.record_ends)
-        declared = getattr(buffers, "counts", None)
-        submit(tiles.build_coverage, buffers.rect, buffers.proj_2d, buffers.conic_2d, opacity,
-               coverage_mode, self.record_ends, self.records, ends,
-               declared if declared is not None else self.record_ends, declared is not None)
-        self.scan.run(ends)
-        return ends
+        return super().scan_projected(n, buffers, opacity, coverage_mode, submit)
 
     def _plan(self, packed, tile_count):
         end_bit = tiles.tile_sort_end_bit(packed, tile_count) if self.provider in ("native", "device_native") else None
@@ -220,9 +231,58 @@ class _TileSortWorkspace:
                 self.graph_sorts.clear()
                 self.graph_sort = None
                 self.host_counts = self.count_ready = None
-                self.scan = None
-                self.ends = self.record_ends = self.records = None
+                self._invalidate_runtime()
                 self.program = None
+
+
+@lru_cache(maxsize=1)
+def _shared_coverage_scan(generation, capacity):
+    scan = _CoverageScan(capacity)
+    ti.lang.impl.get_runtime().register_runtime_object(scan)
+    return scan
+
+
+def shared_native_bins(projected, nx, ny):
+    """Keep coverage records and both integer scans on the Vulkan queue."""
+    from .shared_storage import available_pool
+
+    program = ti.lang.impl.get_runtime().prog
+    if (tiles.vulkan_sort_policy() not in ("native", "prefer_native")
+            or not getattr(program, "vulkan_scan_available", lambda: False)()
+            or not program.vulkan_radix_sort_available()):
+        return None
+    buffers = projected.buffers
+    rect = buffers.rect
+    n = len(rect)
+    capacity = min(2 * n, 1 << 20)
+    generation = ti.lang.impl.runtime_generation()
+    pool = available_pool(generation, rect.device)
+    scan = _shared_coverage_scan(generation, capacity)
+
+    inputs = [(rect, ti.math.ivec4), (buffers.proj_2d, ti.math.vec2),
+              (buffers.conic_2d, ti.math.vec3), (projected.opacity, ti.f32), (buffers.depth, ti.f32)]
+    with pool.read_inputs(inputs) as arrays:
+        bounds, xy, conic, opacity, depth = arrays
+        native = replace(buffers, rect=bounds, proj_2d=xy, conic_2d=conic)
+        ends = scan.scan_projected(n, native, opacity, projected.coverage_mode, lambda k, *args: k(*args))
+        if scan.totals is None:
+            scan.totals = ti.ndarray(ti.i64, 2)
+        tiles.coverage_totals(scan.record_ends, ends, scan.totals)
+        host = np.empty(2, dtype=np.int64)
+        program.copy_ndarrays_to_host([scan.totals.arr], [host])
+        required, count = map(int, host)
+        if required > capacity:
+            return None
+        if count > 2**31 - 1:
+            raise OverflowError("tile pair count exceeds int32 indexing or supplied counts disagree with coverage")
+        ranges = rect.new_zeros((nx * ny, 2))
+        ids = rect.new_empty(count)
+        if count:
+            keys, values = ti.ndarray(ti.i64, count), ti.ndarray(ti.i32, count)
+            tiles.emit(bounds, ends, depth, scan.record_ends, scan.records,
+                       projected.coverage_mode, nx, values, False, True, keys, values)
+            tiles.sort_and_export(keys, values, True, ranges, ids)
+    return ids, ranges, count
 
 
 @contextmanager

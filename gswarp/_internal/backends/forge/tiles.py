@@ -262,6 +262,12 @@ def publish_pair_count(ends: longs, total: longs):
 
 
 @ti.kernel
+def coverage_totals(record_ends: longs, ends: longs, totals: longs):
+    totals[0] = record_ends[record_ends.shape[0] - 1]
+    totals[1] = ends[ends.shape[0] - 1]
+
+
+@ti.kernel
 def pad_radix_tail(keys: array(ndim=1), ids: array(ti.u32, ndim=1), extent: indices, packed: ti.template()):
     for i in range(ti.device_extent_count(extent), keys.shape[0]):
         if ti.static(packed):
@@ -320,6 +326,10 @@ def native_tile_sort(emit_args, ids, ranges, *, packed, checkpoint=None):
     from .runtime import launch
 
     launch(emit, *emit_args, packed, keys, values, outputs=())
+    sort_and_export(keys, values, packed, ranges, ids, checkpoint)
+
+
+def sort_and_export(keys, values, packed, ranges, ids, checkpoint=None):
     bits = tile_sort_end_bit(packed, ranges.shape[0])
     with prepare_tile_sort(keys, values, bits) as plan:
         plan.run()

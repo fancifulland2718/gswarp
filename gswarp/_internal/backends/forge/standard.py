@@ -17,8 +17,8 @@ from ...api.execution_options import (
     active_execution_options, get_active_compute_depth, get_active_depth_mode, get_compute_depth, set_compute_depth,
 )
 from . import appearance, geometry, tiles
-from .runtime import bind_target, launch, launch_batch, resolve_target  # noqa: F401
-from .tile_workspace import current_tile_sort_workspace
+from .runtime import active_arch, bind_target, launch, launch_batch, resolve_target, ti  # noqa: F401
+from .tile_workspace import current_tile_sort_workspace, shared_native_bins
 from .vulkan_buffers import (
     DeviceCountBins, DeviceOutputs, ResidentBins, ResidentRenderResult, VulkanRasterCheckpoint,
     io_mode, publish, use_device_outputs,
@@ -250,7 +250,7 @@ def preprocess_stage(inputs, *, candidates=None, variance=0.0):
         inputs.scale_modifier,
         from_scales,
         candidates is not None,
-        *(candidates if candidates is not None else (buffers.radii, m, buffers.depth)),
+        *(candidates if candidates is not None else (buffers.radii[:1], m, buffers.depth[:1])),
         inputs.opacities.reshape(-1),
         inputs.viewmatrix,
         inputs.projmatrix,
@@ -306,6 +306,12 @@ def _build_binning_state(p, height, width):
         order = p.depth.view(torch.int32)[visible].argsort(stable=True)
         return GlobalDepthOrder(bounds, visible[order].int())
     workspace = current_tile_sort_workspace()
+    if (workspace is None and isinstance(p, Projected) and p.opacity.is_cuda
+            and len(p.buffers.rect) >= 65536 and p.buffers.counts is None
+            and sort in ("warp_radix", "auto") and active_arch() == ti.vulkan):
+        result = shared_native_bins(p, nx, ny)
+        if result is not None:
+            return BinningState(nx, ny, *result)
     if workspace is not None and workspace.device_count and sort in ("warp_radix", "auto"):
         if p.opacity.is_cuda and len(p.rect) and torch.cuda.current_stream(p.opacity.device).cuda_stream == 0:
             # Using the same capacity for records and pairs makes emit_prefix's
@@ -578,23 +584,25 @@ def rasterize_gaussians_backward_typed(
         torch.empty_like(t, memory_format=torch.contiguous_format)
         for t in (means, means, cov3d, scales, rotations)
     )
-    # The raster adjoint atomically adds to these arrays. Keep the two returned
-    # gradients independent of the temporary allocation so users can retain them.
-    gopacity = zeros(opacity)
-    rgb_grad = zeros(p.features)
-    scratch = means.new_zeros(6 * n)
+    shared = means.is_cuda and active_arch() == ti.vulkan
+    ranges, ids, last, transmittance = (checkpoint.raster_args if checkpoint is not None else
+                                        (p.raster_regions, p.point_list, p.last, p.transmittance))
+    # The shared batch clears its native accumulators. Only returned gradients
+    # without a raster producer need their Torch destination cleared as well.
+    allocate = torch.empty_like if shared and ids.numel() else torch.zeros_like
+    gopacity = allocate(opacity, memory_format=torch.contiguous_format)
+    rgb_grad = allocate(p.features, memory_format=torch.contiguous_format)
+    scratch = means.new_empty(6 * n) if shared else means.new_zeros(6 * n)
     center, conic, depth_grad = scratch.split((2 * n, 3 * n, n))
     center_grad, conic_grad = center.view(n, 2), conic.view(n, 3)
     active_sh = min(16, (degree + 1) ** 2)
     full_sh = sh.numel() > 0 and sh.numel() == n * active_sh * 3
     commands = []
-    ranges, ids, last, transmittance = (checkpoint.raster_args if checkpoint is not None else
-                                        (p.raster_regions, p.point_list, p.last, p.transmittance))
     sparse_sh = bool(sh.numel() and not get_active_compute_depth()
                      and get_active_binning_sort_mode() != "global_depth"
                      and tiles.prefer_sparse_sh((ranges.shape[0], n, pair_count)))
     clear_sh = sparse_sh or not full_sh
-    gsh = zeros(sh) if clear_sh else torch.empty_like(sh, memory_format=torch.contiguous_format)
+    gsh = zeros(sh) if clear_sh and not shared else torch.empty_like(sh, memory_format=torch.contiguous_format)
     if ids.numel():
         if get_active_binning_sort_mode() == "global_depth":
             mode = resolve_tile_coverage_mode_id(get_active_tile_coverage_mode(), BASELINE_3DGS_COVERAGE)
