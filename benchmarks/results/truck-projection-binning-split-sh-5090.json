@@ -1,0 +1,298 @@
+{
+  "device": "NVIDIA GeForce RTX 5090",
+  "uuid": "a69ec138-0e30-8d1e-e299-4a0f2a2a6645",
+  "python": "3.14.3",
+  "torch": "2.11.0+cu130",
+  "warp": "1.20.0",
+  "forge": "b0ca8e66f",
+  "forge_native": "270846d4",
+  "checkpoint": {
+    "step": 5000,
+    "points": 1512714,
+    "sh": 3,
+    "next_camera": "000085.jpg",
+    "bytes": 1089162933,
+    "sha256": "2443fddb46fdf969b26ca1aef387ec9bf92a1dbeada356fe36f0f30e0908561c"
+  },
+  "reference_gswarp": "2c64ecb",
+  "camera": "000085.jpg",
+  "method": "Single RTX 5090. Dense fused Adam, split SH inputs at the renderer, managed Vulkan SH. 101 real updates including topology change at 5100; first_ms is the first update after restoring the checkpoint in a fresh process with populated compilation caches. Empty Warp disk cache is a separate single run per version. CUDA profiler range and NCU replay in separate processes. D2D counts are CUDA copy-engine operations; Torch cat is a GPU kernel.",
+  "order": [
+    "reference",
+    "updated",
+    "updated",
+    "reference",
+    "updated",
+    "reference"
+  ],
+  "runs_per_arm": 3,
+  "windows": {
+    "warp-cuda": {
+      "reference": {
+        "runs": [
+          {
+            "first_ms": 336.3688997924328,
+            "steady_5006_5099_ms": 9.852131915357994,
+            "densify_step_ms": 70.02189988270402,
+            "total_s": 1.3918644997756928,
+            "final_points": 1535293
+          },
+          {
+            "first_ms": 309.4748000148684,
+            "steady_5006_5099_ms": 9.753048937629037,
+            "densify_step_ms": 75.60710003599524,
+            "total_s": 1.3591907999943942,
+            "final_points": 1535298
+          },
+          {
+            "first_ms": 331.4272998832166,
+            "steady_5006_5099_ms": 9.62221702223921,
+            "densify_step_ms": 74.06829996034503,
+            "total_s": 1.3686385999899358,
+            "final_points": 1535300
+          }
+        ],
+        "medians": {
+          "first_ms": 331.4272998832166,
+          "steady_5006_5099_ms": 9.753048937629037,
+          "densify_step_ms": 74.06829996034503,
+          "total_s": 1.3686385999899358
+        }
+      },
+      "updated": {
+        "runs": [
+          {
+            "first_ms": 314.8163000587374,
+            "steady_5006_5099_ms": 8.401042551416507,
+            "densify_step_ms": 100.15140008181334,
+            "total_s": 1.253242100123316,
+            "final_points": 1535282
+          },
+          {
+            "first_ms": 305.0035999622196,
+            "steady_5006_5099_ms": 8.493558511118147,
+            "densify_step_ms": 89.85579991713166,
+            "total_s": 1.241264799842611,
+            "final_points": 1535289
+          },
+          {
+            "first_ms": 323.90790013596416,
+            "steady_5006_5099_ms": 8.448781916237575,
+            "densify_step_ms": 86.49909985251725,
+            "total_s": 1.257560099940747,
+            "final_points": 1535293
+          }
+        ],
+        "medians": {
+          "first_ms": 314.8163000587374,
+          "steady_5006_5099_ms": 8.448781916237575,
+          "densify_step_ms": 89.85579991713166,
+          "total_s": 1.253242100123316
+        }
+      }
+    },
+    "forge-vulkan": {
+      "reference": {
+        "runs": [
+          {
+            "first_ms": 717.4728999380022,
+            "steady_5006_5099_ms": 16.37849680821788,
+            "densify_step_ms": 116.23140005394816,
+            "total_s": 2.4778927001170814,
+            "final_points": 1535296
+          },
+          {
+            "first_ms": 694.6049998514354,
+            "steady_5006_5099_ms": 16.374241488866826,
+            "densify_step_ms": 105.28770019300282,
+            "total_s": 2.4449887999799103,
+            "final_points": 1535299
+          },
+          {
+            "first_ms": 987.4017001129687,
+            "steady_5006_5099_ms": 19.728593617439905,
+            "densify_step_ms": 362.819799920544,
+            "total_s": 3.3392998001072556,
+            "final_points": 1535296
+          }
+        ],
+        "medians": {
+          "first_ms": 717.4728999380022,
+          "steady_5006_5099_ms": 16.37849680821788,
+          "densify_step_ms": 116.23140005394816,
+          "total_s": 2.4778927001170814
+        }
+      },
+      "updated": {
+        "runs": [
+          {
+            "first_ms": 717.6471001002938,
+            "steady_5006_5099_ms": 16.184472340218566,
+            "densify_step_ms": 101.24260000884533,
+            "total_s": 2.44664190011099,
+            "final_points": 1535296
+          },
+          {
+            "first_ms": 687.4864001292735,
+            "steady_5006_5099_ms": 16.001098935413076,
+            "densify_step_ms": 104.34560012072325,
+            "total_s": 2.4043980001006275,
+            "final_points": 1535296
+          },
+          {
+            "first_ms": 842.1760001219809,
+            "steady_5006_5099_ms": 17.935690425455252,
+            "densify_step_ms": 106.26289993524551,
+            "total_s": 2.7526982000563294,
+            "final_points": 1535299
+          }
+        ],
+        "medians": {
+          "first_ms": 717.6471001002938,
+          "steady_5006_5099_ms": 16.184472340218566,
+          "densify_step_ms": 104.34560012072325,
+          "total_s": 2.44664190011099
+        }
+      }
+    }
+  },
+  "nsight_systems": {
+    "warp-cuda": {
+      "reference": {
+        "d2d_count": 2,
+        "d2d_bytes": 11441312,
+        "d2d_engine_ms": 0.010784,
+        "cat_kernels": 1,
+        "cat_gpu_ms": 0.991146
+      },
+      "updated": {
+        "d2d_count": 2,
+        "d2d_bytes": 11441312,
+        "d2d_engine_ms": 0.011392,
+        "cat_kernels": 0,
+        "cat_gpu_ms": 0.0
+      }
+    },
+    "forge-vulkan": {
+      "reference": {
+        "d2d_count": 72,
+        "d2d_bytes": 1026119164,
+        "d2d_engine_ms": 1.244397,
+        "cat_kernels": 0,
+        "cat_gpu_ms": 0.0
+      },
+      "updated": {
+        "d2d_count": 67,
+        "d2d_bytes": 959559748,
+        "d2d_engine_ms": 1.201165,
+        "cat_kernels": 0,
+        "cat_gpu_ms": 0.0
+      }
+    }
+  },
+  "nsight_compute": {
+    "reference": {
+      "sh_forward": {
+        "gpu_us": 224.128,
+        "dram_pct": 84.503887,
+        "active_warps_pct": 85.032929
+      },
+      "sh_backward": {
+        "gpu_us": 302.624,
+        "dram_pct": 49.866156,
+        "active_warps_pct": 60.646492
+      }
+    },
+    "updated": {
+      "sh_forward": {
+        "gpu_us": 241.568,
+        "dram_pct": 78.568186,
+        "active_warps_pct": 87.042139
+      },
+      "sh_backward": {
+        "gpu_us": 426.08,
+        "dram_pct": 42.531724,
+        "active_warps_pct": 59.313756
+      }
+    }
+  },
+  "parity": {
+    "warp-cuda": {
+      "xyz": {
+        "rel_l2": 5.91789311959648e-07
+      },
+      "f_dc": {
+        "rel_l2": 3.7191833291912445e-07
+      },
+      "f_rest": {
+        "rel_l2": 3.753137137650129e-07
+      },
+      "opacity": {
+        "rel_l2": 2.870294702246923e-07
+      },
+      "scaling": {
+        "rel_l2": 8.808307948126937e-06
+      },
+      "rotation": {
+        "rel_l2": 8.487232204435191e-06
+      },
+      "screen_xy": {
+        "rel_l2": 5.515191603733002e-08
+      },
+      "rgb": {
+        "exact": true
+      },
+      "radii": {
+        "exact": true
+      }
+    },
+    "forge-vulkan": {
+      "xyz": {
+        "rel_l2": 1.973014040703165e-07
+      },
+      "f_dc": {
+        "rel_l2": 1.1791049235083162e-07
+      },
+      "f_rest": {
+        "rel_l2": 1.1646547904214285e-07
+      },
+      "opacity": {
+        "rel_l2": 1.3229406686563412e-07
+      },
+      "scaling": {
+        "rel_l2": 2.291047739076409e-06
+      },
+      "rotation": {
+        "rel_l2": 5.105125956753391e-06
+      },
+      "screen_xy": {
+        "rel_l2": 2.997009974289473e-08
+      },
+      "rgb": {
+        "exact": true
+      },
+      "radii": {
+        "exact": true
+      }
+    }
+  },
+  "camera_sequence_digest": {
+    "encoding": "UTF-8 image names joined with newline, no trailing newline",
+    "sha256": "60133c5ffd53a1350f6935dbaa58810a4b0a732e1a31e70ef4d106f7d55d9719"
+  },
+  "empty_warp_cache": {
+    "reference": {
+      "first_ms": 19158.32140017301,
+      "steady_5006_5099_ms": 9.655241490381353,
+      "densify_step_ms": 88.27499998733401,
+      "total_s": 20.213501300197095
+    },
+    "updated": {
+      "first_ms": 19240.670300088823,
+      "steady_5006_5099_ms": 8.331763830551125,
+      "densify_step_ms": 82.87080004811287,
+      "total_s": 20.159924099920318
+    }
+  },
+  "updated_gswarp": "8c281c0"
+}
