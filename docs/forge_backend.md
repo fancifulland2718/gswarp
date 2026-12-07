@@ -106,4 +106,6 @@ Forge 开发提交 `44a4e36d7` 加入了按 CUDA 流完成情况释放临时持�
 
 
 动态增密训练可显式使用 `gswarp.forge.VulkanSHStorage` 管理 SH 参数和 Adam 状态的容量与寿命。
-其收益和显存代价取决于容量复用，当前保持可选；参见[接口约定与连续 Truck 实测](forge_full_scene_training.md#动态点数的共享-sh-存储)。
+SH 参数保留容量，Adam 矩默认使用普通 Torch 存储；`share_rest_gradient=True` 可另行复用共享梯度，
+保留的旧梯度或原生视图会阻止覆盖。动态存储及共享梯度保持显式接入；参见
+[接口约定与连续 Truck 实测](forge_full_scene_training.md#动态点数的共享-sh-存储)。

@@ -23,10 +23,20 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--steps', type=int, default=301)
     parser.add_argument('--idle-mib', type=int, default=1024)
+    parser.add_argument('--share-rest-gradient', action='store_true')
+    parser.add_argument('--cache-moments', action='store_true')
+    topology = parser.add_mutually_exclusive_group()
+    topology.add_argument('--topology-record', type=Path)
+    topology.add_argument('--topology-replay', type=Path)
+    parser.add_argument('--snapshot-output', type=Path)
+    parser.add_argument('--trace-stable', action='store_true', help='capture ten warmed steps with CUDA profiler API')
+    parser.add_argument('--defer-loss-readback', action='store_true', help='collect diagnostic scalar losses only after the timed window')
     parser.add_argument('--verify-edits', action='store_true', help='compare every edit with the trainer on identical inputs; diagnostic, not timing')
     args = parser.parse_args()
     if args.steps < 6:
         parser.error('at least 6 steps are needed for first/steady separation')
+    if args.trace_stable and args.steps < 16:
+        parser.error('trace-stable needs at least 16 steps')
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.with_name(args.output.stem + '-worker-pid.txt').write_text(str(os.getpid()))
     os.environ.update(GSWARP_DSL='forge', GSWARP_ARCH='vulkan')
@@ -49,6 +59,8 @@ def main():
     opt = op.extract(parsed)
     train.safe_state(False)
     result = dict(arm=args.arm, steps=args.steps, idle_mib=args.idle_mib, verify_edits=args.verify_edits,
+                  share_rest_gradient=args.share_rest_gradient, cache_moments=args.cache_moments,
+                  trace_stable=args.trace_stable, defer_loss_readback=args.defer_loss_readback,
                   checkpoint_sha256=hashlib.sha256(args.checkpoint.read_bytes()).hexdigest(),
                   rows=[], topology=[], memory=[], clocks={})
     scope = ExitStack()
@@ -58,6 +70,11 @@ def main():
     original_update = train.GaussianModel.update_learning_rate
     original_render = train.render
     original_report = train.training_report
+    topology = None
+    if args.topology_record or args.topology_replay:
+        from _topology_replay import TopologyReplay
+        topology = TopologyReplay(args.topology_record, args.topology_replay)
+    result['topology_diagnostic'] = str(args.topology_record or args.topology_replay or '')
     attributes = dict(xyz='_xyz', f_dc='_features_dc', f_rest='_features_rest',
                       opacity='_opacity', scaling='_scaling', rotation='_rotation')
 
@@ -82,7 +99,7 @@ def main():
             return
         scope.close()
         previous = (model._features_dc, model._features_rest)
-        shared = scope.enter_context(vulkan_sh_parameters(*previous))
+        shared = scope.enter_context(vulkan_sh_parameters(*previous, share_rest_gradient=args.share_rest_gradient))
         for name, old, new in zip(('f_dc', 'f_rest'), previous, shared):
             group = next(g for g in model.optimizer.param_groups if g['name'] == name)
             group['params'][0] = new
@@ -96,7 +113,8 @@ def main():
         fence()
         begin = time.perf_counter()
         if args.arm == 'capacity':
-            manager = VulkanSHStorage(model.optimizer, idle_bytes=args.idle_mib * 1024**2)
+            manager = VulkanSHStorage(model.optimizer, idle_bytes=args.idle_mib * 1024**2,
+                                      share_rest_gradient=args.share_rest_gradient, cache_moments=args.cache_moments)
             for name in ('f_dc', 'f_rest'):
                 setattr(model, attributes[name], manager.parameters[name])
             model.cat_tensors_to_optimizer = manager.append
@@ -130,6 +148,8 @@ def main():
                 result['topology'].append([name, before, len(updated['f_rest'])])
                 return updated
             setattr(model, name, edit)
+        if topology is not None:
+            topology.install(model)
         fence()
         result['enroll_ms'] = (time.perf_counter() - begin) * 1000
 
@@ -164,6 +184,11 @@ def main():
             result['clocks'][iteration] = time.perf_counter()
         if iteration == finish_iteration:
             raise Finished
+        if args.trace_stable and iteration == start_iteration+6:
+            torch.cuda.cudart().cudaProfilerStart()
+        if args.trace_stable and iteration == start_iteration+16:
+            fence()
+            torch.cuda.cudart().cudaProfilerStop()
         if iteration % 25 == 0 or iteration in (start_iteration+1, start_iteration+2):
             memory(model, iteration)
         return original_update(model, iteration)
@@ -171,7 +196,7 @@ def main():
     def report(tb, iteration, l1, loss, *a, **kw):
         frame = sys._getframe(1).f_locals
         result['rows'].append([iteration, frame['viewpoint_cam'].image_name,
-                               len(frame['gaussians'].get_xyz), loss.item()])
+                               len(frame['gaussians'].get_xyz), loss.detach() if args.defer_loss_readback else loss.item()])
         return original_report(tb, iteration, l1, loss, *a, **kw)
 
     train.GaussianModel.update_learning_rate = update
@@ -184,6 +209,12 @@ def main():
             except Finished:
                 pass
         assert len(result['rows']) == args.steps
+        if args.defer_loss_readback:
+            scalars = torch.stack([row[3] for row in result['rows']]).cpu().tolist()
+            for row, scalar in zip(result['rows'], scalars):
+                row[3] = scalar
+        if topology is not None:
+            result['topology_records'] = topology.finish()
         clocks = result['clocks']
         result['total_s'] = clocks[finish_iteration] - clocks[start_iteration+1]
         result['first_ms'] = 1000 * (clocks[start_iteration+2] - clocks[start_iteration+1])
@@ -196,14 +227,19 @@ def main():
             manager.collect()
         memory(last_model, finish_iteration)
         result['snapshot'] = {}
+        snapshot = {}
         for group in last_model.optimizer.param_groups:
             p = group['params'][0]
             for key, value in dict(parameter=p, **last_model.optimizer.state.get(p, {})).items():
                 if not isinstance(value, torch.Tensor):
                     continue
                 a = value.detach().cpu().contiguous().numpy()
+                if args.snapshot_output:
+                    snapshot[group['name']+'/'+key] = torch.from_numpy(a)
                 result['snapshot'][group['name']+'/'+key] = dict(shape=list(a.shape),
                     sha256=hashlib.sha256(a.tobytes()).hexdigest(), sample=a.reshape(-1)[::max(1, a.size//256)].tolist())
+        if args.snapshot_output:
+            torch.save(snapshot, args.snapshot_output)
         result['uuid'] = str(torch.cuda.get_device_properties(0).uuid)
         result['vulkan'] = ti.lang.impl.get_runtime().prog._vulkan_runtime_diagnostics()['device_json']
         result['source_sha256'] = {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in
