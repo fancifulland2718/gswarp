@@ -1,0 +1,2918 @@
+{
+  "scope": "Same restored Truck checkpoint 5000, camera 000085.jpg, 1512714 points, 979x546, SH3, L1+DSSIM, fused Adam, dense density statistics. Forge CUDA vs Forge Vulkan + Torch CUDA on one RTX 5090. No rendering implementation changed.",
+  "source_commit": "4ddbc02",
+  "device_uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+  "python": "3.14.3",
+  "method": "Four warm steps, five whole-step samples and three separately fenced phase samples per timing process. Every sample restores model and Adam state outside its timer. cProfile, device timestamps and Nsight Systems are separate diagnostic modes. These are fixed-state cost diagnostics, not a continuous training throughput estimate.",
+  "measured": {
+    "cuda": {
+      "arch": "cuda",
+      "kind": "time",
+      "tag": "gap-cuda-time-1",
+      "uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+      "checkpoint_sha256": "2443fddb46fdf969b26ca1aef387ec9bf92a1dbeada356fe36f0f30e0908561c",
+      "camera": "000085.jpg",
+      "points": 1512714,
+      "warm": {
+        "whole_ms": 1123.9887999836355,
+        "loss": 0.061047863215208054,
+        "l1": 0.04164928197860718,
+        "ssim": 0.8613578081130981
+      },
+      "source_commit": "4ddbc02",
+      "source_paths": {
+        "forge": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\vulkan-stage\\taichi_forge\\__init__.py",
+        "renderer": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\standard.py",
+        "torch": "D:\\new_test_gswarp\\.venv\\Lib\\site-packages\\torch\\__init__.py"
+      },
+      "configuration": "SH3, L1+DSSIM, fused Adam, dense density statistics, separate SH, Vulkan shares SH inputs",
+      "whole": [
+        {
+          "whole_ms": 10.087399976328015,
+          "loss": 0.061047863215208054,
+          "l1": 0.04164928197860718,
+          "ssim": 0.8613578081130981
+        },
+        {
+          "whole_ms": 9.817899903282523,
+          "loss": 0.061047863215208054,
+          "l1": 0.04164928197860718,
+          "ssim": 0.8613578081130981
+        },
+        {
+          "whole_ms": 10.227299993857741,
+          "loss": 0.061047863215208054,
+          "l1": 0.04164928197860718,
+          "ssim": 0.8613578081130981
+        },
+        {
+          "whole_ms": 11.521700071170926,
+          "loss": 0.061047863215208054,
+          "l1": 0.04164928197860718,
+          "ssim": 0.8613578081130981
+        },
+        {
+          "whole_ms": 11.704500066116452,
+          "loss": 0.061047863215208054,
+          "l1": 0.04164928197860718,
+          "ssim": 0.8613578081130981
+        }
+      ],
+      "split": [
+        {
+          "whole_ms": 12.09719991311431,
+          "loss": 0.061047863215208054,
+          "l1": 0.04164928197860718,
+          "ssim": 0.8613578081130981,
+          "phase_ms": {
+            "render_and_mask": 4.280699882656336,
+            "photometric_loss": 0.46660006046295166,
+            "backward": 5.076099885627627,
+            "stats_and_adam": 2.2738000843673944
+          }
+        },
+        {
+          "whole_ms": 10.757300071418285,
+          "loss": 0.061047863215208054,
+          "l1": 0.04164928197860718,
+          "ssim": 0.8613578081130981,
+          "phase_ms": {
+            "render_and_mask": 4.134899936616421,
+            "photometric_loss": 0.45419996604323387,
+            "backward": 3.9216000586748123,
+            "stats_and_adam": 2.2466001100838184
+          }
+        },
+        {
+          "whole_ms": 10.774899972602725,
+          "loss": 0.061047863215208054,
+          "l1": 0.04164928197860718,
+          "ssim": 0.8613578081130981,
+          "phase_ms": {
+            "render_and_mask": 4.153700079768896,
+            "photometric_loss": 0.44269999489188194,
+            "backward": 3.934099804610014,
+            "stats_and_adam": 2.244400093331933
+          }
+        }
+      ],
+      "profile": {
+        "whole_ms": 11.963500175625086,
+        "loss": 0.061047863215208054,
+        "l1": 0.04164928197860718,
+        "ssim": 0.8613578081130981
+      },
+      "cpu_calls": [
+        {
+          "file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\standard.py",
+          "line": 486,
+          "name": "render_stage",
+          "primitive_calls": 1,
+          "calls": 1,
+          "self_s": 1.83e-05,
+          "cumulative_s": 0.00032450000000000003
+        },
+        {
+          "file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\standard.py",
+          "line": 637,
+          "name": "rasterize_gaussians_backward_typed",
+          "primitive_calls": 1,
+          "calls": 1,
+          "self_s": 6.71e-05,
+          "cumulative_s": 0.0007856
+        },
+        {
+          "file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\standard.py",
+          "line": 207,
+          "name": "preprocess_stage",
+          "primitive_calls": 1,
+          "calls": 1,
+          "self_s": 3.58e-05,
+          "cumulative_s": 0.00045470000000000005
+        },
+        {
+          "file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\runtime.py",
+          "line": 174,
+          "name": "_submit_borrowed",
+          "primitive_calls": 13,
+          "calls": 13,
+          "self_s": 0.00022400000000000002,
+          "cumulative_s": 0.0016058000000000001
+        },
+        {
+          "file": "~",
+          "line": 0,
+          "name": "<built-in method taichi_forge._lib.core.taichi_python.compile_and_launch_kernel>",
+          "primitive_calls": 13,
+          "calls": 13,
+          "self_s": 0.0005934,
+          "cumulative_s": 0.0005934
+        },
+        {
+          "file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\standard.py",
+          "line": 292,
+          "name": "feature_stage",
+          "primitive_calls": 1,
+          "calls": 1,
+          "self_s": 1.09e-05,
+          "cumulative_s": 0.0001944
+        },
+        {
+          "file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\runtime.py",
+          "line": 140,
+          "name": "launch_batch",
+          "primitive_calls": 10,
+          "calls": 10,
+          "self_s": 0.0001229,
+          "cumulative_s": 0.0020072
+        },
+        {
+          "file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\vulkan_buffers.py",
+          "line": 245,
+          "name": "publish",
+          "primitive_calls": 3,
+          "calls": 3,
+          "self_s": 1.4400000000000001e-05,
+          "cumulative_s": 0.0007207
+        }
+      ],
+      "route": {
+        "mode": "auto",
+        "tiles": 2170,
+        "gaussians": 1512714,
+        "pairs": 1347618,
+        "route": "warp32_subgroup",
+        "source": "measured_workload",
+        "workload_class": [
+          4096,
+          2097152,
+          1024
+        ],
+        "with_depth": false,
+        "forward": "shared",
+        "forward_workload": {
+          "tiles": 2170,
+          "gaussians": 1512714,
+          "pairs": 1347618
+        }
+      },
+      "summary": {
+        "whole_median_ms": 10.227299993857741,
+        "split_phase_median_ms": {
+          "render_and_mask": 4.153700079768896,
+          "photometric_loss": 0.45419996604323387,
+          "backward": 3.934099804610014,
+          "stats_and_adam": 2.2466001100838184
+        }
+      }
+    },
+    "vulkan": {
+      "arch": "vulkan",
+      "kind": "time",
+      "tag": "gap-vulkan-time-1",
+      "uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+      "checkpoint_sha256": "2443fddb46fdf969b26ca1aef387ec9bf92a1dbeada356fe36f0f30e0908561c",
+      "camera": "000085.jpg",
+      "points": 1512714,
+      "warm": {
+        "whole_ms": 840.6175000127405,
+        "loss": 0.0610494501888752,
+        "l1": 0.04164934158325195,
+        "ssim": 0.8613501191139221
+      },
+      "source_commit": "4ddbc02",
+      "source_paths": {
+        "forge": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\vulkan-stage\\taichi_forge\\__init__.py",
+        "renderer": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\standard.py",
+        "torch": "D:\\new_test_gswarp\\.venv\\Lib\\site-packages\\torch\\__init__.py"
+      },
+      "configuration": "SH3, L1+DSSIM, fused Adam, dense density statistics, separate SH, Vulkan shares SH inputs",
+      "whole": [
+        {
+          "whole_ms": 18.3145001064986,
+          "loss": 0.0610494501888752,
+          "l1": 0.04164934158325195,
+          "ssim": 0.8613501191139221
+        },
+        {
+          "whole_ms": 18.86550011113286,
+          "loss": 0.0610494501888752,
+          "l1": 0.04164934158325195,
+          "ssim": 0.8613501191139221
+        },
+        {
+          "whole_ms": 18.526999978348613,
+          "loss": 0.0610494501888752,
+          "l1": 0.04164934158325195,
+          "ssim": 0.8613501191139221
+        },
+        {
+          "whole_ms": 19.3189000710845,
+          "loss": 0.0610494501888752,
+          "l1": 0.04164934158325195,
+          "ssim": 0.8613501191139221
+        },
+        {
+          "whole_ms": 18.77179997973144,
+          "loss": 0.0610494501888752,
+          "l1": 0.04164934158325195,
+          "ssim": 0.8613501191139221
+        }
+      ],
+      "split": [
+        {
+          "whole_ms": 19.79839988052845,
+          "loss": 0.0610494501888752,
+          "l1": 0.04164934158325195,
+          "ssim": 0.8613501191139221,
+          "phase_ms": {
+            "render_and_mask": 7.441399851813912,
+            "photometric_loss": 1.3357000425457954,
+            "backward": 8.548100013285875,
+            "stats_and_adam": 2.473199972882867
+          }
+        },
+        {
+          "whole_ms": 19.69340001232922,
+          "loss": 0.0610494501888752,
+          "l1": 0.04164934158325195,
+          "ssim": 0.8613501191139221,
+          "phase_ms": {
+            "render_and_mask": 7.359200157225132,
+            "photometric_loss": 1.6310999635607004,
+            "backward": 8.209899999201298,
+            "stats_and_adam": 2.4931998923420906
+          }
+        },
+        {
+          "whole_ms": 19.60900006815791,
+          "loss": 0.0610494501888752,
+          "l1": 0.04164934158325195,
+          "ssim": 0.8613501191139221,
+          "phase_ms": {
+            "render_and_mask": 7.361199939623475,
+            "photometric_loss": 1.3243001885712147,
+            "backward": 8.497699862346053,
+            "stats_and_adam": 2.4258000776171684
+          }
+        }
+      ],
+      "profile": {
+        "whole_ms": 20.23559994995594,
+        "loss": 0.0610494501888752,
+        "l1": 0.04164934158325195,
+        "ssim": 0.8613501191139221
+      },
+      "cpu_calls": [
+        {
+          "file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\standard.py",
+          "line": 486,
+          "name": "render_stage",
+          "primitive_calls": 1,
+          "calls": 1,
+          "self_s": 2.1000000000000002e-05,
+          "cumulative_s": 0.0010093
+        },
+        {
+          "file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\vulkan_buffers.py",
+          "line": 245,
+          "name": "publish",
+          "primitive_calls": 2,
+          "calls": 2,
+          "self_s": 0.0006926,
+          "cumulative_s": 0.0020252
+        },
+        {
+          "file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\shared_storage.py",
+          "line": 295,
+          "name": "submit_batch",
+          "primitive_calls": 6,
+          "calls": 7,
+          "self_s": 0.00039370000000000003,
+          "cumulative_s": 0.010010300000000001
+        },
+        {
+          "file": "~",
+          "line": 0,
+          "name": "<built-in method taichi_forge._lib.core.taichi_python.copy_ndarrays_to_host>",
+          "primitive_calls": 1,
+          "calls": 1,
+          "self_s": 0.0003177,
+          "cumulative_s": 0.0003177
+        },
+        {
+          "file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\standard.py",
+          "line": 207,
+          "name": "preprocess_stage",
+          "primitive_calls": 1,
+          "calls": 1,
+          "self_s": 3.65e-05,
+          "cumulative_s": 0.0048614
+        },
+        {
+          "file": "D:\\taichi\\python\\taichi_forge\\interop\\_torch_vulkan.py",
+          "line": 108,
+          "name": "torch_access",
+          "primitive_calls": 2,
+          "calls": 2,
+          "self_s": 5.600000000000001e-06,
+          "cumulative_s": 0.0001017
+        },
+        {
+          "file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\runtime.py",
+          "line": 174,
+          "name": "_submit_borrowed",
+          "primitive_calls": 10,
+          "calls": 10,
+          "self_s": 0.0001543,
+          "cumulative_s": 0.0017467000000000001
+        },
+        {
+          "file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\runtime.py",
+          "line": 140,
+          "name": "launch_batch",
+          "primitive_calls": 6,
+          "calls": 7,
+          "self_s": 0.0001528,
+          "cumulative_s": 0.0103449
+        },
+        {
+          "file": "~",
+          "line": 0,
+          "name": "<built-in method taichi_forge._lib.core.taichi_python.begin_group>",
+          "primitive_calls": 15,
+          "calls": 15,
+          "self_s": 0.0014085,
+          "cumulative_s": 0.0014085
+        },
+        {
+          "file": "~",
+          "line": 0,
+          "name": "<built-in method taichi_forge._lib.core.taichi_python.compile_and_launch_kernel>",
+          "primitive_calls": 13,
+          "calls": 13,
+          "self_s": 0.0007602,
+          "cumulative_s": 0.0007602
+        },
+        {
+          "file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\standard.py",
+          "line": 292,
+          "name": "feature_stage",
+          "primitive_calls": 1,
+          "calls": 1,
+          "self_s": 1.4700000000000002e-05,
+          "cumulative_s": 0.0007603
+        },
+        {
+          "file": "D:\\taichi\\python\\taichi_forge\\interop\\_torch_vulkan.py",
+          "line": 203,
+          "name": "vulkan_access",
+          "primitive_calls": 4,
+          "calls": 4,
+          "self_s": 1.6100000000000002e-05,
+          "cumulative_s": 0.00038120000000000005
+        },
+        {
+          "file": "D:\\taichi\\python\\taichi_forge\\interop\\_torch_vulkan.py",
+          "line": 154,
+          "name": "torch_access",
+          "primitive_calls": 26,
+          "calls": 26,
+          "self_s": 0.00019700000000000002,
+          "cumulative_s": 0.0026296
+        },
+        {
+          "file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\standard.py",
+          "line": 637,
+          "name": "rasterize_gaussians_backward_typed",
+          "primitive_calls": 1,
+          "calls": 1,
+          "self_s": 6.110000000000001e-05,
+          "cumulative_s": 0.0025248000000000002
+        },
+        {
+          "file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\shared_storage.py",
+          "line": 285,
+          "name": "_transfer",
+          "primitive_calls": 14,
+          "calls": 14,
+          "self_s": 0.0002473,
+          "cumulative_s": 0.0036601000000000003
+        }
+      ],
+      "route": {
+        "mode": "auto",
+        "tiles": 2170,
+        "gaussians": 1512714,
+        "pairs": 1347616,
+        "route": "subgroup",
+        "source": "measured_workload",
+        "workload_class": [
+          4096,
+          2097152,
+          1024
+        ],
+        "with_depth": false,
+        "forward": "shared",
+        "forward_workload": {
+          "tiles": 2170,
+          "gaussians": 1512714,
+          "pairs": 1347616
+        }
+      },
+      "summary": {
+        "whole_median_ms": 18.77179997973144,
+        "split_phase_median_ms": {
+          "render_and_mask": 7.361199939623475,
+          "photometric_loss": 1.3357000425457954,
+          "backward": 8.497699862346053,
+          "stats_and_adam": 2.473199972882867
+        }
+      }
+    }
+  },
+  "profiles": {
+    "cuda": {
+      "nsys": {
+        "source": "gap-cuda-trace-1.sqlite",
+        "profiled_whole_ms": 11.031785,
+        "host_ranges": [
+          {
+            "name": "phase.backward",
+            "calls": 1,
+            "host_ms": 1.833359
+          },
+          {
+            "name": "phase.forward",
+            "calls": 1,
+            "host_ms": 4.448422
+          },
+          {
+            "name": "phase.loss",
+            "calls": 1,
+            "host_ms": 0.455965
+          },
+          {
+            "name": "phase.optimizer",
+            "calls": 1,
+            "host_ms": 4.280312
+          },
+          {
+            "name": "truck.steady_step",
+            "calls": 1,
+            "host_ms": 11.031785
+          }
+        ],
+        "copies": [
+          {
+            "kind": 1,
+            "calls": 13,
+            "bytes": 3216,
+            "gpu_ms": 0.009568
+          },
+          {
+            "kind": 2,
+            "calls": 1,
+            "bytes": 16,
+            "gpu_ms": 0.00096
+          }
+        ],
+        "cuda_kernels": [
+          {
+            "name": "backward_c534_0_kernel_1_range_for",
+            "calls": 1,
+            "gpu_ms": 2.069107
+          },
+          {
+            "name": "multi_tensor_apply_kernel",
+            "calls": 15,
+            "gpu_ms": 1.825937
+          },
+          {
+            "name": "render_c500_0_kernel_1_range_for",
+            "calls": 1,
+            "gpu_ms": 0.601477
+          },
+          {
+            "name": "vectorized_elementwise_kernel",
+            "calls": 42,
+            "gpu_ms": 0.381158
+          },
+          {
+            "name": "backward_c520_0_kernel_0_range_for",
+            "calls": 1,
+            "gpu_ms": 0.343107
+          },
+          {
+            "name": "evaluate_split_c456_0_kernel_0_range_for",
+            "calls": 1,
+            "gpu_ms": 0.312611
+          },
+          {
+            "name": "elementwise_kernel",
+            "calls": 18,
+            "gpu_ms": 0.166401
+          },
+          {
+            "name": "radix_scatter4_u64",
+            "calls": 11,
+            "gpu_ms": 0.130881
+          },
+          {
+            "name": "project_c446_0_kernel_0_range_for",
+            "calls": 1,
+            "gpu_ms": 0.113633
+          },
+          {
+            "name": "reduce_kernel",
+            "calls": 5,
+            "gpu_ms": 0.08432
+          },
+          {
+            "name": "project_backward_c518_0_kernel_0_range_for",
+            "calls": 1,
+            "gpu_ms": 0.075329
+          },
+          {
+            "name": "covariance_backward_c450_0_kernel_0_range_for",
+            "calls": 1,
+            "gpu_ms": 0.059777
+          },
+          {
+            "name": "emit_c468_0_kernel_0_range_for",
+            "calls": 1,
+            "gpu_ms": 0.057569
+          },
+          {
+            "name": "radix_rank4_u64",
+            "calls": 11,
+            "gpu_ms": 0.05008
+          },
+          {
+            "name": "radix_gather_words",
+            "calls": 2,
+            "gpu_ms": 0.03856
+          },
+          {
+            "name": "_adjoint_y_c498_0_kernel_1_range_for",
+            "calls": 1,
+            "gpu_ms": 0.037985
+          },
+          {
+            "name": "_vertical_c496_0_kernel_1_range_for",
+            "calls": 1,
+            "gpu_ms": 0.037632
+          },
+          {
+            "name": "radix_hist_scan",
+            "calls": 22,
+            "gpu_ms": 0.030048
+          },
+          {
+            "name": "build_coverage_c466_0_kernel_0_range_for",
+            "calls": 1,
+            "gpu_ms": 0.021824
+          },
+          {
+            "name": "DeviceScanKernel",
+            "calls": 2,
+            "gpu_ms": 0.014976
+          },
+          {
+            "name": "record_sizes_c464_0_kernel_0_range_for",
+            "calls": 1,
+            "gpu_ms": 0.01232
+          },
+          {
+            "name": "unrolled_elementwise_kernel",
+            "calls": 1,
+            "gpu_ms": 0.011008
+          },
+          {
+            "name": "radix_copy_words",
+            "calls": 2,
+            "gpu_ms": 0.009888
+          },
+          {
+            "name": "radix_hist_uniform",
+            "calls": 11,
+            "gpu_ms": 0.007137
+          },
+          {
+            "name": "export_ranges_c476_0_kernel_0_range_for",
+            "calls": 1,
+            "gpu_ms": 0.006272
+          },
+          {
+            "name": "radix_init_i64",
+            "calls": 1,
+            "gpu_ms": 0.006208
+          },
+          {
+            "name": "render_c500_0_kernel_0_serial",
+            "calls": 1,
+            "gpu_ms": 0.00128
+          },
+          {
+            "name": "DeviceScanInitKernel",
+            "calls": 2,
+            "gpu_ms": 0.001216
+          },
+          {
+            "name": "backward_c534_0_kernel_0_serial",
+            "calls": 1,
+            "gpu_ms": 0.001152
+          },
+          {
+            "name": "CatArrayBatchedCopy_contig",
+            "calls": 1,
+            "gpu_ms": 0.001024
+          },
+          {
+            "name": "_vertical_c496_0_kernel_0_serial",
+            "calls": 1,
+            "gpu_ms": 0.000672
+          },
+          {
+            "name": "_adjoint_y_c498_0_kernel_0_serial",
+            "calls": 1,
+            "gpu_ms": 0.000672
+          }
+        ],
+        "phases": [
+          {
+            "name": "phase.forward",
+            "host_ms": 4.448422,
+            "copies_issued": [
+              {
+                "kind": 1,
+                "calls": 7,
+                "bytes": 1592,
+                "gpu_ms": 0.003072
+              },
+              {
+                "kind": 2,
+                "calls": 1,
+                "bytes": 16,
+                "gpu_ms": 0.00096
+              }
+            ],
+            "interop_scopes": {}
+          },
+          {
+            "name": "phase.loss",
+            "host_ms": 0.455965,
+            "copies_issued": [
+              {
+                "kind": 1,
+                "calls": 1,
+                "bytes": 168,
+                "gpu_ms": 0.000288
+              }
+            ],
+            "interop_scopes": {}
+          },
+          {
+            "name": "phase.backward",
+            "host_ms": 1.833359,
+            "copies_issued": [
+              {
+                "kind": 1,
+                "calls": 5,
+                "bytes": 1456,
+                "gpu_ms": 0.006208
+              }
+            ],
+            "interop_scopes": {}
+          },
+          {
+            "name": "phase.optimizer",
+            "host_ms": 4.280312,
+            "copies_issued": [],
+            "interop_scopes": {}
+          }
+        ]
+      },
+      "native_timestamps": {
+        "arch": "cuda",
+        "kind": "gpu",
+        "tag": "gap-cuda-gpu-0",
+        "uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+        "checkpoint_sha256": "2443fddb46fdf969b26ca1aef387ec9bf92a1dbeada356fe36f0f30e0908561c",
+        "camera": "000085.jpg",
+        "points": 1512714,
+        "warm": {
+          "whole_ms": 1443.540200125426,
+          "loss": 0.061047863215208054,
+          "l1": 0.04164928197860718,
+          "ssim": 0.8613578081130981
+        },
+        "source_commit": "4ddbc02",
+        "source_paths": {
+          "forge": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\vulkan-stage\\taichi_forge\\__init__.py",
+          "renderer": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\standard.py",
+          "torch": "D:\\new_test_gswarp\\.venv\\Lib\\site-packages\\torch\\__init__.py"
+        },
+        "configuration": "SH3, L1+DSSIM, fused Adam, dense density statistics, separate SH, Vulkan shares SH inputs",
+        "gpu_samples": [
+          {
+            "step": {
+              "whole_ms": 16.558599891141057,
+              "loss": 0.061047863215208054,
+              "l1": 0.04164928197860718,
+              "ssim": 0.8613578081130981
+            },
+            "records": [
+              {
+                "name": "project_c454_0_kernel_0_range_for",
+                "gpu_ms": 0.15756799280643463
+              },
+              {
+                "name": "record_sizes_c470_0_kernel_0_range_for",
+                "gpu_ms": 0.05676800012588501
+              },
+              {
+                "name": "build_coverage_c472_0_kernel_0_range_for",
+                "gpu_ms": 0.06700800359249115
+              },
+              {
+                "name": "emit_c474_0_kernel_0_range_for",
+                "gpu_ms": 0.10684800148010254
+              },
+              {
+                "name": "cuda_driver_radix_init",
+                "gpu_ms": 0.012415999546647072
+              },
+              {
+                "name": "cuda_driver_radix_rank4",
+                "gpu_ms": 0.03577600046992302
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.008511999621987343
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.007007999811321497
+              },
+              {
+                "name": "cuda_driver_radix_hist_uniform",
+                "gpu_ms": 0.006976000033318996
+              },
+              {
+                "name": "cuda_driver_radix_scatter4",
+                "gpu_ms": 0.020096000283956528
+              },
+              {
+                "name": "cuda_driver_radix_rank4",
+                "gpu_ms": 0.03340800106525421
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.03574400022625923
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.008895999751985073
+              },
+              {
+                "name": "cuda_driver_radix_hist_uniform",
+                "gpu_ms": 0.02985600009560585
+              },
+              {
+                "name": "cuda_driver_radix_scatter4",
+                "gpu_ms": 0.02195199951529503
+              },
+              {
+                "name": "cuda_driver_radix_rank4",
+                "gpu_ms": 0.011392000131309032
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.009535999968647957
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.006304000038653612
+              },
+              {
+                "name": "cuda_driver_radix_hist_uniform",
+                "gpu_ms": 0.009312000125646591
+              },
+              {
+                "name": "cuda_driver_radix_scatter4",
+                "gpu_ms": 0.018880000337958336
+              },
+              {
+                "name": "cuda_driver_radix_rank4",
+                "gpu_ms": 0.010528000071644783
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.008576000109314919
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.0060800001956522465
+              },
+              {
+                "name": "cuda_driver_radix_hist_uniform",
+                "gpu_ms": 0.007519999984651804
+              },
+              {
+                "name": "cuda_driver_radix_scatter4",
+                "gpu_ms": 0.032255999743938446
+              },
+              {
+                "name": "cuda_driver_radix_rank4",
+                "gpu_ms": 0.038176000118255615
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.009440000168979168
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.00595200015231967
+              },
+              {
+                "name": "cuda_driver_radix_hist_uniform",
+                "gpu_ms": 0.008927999995648861
+              },
+              {
+                "name": "cuda_driver_radix_scatter4",
+                "gpu_ms": 0.018592000007629395
+              },
+              {
+                "name": "cuda_driver_radix_rank4",
+                "gpu_ms": 0.011552000418305397
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.007679999805986881
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.008736000396311283
+              },
+              {
+                "name": "cuda_driver_radix_hist_uniform",
+                "gpu_ms": 0.007872000336647034
+              },
+              {
+                "name": "cuda_driver_radix_scatter4",
+                "gpu_ms": 0.020927999168634415
+              },
+              {
+                "name": "cuda_driver_radix_rank4",
+                "gpu_ms": 0.011008000001311302
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.009247999638319016
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.007135999854654074
+              },
+              {
+                "name": "cuda_driver_radix_hist_uniform",
+                "gpu_ms": 0.0080960001796484
+              },
+              {
+                "name": "cuda_driver_radix_scatter4",
+                "gpu_ms": 0.014495999552309513
+              },
+              {
+                "name": "cuda_driver_radix_rank4",
+                "gpu_ms": 0.009952000342309475
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.009247999638319016
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.006207999773323536
+              },
+              {
+                "name": "cuda_driver_radix_hist_uniform",
+                "gpu_ms": 0.008608000352978706
+              },
+              {
+                "name": "cuda_driver_radix_scatter4",
+                "gpu_ms": 0.013919999822974205
+              },
+              {
+                "name": "cuda_driver_radix_rank4",
+                "gpu_ms": 0.011552000418305397
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.007199999876320362
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.005632000043988228
+              },
+              {
+                "name": "cuda_driver_radix_hist_uniform",
+                "gpu_ms": 0.05660799890756607
+              },
+              {
+                "name": "cuda_driver_radix_scatter4",
+                "gpu_ms": 0.020800000056624413
+              },
+              {
+                "name": "cuda_driver_radix_rank4",
+                "gpu_ms": 0.011487999930977821
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.009279999881982803
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.0066559999249875546
+              },
+              {
+                "name": "cuda_driver_radix_hist_uniform",
+                "gpu_ms": 0.0046720001846551895
+              },
+              {
+                "name": "cuda_driver_radix_scatter4",
+                "gpu_ms": 0.017216000705957413
+              },
+              {
+                "name": "cuda_driver_radix_rank4",
+                "gpu_ms": 0.010944000445306301
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.00800000037997961
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.009056000038981438
+              },
+              {
+                "name": "cuda_driver_radix_hist_uniform",
+                "gpu_ms": 0.008191999979317188
+              },
+              {
+                "name": "cuda_driver_radix_scatter4",
+                "gpu_ms": 0.016767999157309532
+              },
+              {
+                "name": "cuda_driver_radix_gather",
+                "gpu_ms": 0.0315839983522892
+              },
+              {
+                "name": "cuda_driver_radix_gather",
+                "gpu_ms": 0.04934399947524071
+              },
+              {
+                "name": "cuda_driver_radix_copy",
+                "gpu_ms": 0.014336000196635723
+              },
+              {
+                "name": "cuda_driver_radix_copy",
+                "gpu_ms": 0.009440000168979168
+              },
+              {
+                "name": "export_ranges_c482_0_kernel_0_range_for",
+                "gpu_ms": 0.04169600084424019
+              },
+              {
+                "name": "evaluate_split_c444_0_kernel_0_range_for",
+                "gpu_ms": 0.3578239977359772
+              },
+              {
+                "name": "render_c506_0_kernel_0_serial",
+                "gpu_ms": 0.04255999997258186
+              },
+              {
+                "name": "render_c506_0_kernel_1_range_for",
+                "gpu_ms": 0.6079360246658325
+              },
+              {
+                "name": "_vertical_c500_0_kernel_0_serial",
+                "gpu_ms": 0.04310400038957596
+              },
+              {
+                "name": "_vertical_c500_0_kernel_1_range_for",
+                "gpu_ms": 0.04819199815392494
+              },
+              {
+                "name": "_adjoint_y_c502_0_kernel_0_serial",
+                "gpu_ms": 0.010400000028312206
+              },
+              {
+                "name": "_adjoint_y_c502_0_kernel_1_range_for",
+                "gpu_ms": 0.04287999868392944
+              },
+              {
+                "name": "backward_c516_0_kernel_0_serial",
+                "gpu_ms": 0.013439999893307686
+              },
+              {
+                "name": "backward_c516_0_kernel_1_range_for",
+                "gpu_ms": 2.0426878929138184
+              },
+              {
+                "name": "project_backward_c518_0_kernel_0_range_for",
+                "gpu_ms": 0.08483199775218964
+              },
+              {
+                "name": "covariance_backward_c458_0_kernel_0_range_for",
+                "gpu_ms": 0.07017599791288376
+              },
+              {
+                "name": "backward_c520_0_kernel_0_range_for",
+                "gpu_ms": 0.34751999378204346
+              }
+            ]
+          },
+          {
+            "step": {
+              "whole_ms": 17.752100015059114,
+              "loss": 0.061047863215208054,
+              "l1": 0.04164928197860718,
+              "ssim": 0.8613578081130981
+            },
+            "records": [
+              {
+                "name": "project_c454_0_kernel_0_range_for",
+                "gpu_ms": 0.16208000481128693
+              },
+              {
+                "name": "record_sizes_c470_0_kernel_0_range_for",
+                "gpu_ms": 0.048576001077890396
+              },
+              {
+                "name": "build_coverage_c472_0_kernel_0_range_for",
+                "gpu_ms": 0.038047999143600464
+              },
+              {
+                "name": "emit_c474_0_kernel_0_range_for",
+                "gpu_ms": 0.1048320010304451
+              },
+              {
+                "name": "cuda_driver_radix_init",
+                "gpu_ms": 0.013567999936640263
+              },
+              {
+                "name": "cuda_driver_radix_rank4",
+                "gpu_ms": 0.035232000052928925
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.006527999881654978
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.006624000146985054
+              },
+              {
+                "name": "cuda_driver_radix_hist_uniform",
+                "gpu_ms": 0.03961599990725517
+              },
+              {
+                "name": "cuda_driver_radix_scatter4",
+                "gpu_ms": 0.019999999552965164
+              },
+              {
+                "name": "cuda_driver_radix_rank4",
+                "gpu_ms": 0.011168000288307667
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.008991999551653862
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.006783999968320131
+              },
+              {
+                "name": "cuda_driver_radix_hist_uniform",
+                "gpu_ms": 0.033344000577926636
+              },
+              {
+                "name": "cuda_driver_radix_scatter4",
+                "gpu_ms": 0.01865600049495697
+              },
+              {
+                "name": "cuda_driver_radix_rank4",
+                "gpu_ms": 0.010847999714314938
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.009375999681651592
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.007455999962985516
+              },
+              {
+                "name": "cuda_driver_radix_hist_uniform",
+                "gpu_ms": 0.006111999973654747
+              },
+              {
+                "name": "cuda_driver_radix_scatter4",
+                "gpu_ms": 0.018271999433636665
+              },
+              {
+                "name": "cuda_driver_radix_rank4",
+                "gpu_ms": 0.011008000001311302
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.009088000282645226
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.007391999941319227
+              },
+              {
+                "name": "cuda_driver_radix_hist_uniform",
+                "gpu_ms": 0.0074880002066493034
+              },
+              {
+                "name": "cuda_driver_radix_scatter4",
+                "gpu_ms": 0.021056000143289566
+              },
+              {
+                "name": "cuda_driver_radix_rank4",
+                "gpu_ms": 0.01119999960064888
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.007040000054985285
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.006047999951988459
+              },
+              {
+                "name": "cuda_driver_radix_hist_uniform",
+                "gpu_ms": 0.007296000141650438
+              },
+              {
+                "name": "cuda_driver_radix_scatter4",
+                "gpu_ms": 0.022431999444961548
+              },
+              {
+                "name": "cuda_driver_radix_rank4",
+                "gpu_ms": 0.032416000962257385
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.008128000423312187
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.03094400092959404
+              },
+              {
+                "name": "cuda_driver_radix_hist_uniform",
+                "gpu_ms": 0.036639999598264694
+              },
+              {
+                "name": "cuda_driver_radix_scatter4",
+                "gpu_ms": 0.017823999747633934
+              },
+              {
+                "name": "cuda_driver_radix_rank4",
+                "gpu_ms": 0.011680000461637974
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.007903999648988247
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.02969600073993206
+              },
+              {
+                "name": "cuda_driver_radix_hist_uniform",
+                "gpu_ms": 0.008383999578654766
+              },
+              {
+                "name": "cuda_driver_radix_scatter4",
+                "gpu_ms": 0.014688000082969666
+              },
+              {
+                "name": "cuda_driver_radix_rank4",
+                "gpu_ms": 0.01206399966031313
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.0352960005402565
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.0326399989426136
+              },
+              {
+                "name": "cuda_driver_radix_hist_uniform",
+                "gpu_ms": 0.005439999978989363
+              },
+              {
+                "name": "cuda_driver_radix_scatter4",
+                "gpu_ms": 0.03033600002527237
+              },
+              {
+                "name": "cuda_driver_radix_rank4",
+                "gpu_ms": 0.03324799984693527
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.03577600046992302
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.03033600002527237
+              },
+              {
+                "name": "cuda_driver_radix_hist_uniform",
+                "gpu_ms": 0.035999998450279236
+              },
+              {
+                "name": "cuda_driver_radix_scatter4",
+                "gpu_ms": 0.020800000056624413
+              },
+              {
+                "name": "cuda_driver_radix_rank4",
+                "gpu_ms": 0.011231999844312668
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.00902399979531765
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.007135999854654074
+              },
+              {
+                "name": "cuda_driver_radix_hist_uniform",
+                "gpu_ms": 0.006912000011652708
+              },
+              {
+                "name": "cuda_driver_radix_scatter4",
+                "gpu_ms": 0.018783999606966972
+              },
+              {
+                "name": "cuda_driver_radix_rank4",
+                "gpu_ms": 0.011264000087976456
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.009312000125646591
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.0077760000713169575
+              },
+              {
+                "name": "cuda_driver_radix_hist_uniform",
+                "gpu_ms": 0.00854399986565113
+              },
+              {
+                "name": "cuda_driver_radix_scatter4",
+                "gpu_ms": 0.0144640002399683
+              },
+              {
+                "name": "cuda_driver_radix_gather",
+                "gpu_ms": 0.031231999397277832
+              },
+              {
+                "name": "cuda_driver_radix_gather",
+                "gpu_ms": 0.050175998359918594
+              },
+              {
+                "name": "cuda_driver_radix_copy",
+                "gpu_ms": 0.03999999910593033
+              },
+              {
+                "name": "cuda_driver_radix_copy",
+                "gpu_ms": 0.03593600168824196
+              },
+              {
+                "name": "export_ranges_c482_0_kernel_0_range_for",
+                "gpu_ms": 0.05632000043988228
+              },
+              {
+                "name": "evaluate_split_c444_0_kernel_0_range_for",
+                "gpu_ms": 0.3304319977760315
+              },
+              {
+                "name": "render_c506_0_kernel_0_serial",
+                "gpu_ms": 0.044895999133586884
+              },
+              {
+                "name": "render_c506_0_kernel_1_range_for",
+                "gpu_ms": 0.6117759943008423
+              },
+              {
+                "name": "_vertical_c500_0_kernel_0_serial",
+                "gpu_ms": 0.04371200129389763
+              },
+              {
+                "name": "_vertical_c500_0_kernel_1_range_for",
+                "gpu_ms": 0.04569600149989128
+              },
+              {
+                "name": "_adjoint_y_c502_0_kernel_0_serial",
+                "gpu_ms": 0.012032000347971916
+              },
+              {
+                "name": "_adjoint_y_c502_0_kernel_1_range_for",
+                "gpu_ms": 0.046592000871896744
+              },
+              {
+                "name": "backward_c516_0_kernel_0_serial",
+                "gpu_ms": 0.010208000428974628
+              },
+              {
+                "name": "backward_c516_0_kernel_1_range_for",
+                "gpu_ms": 2.0996479988098145
+              },
+              {
+                "name": "project_backward_c518_0_kernel_0_range_for",
+                "gpu_ms": 0.08979199826717377
+              },
+              {
+                "name": "covariance_backward_c458_0_kernel_0_range_for",
+                "gpu_ms": 0.07340800017118454
+              },
+              {
+                "name": "backward_c520_0_kernel_0_range_for",
+                "gpu_ms": 0.3498240113258362
+              }
+            ]
+          },
+          {
+            "step": {
+              "whole_ms": 14.425700064748526,
+              "loss": 0.061047863215208054,
+              "l1": 0.04164928197860718,
+              "ssim": 0.8613578081130981
+            },
+            "records": [
+              {
+                "name": "project_c454_0_kernel_0_range_for",
+                "gpu_ms": 0.12240000069141388
+              },
+              {
+                "name": "record_sizes_c470_0_kernel_0_range_for",
+                "gpu_ms": 0.022975999861955643
+              },
+              {
+                "name": "build_coverage_c472_0_kernel_0_range_for",
+                "gpu_ms": 0.028831999748945236
+              },
+              {
+                "name": "emit_c474_0_kernel_0_range_for",
+                "gpu_ms": 0.07052800059318542
+              },
+              {
+                "name": "cuda_driver_radix_init",
+                "gpu_ms": 0.012927999719977379
+              },
+              {
+                "name": "cuda_driver_radix_rank4",
+                "gpu_ms": 0.017696000635623932
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.010400000028312206
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.007296000141650438
+              },
+              {
+                "name": "cuda_driver_radix_hist_uniform",
+                "gpu_ms": 0.0055680000223219395
+              },
+              {
+                "name": "cuda_driver_radix_scatter4",
+                "gpu_ms": 0.01990400068461895
+              },
+              {
+                "name": "cuda_driver_radix_rank4",
+                "gpu_ms": 0.009727999567985535
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.01142400037497282
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.006432000081986189
+              },
+              {
+                "name": "cuda_driver_radix_hist_uniform",
+                "gpu_ms": 0.007135999854654074
+              },
+              {
+                "name": "cuda_driver_radix_scatter4",
+                "gpu_ms": 0.01958400011062622
+              },
+              {
+                "name": "cuda_driver_radix_rank4",
+                "gpu_ms": 0.007807999849319458
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.009056000038981438
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.007615999784320593
+              },
+              {
+                "name": "cuda_driver_radix_hist_uniform",
+                "gpu_ms": 0.00723200011998415
+              },
+              {
+                "name": "cuda_driver_radix_scatter4",
+                "gpu_ms": 0.018688000738620758
+              },
+              {
+                "name": "cuda_driver_radix_rank4",
+                "gpu_ms": 0.011327999643981457
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.0049600000493228436
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.007071999832987785
+              },
+              {
+                "name": "cuda_driver_radix_hist_uniform",
+                "gpu_ms": 0.008383999578654766
+              },
+              {
+                "name": "cuda_driver_radix_scatter4",
+                "gpu_ms": 0.018719999119639397
+              },
+              {
+                "name": "cuda_driver_radix_rank4",
+                "gpu_ms": 0.013183999806642532
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.007552000228315592
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.006399999838322401
+              },
+              {
+                "name": "cuda_driver_radix_hist_uniform",
+                "gpu_ms": 0.006943999789655209
+              },
+              {
+                "name": "cuda_driver_radix_scatter4",
+                "gpu_ms": 0.018912000581622124
+              },
+              {
+                "name": "cuda_driver_radix_rank4",
+                "gpu_ms": 0.013248000293970108
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.007807999849319458
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.007040000054985285
+              },
+              {
+                "name": "cuda_driver_radix_hist_uniform",
+                "gpu_ms": 0.005375999957323074
+              },
+              {
+                "name": "cuda_driver_radix_scatter4",
+                "gpu_ms": 0.01788800023496151
+              },
+              {
+                "name": "cuda_driver_radix_rank4",
+                "gpu_ms": 0.011264000087976456
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.011359999887645245
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.005760000087320805
+              },
+              {
+                "name": "cuda_driver_radix_hist_uniform",
+                "gpu_ms": 0.0071680000983178616
+              },
+              {
+                "name": "cuda_driver_radix_scatter4",
+                "gpu_ms": 0.01539199985563755
+              },
+              {
+                "name": "cuda_driver_radix_rank4",
+                "gpu_ms": 0.010495999827980995
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.009600000455975533
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.0063680000603199005
+              },
+              {
+                "name": "cuda_driver_radix_hist_uniform",
+                "gpu_ms": 0.007135999854654074
+              },
+              {
+                "name": "cuda_driver_radix_scatter4",
+                "gpu_ms": 0.01539199985563755
+              },
+              {
+                "name": "cuda_driver_radix_rank4",
+                "gpu_ms": 0.011008000001311302
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.007552000228315592
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.006207999773323536
+              },
+              {
+                "name": "cuda_driver_radix_hist_uniform",
+                "gpu_ms": 0.0060800001956522465
+              },
+              {
+                "name": "cuda_driver_radix_scatter4",
+                "gpu_ms": 0.021344000473618507
+              },
+              {
+                "name": "cuda_driver_radix_rank4",
+                "gpu_ms": 0.013151999562978745
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.01033599954098463
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.0055680000223219395
+              },
+              {
+                "name": "cuda_driver_radix_hist_uniform",
+                "gpu_ms": 0.008511999621987343
+              },
+              {
+                "name": "cuda_driver_radix_scatter4",
+                "gpu_ms": 0.03347200155258179
+              },
+              {
+                "name": "cuda_driver_radix_rank4",
+                "gpu_ms": 0.01119999960064888
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.010304000228643417
+              },
+              {
+                "name": "cuda_driver_radix_hist_scan",
+                "gpu_ms": 0.006144000217318535
+              },
+              {
+                "name": "cuda_driver_radix_hist_uniform",
+                "gpu_ms": 0.0054720002226531506
+              },
+              {
+                "name": "cuda_driver_radix_scatter4",
+                "gpu_ms": 0.036959998309612274
+              },
+              {
+                "name": "cuda_driver_radix_gather",
+                "gpu_ms": 0.032287999987602234
+              },
+              {
+                "name": "cuda_driver_radix_gather",
+                "gpu_ms": 0.018559999763965607
+              },
+              {
+                "name": "cuda_driver_radix_copy",
+                "gpu_ms": 0.012896000407636166
+              },
+              {
+                "name": "cuda_driver_radix_copy",
+                "gpu_ms": 0.009568000212311745
+              },
+              {
+                "name": "export_ranges_c482_0_kernel_0_range_for",
+                "gpu_ms": 0.015647999942302704
+              },
+              {
+                "name": "evaluate_split_c444_0_kernel_0_range_for",
+                "gpu_ms": 0.3248000144958496
+              },
+              {
+                "name": "render_c506_0_kernel_0_serial",
+                "gpu_ms": 0.008224000222980976
+              },
+              {
+                "name": "render_c506_0_kernel_1_range_for",
+                "gpu_ms": 0.6069120168685913
+              },
+              {
+                "name": "_vertical_c500_0_kernel_0_serial",
+                "gpu_ms": 0.01142400037497282
+              },
+              {
+                "name": "_vertical_c500_0_kernel_1_range_for",
+                "gpu_ms": 0.046751998364925385
+              },
+              {
+                "name": "_adjoint_y_c502_0_kernel_0_serial",
+                "gpu_ms": 0.043807998299598694
+              },
+              {
+                "name": "_adjoint_y_c502_0_kernel_1_range_for",
+                "gpu_ms": 0.04614400118589401
+              },
+              {
+                "name": "backward_c516_0_kernel_0_serial",
+                "gpu_ms": 0.041120000183582306
+              },
+              {
+                "name": "backward_c516_0_kernel_1_range_for",
+                "gpu_ms": 2.0645439624786377
+              },
+              {
+                "name": "project_backward_c518_0_kernel_0_range_for",
+                "gpu_ms": 0.11744000017642975
+              },
+              {
+                "name": "covariance_backward_c458_0_kernel_0_range_for",
+                "gpu_ms": 0.1037760004401207
+              },
+              {
+                "name": "backward_c520_0_kernel_0_range_for",
+                "gpu_ms": 0.34537601470947266
+              }
+            ]
+          }
+        ],
+        "route": {
+          "mode": "auto",
+          "tiles": 2170,
+          "gaussians": 1512714,
+          "pairs": 1347618,
+          "route": "warp32_subgroup",
+          "source": "measured_workload",
+          "workload_class": [
+            4096,
+            2097152,
+            1024
+          ],
+          "with_depth": false,
+          "forward": "shared",
+          "forward_workload": {
+            "tiles": 2170,
+            "gaussians": 1512714,
+            "pairs": 1347618
+          }
+        }
+      },
+      "native_mean_gpu_ms": {
+        "project_c454_0_kernel_0_range_for": 0.14734933276971182,
+        "record_sizes_c470_0_kernel_0_range_for": 0.04277333368857702,
+        "build_coverage_c472_0_kernel_0_range_for": 0.04462933416167895,
+        "emit_c474_0_kernel_0_range_for": 0.09406933436791103,
+        "cuda_driver_radix_init": 0.012970666401088238,
+        "cuda_driver_radix_rank4": 0.17241600093742213,
+        "cuda_driver_radix_hist_scan": 0.23056000036497912,
+        "cuda_driver_radix_hist_uniform": 0.14247466592739025,
+        "cuda_driver_radix_scatter4": 0.2231573328996698,
+        "cuda_driver_radix_gather": 0.07106133177876472,
+        "cuda_driver_radix_copy": 0.040725333926578365,
+        "export_ranges_c482_0_kernel_0_range_for": 0.03788800040880839,
+        "evaluate_split_c444_0_kernel_0_range_for": 0.3376853366692861,
+        "render_c506_0_kernel_0_serial": 0.03189333310971657,
+        "render_c506_0_kernel_1_range_for": 0.6088746786117554,
+        "_vertical_c500_0_kernel_0_serial": 0.03274666735281547,
+        "_vertical_c500_0_kernel_1_range_for": 0.046879999339580536,
+        "_adjoint_y_c502_0_kernel_0_serial": 0.022079999558627605,
+        "_adjoint_y_c502_0_kernel_1_range_for": 0.0452053335805734,
+        "backward_c516_0_kernel_0_serial": 0.021589333501954872,
+        "backward_c516_0_kernel_1_range_for": 2.068959951400757,
+        "project_backward_c518_0_kernel_0_range_for": 0.09735466539859772,
+        "covariance_backward_c458_0_kernel_0_range_for": 0.08245333284139633,
+        "backward_c520_0_kernel_0_range_for": 0.34757333993911743
+      }
+    },
+    "vulkan": {
+      "nsys": {
+        "source": "gap-vulkan-trace-1.sqlite",
+        "profiled_whole_ms": 20.403352,
+        "host_ranges": [
+          {
+            "name": "interop.download",
+            "calls": 7,
+            "host_ms": 2.167527
+          },
+          {
+            "name": "interop.upload",
+            "calls": 7,
+            "host_ms": 2.410345
+          },
+          {
+            "name": "phase.backward",
+            "calls": 1,
+            "host_ms": 3.758236
+          },
+          {
+            "name": "phase.forward",
+            "calls": 1,
+            "host_ms": 8.198167
+          },
+          {
+            "name": "phase.loss",
+            "calls": 1,
+            "host_ms": 1.593856
+          },
+          {
+            "name": "phase.optimizer",
+            "calls": 1,
+            "host_ms": 6.832003
+          },
+          {
+            "name": "shared_storage.submit_batch",
+            "calls": 7,
+            "host_ms": 10.328511
+          },
+          {
+            "name": "truck.steady_step",
+            "calls": 1,
+            "host_ms": 20.403352
+          }
+        ],
+        "copies": [
+          {
+            "kind": 8,
+            "calls": 67,
+            "bytes": 959559748,
+            "gpu_ms": 1.233999
+          }
+        ],
+        "cuda_kernels": [
+          {
+            "name": "multi_tensor_apply_kernel",
+            "calls": 15,
+            "gpu_ms": 2.140661
+          },
+          {
+            "name": "elementwise_kernel",
+            "calls": 18,
+            "gpu_ms": 0.440262
+          },
+          {
+            "name": "vectorized_elementwise_kernel",
+            "calls": 36,
+            "gpu_ms": 0.211553
+          },
+          {
+            "name": "reduce_kernel",
+            "calls": 5,
+            "gpu_ms": 0.087905
+          },
+          {
+            "name": "unrolled_elementwise_kernel",
+            "calls": 1,
+            "gpu_ms": 0.012545
+          }
+        ],
+        "phases": [
+          {
+            "name": "phase.forward",
+            "host_ms": 8.198167,
+            "copies_issued": [
+              {
+                "kind": 8,
+                "calls": 32,
+                "bytes": 304122136,
+                "gpu_ms": 0.344293
+              }
+            ],
+            "interop_scopes": {
+              "interop.download": 1.21606,
+              "interop.upload": 1.402182
+            }
+          },
+          {
+            "name": "phase.loss",
+            "host_ms": 1.593856,
+            "copies_issued": [
+              {
+                "kind": 8,
+                "calls": 3,
+                "bytes": 32072040,
+                "gpu_ms": 0.022465
+              }
+            ],
+            "interop_scopes": {
+              "interop.download": 0.235848,
+              "interop.upload": 0.29533
+            }
+          },
+          {
+            "name": "phase.backward",
+            "host_ms": 3.758236,
+            "copies_issued": [
+              {
+                "kind": 8,
+                "calls": 32,
+                "bytes": 623365572,
+                "gpu_ms": 0.867241
+              }
+            ],
+            "interop_scopes": {
+              "interop.download": 0.715619,
+              "interop.upload": 0.712833
+            }
+          },
+          {
+            "name": "phase.optimizer",
+            "host_ms": 6.832003,
+            "copies_issued": [],
+            "interop_scopes": {}
+          }
+        ]
+      },
+      "native_timestamps": {
+        "arch": "vulkan",
+        "kind": "gpu",
+        "tag": "gap-vulkan-gpu-0",
+        "uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+        "checkpoint_sha256": "2443fddb46fdf969b26ca1aef387ec9bf92a1dbeada356fe36f0f30e0908561c",
+        "camera": "000085.jpg",
+        "points": 1512714,
+        "warm": {
+          "whole_ms": 1285.8348998706788,
+          "loss": 0.0610494501888752,
+          "l1": 0.04164934158325195,
+          "ssim": 0.8613501191139221
+        },
+        "source_commit": "4ddbc02",
+        "source_paths": {
+          "forge": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\vulkan-stage\\taichi_forge\\__init__.py",
+          "renderer": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\standard.py",
+          "torch": "D:\\new_test_gswarp\\.venv\\Lib\\site-packages\\torch\\__init__.py"
+        },
+        "configuration": "SH3, L1+DSSIM, fused Adam, dense density statistics, separate SH, Vulkan shares SH inputs",
+        "gpu_samples": [
+          {
+            "step": {
+              "whole_ms": 18.36750004440546,
+              "loss": 0.0610494501888752,
+              "l1": 0.04164934158325195,
+              "ssim": 0.8613501191139221
+            },
+            "records": [
+              {
+                "name": "project_c446_0_0_t00",
+                "gpu_ms": 0.13087999820709229
+              },
+              {
+                "name": "record_sizes_c464_0_0_t00",
+                "gpu_ms": 0.016256000846624374
+              },
+              {
+                "name": "vulkan_scan_i64_block",
+                "gpu_ms": 0.013279999606311321
+              },
+              {
+                "name": "vulkan_scan_i64_block",
+                "gpu_ms": 0.0021120000164955854
+              },
+              {
+                "name": "vulkan_scan_i64_block",
+                "gpu_ms": 0.002047999994829297
+              },
+              {
+                "name": "vulkan_scan_i64_add",
+                "gpu_ms": 0.0021440000273287296
+              },
+              {
+                "name": "vulkan_scan_i64_add",
+                "gpu_ms": 0.006047999951988459
+              },
+              {
+                "name": "build_coverage_c466_0_0_t00",
+                "gpu_ms": 0.03062400035560131
+              },
+              {
+                "name": "vulkan_scan_i64_block",
+                "gpu_ms": 0.009920000098645687
+              },
+              {
+                "name": "vulkan_scan_i64_block",
+                "gpu_ms": 0.002176000038161874
+              },
+              {
+                "name": "vulkan_scan_i64_block",
+                "gpu_ms": 0.002015999983996153
+              },
+              {
+                "name": "vulkan_scan_i64_add",
+                "gpu_ms": 0.0020800000056624413
+              },
+              {
+                "name": "vulkan_scan_i64_add",
+                "gpu_ms": 0.006240000016987324
+              },
+              {
+                "name": "coverage_totals_c524_0_0_t00",
+                "gpu_ms": 0.002240000059828162
+              },
+              {
+                "name": "emit_c468_0_0_t00",
+                "gpu_ms": 0.06921599805355072
+              },
+              {
+                "name": "vulkan_sort_init_key_index",
+                "gpu_ms": 0.008352000266313553
+              },
+              {
+                "name": "vulkan_sort_radix8_upsweep",
+                "gpu_ms": 0.008320000022649765
+              },
+              {
+                "name": "vulkan_sort_radix8_spine",
+                "gpu_ms": 0.008031999692320824
+              },
+              {
+                "name": "vulkan_sort_radix8_downsweep_pairs",
+                "gpu_ms": 0.014399999752640724
+              },
+              {
+                "name": "vulkan_sort_radix8_upsweep",
+                "gpu_ms": 0.00825599953532219
+              },
+              {
+                "name": "vulkan_sort_radix8_spine",
+                "gpu_ms": 0.0058559998869895935
+              },
+              {
+                "name": "vulkan_sort_radix8_downsweep_pairs",
+                "gpu_ms": 0.014527999795973301
+              },
+              {
+                "name": "vulkan_sort_radix8_upsweep",
+                "gpu_ms": 0.008448000065982342
+              },
+              {
+                "name": "vulkan_sort_radix8_spine",
+                "gpu_ms": 0.006111999973654747
+              },
+              {
+                "name": "vulkan_sort_radix8_downsweep_pairs",
+                "gpu_ms": 0.014336000196635723
+              },
+              {
+                "name": "vulkan_sort_radix8_upsweep",
+                "gpu_ms": 0.004255999810993671
+              },
+              {
+                "name": "vulkan_sort_radix8_spine",
+                "gpu_ms": 0.005919999908655882
+              },
+              {
+                "name": "vulkan_sort_radix8_downsweep_pairs",
+                "gpu_ms": 0.01244799979031086
+              },
+              {
+                "name": "vulkan_sort_gather_high32",
+                "gpu_ms": 0.008383999578654766
+              },
+              {
+                "name": "vulkan_sort_radix8_upsweep",
+                "gpu_ms": 0.007679999805986881
+              },
+              {
+                "name": "vulkan_sort_radix8_spine",
+                "gpu_ms": 0.005824000108987093
+              },
+              {
+                "name": "vulkan_sort_radix8_downsweep_pairs",
+                "gpu_ms": 0.014495999552309513
+              },
+              {
+                "name": "vulkan_sort_radix8_upsweep",
+                "gpu_ms": 0.004416000097990036
+              },
+              {
+                "name": "vulkan_sort_radix8_spine",
+                "gpu_ms": 0.006304000038653612
+              },
+              {
+                "name": "vulkan_sort_radix8_downsweep_pairs",
+                "gpu_ms": 0.012319999746978283
+              },
+              {
+                "name": "vulkan_sort_gather_keys",
+                "gpu_ms": 0.01651199907064438
+              },
+              {
+                "name": "vulkan_sort_gather_values",
+                "gpu_ms": 0.014399999752640724
+              },
+              {
+                "name": "export_ranges_c476_0_0_t00",
+                "gpu_ms": 0.008320000022649765
+              },
+              {
+                "name": "evaluate_split_c444_0_0_t00",
+                "gpu_ms": 0.29660800099372864
+              },
+              {
+                "name": "_adjoint_y_c500_0_0_t00",
+                "gpu_ms": 0.004095999989658594
+              },
+              {
+                "name": "_adjoint_y_c500_0_1_t01",
+                "gpu_ms": 0.07580800354480743
+              },
+              {
+                "name": "render_c492_0_0_t00",
+                "gpu_ms": 0.002368000103160739
+              },
+              {
+                "name": "render_c492_0_1_t01",
+                "gpu_ms": 0.6410880088806152
+              },
+              {
+                "name": "_vertical_c498_0_0_t00",
+                "gpu_ms": 0.0017920000245794654
+              },
+              {
+                "name": "_vertical_c498_0_1_t01",
+                "gpu_ms": 0.0799039974808693
+              },
+              {
+                "name": "backward_c554_0_0_t00",
+                "gpu_ms": 0.0024319998919963837
+              },
+              {
+                "name": "backward_c554_0_1_t01",
+                "gpu_ms": 3.696768045425415
+              },
+              {
+                "name": "project_backward_c556_0_0_t00",
+                "gpu_ms": 0.0875839963555336
+              },
+              {
+                "name": "covariance_backward_c450_0_0_t00",
+                "gpu_ms": 0.06313599646091461
+              },
+              {
+                "name": "backward_c558_0_0_t00",
+                "gpu_ms": 0.39907199144363403
+              }
+            ]
+          },
+          {
+            "step": {
+              "whole_ms": 19.37510003335774,
+              "loss": 0.0610494501888752,
+              "l1": 0.04164934158325195,
+              "ssim": 0.8613501191139221
+            },
+            "records": [
+              {
+                "name": "project_c446_0_0_t00",
+                "gpu_ms": 0.13116799294948578
+              },
+              {
+                "name": "record_sizes_c464_0_0_t00",
+                "gpu_ms": 0.014271999709308147
+              },
+              {
+                "name": "vulkan_scan_i64_block",
+                "gpu_ms": 0.013439999893307686
+              },
+              {
+                "name": "vulkan_scan_i64_block",
+                "gpu_ms": 0.002208000048995018
+              },
+              {
+                "name": "vulkan_scan_i64_block",
+                "gpu_ms": 0.001888000057078898
+              },
+              {
+                "name": "vulkan_scan_i64_add",
+                "gpu_ms": 0.002208000048995018
+              },
+              {
+                "name": "vulkan_scan_i64_add",
+                "gpu_ms": 0.006016000173985958
+              },
+              {
+                "name": "build_coverage_c466_0_0_t00",
+                "gpu_ms": 0.03062400035560131
+              },
+              {
+                "name": "vulkan_scan_i64_block",
+                "gpu_ms": 0.010239999741315842
+              },
+              {
+                "name": "vulkan_scan_i64_block",
+                "gpu_ms": 0.0021120000164955854
+              },
+              {
+                "name": "vulkan_scan_i64_block",
+                "gpu_ms": 0.002208000048995018
+              },
+              {
+                "name": "vulkan_scan_i64_add",
+                "gpu_ms": 0.002176000038161874
+              },
+              {
+                "name": "vulkan_scan_i64_add",
+                "gpu_ms": 0.006240000016987324
+              },
+              {
+                "name": "coverage_totals_c524_0_0_t00",
+                "gpu_ms": 0.0019199999514967203
+              },
+              {
+                "name": "emit_c468_0_0_t00",
+                "gpu_ms": 0.06710399687290192
+              },
+              {
+                "name": "vulkan_sort_init_key_index",
+                "gpu_ms": 0.008352000266313553
+              },
+              {
+                "name": "vulkan_sort_radix8_upsweep",
+                "gpu_ms": 0.008224000222980976
+              },
+              {
+                "name": "vulkan_sort_radix8_spine",
+                "gpu_ms": 0.006304000038653612
+              },
+              {
+                "name": "vulkan_sort_radix8_downsweep_pairs",
+                "gpu_ms": 0.014208000153303146
+              },
+              {
+                "name": "vulkan_sort_radix8_upsweep",
+                "gpu_ms": 0.0080960001796484
+              },
+              {
+                "name": "vulkan_sort_radix8_spine",
+                "gpu_ms": 0.005663999821990728
+              },
+              {
+                "name": "vulkan_sort_radix8_downsweep_pairs",
+                "gpu_ms": 0.014336000196635723
+              },
+              {
+                "name": "vulkan_sort_radix8_upsweep",
+                "gpu_ms": 0.008383999578654766
+              },
+              {
+                "name": "vulkan_sort_radix8_spine",
+                "gpu_ms": 0.006111999973654747
+              },
+              {
+                "name": "vulkan_sort_radix8_downsweep_pairs",
+                "gpu_ms": 0.014208000153303146
+              },
+              {
+                "name": "vulkan_sort_radix8_upsweep",
+                "gpu_ms": 0.004224000032991171
+              },
+              {
+                "name": "vulkan_sort_radix8_spine",
+                "gpu_ms": 0.0058559998869895935
+              },
+              {
+                "name": "vulkan_sort_radix8_downsweep_pairs",
+                "gpu_ms": 0.01196799986064434
+              },
+              {
+                "name": "vulkan_sort_gather_high32",
+                "gpu_ms": 0.008320000022649765
+              },
+              {
+                "name": "vulkan_sort_radix8_upsweep",
+                "gpu_ms": 0.007615999784320593
+              },
+              {
+                "name": "vulkan_sort_radix8_spine",
+                "gpu_ms": 0.005919999908655882
+              },
+              {
+                "name": "vulkan_sort_radix8_downsweep_pairs",
+                "gpu_ms": 0.0144640002399683
+              },
+              {
+                "name": "vulkan_sort_radix8_upsweep",
+                "gpu_ms": 0.004288000054657459
+              },
+              {
+                "name": "vulkan_sort_radix8_spine",
+                "gpu_ms": 0.006144000217318535
+              },
+              {
+                "name": "vulkan_sort_radix8_downsweep_pairs",
+                "gpu_ms": 0.01228800043463707
+              },
+              {
+                "name": "vulkan_sort_gather_keys",
+                "gpu_ms": 0.016287999227643013
+              },
+              {
+                "name": "vulkan_sort_gather_values",
+                "gpu_ms": 0.014399999752640724
+              },
+              {
+                "name": "export_ranges_c476_0_0_t00",
+                "gpu_ms": 0.008320000022649765
+              },
+              {
+                "name": "evaluate_split_c444_0_0_t00",
+                "gpu_ms": 0.2954559922218323
+              },
+              {
+                "name": "_adjoint_y_c500_0_0_t00",
+                "gpu_ms": 0.003648000070825219
+              },
+              {
+                "name": "_adjoint_y_c500_0_1_t01",
+                "gpu_ms": 0.07788799703121185
+              },
+              {
+                "name": "render_c492_0_0_t00",
+                "gpu_ms": 0.002463999902829528
+              },
+              {
+                "name": "render_c492_0_1_t01",
+                "gpu_ms": 0.6431360244750977
+              },
+              {
+                "name": "_vertical_c498_0_0_t00",
+                "gpu_ms": 0.003616000059992075
+              },
+              {
+                "name": "_vertical_c498_0_1_t01",
+                "gpu_ms": 0.0796160027384758
+              },
+              {
+                "name": "backward_c554_0_0_t00",
+                "gpu_ms": 0.003456000005826354
+              },
+              {
+                "name": "backward_c554_0_1_t01",
+                "gpu_ms": 3.695904016494751
+              },
+              {
+                "name": "project_backward_c556_0_0_t00",
+                "gpu_ms": 0.08640000224113464
+              },
+              {
+                "name": "covariance_backward_c450_0_0_t00",
+                "gpu_ms": 0.06163199990987778
+              },
+              {
+                "name": "backward_c558_0_0_t00",
+                "gpu_ms": 0.3975679874420166
+              }
+            ]
+          },
+          {
+            "step": {
+              "whole_ms": 19.02669994160533,
+              "loss": 0.0610494501888752,
+              "l1": 0.04164934158325195,
+              "ssim": 0.8613501191139221
+            },
+            "records": [
+              {
+                "name": "project_c446_0_0_t00",
+                "gpu_ms": 0.13152000308036804
+              },
+              {
+                "name": "record_sizes_c464_0_0_t00",
+                "gpu_ms": 0.0144640002399683
+              },
+              {
+                "name": "vulkan_scan_i64_block",
+                "gpu_ms": 0.010304000228643417
+              },
+              {
+                "name": "vulkan_scan_i64_block",
+                "gpu_ms": 0.0021120000164955854
+              },
+              {
+                "name": "vulkan_scan_i64_block",
+                "gpu_ms": 0.002047999994829297
+              },
+              {
+                "name": "vulkan_scan_i64_add",
+                "gpu_ms": 0.0021120000164955854
+              },
+              {
+                "name": "vulkan_scan_i64_add",
+                "gpu_ms": 0.006335999816656113
+              },
+              {
+                "name": "build_coverage_c466_0_0_t00",
+                "gpu_ms": 0.030688000842928886
+              },
+              {
+                "name": "vulkan_scan_i64_block",
+                "gpu_ms": 0.009920000098645687
+              },
+              {
+                "name": "vulkan_scan_i64_block",
+                "gpu_ms": 0.002015999983996153
+              },
+              {
+                "name": "vulkan_scan_i64_block",
+                "gpu_ms": 0.002047999994829297
+              },
+              {
+                "name": "vulkan_scan_i64_add",
+                "gpu_ms": 0.0020800000056624413
+              },
+              {
+                "name": "vulkan_scan_i64_add",
+                "gpu_ms": 0.006240000016987324
+              },
+              {
+                "name": "coverage_totals_c524_0_0_t00",
+                "gpu_ms": 0.002208000048995018
+              },
+              {
+                "name": "emit_c468_0_0_t00",
+                "gpu_ms": 0.06806399673223495
+              },
+              {
+                "name": "vulkan_sort_init_key_index",
+                "gpu_ms": 0.008352000266313553
+              },
+              {
+                "name": "vulkan_sort_radix8_upsweep",
+                "gpu_ms": 0.008320000022649765
+              },
+              {
+                "name": "vulkan_sort_radix8_spine",
+                "gpu_ms": 0.006335999816656113
+              },
+              {
+                "name": "vulkan_sort_radix8_downsweep_pairs",
+                "gpu_ms": 0.01414399966597557
+              },
+              {
+                "name": "vulkan_sort_radix8_upsweep",
+                "gpu_ms": 0.007968000136315823
+              },
+              {
+                "name": "vulkan_sort_radix8_spine",
+                "gpu_ms": 0.0058559998869895935
+              },
+              {
+                "name": "vulkan_sort_radix8_downsweep_pairs",
+                "gpu_ms": 0.014368000440299511
+              },
+              {
+                "name": "vulkan_sort_radix8_upsweep",
+                "gpu_ms": 0.008128000423312187
+              },
+              {
+                "name": "vulkan_sort_radix8_spine",
+                "gpu_ms": 0.006207999773323536
+              },
+              {
+                "name": "vulkan_sort_radix8_downsweep_pairs",
+                "gpu_ms": 0.014271999709308147
+              },
+              {
+                "name": "vulkan_sort_radix8_upsweep",
+                "gpu_ms": 0.006335999816656113
+              },
+              {
+                "name": "vulkan_sort_radix8_spine",
+                "gpu_ms": 0.006016000173985958
+              },
+              {
+                "name": "vulkan_sort_radix8_downsweep_pairs",
+                "gpu_ms": 0.012223999947309494
+              },
+              {
+                "name": "vulkan_sort_gather_high32",
+                "gpu_ms": 0.008352000266313553
+              },
+              {
+                "name": "vulkan_sort_radix8_upsweep",
+                "gpu_ms": 0.00774399982765317
+              },
+              {
+                "name": "vulkan_sort_radix8_spine",
+                "gpu_ms": 0.005727999843657017
+              },
+              {
+                "name": "vulkan_sort_radix8_downsweep_pairs",
+                "gpu_ms": 0.0144640002399683
+              },
+              {
+                "name": "vulkan_sort_radix8_upsweep",
+                "gpu_ms": 0.004383999854326248
+              },
+              {
+                "name": "vulkan_sort_radix8_spine",
+                "gpu_ms": 0.006304000038653612
+              },
+              {
+                "name": "vulkan_sort_radix8_downsweep_pairs",
+                "gpu_ms": 0.01228800043463707
+              },
+              {
+                "name": "vulkan_sort_gather_keys",
+                "gpu_ms": 0.0161920003592968
+              },
+              {
+                "name": "vulkan_sort_gather_values",
+                "gpu_ms": 0.014240000396966934
+              },
+              {
+                "name": "export_ranges_c476_0_0_t00",
+                "gpu_ms": 0.008224000222980976
+              },
+              {
+                "name": "evaluate_split_c444_0_0_t00",
+                "gpu_ms": 0.2927680015563965
+              },
+              {
+                "name": "render_c492_0_0_t00",
+                "gpu_ms": 0.002463999902829528
+              },
+              {
+                "name": "render_c492_0_1_t01",
+                "gpu_ms": 0.6431040167808533
+              },
+              {
+                "name": "_adjoint_y_c500_0_0_t00",
+                "gpu_ms": 0.004416000097990036
+              },
+              {
+                "name": "_adjoint_y_c500_0_1_t01",
+                "gpu_ms": 0.07545600086450577
+              },
+              {
+                "name": "_vertical_c498_0_0_t00",
+                "gpu_ms": 0.002240000059828162
+              },
+              {
+                "name": "_vertical_c498_0_1_t01",
+                "gpu_ms": 0.07996799796819687
+              },
+              {
+                "name": "backward_c554_0_0_t00",
+                "gpu_ms": 0.001728000002913177
+              },
+              {
+                "name": "backward_c554_0_1_t01",
+                "gpu_ms": 3.6877760887145996
+              },
+              {
+                "name": "project_backward_c556_0_0_t00",
+                "gpu_ms": 0.08617600053548813
+              },
+              {
+                "name": "covariance_backward_c450_0_0_t00",
+                "gpu_ms": 0.06092799827456474
+              },
+              {
+                "name": "backward_c558_0_0_t00",
+                "gpu_ms": 0.4005120098590851
+              }
+            ]
+          }
+        ],
+        "route": {
+          "mode": "auto",
+          "tiles": 2170,
+          "gaussians": 1512714,
+          "pairs": 1347616,
+          "route": "subgroup",
+          "source": "measured_workload",
+          "workload_class": [
+            4096,
+            2097152,
+            1024
+          ],
+          "with_depth": false,
+          "forward": "shared",
+          "forward_workload": {
+            "tiles": 2170,
+            "gaussians": 1512714,
+            "pairs": 1347616
+          }
+        }
+      },
+      "native_mean_gpu_ms": {
+        "project_c446_0_0_t00": 0.13118933141231537,
+        "record_sizes_c464_0_0_t00": 0.014997333598633608,
+        "vulkan_scan_i64_block": 0.030698666620689135,
+        "vulkan_scan_i64_add": 0.01664000004529953,
+        "build_coverage_c466_0_0_t00": 0.03064533385137717,
+        "coverage_totals_c524_0_0_t00": 0.0021226666867733,
+        "emit_c468_0_0_t00": 0.06812799721956253,
+        "vulkan_sort_init_key_index": 0.008352000266313553,
+        "vulkan_sort_radix8_upsweep": 0.04169599975769719,
+        "vulkan_sort_radix8_spine": 0.03683199966326356,
+        "vulkan_sort_radix8_downsweep_pairs": 0.08192000010361274,
+        "vulkan_sort_gather_high32": 0.008351999955872694,
+        "vulkan_sort_gather_keys": 0.01633066621919473,
+        "vulkan_sort_gather_values": 0.014346666634082794,
+        "export_ranges_c476_0_0_t00": 0.008288000089426836,
+        "evaluate_split_c444_0_0_t00": 0.29494399825731915,
+        "_adjoint_y_c500_0_0_t00": 0.0040533333861579495,
+        "_adjoint_y_c500_0_1_t01": 0.07638400048017502,
+        "render_c492_0_0_t00": 0.0024319999696065984,
+        "render_c492_0_1_t01": 0.6424426833788554,
+        "_vertical_c498_0_0_t00": 0.0025493333814665675,
+        "_vertical_c498_0_1_t01": 0.07982933272918065,
+        "backward_c554_0_0_t00": 0.002538666633578638,
+        "backward_c554_0_1_t01": 3.6934827168782554,
+        "project_backward_c556_0_0_t00": 0.0867199997107188,
+        "covariance_backward_c450_0_0_t00": 0.06189866488178571,
+        "backward_c558_0_0_t00": 0.3990506629149119
+      }
+    }
+  },
+  "source_sha256": {
+    "gap_attribution.py": "a9e7f64d87d6bead02038fa90c0a749c00ad1bc5bc39ef715fff41a6de6d721f",
+    "gap_attribution_v0.py": "cbbcc59d909c29d1fcec9b84656cc7f8980cbf9accda8dce43f553a003de6128",
+    "gap_monitor.py": "4f8f8690319f60cbc9d6201f552325b4fd1cf76e0edca52a509c6230f6655a12",
+    "gap_suite.py": "2d10fc43450b1430cedd4511849c6a9866490b2fba18b5ebdc9ceea5b71dbfec",
+    "gap_trace_suite.py": "f39484cc0e8983bf3e737c373f6a8b026dc464ce18b35759a8ab7dd8440ff50b",
+    "gap_report.py": "b2c0a9a8c76225b0545fddf8791bc3018d8fd92f54950e22a804beaee713fec2",
+    "vulkan-stage\\taichi_forge\\_lib\\core\\taichi_python.cp314-win_amd64.pyd": "f5f1bd97ac3de264022ba08c4d3fd275091f998b08a54f7e9214c7028eb00ee7"
+  },
+  "additional_timing": {
+    "gap-cuda-time-0": {
+      "arch": "cuda",
+      "kind": "time",
+      "tag": "gap-cuda-time-0",
+      "uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+      "checkpoint_sha256": "2443fddb46fdf969b26ca1aef387ec9bf92a1dbeada356fe36f0f30e0908561c",
+      "camera": "000085.jpg",
+      "points": 1512714,
+      "warm": {
+        "whole_ms": 1126.2896000407636,
+        "loss": 0.061047863215208054,
+        "l1": 0.04164928197860718,
+        "ssim": 0.8613578081130981
+      },
+      "source_commit": "4ddbc02",
+      "source_paths": {
+        "forge": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\vulkan-stage\\taichi_forge\\__init__.py",
+        "renderer": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\standard.py",
+        "torch": "D:\\new_test_gswarp\\.venv\\Lib\\site-packages\\torch\\__init__.py"
+      },
+      "configuration": "SH3, L1+DSSIM, fused Adam, dense density statistics, separate SH, Vulkan shares SH inputs",
+      "whole": [
+        {
+          "whole_ms": 11.759400134906173,
+          "loss": 0.061047863215208054,
+          "l1": 0.04164928197860718,
+          "ssim": 0.8613578081130981
+        },
+        {
+          "whole_ms": 11.564500164240599,
+          "loss": 0.061047863215208054,
+          "l1": 0.04164928197860718,
+          "ssim": 0.8613578081130981
+        },
+        {
+          "whole_ms": 12.022099923342466,
+          "loss": 0.061047863215208054,
+          "l1": 0.04164928197860718,
+          "ssim": 0.8613578081130981
+        },
+        {
+          "whole_ms": 11.600700207054615,
+          "loss": 0.061047863215208054,
+          "l1": 0.04164928197860718,
+          "ssim": 0.8613578081130981
+        },
+        {
+          "whole_ms": 10.093000018969178,
+          "loss": 0.061047863215208054,
+          "l1": 0.04164928197860718,
+          "ssim": 0.8613578081130981
+        }
+      ],
+      "split": [
+        {
+          "whole_ms": 11.64270006120205,
+          "loss": 0.061047863215208054,
+          "l1": 0.04164928197860718,
+          "ssim": 0.8613578081130981,
+          "phase_ms": {
+            "render_and_mask": 4.325400106608868,
+            "photometric_loss": 0.4292998928576708,
+            "backward": 4.629400093108416,
+            "stats_and_adam": 2.2585999686270952
+          }
+        },
+        {
+          "whole_ms": 11.126300087198615,
+          "loss": 0.061047863215208054,
+          "l1": 0.04164928197860718,
+          "ssim": 0.8613578081130981,
+          "phase_ms": {
+            "render_and_mask": 4.409000044688582,
+            "photometric_loss": 0.4610999021679163,
+            "backward": 3.924200078472495,
+            "stats_and_adam": 2.3320000618696213
+          }
+        },
+        {
+          "whole_ms": 11.216999962925911,
+          "loss": 0.061047863215208054,
+          "l1": 0.04164928197860718,
+          "ssim": 0.8613578081130981,
+          "phase_ms": {
+            "render_and_mask": 4.568299977108836,
+            "photometric_loss": 0.4795000422745943,
+            "backward": 3.8914999458938837,
+            "stats_and_adam": 2.2776999976485968
+          }
+        }
+      ],
+      "profile": {
+        "whole_ms": 12.226999970152974,
+        "loss": 0.061047863215208054,
+        "l1": 0.04164928197860718,
+        "ssim": 0.8613578081130981
+      },
+      "route": {
+        "mode": "auto",
+        "tiles": 2170,
+        "gaussians": 1512714,
+        "pairs": 1347618,
+        "route": "warp32_subgroup",
+        "source": "measured_workload",
+        "workload_class": [
+          4096,
+          2097152,
+          1024
+        ],
+        "with_depth": false,
+        "forward": "shared",
+        "forward_workload": {
+          "tiles": 2170,
+          "gaussians": 1512714,
+          "pairs": 1347618
+        }
+      }
+    },
+    "gap-vk-time-0": {
+      "arch": "vulkan",
+      "kind": "time",
+      "tag": "gap-vk-time-0",
+      "uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+      "checkpoint_sha256": "2443fddb46fdf969b26ca1aef387ec9bf92a1dbeada356fe36f0f30e0908561c",
+      "camera": "000085.jpg",
+      "points": 1512714,
+      "warm": {
+        "whole_ms": 866.9939001556486,
+        "loss": 0.0610494501888752,
+        "l1": 0.04164934158325195,
+        "ssim": 0.8613501191139221
+      },
+      "source_commit": "4ddbc02",
+      "source_paths": {
+        "forge": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\vulkan-stage\\taichi_forge\\__init__.py",
+        "renderer": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\standard.py",
+        "torch": "D:\\new_test_gswarp\\.venv\\Lib\\site-packages\\torch\\__init__.py"
+      },
+      "configuration": "SH3, L1+DSSIM, fused Adam, dense density statistics, separate SH, Vulkan shares SH inputs",
+      "whole": [
+        {
+          "whole_ms": 18.405399983748794,
+          "loss": 0.0610494501888752,
+          "l1": 0.04164934158325195,
+          "ssim": 0.8613501191139221
+        },
+        {
+          "whole_ms": 20.228200126439333,
+          "loss": 0.0610494501888752,
+          "l1": 0.04164934158325195,
+          "ssim": 0.8613501191139221
+        },
+        {
+          "whole_ms": 19.556500017642975,
+          "loss": 0.0610494501888752,
+          "l1": 0.04164934158325195,
+          "ssim": 0.8613501191139221
+        },
+        {
+          "whole_ms": 19.22539994120598,
+          "loss": 0.0610494501888752,
+          "l1": 0.04164934158325195,
+          "ssim": 0.8613501191139221
+        },
+        {
+          "whole_ms": 19.297700142487884,
+          "loss": 0.0610494501888752,
+          "l1": 0.04164934158325195,
+          "ssim": 0.8613501191139221
+        }
+      ],
+      "split": [
+        {
+          "whole_ms": 20.282200071960688,
+          "loss": 0.0610494501888752,
+          "l1": 0.04164934158325195,
+          "ssim": 0.8613501191139221,
+          "phase_ms": {
+            "render_and_mask": 7.603900041431189,
+            "photometric_loss": 1.3818999286741018,
+            "backward": 8.767900057137012,
+            "stats_and_adam": 2.5285000447183847
+          }
+        },
+        {
+          "whole_ms": 19.638300174847245,
+          "loss": 0.0610494501888752,
+          "l1": 0.04164934158325195,
+          "ssim": 0.8613501191139221,
+          "phase_ms": {
+            "render_and_mask": 7.309900131076574,
+            "photometric_loss": 1.3140998780727386,
+            "backward": 8.332700002938509,
+            "stats_and_adam": 2.6816001627594233
+          }
+        },
+        {
+          "whole_ms": 19.364099949598312,
+          "loss": 0.0610494501888752,
+          "l1": 0.04164934158325195,
+          "ssim": 0.8613501191139221,
+          "phase_ms": {
+            "render_and_mask": 7.302500074729323,
+            "photometric_loss": 1.3249998446553946,
+            "backward": 8.264800067991018,
+            "stats_and_adam": 2.471799962222576
+          }
+        }
+      ],
+      "profile": {
+        "whole_ms": 20.15720005147159,
+        "loss": 0.0610494501888752,
+        "l1": 0.04164934158325195,
+        "ssim": 0.8613501191139221
+      },
+      "route": {
+        "mode": "auto",
+        "tiles": 2170,
+        "gaussians": 1512714,
+        "pairs": 1347616,
+        "route": "subgroup",
+        "source": "measured_workload",
+        "workload_class": [
+          4096,
+          2097152,
+          1024
+        ],
+        "with_depth": false,
+        "forward": "shared",
+        "forward_workload": {
+          "tiles": 2170,
+          "gaussians": 1512714,
+          "pairs": 1347616
+        }
+      }
+    }
+  },
+  "monitoring": {
+    "gap-cuda-time-0": {
+      "returncode": 0,
+      "foreign": [],
+      "samples": 145,
+      "graphics_query_available": true,
+      "compute_query_available": true
+    },
+    "gap-cuda-time-1": {
+      "returncode": 0,
+      "foreign": [],
+      "samples": 144,
+      "graphics_query_available": true,
+      "compute_query_available": true
+    },
+    "gap-vulkan-time-1": {
+      "returncode": 0,
+      "foreign": [],
+      "samples": 151,
+      "graphics_query_available": true,
+      "compute_query_available": true
+    },
+    "gap-cuda-gpu-0": {
+      "returncode": 0,
+      "foreign": [],
+      "samples": 106,
+      "graphics_query_available": true,
+      "compute_query_available": true
+    },
+    "gap-vulkan-gpu-0": {
+      "returncode": 0,
+      "foreign": [],
+      "samples": 113,
+      "graphics_query_available": true,
+      "compute_query_available": true
+    },
+    "gap-cuda-trace-1": {
+      "returncode": 0,
+      "foreign": [],
+      "samples": 106,
+      "graphics_query_available": true,
+      "compute_query_available": true
+    },
+    "gap-vulkan-trace-1": {
+      "returncode": 0,
+      "foreign": [],
+      "samples": 111,
+      "graphics_query_available": true,
+      "compute_query_available": true
+    }
+  },
+  "findings": [
+    "The last monitored pair has whole-step medians CUDA 10.2273 ms and Vulkan 18.7718 ms. Separately fenced forward/loss/backward/stats+Adam medians are 4.1537/0.4542/3.9341/2.2466 and 7.3612/1.3357/8.4977/2.4732 ms. Phase fences change overlap; their sum is not the whole-step measurement.",
+    "Vulkan raster backward costs 3.6935 ms in native device timestamps versus CUDA 2.0690 ms. CUDA Nsight corroborates the same scale. Forward raster is close at 0.6424 versus 0.6089 ms. The two route labels select the same tiles_subgroup.subgroup_adjoint implementation.",
+    "The preserved-fast-path Vulkan Nsight trace has 67 D2D copies, 959559748 bytes, 1.233999 ms device time. CUDA has no D2D copies. Vulkan shared allocation support does not imply ordinary Torch inputs/outputs are directly borrowed; shared_storage._transfer still copies between Torch allocations and Vulkan-exported storage.",
+    "Seven upload and seven download NVTX scopes consume 4.577872 ms of host wall time in the Vulkan trace, distributed forward 2.618242, loss 0.531178, backward 1.428452 ms. Those scopes include Python, native handoff and copy enqueue work; this is not solely vkQueueSubmit time.",
+    "Separate cProfile samples show _submit_borrowed cumulative times CUDA 1.61 and Vulkan 1.75 ms (rounded). Parameter/kernel launch binding alone does not explain the large gap. The shared-storage transfer layer is the better host-side target.",
+    "CUDA and Vulkan use the same Torch fused Adam. Native GPU work issued by backward can still execute while the CPU is inside the optimizer NVTX scope; interpreting that host range as pure optimizer time is incorrect. Fenced stats+Adam differs by only about 0.23 ms.",
+    "These device/host/profile measurements overlap and come from separate modes. They cannot be summed into an exact additive explanation of the 8.54 ms whole-step gap.",
+    "Kernel-local cause remains unproven: group_any uses CUDA warp.any_nonzero, but Vulkan integer reduce_max; the loaded Forge subgroup.any_true is not implemented. This is a specific candidate for controlled shader ablation, not evidence that this operation accounts for all 1.62 ms.",
+    "Small numerical differences produce 1347618 CUDA vs 1347616 Vulkan tile pairs. Per-backend restored-step losses are stable. This run did not requalify full-training quality."
+  ],
+  "excluded": {
+    "gap-vk-time-0": "Diagnostic predecessor without continuous NVML monitor; preserved but not the monitored comparison table.",
+    "gap-*-trace-0": "Wrapping standard stage functions changed function identity and disabled native projection-to-binning reuse (72 instead of 67 copies). Superseded by trace-1, which labels only transport functions and asserts original stage identity.",
+    "native_total_kernel_sum": "Small CUDA native-profiler dispatch durations are instrumentation-sensitive. Use named long-kernel comparisons; do not subtract native-profiler totals from unprofiled whole-step time."
+  }
+}

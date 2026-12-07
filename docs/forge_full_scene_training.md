@@ -362,3 +362,22 @@ Vulkan 的两个缓冲实验分别把投影协方差和 DSSIM 导数随当前 Au
 这两轮均未检测到额外的 NVML 计算进程，但监测未覆盖图形进程和 CPU 调度，不能据此确认整机独占。绝对耗时仍有跨进程漂移。记录的频率、温度覆盖了准备和训练整个进程，尚不能把波动归因到具体训练区块。DSSIM 单独的生产候选也完成两次八区块配对，均值为 22.867→22.913 ms。数据确认了传输与提交的减少，完整训练步的稳定收益还不足以推广这些候选。[SH 融合与配对实验](../benchmarks/results/forge-truck-compact-adam-5090.json) · [DSSIM 资源与计时](../benchmarks/results/forge-truck-ssim-retention-5090.json)
 
 补充复核：Vulkan 第二轮按实际执行顺序，各进程的区块均值为 15.408、15.521、25.611、27.529 ms，四个进程均采用 subgroup 反向和 shared 前向，增密前平均配对数均约 140.55 万。各方案在每个进程各出现两次，常量进程偏移会在总体差值中抵消；剩余的进程内变化、区块交互和短预热尚未由相同路径 A/A 对照量化。按原始 trace 中被移除的同尺寸 D2D 记录计算，DSSIM 复制为 0.0213 ms/步，协方差复制为 0.0833 ms/步；这是各自 profile 中的设备工作量，不代表整步关键路径收益。当前结论应区分“确定减少传输和提交”与“尚未测清整步收益”。[计时复核与监测范围](../benchmarks/results/forge-truck-timing-audit-5090.json)
+
+## 同状态下的 Forge CUDA 与 Vulkan 差距归因
+
+重新从 Truck 第 5,000 步检查点恢复同一相机 `000085.jpg`、151 万点、SH3、L1+DSSIM 和 fused Adam。每个样本均在计时前恢复参数与 Adam 状态；Vulkan 使用同卡 Torch CUDA 互操作和共享 SH 参数。四步预热后的最后一组有监测对照中，五次完整步的中位数为 CUDA 10.23 ms、Vulkan 18.77 ms。下表为另外三次逐阶段等待完成后的中位数，目的是定位成本；这些边界改变了重叠关系，不能与完整步时间混算。
+
+| 完成后计时的阶段 | Forge CUDA ms | Forge Vulkan ms | Vulkan 增量 ms |
+|---|---:|---:|---:|
+| 渲染前向与 mask | 4.15 | 7.36 | +3.21 |
+| L1+DSSIM 前向 | 0.45 | 1.34 | +0.88 |
+| 完整反向 | 3.93 | 8.50 | +4.56 |
+| 增密统计与 Adam | 2.25 | 2.47 | +0.23 |
+
+两端默认路由的名字分别为 `warp32_subgroup` 和 `subgroup`，在此配置下都选择 `tiles_subgroup.subgroup_adjoint`，前向都选择 shared。独立设备时间戳中，光栅反向为 CUDA 2.07 ms、Vulkan 3.69 ms，前向为 0.61、0.64 ms；CUDA Nsight kernel 时间也处于相同量级。这里已定位到光栅反向的设备差距，但还没有 Vulkan shader 指令与占用率证据解释全部 1.62 ms。源码中的一个具体差异是每轮候选检查：CUDA 用 warp vote，Vulkan 用整数最大值归约；测试运行库的 `subgroup.any_true` 尚未实现。这是后续隔离实验的候选，不能据源码直接归因全部差距。
+
+保留投影到分桶原生复用的 Nsight trace 中，Vulkan 每步有 67 次同卡 D2D、959,559,748 字节，设备时间共 1.234 ms；CUDA 没有 D2D。七个上传和七个下载范围的主机累计时间为 4.578 ms，分布于前向 2.618 ms、损失 0.531 ms、反向 1.428 ms，包含 Python 包装、原生所有权交接和复制入队。普通入口的共享暂存机制仍由 `shared_storage._transfer` 调用 `copy_`，不能将“已支持共享显存”解释为全部 Torch 张量都已直接借用。独立 cProfile 中，`_submit_borrowed` 的累计时间为 CUDA 1.61 ms、Vulkan 1.75 ms，参数绑定本身不是这一轮的主要差距。
+
+异步 trace 的 optimizer 主机范围包含前面反向计算的完成等待，因此不能把整个范围归到 Adam；逐阶段完成对照显示该阶段只多约 0.23 ms。上述设备、主机和范围测量有重叠，并来自不同诊断模式，不能直接相加为整步差距。主要方向据此收敛到整段互操作传输/交接和光栅反向 shader，首步单列保存在数据中。
+
+监测覆盖 NVML compute 与 graphics 进程列表，未发现额外进程；不代表主机调度完全无噪声。首次 trace 包装了方法身份，导致投影复用失效、多出五次复制，已排除并重新采集。本次没有改动渲染实现，也未做长程训练画质验证。[逐样本计时、CPU 调用、设备核与 Nsight 归因](../benchmarks/results/forge-truck-cuda-vulkan-attribution-5090.json)
