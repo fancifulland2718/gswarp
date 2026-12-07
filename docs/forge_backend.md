@@ -114,3 +114,9 @@ SH 参数保留容量，Adam 矩默认使用普通 Torch 存储；`share_rest_gr
 中间值供反向消费，公开输出成组发布。动态长度复用相容容量，特殊阶段和不满足条件的输入
 使用原传输路径。子组浮点归约由 32-lane 与 relative-shuffle 能力决定；通用归约保留回退。
 [接口范围、首步成本及完整训练对照](forge_full_scene_training.md#vulkan-中间值驻留与子组归约2026-12-08)。
+
+
+共享容量编辑还支持 `storage.rewrite(mask, tensors)`：先选旧行，再追加新行，只构建
+一个新代际。它与依次 `select(mask)`、`append(tensors)` 的最终参数/Adam 状态等价，
+但只发布一次；旧视图仍有效，空编辑同样生成新的无梯度叶子。
+Graphdeco 的策略组合示例见 `benchmarks/_densification.py`，该应用层规则不属于后端协议。

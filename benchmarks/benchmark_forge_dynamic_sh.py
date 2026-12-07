@@ -7,6 +7,7 @@ The trainer's topology rules, ordering, image losses and optimizer remain intact
 import argparse
 from contextlib import ExitStack
 import hashlib
+from inspect import getsourcefile, unwrap
 import json
 import os
 from pathlib import Path
@@ -16,7 +17,8 @@ import time
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('arm', choices=('reenroll', 'capacity'))
+    parser.add_argument('arm', choices=('ordinary', 'reenroll', 'capacity'))
+    parser.add_argument('--arch', choices=('cuda', 'vulkan'), default='vulkan')
     parser.add_argument('--trainer', type=Path, required=True)
     parser.add_argument('--source', type=Path, required=True)
     parser.add_argument('--checkpoint', type=Path, required=True)
@@ -25,6 +27,7 @@ def main():
     parser.add_argument('--idle-mib', type=int, default=1024)
     parser.add_argument('--share-rest-gradient', action='store_true')
     parser.add_argument('--cache-moments', action='store_true')
+    parser.add_argument('--compose-densification', action='store_true')
     topology = parser.add_mutually_exclusive_group()
     topology.add_argument('--topology-record', type=Path)
     topology.add_argument('--topology-replay', type=Path)
@@ -33,13 +36,21 @@ def main():
     parser.add_argument('--defer-loss-readback', action='store_true', help='collect diagnostic scalar losses only after the timed window')
     parser.add_argument('--verify-edits', action='store_true', help='compare every edit with the trainer on identical inputs; diagnostic, not timing')
     args = parser.parse_args()
+    if args.compose_densification and args.arm != 'capacity':
+        parser.error('composed densification is qualified for capacity storage only')
+    if args.compose_densification and (args.topology_record or args.topology_replay or args.verify_edits):
+        parser.error('composed edits require their own same-input oracle, not per-edit replay')
+    if args.arch != 'vulkan' and args.arm != 'ordinary':
+        parser.error('shared SH storage requires Vulkan; use ordinary for CUDA')
+    if args.arm == 'ordinary' and (args.share_rest_gradient or args.cache_moments):
+        parser.error('shared gradient and moment storage require an enrolled SH arm')
     if args.steps < 6:
         parser.error('at least 6 steps are needed for first/steady separation')
     if args.trace_stable and args.steps < 16:
         parser.error('trace-stable needs at least 16 steps')
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.with_name(args.output.stem + '-worker-pid.txt').write_text(str(os.getpid()))
-    os.environ.update(GSWARP_DSL='forge', GSWARP_ARCH='vulkan')
+    os.environ.update(GSWARP_DSL='forge', GSWARP_ARCH=args.arch)
     sys.path.insert(0, str(args.trainer.resolve()))
     import numpy as np
     import torch
@@ -59,8 +70,9 @@ def main():
                               '--eval', '--iterations', '30000', '--resolution', '1'])
     opt = op.extract(parsed)
     train.safe_state(False)
-    result = dict(arm=args.arm, steps=args.steps, idle_mib=args.idle_mib, verify_edits=args.verify_edits,
+    result = dict(arm=args.arm, arch=args.arch, steps=args.steps, idle_mib=args.idle_mib, verify_edits=args.verify_edits,
                   share_rest_gradient=args.share_rest_gradient, cache_moments=args.cache_moments,
+                  compose_densification=args.compose_densification,
                   trace_stable=args.trace_stable, defer_loss_readback=args.defer_loss_readback,
                   resident_frame=os.getenv('GSWARP_FORGE_RESIDENT_FRAME', '1'),
                   subgroup_sum=os.getenv('GSWARP_FORGE_SUBGROUP_SUM', 'auto'),
@@ -129,7 +141,7 @@ def main():
                     setattr(model, attributes[key], value)
                 return changed
             model.replace_tensor_to_optimizer = replace
-        else:
+        elif args.arm == 'reenroll':
             reenroll(model)
         for name in ('cat_tensors_to_optimizer', '_prune_optimizer'):
             original = getattr(model, name)
@@ -154,13 +166,16 @@ def main():
             setattr(model, name, edit)
         if topology is not None:
             topology.install(model)
+        if args.compose_densification:
+            from _densification import install
+            install(model, manager)
         fence()
         result['enroll_ms'] = (time.perf_counter() - begin) * 1000
 
     def render(camera, model, *a, **kw):
         if args.arm == 'reenroll':
             reenroll(model)
-        else:
+        elif manager is not None:
             manager.collect()
         kw['separate_sh'] = True
         return original_render(camera, model, *a, **kw)
@@ -245,11 +260,16 @@ def main():
         if args.snapshot_output:
             torch.save(snapshot, args.snapshot_output)
         result['uuid'] = str(torch.cuda.get_device_properties(0).uuid)
-        result['vulkan'] = ti.lang.impl.get_runtime().prog._vulkan_runtime_diagnostics()['device_json']
+        if args.arch == 'vulkan':
+            result['vulkan'] = ti.lang.impl.get_runtime().prog._vulkan_runtime_diagnostics()['device_json']
+        result['raster_route'] = tiles.last_raster_selection()
         result['source_sha256'] = {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in
-                                   (Path(__file__), *(Path(m.__file__) for m in
+                                   (Path(__file__), Path(__file__).with_name('_densification.py'), *(Path(m.__file__) for m in
                                     (parameter_storage, shared_storage, standard, tiles, tiles_subgroup, tile_workspace, pipeline)),
                                     args.trainer/'scene/gaussian_model.py', args.trainer/'train.py')}
+        subgroup_source = Path(getsourcefile(unwrap(tiles_subgroup.subgroup_adjoint)))
+        result['subgroup_source'] = str(subgroup_source)
+        result['source_sha256'][str(subgroup_source)] = hashlib.sha256(subgroup_source.read_bytes()).hexdigest()
         result['torch_peak_allocated'] = torch.cuda.max_memory_allocated()
         result['torch_peak_reserved'] = torch.cuda.max_memory_reserved()
     finally:

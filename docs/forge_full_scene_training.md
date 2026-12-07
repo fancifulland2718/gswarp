@@ -731,3 +731,36 @@ profile 不用于无采样评分。Vulkan 原始梯度对照及 CUDA 深度/RGB 
 4×8 效果较弱；shuffle-xor 单 kernel 仅约 0.02 ms 收益，两项均未纳入。
 
 [重复测量、曲线、梯度及 profiler 证据](../benchmarks/results/forge-compact-raster-5090.json)
+
+## 2026-12-08：将增密重组为一次共享存储编辑
+
+新增通用的 `VulkanSHStorage.rewrite(mask, tensors)`：保持选中的旧行顺序，再追加新行。
+保留行的 Adam moments/step 不变，追加行 moments 清零，所有输出为无梯度的新叶子。
+所有参数、状态和绑定准备成功后才发布；被旧视图引用的存储继续受原有退休机制保护。
+
+Graphdeco 的 clone → split → 删除父点 → 最终裁剪可据此合为一次重建，集成示例放在
+[训练适配层](../benchmarks/_densification.py)，未把其增密策略移入 DSL 后端。
+完整保留原随机采样数/顺序、子点排列，以及原训练器在追加后重置 max_radii2D 的行为。
+
+真实 Truck 5100 步边界的参数、所有 Adam 状态、辅助数组和随机数状态逐字节一致；
+另用 5 个小规模场景验证空追加、全部裁剪、屏幕阈值及下一次 Adam 更新。动态容量回归通过。
+
+| Vulkan 指标 | 原四次编辑 | 合成一次 |
+| --- | ---: | ---: |
+| 同输入单次编辑 | 273.75 ms | 228.98 ms |
+| 同输入编辑 Torch 实际分配峰值 | 2876208128 B | 1976856576 B |
+| 301 步真实增密窗口 ABBA 均值 | 5.127 s | 4.941 s |
+| 含增密完整步均值 | 115.08 ms | 72.80 ms |
+| 窗口 Torch 实际分配峰值均值 | 4986.5 MiB | 4929.1 MiB |
+| 窗口 Torch 预留峰值 | 5814 MiB | 5310 MiB |
+
+此处不固定拓扑，重复运行的最终点数略有漂移；直接输入编辑 oracle 则完全相同。
+窗口由光栅等其他阶段决定峰值，因此不能把单次编辑节省的 858 MiB 当作全训练峰值降幅。
+
+也实现并测了普通 Torch/CUDA 的合并编辑，但完整窗口实际分配峰值由约 5.96 GB
+增至 6.35–6.48 GB，尽管预留量和耗时降低，仍不满足本轮保留标准，已撤回。
+CUDA 继续使用原训练器的编辑流程；Vulkan 的新集成通过
+`benchmark_forge_dynamic_sh.py capacity --compose-densification` 显式启用。
+这次无需新增 Forge 原生设备能力。
+
+[同输入 oracle、ABBA 曲线和被拒绝候选](../benchmarks/results/forge-composed-densification-5090.json)

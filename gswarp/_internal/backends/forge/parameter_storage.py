@@ -302,6 +302,14 @@ class VulkanSHStorage:
                             out[self.count:].zero_()
                     elif operation == 'select':
                         torch.index_select(value, 0, argument, out=out)
+                    elif operation == 'rewrite':
+                        indices, rows = argument
+                        kept = len(indices)
+                        torch.index_select(value, 0, indices, out=out[:kept])
+                        if moment is None:
+                            out[kept:].copy_(rows[name])
+                        else:
+                            out[kept:].zero_()
                     elif operation == 'replace' and changing:
                         out.copy_(argument[1]) if moment is None else out.zero_()
                     else:
@@ -345,9 +353,7 @@ class VulkanSHStorage:
         self.collect()
         return {name: pair[0] for name, pair in changes.items()}
 
-    def append(self, tensors):
-        """Append matching rows to every group; appended Adam moments are zero."""
-        self._check()
+    def _validate_rows(self, tensors):
         if set(tensors) != set(self._expected):
             raise ValueError('Append requires every parameter group')
         added = None
@@ -357,7 +363,27 @@ class VulkanSHStorage:
                     or value.dtype != p.dtype or value.device != p.device or (added is not None and len(value) != added)):
                 raise ValueError('Append rows must have matching shape, dtype and device')
             added = len(value)
+        return added
+
+    def append(self, tensors):
+        """Append matching rows to every group; appended Adam moments are zero."""
+        self._check()
+        added = self._validate_rows(tensors)
         return self._rebuild('append', tensors, self.count + added, tuple(self._expected))
+
+    def rewrite(self, mask, tensors):
+        """Keep selected old rows then append new rows in one generation.
+
+        Kept Adam moments and step counters are preserved; appended moments are
+        zero. Every returned parameter is a fresh leaf with no gradient, even
+        for an unchanged topology. Retained old views remain valid.
+        """
+        self._check()
+        if not isinstance(mask, torch.Tensor) or mask.shape != (self.count,) or mask.dtype != torch.bool or mask.device != self.device:
+            raise ValueError('Rewrite requires a CUDA bool mask for every point')
+        added = self._validate_rows(tensors)
+        indices = mask.nonzero().flatten()
+        return self._rebuild('rewrite', (indices, tensors), len(indices) + added, tuple(self._expected))
 
     def select(self, mask):
         """Keep true rows, in order, applying the same selection to Adam state."""

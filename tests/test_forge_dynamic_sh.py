@@ -97,11 +97,25 @@ def run():
         # Enrollment may normalize noncontiguous leaves, grads and moments.
         a.step(); b.step()
         compare(a, b)
-        for operation in ('append', 'select', 'replace', 'empty_append', 'all_true', 'empty_select', 'append'):
+        for operation in ('append', 'select', 'replace', 'rewrite', 'empty_rewrite', 'empty_append', 'all_true', 'empty_select', 'append'):
             if operation in ('append', 'empty_append'):
                 argument = {n: torch.randn((0 if operation == 'empty_append' else 5, *p.shape[1:]), device=device)
                             for n, p in parameters(a).items()}
                 reference(a, 'append', argument); storage.append(argument)
+            elif operation in ('rewrite', 'empty_rewrite'):
+                n = len(parameters(a)['xyz'])
+                mask = torch.arange(n, device=device) % 2 == 0
+                if operation == 'empty_rewrite':
+                    mask.fill_(False)
+                rows = {name: torch.randn((0 if operation == 'empty_rewrite' else 7, *p.shape[1:]), device=device)
+                        for name, p in parameters(a).items()}
+                retained = storage.parameters['f_rest'].detach()
+                retained_values = retained.clone()
+                reference(a, 'select', mask)
+                reference(a, 'append', rows)
+                storage.rewrite(mask, rows)
+                torch.testing.assert_close(retained, retained_values, atol=0, rtol=0)
+                del retained, retained_values
             elif operation in ('select', 'all_true', 'empty_select'):
                 n = len(parameters(a)['xyz'])
                 argument = torch.arange(n, device=device) % 3 != 0
