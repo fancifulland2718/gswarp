@@ -23,6 +23,10 @@ def rasterize_gaussians(
     sh_dc = None
     if isinstance(sh, SplitSH):
         sh_dc, sh = sh
+        if raster_settings.sh_degree == 0:
+            # Keep the zero-gradient edge on the caller device. A cross-device
+            # boundary or saved-tensor hook only needs an empty view of this leaf.
+            sh = sh[:, :0]
     return common.apply_raster(
         _RasterizeGaussians,
         plan,
@@ -69,9 +73,10 @@ class _RasterizeGaussians(torch.autograd.Function):
         raster_settings,
         execution_options,
     ):
+        active_sh = _active_sh(sh_dc, sh, raster_settings.sh_degree)
         result = _forward(
             plan, raster_settings, execution_options, means3D, colors_precomp, opacities, scales, rotations,
-            cov3Ds_precomp, _active_sh(sh_dc, sh, raster_settings.sh_degree),
+            cov3Ds_precomp, active_sh,
         )
         if getattr(plan.stages.backward, "accepts_missing_grads", False) or (
             execution_options.target.arch == "cuda" and "optional_output_grads" in plan.capabilities
@@ -83,7 +88,7 @@ class _RasterizeGaussians(torch.autograd.Function):
             ctx.input_grads = ctx.needs_input_grad[1:9]
             prepare = getattr(backward, "prepare_input_grads", None)
             if prepare is not None:
-                ctx.input_grads = prepare(ctx.input_grads, sh, colors_precomp, scales, cov3Ds_precomp,
+                ctx.input_grads = prepare(ctx.input_grads, active_sh, colors_precomp, scales, cov3Ds_precomp,
                                           raster_settings.sh_degree)
         ctx.plan = plan
         ctx.raster_settings = raster_settings

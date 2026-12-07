@@ -72,6 +72,15 @@ def run(arch):
     for degree in (0, 1, 3):
         with patch.object(tiles, "prefer_sparse_sh", return_value=True):
             compare(dc, rest, degree)
+    saved_shapes = []
+    def snapshot(tensor):
+        saved_shapes.append(tensor.shape)
+        return tensor.detach().clone()
+    with torch.autograd.graph.saved_tensors_hooks(snapshot, lambda t: t):
+        image, _, _ = forward(dc, rest, degree=0)
+    dc_grad, rest_grad = torch.autograd.grad(image.sum(), (dc, rest))
+    assert dc_grad.abs().sum() > 0 and not torch.count_nonzero(rest_grad)
+    assert rest.shape not in saved_shapes
     compare(dc.detach(), rest, 3)
     compare(dc, rest, 3, hooks=True)
     if arch != "vulkan" or device != target.device or not hasattr(runtime.ti.interop, "torch_access_session"):
