@@ -1,0 +1,419 @@
+{
+  "checkpoint": "Truck 5000 SH3, 1512714 points, 979x546, 101 standard training updates through 5101, densification 5100",
+  "branch_base": "b866bdd",
+  "scope": "Pure built-in standard projection of covariance from scale/rotation, Torch CUDA tensors sharing Forge Vulkan. No data object shared by simultaneous graphs. Saved-tensor hooks, precomputed covariance and custom stages follow the ordinary materialized path. A stale generation replays from version-checked ordinary saved tensors.",
+  "contracts": {
+    "counts": {
+      "projection_productions": 7,
+      "projection_consumptions": 5,
+      "created": 5,
+      "live": 0,
+      "max_live": 2,
+      "avoided_export_bytes": 10584,
+      "avoided_import_bytes": 7560,
+      "fallback": 6,
+      "replay": 1
+    },
+    "passed": [
+      "interleaved",
+      "retain",
+      "abandoned",
+      "saved_hooks",
+      "custom_mutation",
+      "precomputed_mutation",
+      "input_mutation",
+      "reset"
+    ]
+  },
+  "windows": [
+    {
+      "tag": "window-covlife-window-0-base-vulkan",
+      "uuid": "a69ec138-0e30-8d1e-e299-4a0f2a2a6645",
+      "first_ms": 745.7515001296997,
+      "steady_5006_5099_ms": 15.888488299134089,
+      "densify_step_ms": 96.20429994538426,
+      "total_s": 2.434860800160095,
+      "sinks_done_s": 2.4398245001211762,
+      "final_points": 1535293,
+      "torch_peak_bytes": 5183797248
+    },
+    {
+      "tag": "window-covlife-window-1-reuse-vulkan",
+      "uuid": "a69ec138-0e30-8d1e-e299-4a0f2a2a6645",
+      "first_ms": 750.9083000477403,
+      "steady_5006_5099_ms": 15.576844680757123,
+      "densify_step_ms": 84.05309985391796,
+      "total_s": 2.397087699966505,
+      "sinks_done_s": 2.4008712999057025,
+      "final_points": 1535296,
+      "torch_peak_bytes": 5183797248
+    },
+    {
+      "tag": "window-covlife-window-2-reuse-vulkan",
+      "uuid": "a69ec138-0e30-8d1e-e299-4a0f2a2a6645",
+      "first_ms": 815.2564999181777,
+      "steady_5006_5099_ms": 18.300698936342243,
+      "densify_step_ms": 102.7921000495553,
+      "total_s": 2.757416500011459,
+      "sinks_done_s": 2.761766399955377,
+      "final_points": 1535295,
+      "torch_peak_bytes": 5183797248
+    },
+    {
+      "tag": "window-covlife-window-3-base-vulkan",
+      "uuid": "a69ec138-0e30-8d1e-e299-4a0f2a2a6645",
+      "first_ms": 881.7847000900656,
+      "steady_5006_5099_ms": 17.299784042753597,
+      "densify_step_ms": 256.74259988591075,
+      "total_s": 2.872155599994585,
+      "sinks_done_s": 2.8758117998950183,
+      "final_points": 1535292,
+      "torch_peak_bytes": 5183797248
+    }
+  ],
+  "fixed_camera": {
+    "base": {
+      "parity": {
+        "xyz": 5.059346497697487e-07,
+        "f_dc": 1.5835001498651575e-07,
+        "f_rest": 1.5774068265396838e-07,
+        "opacity": 1.5351950282856054e-07,
+        "scaling": 6.632479516031396e-06,
+        "rotation": 4.839101733966287e-06,
+        "screen_xy": 4.715316980008144e-08,
+        "rgb": true,
+        "radii": true
+      },
+      "bytes_and_counts": {
+        "projection_productions": 1,
+        "actual_export_bytes": 36305136,
+        "projection_consumptions": 1,
+        "actual_import_bytes": 36305136
+      }
+    },
+    "reuse": {
+      "parity": {
+        "xyz": 2.8008054002282754e-07,
+        "f_dc": 1.6488229383731328e-07,
+        "f_rest": 1.6690760158581694e-07,
+        "opacity": 1.9736695690837282e-07,
+        "scaling": 3.620623204182477e-06,
+        "rotation": 2.9622367979841474e-06,
+        "screen_xy": 4.5315245613022256e-08,
+        "rgb": true,
+        "radii": true
+      },
+      "bytes_and_counts": {
+        "projection_productions": 1,
+        "created": 1,
+        "live": 0,
+        "max_live": 1,
+        "avoided_export_bytes": 36305136,
+        "projection_consumptions": 1,
+        "avoided_import_bytes": 36305136
+      }
+    }
+  },
+  "traces": {
+    "base": {
+      "trace": "covlife-trace-base.sqlite",
+      "steps": 20,
+      "profiled_step_ms": 32.21084525,
+      "d2d": {
+        "calls_per_step": 67.0,
+        "MB_per_step": 960.2027878,
+        "gpu_ms_per_step": 1.3363365
+      },
+      "matching_size_copies_per_step": {
+        "ssim_partials": 2.0,
+        "project_cov": 2.0,
+        "SH3_rest": 1.0
+      },
+      "torch_dense_adam_ms_per_step": 2.1121646,
+      "cuda_compact_adam_ms_per_step": 0,
+      "native_compact_adam_calls_per_step": 0.0,
+      "vk_submits_per_step": 41.75,
+      "main_fence_wait_ms_per_step": 1.0601479,
+      "cuda_external_semaphores_per_step": {
+        "cuSignalExternalSemaphoresAsync": 16.1,
+        "cuWaitExternalSemaphoresAsync": 16.1
+      }
+    },
+    "reuse": {
+      "trace": "covlife-trace-reuse.sqlite",
+      "steps": 20,
+      "profiled_step_ms": 30.3485492,
+      "d2d": {
+        "calls_per_step": 65.0,
+        "MB_per_step": 887.5925152,
+        "gpu_ms_per_step": 1.2388613
+      },
+      "matching_size_copies_per_step": {
+        "ssim_partials": 2.0,
+        "project_cov": 0.0,
+        "SH3_rest": 1.0
+      },
+      "torch_dense_adam_ms_per_step": 1.9788063500000002,
+      "cuda_compact_adam_ms_per_step": 0,
+      "native_compact_adam_calls_per_step": 0.0,
+      "vk_submits_per_step": 41.75,
+      "main_fence_wait_ms_per_step": 1.1771611,
+      "cuda_external_semaphores_per_step": {
+        "cuSignalExternalSemaphoresAsync": 16.1,
+        "cuWaitExternalSemaphoresAsync": 16.1
+      }
+    }
+  },
+  "crossovers": [
+    [
+      {
+        "block": 0,
+        "first": 5006,
+        "last": 5016,
+        "arm": "baseline",
+        "step_ms": 22.86655453711071
+      },
+      {
+        "block": 1,
+        "first": 5017,
+        "last": 5027,
+        "arm": "retained",
+        "step_ms": 23.205118190327827
+      },
+      {
+        "block": 2,
+        "first": 5028,
+        "last": 5038,
+        "arm": "retained",
+        "step_ms": 22.499854549426924
+      },
+      {
+        "block": 3,
+        "first": 5039,
+        "last": 5049,
+        "arm": "baseline",
+        "step_ms": 23.393009090796113
+      },
+      {
+        "block": 4,
+        "first": 5050,
+        "last": 5060,
+        "arm": "retained",
+        "step_ms": 21.839363648640838
+      },
+      {
+        "block": 5,
+        "first": 5061,
+        "last": 5071,
+        "arm": "baseline",
+        "step_ms": 22.01089999553832
+      },
+      {
+        "block": 6,
+        "first": 5072,
+        "last": 5082,
+        "arm": "baseline",
+        "step_ms": 21.94107273085551
+      },
+      {
+        "block": 7,
+        "first": 5083,
+        "last": 5093,
+        "arm": "retained",
+        "step_ms": 22.21698182719675
+      }
+    ],
+    [
+      {
+        "block": 0,
+        "first": 5006,
+        "last": 5016,
+        "arm": "retained",
+        "step_ms": 25.210163640705023
+      },
+      {
+        "block": 1,
+        "first": 5017,
+        "last": 5027,
+        "arm": "baseline",
+        "step_ms": 23.8194272599437
+      },
+      {
+        "block": 2,
+        "first": 5028,
+        "last": 5038,
+        "arm": "baseline",
+        "step_ms": 22.94512728059834
+      },
+      {
+        "block": 3,
+        "first": 5039,
+        "last": 5049,
+        "arm": "retained",
+        "step_ms": 28.11275456439365
+      },
+      {
+        "block": 4,
+        "first": 5050,
+        "last": 5060,
+        "arm": "baseline",
+        "step_ms": 25.68990910764445
+      },
+      {
+        "block": 5,
+        "first": 5061,
+        "last": 5071,
+        "arm": "retained",
+        "step_ms": 25.540800003165547
+      },
+      {
+        "block": 6,
+        "first": 5072,
+        "last": 5082,
+        "arm": "retained",
+        "step_ms": 27.689927257597446
+      },
+      {
+        "block": 7,
+        "first": 5083,
+        "last": 5093,
+        "arm": "baseline",
+        "step_ms": 25.42157272215594
+      }
+    ]
+  ],
+  "isolations": {
+    "covlife-isolation-crossover": [
+      {
+        "tag": "covlife-crossover-0",
+        "foreign": [],
+        "expected": 57904,
+        "observed": [
+          57904
+        ],
+        "code": 0
+      },
+      {
+        "tag": "covlife-crossover-1",
+        "foreign": [],
+        "expected": 43864,
+        "observed": [
+          43864
+        ],
+        "code": 0
+      }
+    ],
+    "covlife-isolation-trace": [
+      {
+        "tag": "covlife-trace-base",
+        "foreign": [],
+        "expected": 94084,
+        "observed": [
+          94084
+        ],
+        "code": 0
+      },
+      {
+        "tag": "covlife-trace-reuse",
+        "foreign": [],
+        "expected": 25780,
+        "observed": [
+          25780
+        ],
+        "code": 0
+      }
+    ],
+    "covlife-isolation-window": [
+      {
+        "tag": "covlife-window-0-base",
+        "foreign": [],
+        "expected": 49080,
+        "observed": [
+          49080
+        ],
+        "code": 0
+      },
+      {
+        "tag": "covlife-window-1-reuse",
+        "foreign": [],
+        "expected": 10528,
+        "observed": [
+          10528
+        ],
+        "code": 0
+      },
+      {
+        "tag": "covlife-window-2-reuse",
+        "foreign": [],
+        "expected": 89608,
+        "observed": [
+          89608
+        ],
+        "code": 0
+      },
+      {
+        "tag": "covlife-window-3-base",
+        "foreign": [],
+        "expected": 67488,
+        "observed": [
+          67488
+        ],
+        "code": 0
+      }
+    ]
+  },
+  "matched_blocks": [
+    {
+      "block": 0,
+      "baseline": 22.86655453711071,
+      "retained": 25.210163640705023
+    },
+    {
+      "block": 1,
+      "retained": 23.205118190327827,
+      "baseline": 23.8194272599437
+    },
+    {
+      "block": 2,
+      "retained": 22.499854549426924,
+      "baseline": 22.94512728059834
+    },
+    {
+      "block": 3,
+      "baseline": 23.393009090796113,
+      "retained": 28.11275456439365
+    },
+    {
+      "block": 4,
+      "retained": 21.839363648640838,
+      "baseline": 25.68990910764445
+    },
+    {
+      "block": 5,
+      "baseline": 22.01089999553832,
+      "retained": 25.540800003165547
+    },
+    {
+      "block": 6,
+      "baseline": 21.94107273085551,
+      "retained": 27.689927257597446
+    },
+    {
+      "block": 7,
+      "retained": 22.21698182719675,
+      "baseline": 25.42157272215594
+    }
+  ],
+  "median_block_change_pct": 4.154235721432537,
+  "memory_accounting": "The experimental Lease keeps the normal [N,6] Torch covariance as its binding shape/type carrier and retains a rounded Vulkan pool lease. The first alone is 36,305,136 B for the fixed view. torch_peak_bytes excludes Vulkan allocations; it is a training-window Torch allocator peak, not a device memory saving.",
+  "named_transfer_lookup": "Empty actual_import_bytes or actual_export_bytes in fixed_camera.reuse means zero matching rows in the actual grouped transfer API. Both independent 20-step traces also count copies by extent.",
+  "reproduction_files": [
+    "covlife-reproduction.md",
+    "covlife_driver.py",
+    "covlife_probe.py",
+    "covlife_contract.py",
+    "covlife_crossover.py",
+    "covlife_study.py",
+    "covlife_report.py"
+  ]
+}
