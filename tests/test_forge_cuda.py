@@ -167,6 +167,17 @@ class ForgeCUDA(unittest.TestCase):
                 self.assertEqual(grads[1][0][radii == 0].count_nonzero().item(), 0)
                 self.assertEqual(grads[1][0][:, (degree + 1) ** 2:].count_nonzero().item(), 0)
 
+    def test_alpha_loss_with_only_trainable_colors_skips_raster_adjoint(self):
+        from gswarp._internal.backends.forge import tiles
+
+        data = {k: v.detach().requires_grad_(k == "colors_precomp") for k, v in scene().items()}
+        with dsl("forge"):
+            _, outputs = render(data, settings())
+            with patch.object(tiles, "raster_kernels", wraps=tiles.raster_kernels) as select:
+                grad, = torch.autograd.grad(outputs[2].sum(), data["colors_precomp"])
+                select.assert_not_called()
+        torch.testing.assert_close(grad, torch.zeros_like(data["colors_precomp"]))
+
     def test_frozen_leaves_and_missing_cotangents_match_full_adjoint(self):
         config = settings()._replace(depth_mode="accumulated")
         data = scene(sh=True, count=47)

@@ -628,7 +628,8 @@ def rasterize_gaussians_backward_typed(
     geometry_grad = position or need_cov
     metadata = (gxy is not None, gconic is not None, gfoot is not None)
     use_sh = plan.appearance and gc is not None
-    use_raster = any(image_grads) and (geometry_grad or screen or op or use_sh or plan.precomputed_rgb)
+    color_grad = gc is not None and plan.precomputed_rgb
+    use_raster = any(image_grads) and (geometry_grad or screen or op or use_sh or color_grad)
     if not n or not (use_raster or (geometry_grad and any(metadata))):
         return tuple(zeros(t) if need else None for t, need in zip(leaves, plan.results))
 
@@ -641,15 +642,16 @@ def rasterize_gaussians_backward_typed(
     use_raster = bool(use_raster and ids.numel())
     shared = means.is_cuda and active_arch() == ti.vulkan
     allocate = empty if shared and use_raster else zeros
-    gopacity = allocate(opacity)
-    rgb_grad = allocate(p.features)
+    gopacity = allocate(opacity) if use_raster or op else None
+    rgb_grad = allocate(p.features) if use_raster or plan.precomputed_rgb else None
     scratch = means.new_empty(6 * n) if shared else means.new_zeros(6 * n)
     center, conic, depth_grad = scratch.split((2 * n, 3 * n, n))
     center_grad, conic_grad = center.view(n, 2), conic.view(n, 3)
     workload = ranges.shape[0], n, pair_count
     commands = []
-    zeroed = [center_grad, conic_grad, depth_grad, gopacity, rgb_grad]
+    zeroed = [center_grad, conic_grad, depth_grad]
     if use_raster:
+        zeroed.extend((gopacity, rgb_grad))
         if get_active_binning_sort_mode() == "global_depth":
             mode = resolve_tile_coverage_mode_id(get_active_tile_coverage_mode(), BASELINE_3DGS_COVERAGE)
             backward = tiles.pixel_adjoint(mode, image_grads)
