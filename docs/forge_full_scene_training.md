@@ -764,3 +764,16 @@ CUDA 继续使用原训练器的编辑流程；Vulkan 的新集成通过
 这次无需新增 Forge 原生设备能力。
 
 [同输入 oracle、ABBA 曲线和被拒绝候选](../benchmarks/results/forge-composed-densification-5090.json)
+
+
+## 2026-12-08：从零开始训练的 0 阶 SH 共享视图修复
+
+完整训练入口暴露了 5000 步回放没有覆盖的初始化问题：前端在 0 阶时将独立 DC
+折叠为合并 SH 表，导致 `(N,) vec3` 的共享分配被要求绑定为 `(N,1) vec3`，
+违反 Forge 的视图索引秩约束。现在始终保留 SplitSH 表示，高阶叶子仍用空视图，
+不会额外保存或传输尚未使用的高阶系数。
+
+Warp 同时修正了“高阶数组为空即无颜色”的早退条件：SplitSH 中有效 DC 仍须计算。
+五个组合（Forge CPU/CUDA/Vulkan、Warp CPU/CUDA）的 split/combined 前后向对照通过；
+共享参数的 0–3 阶还验证没有额外参数上传。Truck 从零开始的 CUDA/Vulkan 12 步
+启动、评估、保存均通过。这是全程验证阶段发现的真实边界问题，不影响之前 3 阶短窗的结果。

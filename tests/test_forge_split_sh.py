@@ -112,13 +112,13 @@ def run(arch):
                 counts.extend(r for r in rows if r.tensor.data_ptr() in (a.data_ptr(), b.data_ptr()))
             return transfer(rows, stream, upload)
         optimizer = torch.optim.SGD([a, b], lr=0.1)
-        for _ in range(2):
+        for degree in (0, 1, 2, 3):
             optimizer.zero_grad(set_to_none=True)
             with patch.object(shared_storage, "_transfer", record):
-                image, _, _ = forward(a, b)
+                image, _, _ = forward(a, b, degree=degree)
                 image.sum().backward()
             assert not counts
-            ref, _, _ = forward(a, b, split=False)
+            ref, _, _ = forward(a, b, degree=degree, split=False)
             expected = torch.autograd.grad(ref.sum(), (a, b))
             torch.testing.assert_close(image, ref, atol=1e-6, rtol=2e-5)
             for t, g in zip((a, b), expected):

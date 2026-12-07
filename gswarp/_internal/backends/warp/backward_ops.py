@@ -89,8 +89,9 @@ def _backward_rgb_from_sh_warp(
     harmonics = shs.rest if split else shs
     grad_sh = harmonics.new_zeros(harmonics.shape) if need_coefficients else harmonics.new_empty((0, 3))
     grad_dc = shs.dc.new_zeros(shs.dc.shape) if split and need_coefficients else None
-    if point_count == 0 or harmonics.numel() == 0:
-        return torch.zeros_like(means3D), grad_sh
+    if point_count == 0 or (not split and harmonics.numel() == 0):
+        result = SplitSH(grad_dc, grad_sh) if grad_dc is not None else grad_sh
+        return torch.zeros_like(means3D), result
 
     coeff_count = harmonics.shape[1] + int(split)
     # L2: skip conversion when clamped already int32 (from geom_buffer unpack or SH forward)

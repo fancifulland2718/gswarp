@@ -46,7 +46,10 @@ def rasterize_gaussians(
 def _active_sh(dc, harmonics, degree):
     if dc is None:
         return harmonics
-    return dc if degree == 0 else SplitSH(dc, harmonics)
+    # Keep the DC storage contract at degree zero too. The higher leaf is already
+    # an empty view; treating DC as a combined table would add an index axis and
+    # break native shared views whose allocation has shape (N,) of vec3.
+    return SplitSH(dc, harmonics)
 
 
 def _forward(plan, settings, options, means, colors, opacities, scales, rotations, cov, sh):

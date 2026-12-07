@@ -253,7 +253,7 @@ def _compute_rgb_from_sh_warp(
     point_count = means3D.shape[0]
     split = isinstance(shs, SplitSH)
     harmonics = shs.rest if split else shs
-    if point_count == 0 or harmonics.numel() == 0:
+    if point_count == 0 or (not split and harmonics.numel() == 0):
         rgb = torch.zeros((point_count, NUM_CHANNELS), dtype=torch.float32, device=means3D.device)
         clamped_int = torch.zeros((point_count, NUM_CHANNELS), dtype=torch.int32, device=means3D.device)
         return rgb, clamped_int, None
