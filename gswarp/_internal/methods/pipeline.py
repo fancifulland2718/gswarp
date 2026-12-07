@@ -17,10 +17,13 @@ def execute_typed_forward(plan, args: tuple[Any, ...]) -> ForwardResult:
     if inputs.means3d.shape[0] == 0:
         return plan.stages.empty_forward(inputs)
 
-    preprocess_outputs = plan.stages.preprocess(inputs)
-    binning_state = plan.stages.binning(
-        preprocess_outputs, inputs.image_height, inputs.image_width
-    )
+    preprocess, binning = plan.stages.preprocess, plan.stages.binning
+    pair = getattr(plan.backend, "PROJECT_AND_BIN", None)
+    if pair is not None and preprocess is pair[0] and binning is pair[1]:
+        preprocess_outputs, binning_state = pair[2](inputs)
+    else:
+        preprocess_outputs = preprocess(inputs)
+        binning_state = binning(preprocess_outputs, inputs.image_height, inputs.image_width)
     render_result = plan.stages.render(
         inputs,
         preprocess_outputs,

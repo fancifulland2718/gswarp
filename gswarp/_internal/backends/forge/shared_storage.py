@@ -242,13 +242,17 @@ def _transfer(rows, stream, upload):
                 dst.copy_(src, non_blocking=True)
 
 
-def submit_batch(commands, device, submit, results, zeroed, saved_read=None):
+def submit_batch(commands, device, submit, results, zeroed, saved_read=None, *, consume=None):
     """Keep intermediate writes in Vulkan until the last command has consumed them."""
     generation = ti.lang.impl.runtime_generation()
     pool = available_pool(generation, device)
     if pool is None:
         raise RuntimeError("Torch CUDA and the active Vulkan device cannot share storage")
     rows, leases, launches = {}, {}, []
+    capture_names, after_launch = consume or ((), None)
+    captured = {}
+    if after_launch is not None and len(commands) != 1:
+        raise ValueError("Named native captures require a single producer kernel")
     counts = Counter()
     saved_tensor, token = saved_read or (None, None)
     retained = None
@@ -282,6 +286,8 @@ def submit_batch(commands, device, submit, results, zeroed, saved_read=None):
                 if alias not in rows:
                     rows[alias] = pool.lease_tensor(arg, dtype, shape, counts, leases)
                 row = rows[alias]
+                if capture_names and param.name in capture_names:
+                    captured[param.name] = row.native
                 if arg is saved_tensor:
                     retained = row
                 writing = param.name in outputs
@@ -319,6 +325,9 @@ def submit_batch(commands, device, submit, results, zeroed, saved_read=None):
         else:
             for kernel, args, native in launches:
                 submit(kernel, args, device, native)
+        if after_launch is not None:
+            # The consumer enqueues its reads before the producer leases return to the pool.
+            after_launch(tuple(captured[name] for name in capture_names))
         wanted = None if results is None else {t.data_ptr() for t in results}
         _transfer([row for (ptr, _), row in rows.items() if row.written and (wanted is None or ptr in wanted)],
                   stream, False)

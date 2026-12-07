@@ -21,7 +21,9 @@ from ...api.execution_options import (
 from . import appearance, geometry, tiles
 from .runtime import active_arch, bind_target, launch, launch_batch, resolve_target, ti  # noqa: F401
 from .shared_storage import SavedRead
-from .tile_workspace import current_tile_sort_workspace, shared_native_bins
+from .tile_workspace import (
+    bin_native_arrays, current_tile_sort_workspace, shared_bins_available, shared_native_bins,
+)
 from .vulkan_buffers import (
     DeviceCountBins, DeviceOutputs, ResidentBins, ResidentRenderResult, VulkanRasterCheckpoint,
     io_mode, publish, use_device_outputs,
@@ -202,7 +204,7 @@ def mark_visible(positions, view, proj):
     return mask.bool()
 
 
-def preprocess_stage(inputs, *, candidates=None, variance=0.0):
+def preprocess_stage(inputs, *, candidates=None, variance=0.0, consume_projection=None):
     if inputs.prefiltered:
         raise NotImplementedError("prefiltered=True is unsupported")
     m = inputs.means3d
@@ -251,8 +253,7 @@ def preprocess_stage(inputs, *, candidates=None, variance=0.0):
     outputs = (
         (("cov",) if from_scales else ()) + ("xy", "inverse", "footprint", "z", "radii", "rect")
     )
-    p.tile_checkpoint = publish(
-        geometry.project,
+    projection_args = (
         m,
         cov,
         inputs.scales if from_scales else m,
@@ -261,7 +262,7 @@ def preprocess_stage(inputs, *, candidates=None, variance=0.0):
         from_scales,
         candidates is not None,
         *(candidates if candidates is not None else (buffers.radii[:1], m, buffers.depth[:1])),
-        inputs.opacities.reshape(-1),
+        p.opacity,
         inputs.viewmatrix,
         inputs.projmatrix,
         inputs.image_width,
@@ -275,9 +276,13 @@ def preprocess_stage(inputs, *, candidates=None, variance=0.0):
         buffers.depth,
         buffers.radii,
         buffers.rect,
-        outputs=outputs,
-        retain=outputs if keep_projection else (),
     )
+    if consume_projection is None:
+        p.tile_checkpoint = publish(geometry.project, *projection_args, outputs=outputs,
+                                    retain=outputs if keep_projection else ())
+    else:
+        capture = ("rect", "xy", "inverse", "opacity", "z"), lambda arrays: consume_projection(p, arrays)
+        launch_batch(((geometry.project, projection_args, outputs, ()),), consume=capture)
     if p.tile_checkpoint is not None:
         # Backward outlives binning and must not pin tile bounds or counts.
         p.tile_checkpoint.retain_for_backward((buffers.cov, buffers.depth))
@@ -318,6 +323,11 @@ preprocess_stage.accepts_split_sh = True
 feature_stage.accepts_split_sh = True
 
 
+def _uses_shared_bins(points, workspace, sort):
+    return (workspace is None and points.is_cuda and len(points) >= 65536
+            and sort in ("warp_radix", "auto") and active_arch() == ti.vulkan)
+
+
 def _build_binning_state(p, height, width):
     nx, ny = (width + 15) // 16, (height + 15) // 16
     sort = get_active_binning_sort_mode()
@@ -328,9 +338,7 @@ def _build_binning_state(p, height, width):
         order = p.depth.view(torch.int32)[visible].argsort(stable=True)
         return GlobalDepthOrder(bounds, visible[order].int())
     workspace = current_tile_sort_workspace()
-    if (workspace is None and isinstance(p, Projected) and p.opacity.is_cuda
-            and len(p.buffers.rect) >= 65536 and p.buffers.counts is None
-            and sort in ("warp_radix", "auto") and active_arch() == ti.vulkan):
+    if isinstance(p, Projected) and p.buffers.counts is None and _uses_shared_bins(p.opacity, workspace, sort):
         result = shared_native_bins(p, nx, ny)
         if result is not None:
             return BinningState(nx, ny, *result)
@@ -351,6 +359,29 @@ def _build_binning_state(p, height, width):
                 p, nx, ny, checkpoint, lambda: _build_known_size_bins(p, nx, ny, sort)
             )
     return _build_known_size_bins(p, nx, ny, sort)
+
+
+def _project_and_bin(inputs):
+    """Hand the five projected binning inputs to the native scan before releasing their leases."""
+    width, height = inputs.image_width, inputs.image_height
+    sort = get_active_binning_sort_mode()
+    if _uses_shared_bins(inputs.means3d, current_tile_sort_workspace(), sort) and shared_bins_available():
+        nx, ny = (width + 15) // 16, (height + 15) // 16
+        result = None
+
+        def consume(projected, arrays):
+            nonlocal result
+            result = bin_native_arrays(projected, nx, ny, arrays)
+
+        projected = preprocess_stage(inputs, consume_projection=consume)
+        bins = (BinningState(nx, ny, *result) if result is not None
+                else _build_known_size_bins(projected, nx, ny, sort))
+        return projected, bins
+    projected = preprocess_stage(inputs)
+    return projected, _build_binning_state(projected, height, width)
+
+
+PROJECT_AND_BIN = preprocess_stage, _build_binning_state, _project_and_bin
 
 
 def _prepare_coverage(p, rect, capacity=None):

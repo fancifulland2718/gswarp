@@ -163,6 +163,7 @@ def check_shared_bins(device):
     prog = tiles.ti.lang.impl.get_runtime().prog
     if not (prog.vulkan_scan_available() and prog.vulkan_radix_sort_available()):
         return
+    check_projected_bins(device)
     # These point counts share one physical prefix bucket. The second view
     # must observe its own logical length, including its final Gaussian.
     for n, mode in [(65539, 1), (65563, 2), (65539, 0)]:
@@ -193,6 +194,41 @@ def check_shared_bins(device):
     assert empty.point_list.numel() == 0
     assert torch.count_nonzero(empty.ranges) == 0
     return _shared_coverage_scan(tiles.ti.lang.impl.runtime_generation(), 2 * n)
+
+
+def check_projected_bins(device):
+    import torch
+    from gswarp._internal.methods.contracts import RasterPipelineInputs
+    from gswarp._internal.backends.forge import standard
+    from test_forge_cuda import scene, settings
+
+    n = 65536
+    data = scene(count=n)
+    config = settings()
+    # Force a packed copy at the Torch boundary and ensure the scan reads that binding.
+    opacity = data["opacities"].detach().repeat(1, 2)[:, :1]
+    assert not opacity.is_contiguous()
+    inputs = RasterPipelineInputs(
+        config.bg, data["means3D"], data["colors_precomp"], opacity, data["scales"], data["rotations"],
+        config.scale_modifier, data["cov3Ds_precomp"], config.viewmatrix, config.projmatrix,
+        config.tanfovx, config.tanfovy, config.image_height, config.image_width,
+        data["sh"], config.sh_degree, config.campos, False,
+    )
+    assert inputs.means3d.device == device
+    stream = torch.cuda.Stream(device=device)
+    stream.wait_stream(torch.cuda.current_stream(device))
+    with torch.cuda.stream(stream):
+        projected = standard.preprocess_stage(inputs)
+        expected = standard._build_binning_state(projected, inputs.image_height, inputs.image_width)
+        for overflow in (False, True):
+            options = {"return_value": None} if overflow else {"wraps": standard.bin_native_arrays}
+            with patch.object(standard, "bin_native_arrays", **options) as scan:
+                actual, bins = standard._project_and_bin(inputs)
+                scan.assert_called_once()
+            torch.testing.assert_close(bins.ranges, expected.ranges, rtol=0, atol=0)
+            torch.testing.assert_close(bins.point_list, expected.point_list, rtol=0, atol=0)
+            for name in ("rect", "depth", "proj_2d", "conic_2d", "radii"):
+                torch.testing.assert_close(getattr(actual, name), getattr(projected, name), rtol=0, atol=0)
 
 
 if __name__ == "__main__":

@@ -245,47 +245,55 @@ def _shared_coverage_scan(generation, capacity):
     return scan
 
 
+def shared_bins_available():
+    program = ti.lang.impl.get_runtime().prog
+    return (tiles.vulkan_sort_policy() in ("native", "prefer_native")
+            and getattr(program, "vulkan_scan_available", lambda: False)()
+            and program.vulkan_radix_sort_available())
+
+
 def shared_native_bins(projected, nx, ny):
-    """Keep coverage records and both integer scans on the Vulkan queue."""
     from .shared_storage import available_pool
 
-    program = ti.lang.impl.get_runtime().prog
-    if (tiles.vulkan_sort_policy() not in ("native", "prefer_native")
-            or not getattr(program, "vulkan_scan_available", lambda: False)()
-            or not program.vulkan_radix_sort_available()):
+    if not shared_bins_available():
         return None
+    pool = available_pool(ti.lang.impl.runtime_generation(), projected.opacity.device)
+    buffers = projected.buffers
+    inputs = [(buffers.rect, ti.math.ivec4), (buffers.proj_2d, ti.math.vec2),
+            (buffers.conic_2d, ti.math.vec3), (projected.opacity, ti.f32), (buffers.depth, ti.f32)]
+    with pool.read_inputs(inputs) as arrays:
+        return bin_native_arrays(projected, nx, ny, arrays)
+
+
+def bin_native_arrays(projected, nx, ny, arrays):
+    """Scan and sort the producer's Vulkan arrays while their leases are active."""
     buffers = projected.buffers
     rect = buffers.rect
     n = len(rect)
     capacity = min(2 * n, 1 << 20)
-    generation = ti.lang.impl.runtime_generation()
-    pool = available_pool(generation, rect.device)
-    scan = _shared_coverage_scan(generation, capacity)
-
-    inputs = [(rect, ti.math.ivec4), (buffers.proj_2d, ti.math.vec2),
-              (buffers.conic_2d, ti.math.vec3), (projected.opacity, ti.f32), (buffers.depth, ti.f32)]
-    with pool.read_inputs(inputs) as arrays:
-        bounds, xy, conic, opacity, depth = arrays
-        native = replace(buffers, rect=bounds, proj_2d=xy, conic_2d=conic)
-        ends = scan.scan_projected(n, native, opacity, projected.coverage_mode, lambda k, *args: k(*args))
-        if scan.totals is None:
-            scan.totals = ti.ndarray(ti.i64, 2)
-        tiles.coverage_totals(scan.record_ends, ends, scan.totals)
-        host = np.empty(2, dtype=np.int64)
-        program.copy_ndarrays_to_host([scan.totals.arr], [host])
-        required, count = map(int, host)
-        if required > capacity:
-            return None
-        if count > 2**31 - 1:
-            raise OverflowError("tile pair count exceeds int32 indexing or supplied counts disagree with coverage")
-        ranges = rect.new_empty((nx * ny, 2)) if count else rect.new_zeros((nx * ny, 2))
-        ids = rect.new_empty(count)
-        if count:
-            # The exact prefix sum partitions all slots among the emitters.
-            keys, values = _sort_scratch(ti.i64, count), _sort_scratch(ti.i32, count)
-            tiles.emit(bounds, ends, depth, scan.record_ends, scan.records,
-                       projected.coverage_mode, nx, values, False, True, keys, values)
-            tiles.sort_and_export(keys, values, True, ranges, ids)
+    scan = _shared_coverage_scan(ti.lang.impl.runtime_generation(), capacity)
+    program = ti.lang.impl.get_runtime().prog
+    bounds, xy, conic, opacity, depth = arrays
+    native = replace(buffers, rect=bounds, proj_2d=xy, conic_2d=conic)
+    ends = scan.scan_projected(n, native, opacity, projected.coverage_mode, lambda k, *args: k(*args))
+    if scan.totals is None:
+        scan.totals = ti.ndarray(ti.i64, 2)
+    tiles.coverage_totals(scan.record_ends, ends, scan.totals)
+    host = np.empty(2, dtype=np.int64)
+    program.copy_ndarrays_to_host([scan.totals.arr], [host])
+    required, count = map(int, host)
+    if required > capacity:
+        return None
+    if count > 2**31 - 1:
+        raise OverflowError("tile pair count exceeds int32 indexing or supplied counts disagree with coverage")
+    ranges = rect.new_empty((nx * ny, 2)) if count else rect.new_zeros((nx * ny, 2))
+    ids = rect.new_empty(count)
+    if count:
+        # The exact prefix sum partitions all slots among the emitters.
+        keys, values = _sort_scratch(ti.i64, count), _sort_scratch(ti.i32, count)
+        tiles.emit(bounds, ends, depth, scan.record_ends, scan.records,
+                   projected.coverage_mode, nx, values, False, True, keys, values)
+        tiles.sort_and_export(keys, values, True, ranges, ids)
     return ids, ranges, count
 
 

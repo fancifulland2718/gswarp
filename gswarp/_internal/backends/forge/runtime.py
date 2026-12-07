@@ -137,7 +137,7 @@ def launch(kernel, *args, outputs=None, preserve=(), saved_read=None):
     launch_batch(((kernel, args, outputs, preserve),), saved_read=saved_read)
 
 
-def launch_batch(commands, results=None, *, zeroed=(), saved_read=None):
+def launch_batch(commands, results=None, *, zeroed=(), saved_read=None, consume=None):
     """Submit dependent kernels together, with one handoff on a non-default stream."""
     bound = [(kernel, tuple(a.contiguous() if isinstance(a, torch.Tensor) else a for a in args), outputs, keep)
              for kernel, args, outputs, keep in commands]
@@ -149,8 +149,10 @@ def launch_batch(commands, results=None, *, zeroed=(), saved_read=None):
             from .shared_storage import submit_batch
 
             with _lock:
-                submit_batch(bound, device, _submit_borrowed, results, zeroed, saved_read)
+                submit_batch(bound, device, _submit_borrowed, results, zeroed, saved_read, consume=consume)
             return
+    if consume is not None:
+        raise ValueError("A native batch consumer requires shared Vulkan storage")
     device = _cuda_storage_device(ti.lang.impl.runtime_generation()) if arch == ti.cuda else _cpu
     caller = torch.cuda.current_stream(device) if arch == ti.cuda else None
     if caller is None or caller.cuda_stream == 0:

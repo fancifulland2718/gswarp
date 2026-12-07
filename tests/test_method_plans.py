@@ -137,6 +137,10 @@ class MethodPlanTests(unittest.TestCase):
             rasterize_gaussians_backward_typed=lambda *args, **kwargs: None,
             mark_visible=lambda *args, **kwargs: None,
         )
+        def forbidden_pair(_inputs):
+            raise AssertionError("A replacement preprocess stage must run")
+
+        backend.PROJECT_AND_BIN = backend.preprocess_stage, binning, forbidden_pair
         plan = build_method_plan(
             replace(BASELINE_3DGS, name="test_executable_pipeline"),
             backend,
