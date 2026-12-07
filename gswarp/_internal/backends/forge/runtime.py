@@ -204,8 +204,15 @@ def _submit_borrowed(kernel, args, device, native_bindings=None):
     )
     compiled = table.get(keys.get(signature))
     if compiled is None:
-        detached = tuple(arg.detach() if isinstance(arg, torch.Tensor) else arg for arg in args)
-        key = primal.ensure_compiled(*detached)
+        # The Forge AST can retain its first specialization arguments for
+        # replay. Supply metadata only for borrowed arrays, including exact
+        # shape and strides, so the compiler never owns their storage.
+        compile_args = list(args)
+        for i, _, _ in arrays:
+            arg = args[i]
+            if isinstance(arg, torch.Tensor):
+                compile_args[i] = torch.empty_strided(arg.shape, arg.stride(), dtype=arg.dtype, device="meta")
+        key = primal.ensure_compiled(*compile_args)
         keys[signature] = key
         compiled = primal.compiled_kernels[key]
     context = compiled.make_launch_context()

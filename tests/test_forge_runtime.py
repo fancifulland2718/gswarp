@@ -7,6 +7,36 @@ from unittest.mock import patch
 import torch
 
 
+@unittest.skipUnless(importlib.util.find_spec("taichi_forge"), "Forge CPU")
+class ForgeCompileStorageTests(unittest.TestCase):
+    def test_first_specialization_releases_borrowed_tensor_storage(self):
+        from torch.multiprocessing.reductions import StorageWeakRef
+
+        from gswarp._internal.backends.forge import runtime
+        from gswarp._internal.backends.forge.geometry import points
+        ti = runtime.ti
+        prog = ti.lang.impl.get_runtime().prog
+        if prog is not None and runtime.active_arch() != ti.cpu:
+            self.skipTest("Requires a CPU Forge process")
+        if prog is None:
+            self.addCleanup(ti.reset)
+
+        @ti.kernel
+        def copy_points(src: points, dst: points):
+            for i in range(src.shape[0]):
+                dst[i] = src[i]
+
+        for n in (7, 11):
+            src = torch.randn(n, 3, requires_grad=True)
+            dst = torch.empty_like(src)
+            refs = [StorageWeakRef(t.untyped_storage()) for t in (src, dst)]
+            with runtime.execution_context(src.device, execution_arch="cpu"):
+                runtime.launch(copy_points, src, dst)
+            torch.testing.assert_close(src, dst)
+            del src, dst
+            self.assertTrue(all(storage.expired() for storage in refs))
+
+
 @unittest.skipUnless(
     torch.cuda.is_available() and importlib.util.find_spec("taichi_forge"), "Forge CUDA"
 )
