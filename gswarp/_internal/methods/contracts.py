@@ -7,6 +7,8 @@ from typing import Any, Callable, Protocol, runtime_checkable
 
 import torch
 
+from gswarp._internal.api.validation import SplitSH
+
 
 @runtime_checkable
 class MethodInputs(Protocol):
@@ -26,7 +28,7 @@ class MethodInputs(Protocol):
     tan_fovy: float
     image_height: int
     image_width: int
-    sh: torch.Tensor
+    sh: torch.Tensor | SplitSH
     degree: int
     campos: torch.Tensor
     prefiltered: bool
@@ -50,7 +52,7 @@ class RasterPipelineInputs:
     tan_fovy: float
     image_height: int
     image_width: int
-    sh: torch.Tensor
+    sh: torch.Tensor | SplitSH
     degree: int
     campos: torch.Tensor
     prefiltered: bool

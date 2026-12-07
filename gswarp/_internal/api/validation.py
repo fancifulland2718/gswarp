@@ -11,8 +11,13 @@ import torch
 _INT32_MAX = 2**31 - 1
 
 
+class SplitSH(NamedTuple):
+    dc: torch.Tensor
+    rest: torch.Tensor
+
+
 class GaussianInputs(NamedTuple):
-    shs: torch.Tensor
+    shs: torch.Tensor | SplitSH
     colors_precomp: torch.Tensor
     scales: torch.Tensor
     rotations: torch.Tensor
@@ -114,12 +119,16 @@ def validate_rasterizer_inputs(
         "rotations": rotations,
         "cov3Ds_precomp": cov3Ds_precomp,
     }
+    if isinstance(sh, SplitSH):
+        optional.update(sh=sh.rest, dc=sh.dc)
+        _require_shape("dc", sh.dc, (point_count, 1, 3))
     for name, value in optional.items():
         value = _require_tensor(name, value)
         if value.numel() != 0:
             _require_float32(name, value, device)
 
-    has_sh = sh.numel() != 0
+    sh_size = optional["sh"].numel() + (sh.dc.numel() if isinstance(sh, SplitSH) else 0)
+    has_sh = sh_size != 0
     has_colors = colors_precomp.numel() != 0
     has_scales = scales.numel() != 0
     has_rotations = rotations.numel() != 0
@@ -140,9 +149,9 @@ def validate_rasterizer_inputs(
     if has_covariances:
         _require_shape("cov3Ds_precomp", cov3Ds_precomp, (point_count, 6))
     if has_sh:
-        if sh.numel() % (point_count * 3) != 0:
+        if sh_size % (point_count * 3) != 0:
             raise ValueError("sh must contain a whole number of RGB coefficients per Gaussian")
-        if sh.numel() // (point_count * 3) < (sh_degree + 1) ** 2:
+        if sh_size // (point_count * 3) < (sh_degree + 1) ** 2:
             raise ValueError("sh does not contain enough coefficients for sh_degree")
 
     if getattr(raster_settings, "debug", False):
@@ -167,10 +176,18 @@ def normalize_gaussian_inputs(
     scales,
     rotations,
     cov3D_precomp,
+    split_sh=False,
 ) -> GaussianInputs:
     """Normalize public rasterizer optional inputs without touching backend state."""
     if dc is not None and shs is not None:
-        shs = torch.cat([dc, shs], dim=1)
+        # Keep the historical concatenation semantics for noncanonical input layouts.
+        if (split_sh and isinstance(dc, torch.Tensor) and isinstance(shs, torch.Tensor)
+                and dc.ndim == shs.ndim == 3 and dc.shape == (shs.shape[0], 1, 3)
+                and shs.shape[2] == 3 and dc.numel() and shs.numel()
+                and dc.dtype == shs.dtype and dc.requires_grad == shs.requires_grad):
+            shs = SplitSH(dc, shs)
+        else:
+            shs = torch.cat([dc, shs], dim=1)
     elif dc is not None and shs is None:
         shs = dc
 

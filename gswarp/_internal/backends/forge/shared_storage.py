@@ -1,7 +1,7 @@
 """Stream-ordered Torch CUDA access to Vulkan scratch shared across a launch batch."""
 
 from collections import Counter, OrderedDict
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from functools import lru_cache
 from math import prod
@@ -10,6 +10,66 @@ from weakref import WeakKeyDictionary, ref
 import torch
 
 from .runtime import ti
+
+
+@dataclass(frozen=True)
+class _SHParameterBinding:
+    session: object
+    index: int
+    shape: tuple
+    generation: int
+
+
+# Entries exist only while the caller is training with exportable SH parameters.
+_sh_parameters = {}
+
+
+@contextmanager
+def vulkan_sh_parameters(dc, rest):
+    """Create independent CUDA optimizer leaves backed by Vulkan storage.
+
+    Supply the yielded (dc, rest) to GaussianRasterizer and the optimizer.
+    The initial copy is performed once. Use one CUDA stream for these
+    parameters, or join other streams before rendering or leaving the scope.
+    New parameters created by densification use ordinary transport until
+    enrolled in a new scope.
+    """
+    from .runtime import _lock, resolve_target
+
+    if (not isinstance(dc, torch.Tensor) or not isinstance(rest, torch.Tensor)
+            or dc.ndim != 3 or rest.ndim != 3 or dc.shape != (rest.shape[0], 1, 3)
+            or rest.shape[2] != 3 or not rest.numel()
+            or dc.dtype != torch.float32 or rest.dtype != torch.float32
+            or not dc.is_cuda or dc.device != rest.device):
+        raise ValueError("Expected CUDA float32 SH tensors with shapes [N, 1, 3] and [N, K, 3]")
+    target = resolve_target(dc.device)
+    if target.arch != "vulkan" or target.device != dc.device:
+        raise RuntimeError("Vulkan SH parameters require Torch and Vulkan on the same GPU")
+    session_scope = getattr(ti.interop, "torch_access_session", None)
+    if session_scope is None:
+        raise RuntimeError("This Forge runtime lacks torch_access_session")
+    with ExitStack() as stack:
+        shapes = ((len(dc),), tuple(rest.shape[:2]))
+        owners = tuple(stack.enter_context(ti.interop.TorchVulkanBuffer(ti.math.vec3, shape, device=dc.device))
+                       for shape in shapes)
+        session = stack.enter_context(session_scope(owners))
+        params = []
+        for src, view in zip((dc, rest), session.tensors):
+            view = view.reshape_as(src)
+            with torch.no_grad():
+                view.copy_(src)
+            params.append(torch.nn.Parameter(view, requires_grad=src.requires_grad))
+        generation = ti.lang.impl.runtime_generation()
+        keys = tuple(t.data_ptr() for t in params)
+        with _lock:
+            for i, (key, shape) in enumerate(zip(keys, shapes)):
+                _sh_parameters[key] = _SHParameterBinding(session, i, shape, generation)
+        try:
+            yield tuple(params)
+        finally:
+            with _lock:
+                for key in keys:
+                    del _sh_parameters[key]
 
 
 class SavedRead:
@@ -184,7 +244,8 @@ def _transfer(rows, stream, upload):
 
 def submit_batch(commands, device, submit, results, zeroed, saved_read=None):
     """Keep intermediate writes in Vulkan until the last command has consumed them."""
-    pool = available_pool(ti.lang.impl.runtime_generation(), device)
+    generation = ti.lang.impl.runtime_generation()
+    pool = available_pool(generation, device)
     if pool is None:
         raise RuntimeError("Torch CUDA and the active Vulkan device cannot share storage")
     rows, leases, launches = {}, {}, []
@@ -193,10 +254,12 @@ def submit_batch(commands, device, submit, results, zeroed, saved_read=None):
     retained = None
     stream = torch.cuda.current_stream(device)
     try:
+        loans = {}
         for kernel, args, outputs, preserve in commands:
             if outputs is None:
                 raise ValueError(f"Declare the Torch outputs of {kernel.__name__} for Vulkan sharing")
             native, writes = {}, []
+            managed = _sh_parameters and getattr(kernel, "_split_sh_inputs", False)
             for i, (arg, param) in enumerate(zip(args, kernel._primal.arguments)):
                 if not isinstance(arg, torch.Tensor) or not arg.numel():
                     continue
@@ -208,7 +271,14 @@ def submit_batch(commands, device, submit, results, zeroed, saved_read=None):
                     dtype = {torch.int32: ti.i32, torch.uint32: ti.u32, torch.int64: ti.i64}[arg.dtype]
                 shape = tuple(arg.shape[:annotation.ndim])
                 layout = (str(dtype), shape)
-                alias = (arg.data_ptr(), layout)
+                ptr = arg.data_ptr()
+                if managed and param.name in ("dc", "sh"):
+                    binding = _sh_parameters.get(ptr)
+                    if (binding is not None and binding.shape == shape and binding.generation == generation
+                            and binding.session.stream == stream):
+                        loans.setdefault(binding.session, []).append((native, i, binding.index))
+                        continue
+                alias = (ptr, layout)
                 if alias not in rows:
                     rows[alias] = pool.lease_tensor(arg, dtype, shape, counts, leases)
                 row = rows[alias]
@@ -236,8 +306,19 @@ def submit_batch(commands, device, submit, results, zeroed, saved_read=None):
                 else:
                     inputs.append(row)
         _transfer(inputs, stream, True)
-        for kernel, args, native in launches:
-            submit(kernel, args, device, native)
+        if loans:
+            # Other tensor inputs are already enqueued on the CUDA stream.
+            # Restore CUDA ownership before exporting the normal gradient tensors.
+            with ExitStack() as borrowed:
+                for session, slots in loans.items():
+                    arrays = borrowed.enter_context(session.vulkan_access())
+                    for bindings, slot, index in slots:
+                        bindings[slot] = arrays[index].arr
+                for kernel, args, native in launches:
+                    submit(kernel, args, device, native)
+        else:
+            for kernel, args, native in launches:
+                submit(kernel, args, device, native)
         wanted = None if results is None else {t.data_ptr() for t in results}
         _transfer([row for (ptr, _), row in rows.items() if row.written and (wanted is None or ptr in wanted)],
                   stream, False)

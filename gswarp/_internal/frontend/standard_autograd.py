@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import torch
 
+from gswarp._internal.api.validation import SplitSH
 from gswarp._internal.frontend import common
 
 
@@ -19,6 +20,9 @@ def rasterize_gaussians(
     cov3Ds_precomp,
     raster_settings,
 ):
+    sh_dc = None
+    if isinstance(sh, SplitSH):
+        sh_dc, sh = sh
     return common.apply_raster(
         _RasterizeGaussians,
         plan,
@@ -30,8 +34,15 @@ def rasterize_gaussians(
         scales,
         rotations,
         cov3Ds_precomp,
+        sh_dc,
         settings=raster_settings,
     )
+
+
+def _active_sh(dc, harmonics, degree):
+    if dc is None:
+        return harmonics
+    return dc if degree == 0 else SplitSH(dc, harmonics)
 
 
 def _forward(plan, settings, options, means, colors, opacities, scales, rotations, cov, sh):
@@ -54,12 +65,13 @@ class _RasterizeGaussians(torch.autograd.Function):
         scales,
         rotations,
         cov3Ds_precomp,
+        sh_dc,
         raster_settings,
         execution_options,
     ):
         result = _forward(
             plan, raster_settings, execution_options, means3D, colors_precomp, opacities, scales, rotations,
-            cov3Ds_precomp, sh,
+            cov3Ds_precomp, _active_sh(sh_dc, sh, raster_settings.sh_degree),
         )
         if getattr(plan.stages.backward, "accepts_missing_grads", False) or (
             execution_options.target.arch == "cuda" and "optional_output_grads" in plan.capabilities
@@ -87,6 +99,7 @@ class _RasterizeGaussians(torch.autograd.Function):
             cov3Ds_precomp,
             result.radii,
             sh,
+            sh_dc,
             result.alpha,
             *state_tensors,
         )
@@ -116,9 +129,13 @@ class _RasterizeGaussians(torch.autograd.Function):
             cov3Ds_precomp,
             radii,
             sh,
+            sh_dc,
             alpha,
             *state_tensors,
         ) = ctx.saved_tensors
+
+        higher = sh
+        sh = _active_sh(sh_dc, higher, raster_settings.sh_degree)
 
         empty_buffer = torch.empty((0,), dtype=torch.uint8, device=means3D.device)
 
@@ -179,6 +196,14 @@ class _RasterizeGaussians(torch.autograd.Function):
             grad_rotations,
         ) = grads
 
+        grad_dc = None
+        if isinstance(grad_sh, SplitSH):
+            grad_dc, grad_sh = grad_sh
+        elif sh_dc is not None:
+            # Degree zero depends only on DC. Materialize the higher leaf gradient on its owner.
+            grad_dc = grad_sh
+            grad_sh = torch.zeros_like(higher) if ctx.needs_input_grad[3] else None
+
         return (
             None,
             grad_means3D,
@@ -189,6 +214,7 @@ class _RasterizeGaussians(torch.autograd.Function):
             grad_scales,
             grad_rotations,
             grad_cov3Ds_precomp,
+            grad_dc,
             None,
             None,
         )

@@ -8,6 +8,7 @@ from typing import NamedTuple
 
 import torch
 
+from ...api.validation import SplitSH
 from ...coverage import (
     BASELINE_3DGS_COVERAGE,
     normalize_tile_coverage_mode,
@@ -288,26 +289,32 @@ def feature_stage(inputs, p):
         p.features = inputs.colors
     else:
         m = inputs.means3d
-        args = (
-            m,
-            inputs.campos,
-            inputs.sh.reshape(len(m), -1, 3),
-            min(16, (inputs.degree + 1) ** 2),
-        )
+        split = isinstance(inputs.sh, SplitSH)
+        source = inputs.sh.rest if split else inputs.sh
+        coefficients = source.reshape(len(m), -1, 3)
+        args = (m, inputs.campos)
+        if split:
+            args += (inputs.sh.dc.reshape(len(m), 3),)
+        args += (coefficients, min(16, (inputs.degree + 1) ** 2))
         saved_read = None
         if m.is_cuda and active_arch() == ti.vulkan and inputs.degree > 0 and m.requires_grad:
-            p.sh_read = SavedRead.for_tensor(inputs.sh)
+            p.sh_read = SavedRead.for_tensor(source)
             if p.sh_read is not None:
-                saved_read = (args[2], p.sh_read)
+                saved_read = (coefficients, p.sh_read)
         if m.is_cuda and os.environ.get("GSWARP_FORGE_PACK_RGB_MASK") == "1":
             p.features = torch.empty_like(m, memory_format=torch.contiguous_format)
             p.rgb_mask = m.new_empty(len(m), dtype=torch.uint8)
-            launch(appearance.evaluate_masked, *args, p.features, p.rgb_mask, outputs=("features", "masks"), saved_read=saved_read)
+            kernel = appearance.evaluate_split_masked if split else appearance.evaluate_masked
+            launch(kernel, *args, p.features, p.rgb_mask, outputs=("features", "masks"), saved_read=saved_read)
         else:
             p.raw_rgb = torch.empty_like(m, memory_format=torch.contiguous_format)
-            launch(appearance.evaluate, *args, p.raw_rgb, outputs=("raw",), saved_read=saved_read)
+            kernel = appearance.evaluate_split if split else appearance.evaluate
+            launch(kernel, *args, p.raw_rgb, outputs=("raw",), saved_read=saved_read)
             p.features = p.raw_rgb.clamp_min(0)
     return p.features
+
+
+feature_stage.accepts_split_sh = True
 
 
 def _build_binning_state(p, height, width):
@@ -585,7 +592,7 @@ def _gradient_plan(mask, has_sh, has_colors, has_scales, has_cov, directional_sh
 
 
 def prepare_input_grads(mask, sh, colors, scales, cov, degree):
-    return _gradient_plan(mask, bool(sh.numel()), bool(colors.numel()), bool(scales.numel()),
+    return _gradient_plan(mask, isinstance(sh, SplitSH) or bool(sh.numel()), bool(colors.numel()), bool(scales.numel()),
                           bool(cov.numel()), degree > 0)
 
 
@@ -631,6 +638,8 @@ def rasterize_gaussians_backward_typed(
     leaves = (means, colors, opacity, means, cov, sh, scales, rotations)
 
     def zeros(t):
+        if isinstance(t, SplitSH):
+            return SplitSH(zeros(t.dc), zeros(t.rest))
         return torch.zeros_like(t, memory_format=torch.contiguous_format)
 
     def empty(t):
@@ -713,26 +722,43 @@ def rasterize_gaussians_backward_typed(
         active_sh = min(16, (degree + 1) ** 2)
         sparse_sh = (not with_depth and get_active_binning_sort_mode() != "global_depth"
                      and tiles.prefer_sparse_sh(workload))
-        clear_sh = sh_grad and (sparse_sh or sh.numel() != n * active_sh * 3)
-        gsh = (zeros(sh) if clear_sh and not shared else empty(sh)) if sh_grad else None
-        if clear_sh:
-            zeroed.append(gsh)
+        split = isinstance(sh, SplitSH)
+        coefficients = (sh.rest if split else sh).reshape(n, -1, 3)
+        width = coefficients.shape[1] + int(split)
+        clear_sh = sh_grad and (sparse_sh or width != active_sh)
+        allocate_sh = zeros if clear_sh and not shared else empty
+        if sh_grad:
+            gsh = SplitSH(allocate_sh(sh.dc), allocate_sh(sh.rest)) if split else allocate_sh(sh)
+            if clear_sh:
+                zeroed.extend(gsh if split else (gsh,))
         packed = p.rgb_mask is not None
         sh_position = plan.sh_direction
-        adjoint = appearance.backward_kernel(packed, sparse_sh, sh_grad, sh_position)
-        coefficients = sh.reshape(n, -1, 3)
-        if sh_position and p.sh_read is not None and p.sh_read.matches(sh):
+        if sh_position and p.sh_read is not None and p.sh_read.matches(sh.rest if split else sh):
             saved_read = (coefficients, p.sh_read)
-        args = (means, camera, coefficients if sh_position else means[:1].reshape(1, 1, 3),
-                active_sh, p.rgb_mask if packed else p.raw_rgb, rgb_grad,
-                gsh.reshape_as(coefficients) if sh_grad else coefficients, gmean)
-        commands.append((adjoint, args, plan.appearance_writes, ("g_sh",) if clear_sh else ()))
+        dummy = means[:1].reshape(1, 1, 3)
+        args = (means, camera, coefficients if sh_position else dummy,
+                active_sh, p.rgb_mask if packed else p.raw_rgb, rgb_grad)
+        writes = plan.appearance_writes
+        preserve = ("g_sh",) if clear_sh else ()
+        if split:
+            adjoint = appearance.split_backward_kernel(packed, sparse_sh, sh_grad, sh_position)
+            args += (gsh.dc.reshape(n, 3) if sh_grad else means,
+                     gsh.rest if sh_grad else dummy, gmean)
+            if sh_grad:
+                writes += ("g_dc",)
+            if clear_sh:
+                preserve += ("g_dc",)
+        else:
+            adjoint = appearance.backward_kernel(packed, sparse_sh, sh_grad, sh_position)
+            args += (gsh.reshape_as(coefficients) if sh_grad else dummy, gmean)
+        commands.append((adjoint, args, writes, preserve))
     elif sh_grad:
         gsh = zeros(sh)
     values = (proxy, rgb_grad if colors.numel() else colors.detach(), gopacity, gmean,
               gcov if cov.numel() else cov.detach(), gsh, gs, gr)
     results = tuple(value if need else None for value, need in zip(values, plan.results))
-    transfers = tuple(t for t in results if t is not None and t.numel())
+    transfers = tuple(t for value in results if value is not None
+                      for t in (value if isinstance(value, SplitSH) else (value,)) if t.numel())
     if checkpoint is not None or use_device_outputs(means.device):
         with DeviceOutputs(checkpoint) as batch:
             for command in commands:
@@ -743,6 +769,7 @@ def rasterize_gaussians_backward_typed(
     return results
 
 
+rasterize_gaussians_backward_typed.accepts_split_sh = True
 rasterize_gaussians_backward_typed.prepare_input_grads = prepare_input_grads
 rasterize_gaussians_backward_typed.accepts_missing_grads = True
 rasterize_gaussians_backward_typed.accepts_input_grad_mask = True

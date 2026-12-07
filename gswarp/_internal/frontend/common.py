@@ -35,7 +35,7 @@ def apply_raster(function, plan, *inputs, settings):
         settings = copy(settings)
         for name, value in camera.items():
             setattr(settings, name, value)
-    outputs = function.apply(plan, *(t.to(target) for t in inputs), settings, options)
+    outputs = function.apply(plan, *(t.to(target) if t is not None else None for t in inputs), settings, options)
     return tuple(t.to(source) for t in outputs)
 
 
