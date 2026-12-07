@@ -19,6 +19,7 @@ from ...api.execution_options import (
 )
 from . import appearance, geometry, tiles
 from .runtime import active_arch, bind_target, launch, launch_batch, resolve_target, ti  # noqa: F401
+from .shared_storage import SavedRead
 from .tile_workspace import current_tile_sort_workspace, shared_native_bins
 from .vulkan_buffers import (
     DeviceCountBins, DeviceOutputs, ResidentBins, ResidentRenderResult, VulkanRasterCheckpoint,
@@ -82,6 +83,7 @@ class Projected:
     features: torch.Tensor | None = None
     tile_checkpoint: VulkanRasterCheckpoint | None = None
     rgb_mask: torch.Tensor | None = None
+    sh_read: SavedRead | None = None
 
     @property
     def backward_checkpoint(self):
@@ -134,6 +136,7 @@ class ForwardState(NamedTuple):
     transmittance: torch.Tensor | None
     device_checkpoint: VulkanRasterCheckpoint | None = None
     rgb_mask: torch.Tensor | None = None
+    sh_read: SavedRead | None = None
 
 
 def save_autograd_state(ctx, state):
@@ -142,6 +145,9 @@ def save_autograd_state(ctx, state):
     if state.device_checkpoint is not None:
         ctx.device_checkpoint = state.device_checkpoint
         state = state._replace(device_checkpoint=None)
+    if state.sh_read is not None:
+        ctx.sh_read = state.sh_read
+        state = state._replace(sh_read=None)
     return state, False
 
 
@@ -151,6 +157,8 @@ def backward_state(ctx, saved, has_points, replay):
     checkpoint = getattr(ctx, "device_checkpoint", None)
     if checkpoint is not None:
         state = state._replace(device_checkpoint=checkpoint)
+    if hasattr(ctx, "sh_read"):
+        state = state._replace(sh_read=ctx.sh_read)
     yield state
     if checkpoint is not None and not torch._C._autograd._get_current_graph_task_keep_graph():
         ctx.device_checkpoint = None
@@ -286,13 +294,18 @@ def feature_stage(inputs, p):
             inputs.sh.reshape(len(m), -1, 3),
             min(16, (inputs.degree + 1) ** 2),
         )
+        saved_read = None
+        if m.is_cuda and active_arch() == ti.vulkan and inputs.degree > 0 and m.requires_grad:
+            p.sh_read = SavedRead.for_tensor(inputs.sh)
+            if p.sh_read is not None:
+                saved_read = (args[2], p.sh_read)
         if m.is_cuda and os.environ.get("GSWARP_FORGE_PACK_RGB_MASK") == "1":
             p.features = torch.empty_like(m, memory_format=torch.contiguous_format)
             p.rgb_mask = m.new_empty(len(m), dtype=torch.uint8)
-            launch(appearance.evaluate_masked, *args, p.features, p.rgb_mask, outputs=("features", "masks"))
+            launch(appearance.evaluate_masked, *args, p.features, p.rgb_mask, outputs=("features", "masks"), saved_read=saved_read)
         else:
             p.raw_rgb = torch.empty_like(m, memory_format=torch.contiguous_format)
-            launch(appearance.evaluate, *args, p.raw_rgb, outputs=("raw",))
+            launch(appearance.evaluate, *args, p.raw_rgb, outputs=("raw",), saved_read=saved_read)
             p.features = p.raw_rgb.clamp_min(0)
     return p.features
 
@@ -535,6 +548,7 @@ def build_state_stage(projected, bins, rendered):
         *raster,
         checkpoint,
         getattr(projected, "rgb_mask", None),
+        getattr(projected, "sh_read", None),
     )
 
 
@@ -693,6 +707,7 @@ def rasterize_gaussians_backward_typed(
         commands.append((geometry.covariance_adjoint(scale, rotation),
                          (scales, rotations, modifier, gcov, gs, gr), plan.covariance_writes, ()))
 
+    saved_read = None
     gsh = None
     if use_sh and use_raster:
         active_sh = min(16, (degree + 1) ** 2)
@@ -706,6 +721,8 @@ def rasterize_gaussians_backward_typed(
         sh_position = plan.sh_direction
         adjoint = appearance.backward_kernel(packed, sparse_sh, sh_grad, sh_position)
         coefficients = sh.reshape(n, -1, 3)
+        if sh_position and p.sh_read is not None and p.sh_read.matches(sh):
+            saved_read = (coefficients, p.sh_read)
         args = (means, camera, coefficients if sh_position else means[:1].reshape(1, 1, 3),
                 active_sh, p.rgb_mask if packed else p.raw_rgb, rgb_grad,
                 gsh.reshape_as(coefficients) if sh_grad else coefficients, gmean)
@@ -722,7 +739,7 @@ def rasterize_gaussians_backward_typed(
                 batch.launch(*command)
             batch.readback(transfers)
     else:
-        launch_batch(commands, transfers, zeroed=zeroed)
+        launch_batch(commands, transfers, zeroed=zeroed, saved_read=saved_read)
     return results
 
 

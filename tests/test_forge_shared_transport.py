@@ -50,6 +50,7 @@ def check_transport():
     from gswarp._internal.backends.forge.shared_storage import available_pool
 
     pool = available_pool(runtime.ti.lang.impl.runtime_generation(), device)
+    check_saved_sh(pool)
     pool.budget = 256 * 1024  # Exercise eviction even for tiny images and point counts.
     torch.manual_seed(318)
     cases = [scene(sh=True, cov=cov, count=n) for n, cov in ((43, False), (17, True))]
@@ -102,6 +103,56 @@ def check_transport():
     runtime.ti.reset()
     assert device_pool.bytes == 0 and len(device_pool.views) == 0
     assert scan is None or (scan.ends is None and scan.records is None and scan.totals is None)
+
+
+def check_saved_sh(pool):
+    from contextlib import nullcontext
+
+    import torch
+    from gswarp._internal.backends.forge import shared_storage
+    from test_forge_cuda import render, scene, settings
+
+    data = scene(sh=True, count=73)
+    source = data["sh"]
+    transfer = shared_storage._transfer
+
+    def run(*, evict=False, hooks=False):
+        uploads = []
+
+        def record(rows, stream, upload):
+            if upload:
+                uploads.extend(r.tensor.shape for r in rows if r.tensor.shape == source.shape)
+            return transfer(rows, stream, upload)
+
+        with patch.object(shared_storage, "_transfer", record):
+            with torch.autograd.graph.save_on_cpu() if hooks else nullcontext():
+                _, outputs = render(data, settings())
+            if evict:
+                pool.trim(0)
+            grads = torch.autograd.grad(outputs[0].sum(), (data["means3D"], source))
+        return grads, len(uploads)
+
+    reference, copies = run(hooks=True)
+    assert copies == 2
+    for evict in (False, True):
+        grads, copies = run(evict=evict)
+        assert copies == 1 + int(evict)
+        for got, want in zip(grads, reference):
+            torch.testing.assert_close(got, want, atol=2e-6, rtol=5e-5)
+
+    # Another live forward can use the same pool slot before the first backward.
+    other = scene(sh=True, count=73)
+    with torch.no_grad():
+        other["sh"].add_(0.7)
+    with torch.autograd.graph.save_on_cpu():
+        _, other_ref = render(other, settings())
+    expected = torch.autograd.grad(other_ref[0].sum(), (other["means3D"], other["sh"]))
+    _, first = render(data, settings())
+    _, second = render(other, settings())
+    for inputs, outputs, ref in ((data, first, reference), (other, second, expected)):
+        grads = torch.autograd.grad(outputs[0].sum(), (inputs["means3D"], inputs["sh"]))
+        for got, want in zip(grads, ref):
+            torch.testing.assert_close(got, want, atol=2e-6, rtol=5e-5)
 
 
 def check_shared_bins(device):

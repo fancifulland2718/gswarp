@@ -5,11 +5,36 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from functools import lru_cache
 from math import prod
-from weakref import WeakKeyDictionary
+from weakref import WeakKeyDictionary, ref
 
 import torch
 
 from .runtime import ti
+
+
+class SavedRead:
+    """Identify a read-only staging copy belonging to one autograd forward."""
+
+    def __init__(self, tensor):
+        self.source = ref(tensor)
+        self.version = tensor._version
+
+    @classmethod
+    def for_tensor(cls, tensor):
+        if not tensor.is_contiguous() or tensor.is_inference():
+            return None
+        hooks = getattr(torch._C._autograd, "_top_saved_tensors_default_hooks", None)
+        if hooks is None:
+            return None
+        try:
+            if hooks(True) is not None:
+                return None
+        except TypeError:
+            return None
+        return cls(tensor)
+
+    def matches(self, tensor):
+        return self.source() is tensor and self.version == tensor._version
 
 
 class _Pool:
@@ -20,6 +45,7 @@ class _Pool:
         self.idle = OrderedDict()
         self.bytes = 0
         self.views = WeakKeyDictionary()
+        self.saved_reads = WeakKeyDictionary()
         self.view = prefix_view
         self.budget = 2 * 1024**3
         ti.lang.impl.get_runtime().register_runtime_object(self)
@@ -70,7 +96,10 @@ class _Pool:
             size = size // shape[0] * physical[0]
         owner = self.take(slot, dtype, physical, size)
         leases[slot] = owner, size
-        return _Binding(tensor, owner, self.binding(owner, shape))
+        # Every checkout invalidates the previous identity, including read_inputs
+        # which overwrites the shared allocation before handing it to Vulkan.
+        previous = self.saved_reads.pop(owner, None) if self.saved_reads else None
+        return _Binding(tensor, owner, self.binding(owner, shape), previous)
 
     @contextmanager
     def read_inputs(self, inputs):
@@ -103,6 +132,7 @@ class _Pool:
             self.release({key: (owner, size)})
 
     def _invalidate_runtime(self):
+        self.saved_reads.clear()
         self.views.clear()
         self.trim(0)
 
@@ -137,6 +167,7 @@ class _Binding:
     tensor: torch.Tensor
     owner: object
     native: object
+    previous: SavedRead | None = None
     upload: bool = False
     written: bool = False
 
@@ -151,13 +182,15 @@ def _transfer(rows, stream, upload):
                 dst.copy_(src, non_blocking=True)
 
 
-def submit_batch(commands, device, submit, results, zeroed):
+def submit_batch(commands, device, submit, results, zeroed, saved_read=None):
     """Keep intermediate writes in Vulkan until the last command has consumed them."""
     pool = available_pool(ti.lang.impl.runtime_generation(), device)
     if pool is None:
         raise RuntimeError("Torch CUDA and the active Vulkan device cannot share storage")
     rows, leases, launches = {}, {}, []
     counts = Counter()
+    saved_tensor, token = saved_read or (None, None)
+    retained = None
     stream = torch.cuda.current_stream(device)
     try:
         for kernel, args, outputs, preserve in commands:
@@ -179,6 +212,8 @@ def submit_batch(commands, device, submit, results, zeroed):
                 if alias not in rows:
                     rows[alias] = pool.lease_tensor(arg, dtype, shape, counts, leases)
                 row = rows[alias]
+                if arg is saved_tensor:
+                    retained = row
                 writing = param.name in outputs
                 if not row.written and (not writing or param.name in preserve):
                     row.upload = True
@@ -194,6 +229,8 @@ def submit_batch(commands, device, submit, results, zeroed):
         inputs = []
         for (ptr, _), row in rows.items():
             if row.upload:
+                if row is retained and not row.written and row.previous is token:
+                    continue
                 if ptr in zeros:
                     ti.lang.impl.get_runtime().prog.fill_int(row.owner.ndarray.arr, 0)
                 else:
@@ -204,5 +241,7 @@ def submit_batch(commands, device, submit, results, zeroed):
         wanted = None if results is None else {t.data_ptr() for t in results}
         _transfer([row for (ptr, _), row in rows.items() if row.written and (wanted is None or ptr in wanted)],
                   stream, False)
+        if retained is not None and not retained.written:
+            pool.saved_reads[retained.owner] = token
     finally:
         pool.release(leases)
