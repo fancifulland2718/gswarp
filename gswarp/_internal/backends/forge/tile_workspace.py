@@ -4,12 +4,15 @@ from contextlib import ExitStack, contextmanager
 from contextvars import ContextVar
 from dataclasses import replace
 from functools import lru_cache, partial
+from inspect import signature
 
 import numpy as np
 import torch
 
 from . import tiles
 from .runtime import _lock, active_arch, launch, ti
+
+_sort_scratch = partial(ti.ndarray, zero_fill=False) if "zero_fill" in signature(ti.ndarray).parameters else ti.ndarray
 
 _current = ContextVar("forge_tile_sort_workspace", default=None)
 
@@ -275,10 +278,11 @@ def shared_native_bins(projected, nx, ny):
             return None
         if count > 2**31 - 1:
             raise OverflowError("tile pair count exceeds int32 indexing or supplied counts disagree with coverage")
-        ranges = rect.new_zeros((nx * ny, 2))
+        ranges = rect.new_empty((nx * ny, 2)) if count else rect.new_zeros((nx * ny, 2))
         ids = rect.new_empty(count)
         if count:
-            keys, values = ti.ndarray(ti.i64, count), ti.ndarray(ti.i32, count)
+            # The exact prefix sum partitions all slots among the emitters.
+            keys, values = _sort_scratch(ti.i64, count), _sort_scratch(ti.i32, count)
             tiles.emit(bounds, ends, depth, scan.record_ends, scan.records,
                        projected.coverage_mode, nx, values, False, True, keys, values)
             tiles.sort_and_export(keys, values, True, ranges, ids)

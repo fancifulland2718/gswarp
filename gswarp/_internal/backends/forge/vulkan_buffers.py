@@ -7,7 +7,7 @@ import torch
 from taichi_forge._lib import core
 
 from ...methods.results import RenderStageResult
-from .runtime import _cpu, _submit_borrowed, active_arch, launch, ti
+from .runtime import _cpu, _submit_borrowed, active_arch, launch, launch_batch, ti
 
 
 def use_device_outputs(device):
@@ -245,7 +245,11 @@ def output_indices(kernel, names):
 def publish(kernel, *args, outputs, zero=(), retain=(), preserve=()):
     tensors = [args[i] for i in output_indices(kernel, outputs)]
     if not use_device_outputs(tensors[0].device):
-        launch(kernel, *args, outputs=outputs + preserve, preserve=zero + preserve)
+        if zero and tensors[0].is_cuda and active_arch() == ti.vulkan:
+            zeroed = tuple(args[i] for i in output_indices(kernel, zero))
+            launch_batch(((kernel, args, outputs + preserve, zero + preserve),), zeroed=zeroed)
+        else:
+            launch(kernel, *args, outputs=outputs + preserve, preserve=zero + preserve)
         return
     if retain:
         checkpoint = VulkanRasterCheckpoint.for_device(tensors[0].device)
