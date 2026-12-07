@@ -1,0 +1,1361 @@
+{
+  "date": "2026-12-08",
+  "forge_commit": "710a4aea4",
+  "gswarp_base": "ebe3195",
+  "decision": "Retain Forge scoped Program-queue Graph support with submission guards and transient-view retirement. Reject the dynamic gswarp backward Graph candidate: no full-step speed benefit after fixing memory retention.",
+  "runs": {
+    "goal-graph-base-a": {
+      "steady_ms": 13.10323191648151,
+      "total_s": 4.999855200061575,
+      "first_ms": 800.5695000756532,
+      "torch_peak_allocated": 5228425728,
+      "torch_peak_reserved": 6096420864,
+      "shared_graph_topologies": 0,
+      "source_sha256": {
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\benchmarks\\benchmark_forge_dynamic_sh.py": "9b526194f23cc78b565cb3fa5786230d40323d697c5459c5843b8a8b9f61f5e0",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\parameter_storage.py": "b6cc94a4dc3aa89b322515c98e697e28c91fd0ff74ce3bbdf343f46bdc7fcb0d",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\shared_storage.py": "37aa4c250f662ae8f59f14f008cc1e4277d5cddcf83c9cea354700093d62973c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\standard.py": "ebee6f91d86ab36a14b92693304b17b93dcc1ee1bf34b8231c3197bfc3bd6d14",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\tiles.py": "890ea02fde6d11c4e0a8e56223a28c0294ef0a92f6ee40bc32da99696d824076",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\tiles_subgroup.py": "d661d3110f1bc43a15f0bc6801cd9d88a651bc75724692292e3c64483e039de2",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\tile_workspace.py": "d4c2916e281f4cf24cc99f84d0d30eb57713f1556bdb73b1f8475e2b20007ca2",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\graph_adjoint.py": "8617cf420256b8ea63688c728108b46a0d66e9f0068bb38d44dda63667d89605",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\methods\\pipeline.py": "3f82c1e0004fb5292ca1a460d7a311275b7812ce01dbfbba63be507a5dea7400",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-forge-source\\_graph.py": "c64036a10fdac80c3171f3c702e96ba3c0172e37bbfe8e43b0cd18e19d725703",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-forge-source\\_torch_vulkan.py": "d4351fb4fd75dacd97d4227330610c39f08ee3a18f0963f3b92c32ebb22fd388",
+        "D:\\new_test_gswarp\\gaussian-splatting\\scene\\gaussian_model.py": "ab6664e2331073e88f33cfda216e17fd55600c30bc1aac95fe9b572c04bede37",
+        "D:\\new_test_gswarp\\gaussian-splatting\\train.py": "d9b3f5d052709eb48f8b2469771072a04bbcfbfccd66d42ada51830c245e2f8f"
+      },
+      "checkpoint_sha256": "2443fddb46fdf969b26ca1aef387ec9bf92a1dbeada356fe36f0f30e0908561c",
+      "clocks": {
+        "5001": 1702646.3329856,
+        "5002": 1702647.1335551,
+        "5006": 1702647.1935619,
+        "5100": 1702648.4252657,
+        "5101": 1702648.525595,
+        "5102": 1702648.5456143,
+        "5200": 1702649.7867725,
+        "5201": 1702649.8934,
+        "5202": 1702649.9133409,
+        "5300": 1702651.1583486,
+        "5301": 1702651.2979655,
+        "5302": 1702651.3328408
+      },
+      "memory": [
+        {
+          "iteration": 5001,
+          "points": 1512714,
+          "device_used": 6741450752,
+          "torch_allocated": 3287876608,
+          "torch_reserved": 3512729600,
+          "storage": {
+            "points": 1512714,
+            "capacity": 1572864,
+            "allocations": 1,
+            "reuses": 0,
+            "current_bytes": 301989888,
+            "retired_bytes": 0,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5002,
+          "points": 1512714,
+          "device_used": 8211668992,
+          "torch_allocated": 3307450368,
+          "torch_reserved": 3953131520,
+          "storage": {
+            "points": 1512714,
+            "capacity": 1572864,
+            "allocations": 1,
+            "reuses": 0,
+            "current_bytes": 301989888,
+            "retired_bytes": 0,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5025,
+          "points": 1512714,
+          "device_used": 8426364928,
+          "torch_allocated": 3309950976,
+          "torch_reserved": 3955228672,
+          "storage": {
+            "points": 1512714,
+            "capacity": 1572864,
+            "allocations": 1,
+            "reuses": 0,
+            "current_bytes": 301989888,
+            "retired_bytes": 0,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5050,
+          "points": 1512714,
+          "device_used": 8453627904,
+          "torch_allocated": 3309556224,
+          "torch_reserved": 3955228672,
+          "storage": {
+            "points": 1512714,
+            "capacity": 1572864,
+            "allocations": 1,
+            "reuses": 0,
+            "current_bytes": 301989888,
+            "retired_bytes": 0,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5075,
+          "points": 1512714,
+          "device_used": 8463065088,
+          "torch_allocated": 3309435904,
+          "torch_reserved": 3955228672,
+          "storage": {
+            "points": 1512714,
+            "capacity": 1572864,
+            "allocations": 1,
+            "reuses": 0,
+            "current_bytes": 301989888,
+            "retired_bytes": 0,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5100,
+          "points": 1512714,
+          "device_used": 8495046656,
+          "torch_allocated": 3309367296,
+          "torch_reserved": 3955228672,
+          "storage": {
+            "points": 1512714,
+            "capacity": 1572864,
+            "allocations": 1,
+            "reuses": 0,
+            "current_bytes": 301989888,
+            "retired_bytes": 0,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5125,
+          "points": 1535298,
+          "device_used": 10606878720,
+          "torch_allocated": 4194556928,
+          "torch_reserved": 4859101184,
+          "storage": {
+            "points": 1535298,
+            "capacity": 1572864,
+            "allocations": 3,
+            "reuses": 2,
+            "current_bytes": 301989888,
+            "retired_bytes": 603979776,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5150,
+          "points": 1535298,
+          "device_used": 10606878720,
+          "torch_allocated": 4194259968,
+          "torch_reserved": 4859101184,
+          "storage": {
+            "points": 1535298,
+            "capacity": 1572864,
+            "allocations": 3,
+            "reuses": 2,
+            "current_bytes": 301989888,
+            "retired_bytes": 603979776,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5175,
+          "points": 1535298,
+          "device_used": 10606878720,
+          "torch_allocated": 4194797568,
+          "torch_reserved": 4859101184,
+          "storage": {
+            "points": 1535298,
+            "capacity": 1572864,
+            "allocations": 3,
+            "reuses": 2,
+            "current_bytes": 301989888,
+            "retired_bytes": 603979776,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5200,
+          "points": 1535298,
+          "device_used": 10606878720,
+          "torch_allocated": 4194285568,
+          "torch_reserved": 4859101184,
+          "storage": {
+            "points": 1535298,
+            "capacity": 1572864,
+            "allocations": 3,
+            "reuses": 2,
+            "current_bytes": 301989888,
+            "retired_bytes": 603979776,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5225,
+          "points": 1558835,
+          "device_used": 10697056256,
+          "torch_allocated": 4203425280,
+          "torch_reserved": 4949278720,
+          "storage": {
+            "points": 1558835,
+            "capacity": 1572864,
+            "allocations": 3,
+            "reuses": 6,
+            "current_bytes": 301989888,
+            "retired_bytes": 603979776,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5250,
+          "points": 1558835,
+          "device_used": 10697056256,
+          "torch_allocated": 4202915840,
+          "torch_reserved": 4949278720,
+          "storage": {
+            "points": 1558835,
+            "capacity": 1572864,
+            "allocations": 3,
+            "reuses": 6,
+            "current_bytes": 301989888,
+            "retired_bytes": 603979776,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5275,
+          "points": 1558835,
+          "device_used": 10697056256,
+          "torch_allocated": 4203291648,
+          "torch_reserved": 4949278720,
+          "storage": {
+            "points": 1558835,
+            "capacity": 1572864,
+            "allocations": 3,
+            "reuses": 6,
+            "current_bytes": 301989888,
+            "retired_bytes": 603979776,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5300,
+          "points": 1558835,
+          "device_used": 10697056256,
+          "torch_allocated": 4203427328,
+          "torch_reserved": 4949278720,
+          "storage": {
+            "points": 1558835,
+            "capacity": 1572864,
+            "allocations": 3,
+            "reuses": 6,
+            "current_bytes": 301989888,
+            "retired_bytes": 603979776,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5302,
+          "points": 1581742,
+          "device_used": 12280012800,
+          "torch_allocated": 843919360,
+          "torch_reserved": 5012193280,
+          "storage": {
+            "points": 1581742,
+            "capacity": 1638400,
+            "allocations": 5,
+            "reuses": 8,
+            "current_bytes": 314572800,
+            "retired_bytes": 918552576,
+            "pinned_bytes": 0,
+            "gradient_bytes": 294912000,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        }
+      ],
+      "sampled_device_peak_bytes": 10356961280
+    },
+    "goal-graph-a": {
+      "steady_ms": 13.200451062615723,
+      "total_s": 5.127736599883065,
+      "first_ms": 890.2825000695884,
+      "torch_peak_allocated": 5510045184,
+      "torch_peak_reserved": 6595543040,
+      "shared_graph_topologies": 1,
+      "source_sha256": {
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\benchmarks\\benchmark_forge_dynamic_sh.py": "9b526194f23cc78b565cb3fa5786230d40323d697c5459c5843b8a8b9f61f5e0",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\parameter_storage.py": "b6cc94a4dc3aa89b322515c98e697e28c91fd0ff74ce3bbdf343f46bdc7fcb0d",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\shared_storage.py": "37aa4c250f662ae8f59f14f008cc1e4277d5cddcf83c9cea354700093d62973c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\standard.py": "ebee6f91d86ab36a14b92693304b17b93dcc1ee1bf34b8231c3197bfc3bd6d14",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\tiles.py": "890ea02fde6d11c4e0a8e56223a28c0294ef0a92f6ee40bc32da99696d824076",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\tiles_subgroup.py": "d661d3110f1bc43a15f0bc6801cd9d88a651bc75724692292e3c64483e039de2",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\tile_workspace.py": "d4c2916e281f4cf24cc99f84d0d30eb57713f1556bdb73b1f8475e2b20007ca2",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\graph_adjoint.py": "8617cf420256b8ea63688c728108b46a0d66e9f0068bb38d44dda63667d89605",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\methods\\pipeline.py": "3f82c1e0004fb5292ca1a460d7a311275b7812ce01dbfbba63be507a5dea7400",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-forge-source\\_graph.py": "c64036a10fdac80c3171f3c702e96ba3c0172e37bbfe8e43b0cd18e19d725703",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-forge-source\\_torch_vulkan.py": "d4351fb4fd75dacd97d4227330610c39f08ee3a18f0963f3b92c32ebb22fd388",
+        "D:\\new_test_gswarp\\gaussian-splatting\\scene\\gaussian_model.py": "ab6664e2331073e88f33cfda216e17fd55600c30bc1aac95fe9b572c04bede37",
+        "D:\\new_test_gswarp\\gaussian-splatting\\train.py": "d9b3f5d052709eb48f8b2469771072a04bbcfbfccd66d42ada51830c245e2f8f"
+      },
+      "checkpoint_sha256": "2443fddb46fdf969b26ca1aef387ec9bf92a1dbeada356fe36f0f30e0908561c",
+      "clocks": {
+        "5001": 1702575.8863005,
+        "5002": 1702576.776583,
+        "5006": 1702576.8434327,
+        "5100": 1702578.0842751,
+        "5101": 1702578.2313224,
+        "5102": 1702578.2520704,
+        "5200": 1702579.5409781,
+        "5201": 1702579.5944444,
+        "5202": 1702579.6127889,
+        "5300": 1702580.90328,
+        "5301": 1702580.9777466,
+        "5302": 1702581.0140371
+      },
+      "memory": [
+        {
+          "iteration": 5001,
+          "points": 1512714,
+          "device_used": 6741450752,
+          "torch_allocated": 3287876608,
+          "torch_reserved": 3512729600,
+          "storage": {
+            "points": 1512714,
+            "capacity": 1572864,
+            "allocations": 1,
+            "reuses": 0,
+            "current_bytes": 301989888,
+            "retired_bytes": 0,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5002,
+          "points": 1512714,
+          "device_used": 8211668992,
+          "torch_allocated": 3307450368,
+          "torch_reserved": 3953131520,
+          "storage": {
+            "points": 1512714,
+            "capacity": 1572864,
+            "allocations": 1,
+            "reuses": 0,
+            "current_bytes": 301989888,
+            "retired_bytes": 0,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5025,
+          "points": 1512714,
+          "device_used": 9265225728,
+          "torch_allocated": 3309950976,
+          "torch_reserved": 4227858432,
+          "storage": {
+            "points": 1512714,
+            "capacity": 1572864,
+            "allocations": 1,
+            "reuses": 0,
+            "current_bytes": 301989888,
+            "retired_bytes": 0,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5050,
+          "points": 1512714,
+          "device_used": 9292488704,
+          "torch_allocated": 3309556224,
+          "torch_reserved": 4227858432,
+          "storage": {
+            "points": 1512714,
+            "capacity": 1572864,
+            "allocations": 1,
+            "reuses": 0,
+            "current_bytes": 301989888,
+            "retired_bytes": 0,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5075,
+          "points": 1512714,
+          "device_used": 9301925888,
+          "torch_allocated": 3309435904,
+          "torch_reserved": 4227858432,
+          "storage": {
+            "points": 1512714,
+            "capacity": 1572864,
+            "allocations": 1,
+            "reuses": 0,
+            "current_bytes": 301989888,
+            "retired_bytes": 0,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5100,
+          "points": 1512714,
+          "device_used": 9333907456,
+          "torch_allocated": 3309367296,
+          "torch_reserved": 4227858432,
+          "storage": {
+            "points": 1512714,
+            "capacity": 1572864,
+            "allocations": 1,
+            "reuses": 0,
+            "current_bytes": 301989888,
+            "retired_bytes": 0,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5125,
+          "points": 1535298,
+          "device_used": 11571568640,
+          "torch_allocated": 4194283520,
+          "torch_reserved": 5257560064,
+          "storage": {
+            "points": 1535298,
+            "capacity": 1572864,
+            "allocations": 3,
+            "reuses": 2,
+            "current_bytes": 301989888,
+            "retired_bytes": 603979776,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5150,
+          "points": 1535298,
+          "device_used": 11571568640,
+          "torch_allocated": 4194806784,
+          "torch_reserved": 5257560064,
+          "storage": {
+            "points": 1535298,
+            "capacity": 1572864,
+            "allocations": 3,
+            "reuses": 2,
+            "current_bytes": 301989888,
+            "retired_bytes": 603979776,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5175,
+          "points": 1535298,
+          "device_used": 11571568640,
+          "torch_allocated": 4194196992,
+          "torch_reserved": 5257560064,
+          "storage": {
+            "points": 1535298,
+            "capacity": 1572864,
+            "allocations": 3,
+            "reuses": 2,
+            "current_bytes": 301989888,
+            "retired_bytes": 603979776,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5200,
+          "points": 1535298,
+          "device_used": 11571568640,
+          "torch_allocated": 4194285568,
+          "torch_reserved": 5257560064,
+          "storage": {
+            "points": 1535298,
+            "capacity": 1572864,
+            "allocations": 3,
+            "reuses": 2,
+            "current_bytes": 301989888,
+            "retired_bytes": 603979776,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5225,
+          "points": 1558835,
+          "device_used": 11762409472,
+          "torch_allocated": 4203079680,
+          "torch_reserved": 5448400896,
+          "storage": {
+            "points": 1558835,
+            "capacity": 1572864,
+            "allocations": 3,
+            "reuses": 6,
+            "current_bytes": 301989888,
+            "retired_bytes": 603979776,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5250,
+          "points": 1558835,
+          "device_used": 11762409472,
+          "torch_allocated": 4203235840,
+          "torch_reserved": 5448400896,
+          "storage": {
+            "points": 1558835,
+            "capacity": 1572864,
+            "allocations": 3,
+            "reuses": 6,
+            "current_bytes": 301989888,
+            "retired_bytes": 603979776,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5275,
+          "points": 1558835,
+          "device_used": 11762409472,
+          "torch_allocated": 4203105792,
+          "torch_reserved": 5448400896,
+          "storage": {
+            "points": 1558835,
+            "capacity": 1572864,
+            "allocations": 3,
+            "reuses": 6,
+            "current_bytes": 301989888,
+            "retired_bytes": 603979776,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5300,
+          "points": 1558835,
+          "device_used": 11762409472,
+          "torch_allocated": 4203182592,
+          "torch_reserved": 5448400896,
+          "storage": {
+            "points": 1558835,
+            "capacity": 1572864,
+            "allocations": 3,
+            "reuses": 6,
+            "current_bytes": 301989888,
+            "retired_bytes": 603979776,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5302,
+          "points": 1581742,
+          "device_used": 13404086272,
+          "torch_allocated": 843718656,
+          "torch_reserved": 5286920192,
+          "storage": {
+            "points": 1581742,
+            "capacity": 1638400,
+            "allocations": 5,
+            "reuses": 8,
+            "current_bytes": 314572800,
+            "retired_bytes": 918552576,
+            "pinned_bytes": 0,
+            "gradient_bytes": 294912000,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        }
+      ],
+      "sampled_device_peak_bytes": 10765905920
+    },
+    "goal-graph-retire-a": {
+      "steady_ms": 13.416437234016175,
+      "total_s": 5.207640300039202,
+      "first_ms": 887.7316999714822,
+      "torch_peak_allocated": 5228425728,
+      "torch_peak_reserved": 6096420864,
+      "shared_graph_topologies": 1,
+      "source_sha256": {
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\benchmarks\\benchmark_forge_dynamic_sh.py": "9b526194f23cc78b565cb3fa5786230d40323d697c5459c5843b8a8b9f61f5e0",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\parameter_storage.py": "b6cc94a4dc3aa89b322515c98e697e28c91fd0ff74ce3bbdf343f46bdc7fcb0d",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\shared_storage.py": "37aa4c250f662ae8f59f14f008cc1e4277d5cddcf83c9cea354700093d62973c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\standard.py": "ebee6f91d86ab36a14b92693304b17b93dcc1ee1bf34b8231c3197bfc3bd6d14",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\tiles.py": "890ea02fde6d11c4e0a8e56223a28c0294ef0a92f6ee40bc32da99696d824076",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\tiles_subgroup.py": "d661d3110f1bc43a15f0bc6801cd9d88a651bc75724692292e3c64483e039de2",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\tile_workspace.py": "d4c2916e281f4cf24cc99f84d0d30eb57713f1556bdb73b1f8475e2b20007ca2",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\graph_adjoint.py": "8617cf420256b8ea63688c728108b46a0d66e9f0068bb38d44dda63667d89605",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\methods\\pipeline.py": "3f82c1e0004fb5292ca1a460d7a311275b7812ce01dbfbba63be507a5dea7400",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-forge-source\\_graph.py": "a82054cfca0f78cf6591abd291add6913f5e29d45a278e0857b9ad87cd126835",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-forge-source\\_torch_vulkan.py": "d4351fb4fd75dacd97d4227330610c39f08ee3a18f0963f3b92c32ebb22fd388",
+        "D:\\new_test_gswarp\\gaussian-splatting\\scene\\gaussian_model.py": "ab6664e2331073e88f33cfda216e17fd55600c30bc1aac95fe9b572c04bede37",
+        "D:\\new_test_gswarp\\gaussian-splatting\\train.py": "d9b3f5d052709eb48f8b2469771072a04bbcfbfccd66d42ada51830c245e2f8f"
+      },
+      "checkpoint_sha256": "2443fddb46fdf969b26ca1aef387ec9bf92a1dbeada356fe36f0f30e0908561c",
+      "clocks": {
+        "5001": 1702752.4818724,
+        "5002": 1702753.3696041,
+        "5006": 1702753.4281385,
+        "5100": 1702754.6892836,
+        "5101": 1702754.7847505,
+        "5102": 1702754.8040934,
+        "5200": 1702756.1044307,
+        "5201": 1702756.2052599,
+        "5202": 1702756.2226356,
+        "5300": 1702757.5221433,
+        "5301": 1702757.6527166,
+        "5302": 1702757.6895127
+      },
+      "memory": [
+        {
+          "iteration": 5001,
+          "points": 1512714,
+          "device_used": 6741450752,
+          "torch_allocated": 3287876608,
+          "torch_reserved": 3512729600,
+          "storage": {
+            "points": 1512714,
+            "capacity": 1572864,
+            "allocations": 1,
+            "reuses": 0,
+            "current_bytes": 301989888,
+            "retired_bytes": 0,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5002,
+          "points": 1512714,
+          "device_used": 8211668992,
+          "torch_allocated": 3307450368,
+          "torch_reserved": 3953131520,
+          "storage": {
+            "points": 1512714,
+            "capacity": 1572864,
+            "allocations": 1,
+            "reuses": 0,
+            "current_bytes": 301989888,
+            "retired_bytes": 0,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5025,
+          "points": 1512714,
+          "device_used": 8426364928,
+          "torch_allocated": 3309950976,
+          "torch_reserved": 3955228672,
+          "storage": {
+            "points": 1512714,
+            "capacity": 1572864,
+            "allocations": 1,
+            "reuses": 0,
+            "current_bytes": 301989888,
+            "retired_bytes": 0,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5050,
+          "points": 1512714,
+          "device_used": 8453627904,
+          "torch_allocated": 3309556224,
+          "torch_reserved": 3955228672,
+          "storage": {
+            "points": 1512714,
+            "capacity": 1572864,
+            "allocations": 1,
+            "reuses": 0,
+            "current_bytes": 301989888,
+            "retired_bytes": 0,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5075,
+          "points": 1512714,
+          "device_used": 8463065088,
+          "torch_allocated": 3309435904,
+          "torch_reserved": 3955228672,
+          "storage": {
+            "points": 1512714,
+            "capacity": 1572864,
+            "allocations": 1,
+            "reuses": 0,
+            "current_bytes": 301989888,
+            "retired_bytes": 0,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5100,
+          "points": 1512714,
+          "device_used": 8495046656,
+          "torch_allocated": 3309367296,
+          "torch_reserved": 3955228672,
+          "storage": {
+            "points": 1512714,
+            "capacity": 1572864,
+            "allocations": 1,
+            "reuses": 0,
+            "current_bytes": 301989888,
+            "retired_bytes": 0,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5125,
+          "points": 1535298,
+          "device_used": 10606878720,
+          "torch_allocated": 4194556928,
+          "torch_reserved": 4859101184,
+          "storage": {
+            "points": 1535298,
+            "capacity": 1572864,
+            "allocations": 3,
+            "reuses": 2,
+            "current_bytes": 301989888,
+            "retired_bytes": 603979776,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5150,
+          "points": 1535298,
+          "device_used": 10606878720,
+          "torch_allocated": 4194259968,
+          "torch_reserved": 4859101184,
+          "storage": {
+            "points": 1535298,
+            "capacity": 1572864,
+            "allocations": 3,
+            "reuses": 2,
+            "current_bytes": 301989888,
+            "retired_bytes": 603979776,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5175,
+          "points": 1535298,
+          "device_used": 10606878720,
+          "torch_allocated": 4194797568,
+          "torch_reserved": 4859101184,
+          "storage": {
+            "points": 1535298,
+            "capacity": 1572864,
+            "allocations": 3,
+            "reuses": 2,
+            "current_bytes": 301989888,
+            "retired_bytes": 603979776,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5200,
+          "points": 1535298,
+          "device_used": 10606878720,
+          "torch_allocated": 4194285568,
+          "torch_reserved": 4859101184,
+          "storage": {
+            "points": 1535298,
+            "capacity": 1572864,
+            "allocations": 3,
+            "reuses": 2,
+            "current_bytes": 301989888,
+            "retired_bytes": 603979776,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5225,
+          "points": 1558835,
+          "device_used": 10697056256,
+          "torch_allocated": 4203425280,
+          "torch_reserved": 4949278720,
+          "storage": {
+            "points": 1558835,
+            "capacity": 1572864,
+            "allocations": 3,
+            "reuses": 6,
+            "current_bytes": 301989888,
+            "retired_bytes": 603979776,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5250,
+          "points": 1558835,
+          "device_used": 10697056256,
+          "torch_allocated": 4202915840,
+          "torch_reserved": 4949278720,
+          "storage": {
+            "points": 1558835,
+            "capacity": 1572864,
+            "allocations": 3,
+            "reuses": 6,
+            "current_bytes": 301989888,
+            "retired_bytes": 603979776,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5275,
+          "points": 1558835,
+          "device_used": 10697056256,
+          "torch_allocated": 4203291648,
+          "torch_reserved": 4949278720,
+          "storage": {
+            "points": 1558835,
+            "capacity": 1572864,
+            "allocations": 3,
+            "reuses": 6,
+            "current_bytes": 301989888,
+            "retired_bytes": 603979776,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5300,
+          "points": 1558835,
+          "device_used": 10697056256,
+          "torch_allocated": 4203427328,
+          "torch_reserved": 4949278720,
+          "storage": {
+            "points": 1558835,
+            "capacity": 1572864,
+            "allocations": 3,
+            "reuses": 6,
+            "current_bytes": 301989888,
+            "retired_bytes": 603979776,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5302,
+          "points": 1581742,
+          "device_used": 12563128320,
+          "torch_allocated": 843919360,
+          "torch_reserved": 5012193280,
+          "storage": {
+            "points": 1581742,
+            "capacity": 1638400,
+            "allocations": 5,
+            "reuses": 8,
+            "current_bytes": 314572800,
+            "retired_bytes": 918552576,
+            "pinned_bytes": 0,
+            "gradient_bytes": 294912000,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        }
+      ],
+      "sampled_device_peak_bytes": 9443127296
+    },
+    "goal-graph-prepared-a": {
+      "steady_ms": 13.198387234451923,
+      "total_s": 5.176094900118187,
+      "first_ms": 885.9419000800699,
+      "torch_peak_allocated": 5228425728,
+      "torch_peak_reserved": 6096420864,
+      "shared_graph_topologies": 1,
+      "source_sha256": {
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\benchmarks\\benchmark_forge_dynamic_sh.py": "9b526194f23cc78b565cb3fa5786230d40323d697c5459c5843b8a8b9f61f5e0",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\parameter_storage.py": "b6cc94a4dc3aa89b322515c98e697e28c91fd0ff74ce3bbdf343f46bdc7fcb0d",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\shared_storage.py": "37aa4c250f662ae8f59f14f008cc1e4277d5cddcf83c9cea354700093d62973c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\standard.py": "ebee6f91d86ab36a14b92693304b17b93dcc1ee1bf34b8231c3197bfc3bd6d14",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\tiles.py": "890ea02fde6d11c4e0a8e56223a28c0294ef0a92f6ee40bc32da99696d824076",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\tiles_subgroup.py": "d661d3110f1bc43a15f0bc6801cd9d88a651bc75724692292e3c64483e039de2",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\tile_workspace.py": "d4c2916e281f4cf24cc99f84d0d30eb57713f1556bdb73b1f8475e2b20007ca2",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\backends\\forge\\graph_adjoint.py": "90866e6fbf6f181f23990545edfd783fe2b753936b24502c3a63593aae0b67a1",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\gswarp-unified\\gswarp\\_internal\\methods\\pipeline.py": "3f82c1e0004fb5292ca1a460d7a311275b7812ce01dbfbba63be507a5dea7400",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-forge-source\\_graph.py": "a82054cfca0f78cf6591abd291add6913f5e29d45a278e0857b9ad87cd126835",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-forge-source\\_torch_vulkan.py": "d4351fb4fd75dacd97d4227330610c39f08ee3a18f0963f3b92c32ebb22fd388",
+        "D:\\new_test_gswarp\\gaussian-splatting\\scene\\gaussian_model.py": "ab6664e2331073e88f33cfda216e17fd55600c30bc1aac95fe9b572c04bede37",
+        "D:\\new_test_gswarp\\gaussian-splatting\\train.py": "d9b3f5d052709eb48f8b2469771072a04bbcfbfccd66d42ada51830c245e2f8f"
+      },
+      "checkpoint_sha256": "2443fddb46fdf969b26ca1aef387ec9bf92a1dbeada356fe36f0f30e0908561c",
+      "clocks": {
+        "5001": 1702917.4106454,
+        "5002": 1702918.2965873,
+        "5006": 1702918.3589287,
+        "5100": 1702919.5995771,
+        "5101": 1702919.6987,
+        "5102": 1702919.7195288,
+        "5200": 1702921.0124102,
+        "5201": 1702921.1239591,
+        "5202": 1702921.1415194,
+        "5300": 1702922.4263761,
+        "5301": 1702922.5505381,
+        "5302": 1702922.5867403
+      },
+      "memory": [
+        {
+          "iteration": 5001,
+          "points": 1512714,
+          "device_used": 6741450752,
+          "torch_allocated": 3287876608,
+          "torch_reserved": 3512729600,
+          "storage": {
+            "points": 1512714,
+            "capacity": 1572864,
+            "allocations": 1,
+            "reuses": 0,
+            "current_bytes": 301989888,
+            "retired_bytes": 0,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5002,
+          "points": 1512714,
+          "device_used": 8211668992,
+          "torch_allocated": 3307450368,
+          "torch_reserved": 3953131520,
+          "storage": {
+            "points": 1512714,
+            "capacity": 1572864,
+            "allocations": 1,
+            "reuses": 0,
+            "current_bytes": 301989888,
+            "retired_bytes": 0,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5025,
+          "points": 1512714,
+          "device_used": 8426364928,
+          "torch_allocated": 3309950976,
+          "torch_reserved": 3955228672,
+          "storage": {
+            "points": 1512714,
+            "capacity": 1572864,
+            "allocations": 1,
+            "reuses": 0,
+            "current_bytes": 301989888,
+            "retired_bytes": 0,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5050,
+          "points": 1512714,
+          "device_used": 8453627904,
+          "torch_allocated": 3309556736,
+          "torch_reserved": 3955228672,
+          "storage": {
+            "points": 1512714,
+            "capacity": 1572864,
+            "allocations": 1,
+            "reuses": 0,
+            "current_bytes": 301989888,
+            "retired_bytes": 0,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5075,
+          "points": 1512714,
+          "device_used": 8463065088,
+          "torch_allocated": 3309435904,
+          "torch_reserved": 3955228672,
+          "storage": {
+            "points": 1512714,
+            "capacity": 1572864,
+            "allocations": 1,
+            "reuses": 0,
+            "current_bytes": 301989888,
+            "retired_bytes": 0,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5100,
+          "points": 1512714,
+          "device_used": 8495046656,
+          "torch_allocated": 3309367296,
+          "torch_reserved": 3955228672,
+          "storage": {
+            "points": 1512714,
+            "capacity": 1572864,
+            "allocations": 1,
+            "reuses": 0,
+            "current_bytes": 301989888,
+            "retired_bytes": 0,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5125,
+          "points": 1535298,
+          "device_used": 10606878720,
+          "torch_allocated": 4194556928,
+          "torch_reserved": 4859101184,
+          "storage": {
+            "points": 1535298,
+            "capacity": 1572864,
+            "allocations": 3,
+            "reuses": 2,
+            "current_bytes": 301989888,
+            "retired_bytes": 603979776,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5150,
+          "points": 1535298,
+          "device_used": 10606878720,
+          "torch_allocated": 4194259968,
+          "torch_reserved": 4859101184,
+          "storage": {
+            "points": 1535298,
+            "capacity": 1572864,
+            "allocations": 3,
+            "reuses": 2,
+            "current_bytes": 301989888,
+            "retired_bytes": 603979776,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5175,
+          "points": 1535298,
+          "device_used": 10606878720,
+          "torch_allocated": 4194797568,
+          "torch_reserved": 4859101184,
+          "storage": {
+            "points": 1535298,
+            "capacity": 1572864,
+            "allocations": 3,
+            "reuses": 2,
+            "current_bytes": 301989888,
+            "retired_bytes": 603979776,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5200,
+          "points": 1535298,
+          "device_used": 10606878720,
+          "torch_allocated": 4194285568,
+          "torch_reserved": 4859101184,
+          "storage": {
+            "points": 1535298,
+            "capacity": 1572864,
+            "allocations": 3,
+            "reuses": 2,
+            "current_bytes": 301989888,
+            "retired_bytes": 603979776,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5225,
+          "points": 1558835,
+          "device_used": 10697056256,
+          "torch_allocated": 4203425280,
+          "torch_reserved": 4949278720,
+          "storage": {
+            "points": 1558835,
+            "capacity": 1572864,
+            "allocations": 3,
+            "reuses": 6,
+            "current_bytes": 301989888,
+            "retired_bytes": 603979776,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5250,
+          "points": 1558835,
+          "device_used": 10697056256,
+          "torch_allocated": 4202915840,
+          "torch_reserved": 4949278720,
+          "storage": {
+            "points": 1558835,
+            "capacity": 1572864,
+            "allocations": 3,
+            "reuses": 6,
+            "current_bytes": 301989888,
+            "retired_bytes": 603979776,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5275,
+          "points": 1558835,
+          "device_used": 10697056256,
+          "torch_allocated": 4203291648,
+          "torch_reserved": 4949278720,
+          "storage": {
+            "points": 1558835,
+            "capacity": 1572864,
+            "allocations": 3,
+            "reuses": 6,
+            "current_bytes": 301989888,
+            "retired_bytes": 603979776,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5300,
+          "points": 1558835,
+          "device_used": 10697056256,
+          "torch_allocated": 4203427328,
+          "torch_reserved": 4949278720,
+          "storage": {
+            "points": 1558835,
+            "capacity": 1572864,
+            "allocations": 3,
+            "reuses": 6,
+            "current_bytes": 301989888,
+            "retired_bytes": 603979776,
+            "pinned_bytes": 0,
+            "gradient_bytes": 283115520,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        },
+        {
+          "iteration": 5302,
+          "points": 1581742,
+          "device_used": 12563128320,
+          "torch_allocated": 843919360,
+          "torch_reserved": 5012193280,
+          "storage": {
+            "points": 1581742,
+            "capacity": 1638400,
+            "allocations": 5,
+            "reuses": 8,
+            "current_bytes": 314572800,
+            "retired_bytes": 918552576,
+            "pinned_bytes": 0,
+            "gradient_bytes": 294912000,
+            "retired_gradient_bytes": 0,
+            "cache_moments": false
+          }
+        }
+      ],
+      "sampled_device_peak_bytes": 9916559360
+    }
+  },
+  "fixed_storage": {
+    "rows": [
+      {
+        "graph": false,
+        "ms_per_step": 0.3631304996088147,
+        "allocated": 2360832,
+        "reserved": 4194304
+      },
+      {
+        "graph": true,
+        "ms_per_step": 0.2740690007340163,
+        "allocated": 2360832,
+        "reserved": 4194304
+      },
+      {
+        "graph": true,
+        "ms_per_step": 0.2775010000914335,
+        "allocated": 2360832,
+        "reserved": 4194304
+      },
+      {
+        "graph": false,
+        "ms_per_step": 0.5263445002492517,
+        "allocated": 2360832,
+        "reserved": 4194304
+      }
+    ],
+    "uuid": "a69ec138-0e30-8d1e-e299-4a0f2a2a6645",
+    "source_sha256": {
+      "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-forge-source\\_graph.py": "a82054cfca0f78cf6591abd291add6913f5e29d45a278e0857b9ad87cd126835",
+      "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-forge-source\\_torch_vulkan.py": "d4351fb4fd75dacd97d4227330610c39f08ee3a18f0963f3b92c32ebb22fd388"
+    },
+    "scope": "262144 f32, 8 identical increments; fixed prepared binding; Torch producer and consumer; 200 steady steps, ABBA"
+  },
+  "fixed_storage_benchmark": "\"\"\"Fixed-storage Torch producer -> eight Forge kernels -> Torch consumer.\"\"\"\nfrom contextlib import ExitStack\nimport hashlib\nimport json\nimport os\nfrom pathlib import Path\nimport statistics\nimport sys\nimport time\n\nimport torch\nimport taichi_forge as ti\nfrom taichi_forge.graph import _graph\nfrom taichi_forge.interop import _torch_vulkan\n\ntag = sys.argv[1]\nPath(tag + '-worker-pid.txt').write_text(str(os.getpid()))\ntorch.set_num_threads(4)\nti.init(arch=ti.vulkan, enable_fallback=False)\n\n@ti.kernel\ndef add(x: ti.types.ndarray(ti.f32, 1)):\n    for i in x:\n        x[i] += 0.25\n\nbuilder = ti.graph.GraphBuilder()\narg = ti.graph.Arg(ti.graph.ArgKind.NDARRAY, 'x', ti.f32, ndim=1)\nfor _ in range(8):\n    builder.dispatch(add, arg)\ngraph = builder.compile()\nrows = []\nwith ti.interop.TorchVulkanBuffer(ti.f32, 262144) as owner:\n    with ti.interop.torch_access_session([owner]) as session:\n        x, = session.tensors\n        view, = session.prepare(x)\n        binding = graph.bind(dict(x=view))\n        y = torch.empty_like(x)\n        def step(use_graph):\n            x.add_(0.125)\n            with ti.interop.vulkan_access((view,)):\n                if use_graph:\n                    graph.run(binding)\n                else:\n                    for _ in range(8):\n                        add(view)\n            y.copy_(x)\n        for arm in (False, True):\n            x.zero_()\n            for _ in range(5):\n                step(arm)\n        torch.cuda.synchronize()\n        for arm in (False, True, True, False):\n            x.zero_()\n            torch.cuda.synchronize()\n            before = ti.lang.impl.get_runtime().prog._runtime_statistics_snapshot()['synchronization']\n            torch.cuda.reset_peak_memory_stats()\n            start = time.perf_counter()\n            for _ in range(200):\n                step(arm)\n            after = ti.lang.impl.get_runtime().prog._runtime_statistics_snapshot()['synchronization']\n            torch.cuda.synchronize()\n            elapsed = time.perf_counter() - start\n            assert torch.equal(y, torch.full_like(y, 425))\n            assert before['program_syncs'] == after['program_syncs']\n            assert before['completion_waits'] == after['completion_waits']\n            rows.append(dict(graph=arm, ms_per_step=elapsed * 5,\n                             allocated=torch.cuda.max_memory_allocated(),\n                             reserved=torch.cuda.max_memory_reserved()))\ngraph.close()\nresult = dict(rows=rows, uuid=str(torch.cuda.get_device_properties(0).uuid),\n              source_sha256={m.__file__:hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest()\n                             for m in (_graph, _torch_vulkan)},\n              scope='262144 f32, 8 identical increments; fixed prepared binding; Torch producer and consumer; 200 steady steps, ABBA')\nPath(tag+'.json').write_text(json.dumps(result, indent=2))\nprint(json.dumps(rows))\n",
+  "candidate_patch_sha256": "b2f5a6aba83c22c3b92abcc305d97c0f5bf6233c5fda65fadddf973b759acb48",
+  "validation": {
+    "torch_vulkan": 12,
+    "cpu_binding_set": 8,
+    "vulkan_native_storage": 3,
+    "gswarp_lifecycle_and_transport": 2,
+    "installed_source_focus": 2
+  },
+  "limits": [
+    "Fixed-storage benchmark is eight increments over 262144 f32 values with Torch producer/consumer, not a 3DGS speedup.",
+    "Explicit Graph bindings retain views intentionally. Ordinary dictionary replay releases transient scoped views from its internal cache.",
+    "Independent execution domains still reject these session views; only the Program compute queue has the semaphore dependency.",
+    "NVML sampled device memory is not an exact per-process allocation peak."
+  ]
+}
