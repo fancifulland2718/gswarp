@@ -160,6 +160,7 @@ def sample(args, projection_modes=None):
         result["adam_correctness"] = compare_updates()
     if args.compare_density:
         from densification_stats import update_stats
+        from gswarp.training import update_densification_stats
     if args.compare_loss_graph:
         t = perf_counter()
         rgb = torch.zeros_like(targets[0], device="cuda", requires_grad=True)
@@ -262,16 +263,7 @@ def sample(args, projection_modes=None):
                         if mode in ("warp_stats", "cuda_stats"):
                             update_stats(out[1], xy.grad, radii_max, accum, denom)
                         elif mode == "mask_stats":
-                            positive = out[1] > 0
-                            radii_max.copy_(
-                                torch.where(positive, torch.maximum(radii_max, out[1]), radii_max)
-                            )
-                            accum.add_(
-                                torch.where(
-                                    positive[:, None], torch.norm(xy.grad[:, :2], dim=-1, keepdim=True), 0.0
-                                )
-                            )
-                            denom.add_(positive[:, None])
+                            update_densification_stats(out[1], xy.grad, radii_max, accum, denom)
                         else:
                             radii_max[visible] = torch.maximum(radii_max[visible], out[1][visible])
                             accum[visible] += torch.norm(xy.grad[visible, :2], dim=-1, keepdim=True)
