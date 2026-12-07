@@ -109,3 +109,8 @@ Forge 开发提交 `44a4e36d7` 加入了按 CUDA 流完成情况释放临时持�
 SH 参数保留容量，Adam 矩默认使用普通 Torch 存储；`share_rest_gradient=True` 可另行复用共享梯度，
 保留的旧梯度或原生视图会阻止覆盖。动态存储及共享梯度保持显式接入；参见
 [接口约定与连续 Truck 实测](forge_full_scene_training.md#动态点数的共享-sh-存储)。
+
+标准 Vulkan 光栅在同卡 Torch CUDA、大规模原生分桶且使用完整标准阶段时，默认保留前向
+中间值供反向消费，公开输出成组发布。动态长度复用相容容量，特殊阶段和不满足条件的输入
+使用原传输路径。子组浮点归约由 32-lane 与 relative-shuffle 能力决定；通用归约保留回退。
+[接口范围、首步成本及完整训练对照](forge_full_scene_training.md#vulkan-中间值驻留与子组归约2026-12-08)。

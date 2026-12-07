@@ -46,7 +46,8 @@ def main():
     import train
     import taichi_forge as ti
     from gswarp.forge import VulkanSHStorage, vulkan_sh_parameters
-    from gswarp._internal.backends.forge import runtime, parameter_storage
+    from gswarp._internal.backends.forge import runtime, parameter_storage, shared_storage, standard, tiles, tiles_subgroup
+    from gswarp._internal.methods import pipeline
     torch.set_num_threads(4)
     safe = [np._core.multiarray.scalar, np.dtype, type(np.dtype(np.float64)), type(np.dtype(np.float32))]
     with torch.serialization.safe_globals(safe):
@@ -61,6 +62,8 @@ def main():
     result = dict(arm=args.arm, steps=args.steps, idle_mib=args.idle_mib, verify_edits=args.verify_edits,
                   share_rest_gradient=args.share_rest_gradient, cache_moments=args.cache_moments,
                   trace_stable=args.trace_stable, defer_loss_readback=args.defer_loss_readback,
+                  resident_frame=os.getenv('GSWARP_FORGE_RESIDENT_FRAME', '1'),
+                  subgroup_sum=os.getenv('GSWARP_FORGE_SUBGROUP_SUM', 'auto'),
                   checkpoint_sha256=hashlib.sha256(args.checkpoint.read_bytes()).hexdigest(),
                   rows=[], topology=[], memory=[], clocks={})
     scope = ExitStack()
@@ -243,7 +246,9 @@ def main():
         result['uuid'] = str(torch.cuda.get_device_properties(0).uuid)
         result['vulkan'] = ti.lang.impl.get_runtime().prog._vulkan_runtime_diagnostics()['device_json']
         result['source_sha256'] = {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in
-                                   (Path(__file__), Path(parameter_storage.__file__), args.trainer/'scene/gaussian_model.py', args.trainer/'train.py')}
+                                   (Path(__file__), *(Path(m.__file__) for m in
+                                    (parameter_storage, shared_storage, standard, tiles, tiles_subgroup, pipeline)),
+                                    args.trainer/'scene/gaussian_model.py', args.trainer/'train.py')}
         result['torch_peak_allocated'] = torch.cuda.max_memory_allocated()
         result['torch_peak_reserved'] = torch.cuda.max_memory_reserved()
     finally:
