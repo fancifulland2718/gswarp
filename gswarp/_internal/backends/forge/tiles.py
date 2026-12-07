@@ -668,7 +668,8 @@ def _cuda_raster_caps(generation):
 # Gaussian count and mean pairs per tile). An unknown class keeps the device default.
 _grouped_5090 = frozenset({(1024, 65536, 256), (1024, 4096, 16),
                            (4096, 65536, 128), (4096, 4096, 8)})
-_dense_rgb_5090 = frozenset({(4096, 2097152, 512), (4096, 2097152, 1024)})
+_sparse_sh_5090 = frozenset({(4096, 2097152, 512), (4096, 2097152, 1024)})
+_dense_rgb_5090 = _sparse_sh_5090 | {(4096, 2097152, 2048)}
 _grouped_no_depth_cuda_5090 = _dense_rgb_5090 | {(4096, 131072, 256), (4096, 262144, 256)}
 _shared_cuda_5090 = frozenset({(512, 65536, 512), (1024, 65536, 256), (4096, 65536, 128)})
 _shared_vulkan_5090 = _shared_cuda_5090 | _grouped_5090 | {
@@ -688,7 +689,7 @@ def _is_5090(arch, caps):
 
 
 def prefer_sparse_sh(workload):
-    if _workload_key(workload) not in _dense_rgb_5090:
+    if _workload_key(workload) not in _sparse_sh_5090:
         return False
     arch = active_arch()
     generation = ti.lang.impl.runtime_generation()

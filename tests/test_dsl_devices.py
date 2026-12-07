@@ -79,7 +79,7 @@ class DeviceTests(unittest.TestCase):
         for arch, caps, grouped, original in (
             (tiles.ti.cuda, cuda, "warp32_subgroup", "warp32"), (tiles.ti.vulkan, vk, "subgroup", "pixel"),
         ):
-            for pairs in (983356, 1347618):
+            for pairs in (983356, 1347618, 2900000):
                 work = (2170, 1512714, pairs)
                 for depth, expected in ((False, grouped), (True, original)):
                     route = tiles.select_raster("auto", arch, caps, work, with_depth=depth)
