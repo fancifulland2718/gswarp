@@ -1,0 +1,813 @@
+{
+  "previous_gswarp": "e2db3ff",
+  "gswarp": "343d180",
+  "forge": "b0ca8e66f",
+  "forge_native": "270846d4",
+  "python": "3.14.3",
+  "torch": "2.11.0+cu130",
+  "uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "checkpoint_sha256": "2443fddb46fdf969b26ca1aef387ec9bf92a1dbeada356fe36f0f30e0908561c",
+  "camera_sequence_sha256": "60133c5ffd53a1350f6935dbaa58810a4b0a732e1a31e70ef4d106f7d55d9719",
+  "method": {
+    "training": "Truck SH3, same checkpoint 5000, 101 updates in fresh processes, 979x546, L1+DSSIM, densification statistics, Adam and topology change at step 5100. 5006..5099 is the ordinary-step mean of each process. Reported medians are across processes; no profiler in these windows.",
+    "arms": "regular: Graphdeco produces one concatenated SH tensor. integrated: passes the two original leaf tensors to the public standard rasterizer. managed: enrolls both leaf tensors and Adam state at initialization and again after topology change. Training windows include enrollment. Independent profiler captures enroll before the sample to measure steady transport.",
+    "graph": "The experimental recorder submits the same grouped Vulkan adjoints with symbolic Forge Graph arguments. Staging and ownership transfers are outside the recording. Fresh independent runs for timings. The bound-Graph diagnostic also keys bindings by array identity and scalar values.",
+    "replay": "Fixed camera with the same checkpoint and immutable weights for 24 alternating pairs after four warmups per arm. Includes rendering, loss and backward, excluding Adam and statistics. The training windows use 101 real cameras in the usual changing sequence.",
+    "trace": "CUDA copyKind 8 is device-to-device. Numerical probes restore the same model and optimizer for a single camera. Inactive gradients and mixed trainability are also covered in regression tests."
+  },
+  "training_summary": {
+    "vulkan": {
+      "regular": {
+        "n": 6,
+        "first_ms": 1253.2212501391768,
+        "steady_ms": 21.167680850262414,
+        "total_s": 3.4763928500469774
+      },
+      "integrated": {
+        "n": 6,
+        "first_ms": 1170.246300054714,
+        "steady_ms": 19.587409042287618,
+        "total_s": 3.2363603500416502
+      },
+      "managed": {
+        "n": 6,
+        "first_ms": 1149.4229501113296,
+        "steady_ms": 19.378185638801213,
+        "total_s": 3.1971118000801653
+      },
+      "integrated-graph": {
+        "n": 2,
+        "first_ms": 1224.7497498756275,
+        "steady_ms": 19.68718510482738,
+        "total_s": 3.2989892000332475
+      },
+      "managed-graph": {
+        "n": 2,
+        "first_ms": 1194.5034499512985,
+        "steady_ms": 19.428431383393544,
+        "total_s": 3.2401537499390543
+      }
+    },
+    "cuda": {
+      "regular": {
+        "n": 2,
+        "first_ms": 1119.5288500748575,
+        "steady_ms": 13.618021275838242,
+        "total_s": 2.565430050017312
+      },
+      "integrated": {
+        "n": 2,
+        "first_ms": 1126.439500018023,
+        "steady_ms": 12.36556648856346,
+        "total_s": 2.460313600022346
+      }
+    }
+  },
+  "training_windows": {
+    "vulkan": {
+      "regular": [
+        {
+          "name": "window-confirm-sh-vulkan-regular-1-vulkan",
+          "first_ms": 1363.5741998441517,
+          "steady_ms": 22.655056383302238,
+          "total_s": 3.8566906000487506,
+          "densification_ms": 81.99640014208853,
+          "final_points": 1535303,
+          "loss_5101": 0.056666672229766846
+        },
+        {
+          "name": "window-confirm-sh-vulkan-regular-6-vulkan",
+          "first_ms": 1164.8983000777662,
+          "steady_ms": 20.832498934357723,
+          "total_s": 3.3335965999867767,
+          "densification_ms": 87.85500004887581,
+          "final_points": 1535302,
+          "loss_5101": 0.05644497275352478
+        },
+        {
+          "name": "window-final-sh-vulkan-regular-1-vulkan",
+          "first_ms": 1320.2009000815451,
+          "steady_ms": 21.50286276616711,
+          "total_s": 3.687164600007236,
+          "densification_ms": 88.24499999172986,
+          "final_points": 1535304,
+          "loss_5101": 0.056668203324079514
+        },
+        {
+          "name": "window-final-sh-vulkan-regular-10-vulkan",
+          "first_ms": 1332.012499915436,
+          "steady_ms": 21.9285542571402,
+          "total_s": 3.6104530999436975,
+          "densification_ms": 78.96870002150536,
+          "final_points": 1535304,
+          "loss_5101": 0.05696604400873184
+        },
+        {
+          "name": "window-final-sh-vulkan-regular-11-vulkan",
+          "first_ms": 1172.192299971357,
+          "steady_ms": 20.740656382800577,
+          "total_s": 3.33004039991647,
+          "densification_ms": 87.06269995309412,
+          "final_points": 1535303,
+          "loss_5101": 0.05666733160614967
+        },
+        {
+          "name": "window-final-sh-vulkan-regular-16-vulkan",
+          "first_ms": 1186.2416001968086,
+          "steady_ms": 20.695424467780963,
+          "total_s": 3.3423326001502573,
+          "densification_ms": 86.7459001019597,
+          "final_points": 1535302,
+          "loss_5101": 0.05666875094175339
+        }
+      ],
+      "integrated": [
+        {
+          "name": "window-confirm-sh-vulkan-integrated-2-vulkan",
+          "first_ms": 1251.1458001099527,
+          "steady_ms": 19.632298935284005,
+          "total_s": 3.3109311000443995,
+          "densification_ms": 97.65559993684292,
+          "final_points": 1535301,
+          "loss_5101": 0.05666762962937355
+        },
+        {
+          "name": "window-confirm-sh-vulkan-integrated-5-vulkan",
+          "first_ms": 1168.969500111416,
+          "steady_ms": 19.54251914929123,
+          "total_s": 3.233651400078088,
+          "densification_ms": 106.74860002472997,
+          "final_points": 1535303,
+          "loss_5101": 0.05669116973876953
+        },
+        {
+          "name": "window-final-sh-vulkan-integrated-12-vulkan",
+          "first_ms": 1160.1317999884486,
+          "steady_ms": 19.40710531755727,
+          "total_s": 3.2096456000581384,
+          "densification_ms": 111.19129997678101,
+          "final_points": 1535302,
+          "loss_5101": 0.05666898190975189
+        },
+        {
+          "name": "window-final-sh-vulkan-integrated-15-vulkan",
+          "first_ms": 1148.3940999023616,
+          "steady_ms": 19.396008510003856,
+          "total_s": 3.181560300057754,
+          "densification_ms": 94.07460014335811,
+          "final_points": 1535303,
+          "loss_5101": 0.05666859447956085
+        },
+        {
+          "name": "window-final-sh-vulkan-integrated-2-vulkan",
+          "first_ms": 1190.953800221905,
+          "steady_ms": 20.468727660741894,
+          "total_s": 3.328997900011018,
+          "densification_ms": 99.1894998587668,
+          "final_points": 1535304,
+          "loss_5101": 0.056692369282245636
+        },
+        {
+          "name": "window-final-sh-vulkan-integrated-9-vulkan",
+          "first_ms": 1171.5230999980122,
+          "steady_ms": 19.713379786983925,
+          "total_s": 3.2390693000052124,
+          "densification_ms": 97.74200012907386,
+          "final_points": 1535306,
+          "loss_5101": 0.05667087435722351
+        }
+      ],
+      "managed": [
+        {
+          "name": "window-confirm-sh-vulkan-managed-3-vulkan",
+          "first_ms": 1343.8091999851167,
+          "steady_ms": 22.096442551589867,
+          "total_s": 3.672487100120634,
+          "densification_ms": 117.90920002385974,
+          "final_points": 1535305,
+          "loss_5101": 0.056963492184877396
+        },
+        {
+          "name": "window-confirm-sh-vulkan-managed-4-vulkan",
+          "first_ms": 1147.8079999797046,
+          "steady_ms": 19.389617021512638,
+          "total_s": 3.1999340001493692,
+          "densification_ms": 107.25359991192818,
+          "final_points": 1535306,
+          "loss_5101": 0.05696255713701248
+        },
+        {
+          "name": "window-final-sh-vulkan-managed-13-vulkan",
+          "first_ms": 1149.0891000721604,
+          "steady_ms": 19.36675425608979,
+          "total_s": 3.1942896000109613,
+          "densification_ms": 105.49629991874099,
+          "final_points": 1535304,
+          "loss_5101": 0.056964416056871414
+        },
+        {
+          "name": "window-final-sh-vulkan-managed-14-vulkan",
+          "first_ms": 1149.7568001504987,
+          "steady_ms": 19.19297659720116,
+          "total_s": 3.1791283001657575,
+          "densification_ms": 105.25209992192686,
+          "final_points": 1535303,
+          "loss_5101": 0.0566692128777504
+        },
+        {
+          "name": "window-final-sh-vulkan-managed-3-vulkan",
+          "first_ms": 1302.7071000542492,
+          "steady_ms": 20.663752126448014,
+          "total_s": 3.471314800204709,
+          "densification_ms": 106.64640017785132,
+          "final_points": 1535301,
+          "loss_5101": 0.056666869670152664
+        },
+        {
+          "name": "window-final-sh-vulkan-managed-8-vulkan",
+          "first_ms": 1142.7215000148863,
+          "steady_ms": 19.25542766099518,
+          "total_s": 3.1825631998945028,
+          "densification_ms": 108.50899992510676,
+          "final_points": 1535301,
+          "loss_5101": 0.056669168174266815
+        }
+      ],
+      "integrated-graph": [
+        {
+          "name": "window-final-sh-vulkan-integrated-graph-4-vulkan",
+          "first_ms": 1262.6992999576032,
+          "steady_ms": 19.654920210744788,
+          "total_s": 3.33645260008052,
+          "densification_ms": 111.98150017298758,
+          "final_points": 1535302,
+          "loss_5101": 0.05666934698820114
+        },
+        {
+          "name": "window-final-sh-vulkan-integrated-graph-7-vulkan",
+          "first_ms": 1186.8001997936517,
+          "steady_ms": 19.719449998909965,
+          "total_s": 3.261525799985975,
+          "densification_ms": 107.67030017450452,
+          "final_points": 1535300,
+          "loss_5101": 0.056667499244213104
+        }
+      ],
+      "managed-graph": [
+        {
+          "name": "window-final-sh-vulkan-managed-graph-5-vulkan",
+          "first_ms": 1200.6029998883605,
+          "steady_ms": 19.334057447540157,
+          "total_s": 3.238769199931994,
+          "densification_ms": 102.56229992955923,
+          "final_points": 1535305,
+          "loss_5101": 0.05696525424718857
+        },
+        {
+          "name": "window-final-sh-vulkan-managed-graph-6-vulkan",
+          "first_ms": 1188.4039000142366,
+          "steady_ms": 19.522805319246935,
+          "total_s": 3.2415382999461144,
+          "densification_ms": 101.69310006313026,
+          "final_points": 1535302,
+          "loss_5101": 0.05666964501142502
+        }
+      ]
+    },
+    "cuda": {
+      "regular": [
+        {
+          "name": "window-final-sh-cuda-regular-1-cuda",
+          "first_ms": 1118.4744001366198,
+          "steady_ms": 13.769247871328224,
+          "total_s": 2.57900150003843,
+          "densification_ms": 83.01820000633597,
+          "final_points": 1535292,
+          "loss_5101": 0.0568670816719532
+        },
+        {
+          "name": "window-final-sh-cuda-regular-4-cuda",
+          "first_ms": 1120.5833000130951,
+          "steady_ms": 13.466794680348261,
+          "total_s": 2.5518585999961942,
+          "densification_ms": 82.76819996535778,
+          "final_points": 1535293,
+          "loss_5101": 0.05686679482460022
+        }
+      ],
+      "integrated": [
+        {
+          "name": "window-final-sh-cuda-integrated-2-cuda",
+          "first_ms": 1121.5699000749737,
+          "steady_ms": 12.407492551496848,
+          "total_s": 2.458747300086543,
+          "densification_ms": 97.99100016243756,
+          "final_points": 1535293,
+          "loss_5101": 0.05686980485916138
+        },
+        {
+          "name": "window-final-sh-cuda-integrated-3-cuda",
+          "first_ms": 1131.3090999610722,
+          "steady_ms": 12.323640425630073,
+          "total_s": 2.4618798999581486,
+          "densification_ms": 96.07609990052879,
+          "final_points": 1535292,
+          "loss_5101": 0.05686762183904648
+        }
+      ]
+    }
+  },
+  "nsight": {
+    "final-sh-profile-cuda-regular": {
+      "copies": [
+        [
+          1,
+          13,
+          3168,
+          0.012
+        ],
+        [
+          2,
+          1,
+          16,
+          0.001
+        ],
+        [
+          8,
+          1,
+          18152568,
+          0.026
+        ]
+      ],
+      "large_copies": [],
+      "queue_submits": null,
+      "cat": [
+        2,
+        990473
+      ],
+      "parity": {
+        "xyz": 0.0,
+        "f_dc": 0.0,
+        "f_rest": 0.0,
+        "opacity": 0.0,
+        "scaling": 0.0,
+        "rotation": 0.0,
+        "screen_xy": 0.0,
+        "rgb": {
+          "exact": true,
+          "max_abs": 0.0
+        },
+        "radii": {
+          "exact": true,
+          "max_abs": 0
+        }
+      },
+      "report_sha256": "78e21ebecc7ef0b6bbbfd80c590a45558b74a6660695e91a8f866aa6fa767250",
+      "view": "000085.jpg",
+      "memcpy_columns": [
+        "CUPTI copyKind",
+        "calls",
+        "bytes",
+        "summed active ms"
+      ],
+      "cat_columns": [
+        "all cat kernels (including unrelated small cats)",
+        "summed device ns"
+      ]
+    },
+    "final-sh-profile-cuda-integrated": {
+      "copies": [
+        [
+          1,
+          13,
+          3216,
+          0.01
+        ],
+        [
+          2,
+          1,
+          16,
+          0.001
+        ],
+        [
+          8,
+          1,
+          18152568,
+          0.024
+        ]
+      ],
+      "large_copies": [],
+      "queue_submits": null,
+      "cat": [
+        1,
+        960
+      ],
+      "parity": {
+        "xyz": 2.8382353889355727e-07,
+        "f_dc": 2.924203670318093e-07,
+        "f_rest": 2.8919421879436413e-07,
+        "opacity": 2.6384230977782863e-07,
+        "scaling": 5.098466317576822e-06,
+        "rotation": 5.623232027573977e-06,
+        "screen_xy": 6.062506230364306e-08,
+        "rgb": {
+          "exact": true,
+          "max_abs": 0.0
+        },
+        "radii": {
+          "exact": true,
+          "max_abs": 0
+        }
+      },
+      "report_sha256": "99d1ed675d7b4b8804337c3395e4fad13201dc89abc363f0bceca44be35df7d2",
+      "view": "000085.jpg",
+      "memcpy_columns": [
+        "CUPTI copyKind",
+        "calls",
+        "bytes",
+        "summed active ms"
+      ],
+      "cat_columns": [
+        "all cat kernels (including unrelated small cats)",
+        "summed device ns"
+      ]
+    },
+    "final-sh-profile-vulkan-regular": {
+      "copies": [
+        [
+          8,
+          75,
+          1346814532,
+          1.697
+        ]
+      ],
+      "large_copies": [
+        [
+          290441088,
+          2
+        ]
+      ],
+      "queue_submits": 41,
+      "cat": [
+        1,
+        990378
+      ],
+      "parity": {
+        "xyz": 0.0,
+        "f_dc": 0.0,
+        "f_rest": 0.0,
+        "opacity": 0.0,
+        "scaling": 0.0,
+        "rotation": 0.0,
+        "screen_xy": 0.0,
+        "rgb": {
+          "exact": true,
+          "max_abs": 0.0
+        },
+        "radii": {
+          "exact": true,
+          "max_abs": 0
+        }
+      },
+      "report_sha256": "554e6cfd7737ed961276643e432908fec32d2dd722dc16061f654a4e28dd6d20",
+      "view": "000085.jpg",
+      "memcpy_columns": [
+        "CUPTI copyKind",
+        "calls",
+        "bytes",
+        "summed active ms"
+      ],
+      "cat_columns": [
+        "all cat kernels (including unrelated small cats)",
+        "summed device ns"
+      ]
+    },
+    "final-sh-profile-vulkan-integrated": {
+      "copies": [
+        [
+          8,
+          77,
+          1346814532,
+          1.636
+        ]
+      ],
+      "large_copies": [
+        [
+          272288520,
+          2
+        ]
+      ],
+      "queue_submits": 41,
+      "cat": [
+        0,
+        null
+      ],
+      "parity": {
+        "xyz": 3.580363170385681e-07,
+        "f_dc": 1.1071617933566813e-07,
+        "f_rest": 1.0399234184887973e-07,
+        "opacity": 9.482898377655147e-08,
+        "scaling": 4.683009592554299e-06,
+        "rotation": 6.818778729211772e-06,
+        "screen_xy": 2.971033197241013e-08,
+        "rgb": {
+          "exact": true,
+          "max_abs": 0.0
+        },
+        "radii": {
+          "exact": true,
+          "max_abs": 0
+        }
+      },
+      "report_sha256": "50d18c2dd3d1507d33b9b3ce8bb899e012bda8d4b069445ae9824f69bca796b9",
+      "view": "000085.jpg",
+      "memcpy_columns": [
+        "CUPTI copyKind",
+        "calls",
+        "bytes",
+        "summed active ms"
+      ],
+      "cat_columns": [
+        "all cat kernels (including unrelated small cats)",
+        "summed device ns"
+      ]
+    },
+    "final-sh-profile-vulkan-managed": {
+      "copies": [
+        [
+          8,
+          75,
+          1056373444,
+          1.353
+        ]
+      ],
+      "large_copies": [
+        [
+          272288520,
+          1
+        ]
+      ],
+      "queue_submits": 45,
+      "cat": [
+        0,
+        null
+      ],
+      "parity": {
+        "xyz": 3.593050621475413e-07,
+        "f_dc": 1.080782823237314e-07,
+        "f_rest": 1.0838189723472169e-07,
+        "opacity": 1.3458689807066548e-07,
+        "scaling": 5.176797458261717e-06,
+        "rotation": 5.7328820730617736e-06,
+        "screen_xy": 2.928573117344513e-08,
+        "rgb": {
+          "exact": true,
+          "max_abs": 0.0
+        },
+        "radii": {
+          "exact": true,
+          "max_abs": 0
+        }
+      },
+      "report_sha256": "af3c6164929e64ab04019926b3768aa5151ea6efc2c0ea7bcf1e21500cd371ab",
+      "view": "000085.jpg",
+      "memcpy_columns": [
+        "CUPTI copyKind",
+        "calls",
+        "bytes",
+        "summed active ms"
+      ],
+      "cat_columns": [
+        "all cat kernels (including unrelated small cats)",
+        "summed device ns"
+      ]
+    },
+    "final-sh-profile-vulkan-managed-graph": {
+      "copies": [
+        [
+          8,
+          75,
+          1056373444,
+          1.314
+        ]
+      ],
+      "large_copies": [
+        [
+          272288520,
+          1
+        ]
+      ],
+      "queue_submits": 45,
+      "cat": [
+        0,
+        null
+      ],
+      "parity": {
+        "xyz": 4.121028212011879e-07,
+        "f_dc": 1.4367806500104052e-07,
+        "f_rest": 1.352273386601155e-07,
+        "opacity": 1.3284805788771337e-07,
+        "scaling": 4.4261150833335705e-06,
+        "rotation": 1.2107822840334848e-05,
+        "screen_xy": 3.2915263403765493e-08,
+        "rgb": {
+          "exact": true,
+          "max_abs": 0.0
+        },
+        "radii": {
+          "exact": true,
+          "max_abs": 0
+        }
+      },
+      "report_sha256": "f35b801518b4af92217db32a4c0140f376f96ce0d7fe64b18629fd3c50f87a61",
+      "view": "000085.jpg",
+      "memcpy_columns": [
+        "CUPTI copyKind",
+        "calls",
+        "bytes",
+        "summed active ms"
+      ],
+      "cat_columns": [
+        "all cat kernels (including unrelated small cats)",
+        "summed device ns"
+      ]
+    },
+    "final-sh-profile-vulkan-factors": {
+      "copies": [
+        [
+          8,
+          75,
+          1056373444,
+          1.246
+        ]
+      ],
+      "large_copies": [
+        [
+          272288520,
+          1
+        ]
+      ],
+      "queue_submits": 43,
+      "cat": [
+        0,
+        null
+      ],
+      "parity": {
+        "xyz": 1.9403780981974705e-07,
+        "f_dc": 1.3040268243003084e-07,
+        "f_rest": 1.2445921981907304e-07,
+        "opacity": 1.1868417715277246e-07,
+        "scaling": 1.5891058637862443e-06,
+        "rotation": 9.089009836316109e-06,
+        "screen_xy": 2.9216502994700022e-08,
+        "rgb": {
+          "exact": true,
+          "max_abs": 0.0
+        },
+        "radii": {
+          "exact": true,
+          "max_abs": 0
+        }
+      },
+      "report_sha256": "d4326ee6ba2e76e936c3c655d176c9cc238740f839c516e0f03536fd59452434",
+      "view": "000085.jpg",
+      "memcpy_columns": [
+        "CUPTI copyKind",
+        "calls",
+        "bytes",
+        "summed active ms"
+      ],
+      "cat_columns": [
+        "all cat kernels (including unrelated small cats)",
+        "summed device ns"
+      ]
+    }
+  },
+  "fixed_view_graph": {
+    "eager_ms": [
+      14.590600039809942,
+      14.529099920764565,
+      15.383100137114525,
+      14.48160014115274,
+      14.638399938121438,
+      16.820099903270602,
+      15.510499943047762,
+      15.461600152775645,
+      15.36730001680553,
+      15.707699814811349,
+      15.277000144124031,
+      14.54950007610023,
+      14.878900023177266,
+      14.93910001590848,
+      14.780400088056922,
+      14.008200028911233,
+      14.885100070387125,
+      14.557400019839406,
+      14.719600090757012,
+      14.013499952852726,
+      14.712299918755889,
+      14.536099974066019,
+      14.805899932980537,
+      14.371800003573298
+    ],
+    "prebound_graph_ms": [
+      14.178199926391244,
+      14.925999799743295,
+      15.099499840289354,
+      15.286100097000599,
+      14.307900099083781,
+      15.26489993557334,
+      14.28120001219213,
+      15.19980002194643,
+      14.456399949267507,
+      16.097899992018938,
+      14.851500047370791,
+      15.275900019332767,
+      15.16910013742745,
+      15.532599994912744,
+      14.415099984034896,
+      14.950999990105629,
+      17.442299984395504,
+      15.295300167053938,
+      14.215300092473626,
+      14.908600132912397,
+      14.35670000500977,
+      15.337600139901042,
+      14.377499930560589,
+      14.706799993291497
+    ],
+    "median_eager_ms": 14.750000089406967,
+    "median_graph_ms": 14.938499894924462,
+    "paired_graph_minus_eager_ms": 0.014199991710484028,
+    "runs": 28,
+    "binds": 1,
+    "compiles": 1
+  },
+  "moving_view_bound_graph": [
+    {
+      "runs": 101,
+      "binds": 101,
+      "compiles": 1
+    },
+    {
+      "runs": 101,
+      "binds": 101,
+      "compiles": 1
+    }
+  ],
+  "experimental": {
+    "descriptions": {
+      "split": "Separate SH autograd operator feeding precomputed RGB",
+      "shared": "Torch cat(out=shared_alias) before the separate appearance operator",
+      "factors": "Vulkan basis and masked RGB, Torch computes dense output gradients from the two shared views",
+      "direct-factors": "Same factorized gradient with persistent shared input and one explicit training-thread handoff per forward/backward interval"
+    },
+    "windows": {
+      "split": {
+        "n": 2,
+        "steady_ms": [
+          21.35360851002104,
+          21.52848829753063
+        ],
+        "window_s": [
+          3.4038629999849945,
+          3.424727800069377
+        ]
+      },
+      "shared": {
+        "n": 2,
+        "steady_ms": [
+          22.23347446960496,
+          22.301730850929435
+        ],
+        "window_s": [
+          3.4698448998387903,
+          3.6053369999863207
+        ]
+      },
+      "factors": {
+        "n": 2,
+        "steady_ms": [
+          19.535686171791973,
+          22.722312764442982
+        ],
+        "window_s": [
+          3.1802070001140237,
+          3.4835580999497324
+        ]
+      },
+      "direct-factors": {
+        "n": 2,
+        "steady_ms": [
+          19.38976170346537,
+          19.278187235381374
+        ],
+        "window_s": [
+          3.2521081001032144,
+          3.165052100084722
+        ]
+      }
+    }
+  }
+}

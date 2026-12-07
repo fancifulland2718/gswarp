@@ -37,6 +37,8 @@ python benchmarks/dsl_microbench.py --dsl forge --repeats 20 --profile-gpu --out
 
 ## 球谐颜色训练的显存选项
 
+标准光栅器接受分开的 SH 常数项和高阶项。通过 `rasterizer(dc=dc, shs=rest, **geometry)` 传参时，Forge 可直接计算两组参数及其梯度。Vulkan 训练器还可在创建 Adam 前，通过 `gswarp.forge.vulkan_sh_parameters` 建立能与 Torch 共享显存的参数。[Truck 实测和训练器接入示例](forge_full_scene_training.md#标准-truck-的分离-sh零拷贝和-graph)
+
 在标准 3DGS 的 Forge CUDA 路径上，可设置 `GSWARP_FORGE_PACK_RGB_MASK=1`。球谐颜色和梯度使用 FP32，前向把各颜色通道是否允许梯度通过存为每点一个字节。默认保存每点三个 FP32。预计算 RGB 和 CPU 张量沿用已有路径。
 
 RTX 5090 上，213 万点、979×546 的成熟 Truck 场景中，该选项使 Torch 训练峰值显存减少约 22 MiB，完整光度训练步的配对耗时中位数增加约 4%。适合显存受限的训练。

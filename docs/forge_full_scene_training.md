@@ -192,6 +192,46 @@ update_densification_stats(
 
 另取相同的实际梯度并行累计两套统计。两种 Forge 后端在第 5,001、5,050、5,099、5,100、5,101 步的最大半径、可见次数与梯度和均相等，阈值 0.0002 下的增密选择一致。第 5,001 步同一后端的 RGB 和半径逐元素相等，七组模型及屏幕空间梯度的最大相对 L2 误差为 CUDA 1.18×10⁻⁵、Vulkan 6.65×10⁻⁶。[逐次窗口、分阶段 Nsight 计数与一致性数据](../benchmarks/results/forge-truck-transfer-waits-5090.json)
 
+### 标准 Truck 的分离 SH、零拷贝和 Graph
+
+Graphdeco 分开存放 SH 的常数项和高阶项，两组 Adam 参数也有各自的学习率。标准 Forge 光栅器现在能直接读取形状为 `[N,1,3]` 和 `[N,K,3]` 的两块 FP32 输入，并分别返回梯度。应用要把 `dc` 和 `shs` 分开传给 `GaussianRasterizer`。本地 Graphdeco 渲染器已有 `separate_sh=True` 入口。两组参数的可训练状态不同时沿用原来的拼接语义。训练刚开始且 SH 阶数为零时，分离路径只向后端传 DC，高阶项的零梯度直接在调用方设备上生成。
+
+从第 5,000 步检查点恢复后，按相同的 101 个相机执行标准训练，包含 SH3、L1+DSSIM、Adam 和第 5,100 步的增密与裁剪。表中首步为新进程恢复检查点后的第一个更新，常态为第 5,006–5,099 步均值。最后取各进程的中位数，显存登记和增密后的参数更换均计入训练窗口。
+
+| RTX 5090 训练路径 | 进程数 | 首步 | 常态每步 | 101 步总计 |
+|---|---:|---:|---:|---:|
+| Forge CUDA，拼接 SH | 2 | 1.120 s | 13.62 ms | 2.565 s |
+| Forge CUDA，分离 SH | 2 | 1.126 s | 12.37 ms | 2.460 s |
+| Forge Vulkan，拼接 SH | 6 | 1.253 s | 21.17 ms | 3.476 s |
+| Forge Vulkan，分离 SH | 6 | 1.170 s | 19.59 ms | 3.236 s |
+| Forge Vulkan，分离 SH、共享参数 | 6 | 1.149 s | 19.38 ms | 3.197 s |
+| Forge Vulkan，分离 SH、共享参数、反向 Graph 实验 | 2 | 1.195 s | 19.43 ms | 3.240 s |
+
+**参数所有权。** 同卡 Vulkan 自动使用共享暂存。训练器还可以在建立优化器前，通过 `vulkan_sh_parameters` 创建两组由 Torch 和 Vulkan 共同访问的参数。Torch 在选定的 CUDA 流上执行 Adam。Forge 的 `torch_access_session` 在着色前向或反向实际读参数时交出两块内存，提交后把所有权还给 CUDA。反向可以运行在 Torch 的工作线程。返回的梯度仍是普通 Torch 张量。下例中的 `geometry` 包含光栅器的其余参数。
+
+```python
+from gswarp.forge import vulkan_sh_parameters
+
+with vulkan_sh_parameters(initial_dc, initial_rest) as (dc, rest):
+    optimizer = torch.optim.Adam([
+        {"params": [dc], "lr": feature_lr},
+        {"params": [rest], "lr": feature_lr / 20},
+    ])
+    for rasterizer, geometry, target in batches:
+        optimizer.zero_grad(set_to_none=True)
+        image, radii, meta = rasterizer(dc=dc, shs=rest, **geometry)
+        loss_fn(image, target).backward()
+        optimizer.step()
+```
+
+这会创建新的参数对象并复制一次初值。恢复已有 Adam 时须把优化器参数组与状态关联到这两个新对象。增密产生的新张量可立即走普通路径，要继续直接读取共享存储则重新登记。额外 CUDA 流应在渲染和退出作用域前与参数流建立顺序。该接口需要本地 Forge 的 `torch_access_session`，普通分离输入也适用于此前的 Forge 运行时。
+
+**传输与精度。** Nsight Systems 独立采集第 5,001 步，参数已就位，采集时使用设备端增密统计。视角 `000085.jpg` 的拼接 kernel 在两种后端均约 0.99 ms。Vulkan 单纯拆分输入移除了这一拼接，同卡复制总量仍为 1,346,814,532 字节。共享 SH 参数进一步降至 1,056,373,444 字节，减少 290,441,088 字节。外部所有权交接使 Vulkan 队列提交从 41 次变为 45 次。同一视角、同后端的 RGB 和半径逐元素相等。CUDA 分离输入、Vulkan 分离输入与 Vulkan 共享参数这三种路径，七组梯度的最大相对 L2 误差分别为 5.63×10⁻⁶、6.82×10⁻⁶、5.74×10⁻⁶。
+
+**Graph 与其他接法。** 使用同一批 Vulkan 缓冲，把标准反向的多次 dispatch 录入一张 Forge Graph。换相机训练的两轮各编译一次，按数组对象与标量值缓存绑定时，每轮的 101 次回放均需重新绑定。另一项固定相机和参数的对照排除了 Adam 与增密。28 次 Graph 调用只绑定一次，预热后交替测 24 对，普通光度前反向与 Graph 的中位数为 14.75 和 14.94 ms，逐对用时之差的中位数为 +0.014 ms。两项实验都保留了互操作边界，当前标准训练沿用成组提交。
+
+另测了让 Torch 直接在共享缓冲拼接、把 SH 拆成独立 Autograd 算子，以及由 Vulkan 写入 SH 基函数和颜色梯度、Torch 在共享显存上相乘形成最终梯度。前两种接法的常态耗时分别约 22.27 和 21.44 ms。最后一种可省去稠密 SH 梯度的同卡复制，两轮为 19.54 和 22.72 ms，未纳入默认实现。所有长程画质结论仍以相应版本的完整训练为准。[逐次训练、Graph、Nsight 和精度数据](../benchmarks/results/forge-truck-split-sh-5090.json)
+
 ## 固定 65,536 点的 RGB L1
 
 各条路线使用相同种子 64、单视图 FP32 Adam、初始点选取及训练视图顺序。Lego 与 Chair 分别使用 100 张 800×800 训练图、200 张留出图。Truck 基于 COLMAP 稀疏点初始化，使用 219 张 979×546 训练图、32 张留出图。软件同时核对了各组图像摘要、物理设备 UUID、30,000 次更新记录及最终检查点。
