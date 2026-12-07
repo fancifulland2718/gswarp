@@ -181,7 +181,9 @@ class GaussianRasterizer(nn.Module):
         split_sh = False
         if dc is not None and shs is not None:
             stages = _plan().stages
-            split_sh = (getattr(stages.features, "accepts_split_sh", False)
+            split_sh = (getattr(stages.preprocess, "accepts_split_sh", False)
+                        and getattr(stages.features, "accepts_split_sh", False)
+                        and getattr(stages.render, "accepts_split_sh", False)
                         and getattr(stages.backward, "accepts_split_sh", False))
         inputs = normalize_gaussian_inputs(
             split_sh=split_sh,

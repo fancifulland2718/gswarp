@@ -314,6 +314,7 @@ def feature_stage(inputs, p):
     return p.features
 
 
+preprocess_stage.accepts_split_sh = True
 feature_stage.accepts_split_sh = True
 
 
@@ -536,6 +537,9 @@ def render_stage(inputs, p, bins, features, aux=()):
         last.zero_()
         transmittance.fill_(1)
     return RenderStageResult(color, depth, alpha, last, backward_interop=transmittance, aux=aux)
+
+
+render_stage.accepts_split_sh = True
 
 
 def build_state_stage(projected, bins, rendered):

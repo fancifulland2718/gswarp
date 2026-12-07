@@ -71,6 +71,10 @@ def feature_stage(inputs, preprocess_outputs):
     return feature_3dgs_stage(inputs, preprocess_outputs)
 
 
+preprocess_stage.accepts_split_sh = True
+feature_stage.accepts_split_sh = True
+
+
 def render_stage(inputs, preprocess_outputs, binning_state, features) -> RenderStageResult:
     color, depth, alpha, n_contrib, backward_interop = _render_tiles_warp(
         preprocess_outputs,
@@ -88,6 +92,9 @@ def render_stage(inputs, preprocess_outputs, binning_state, features) -> RenderS
         n_contrib=n_contrib,
         backward_interop=backward_interop,
     )
+
+
+render_stage.accepts_split_sh = True
 
 
 def build_state_stage(preprocess_outputs, binning_state, render_result):

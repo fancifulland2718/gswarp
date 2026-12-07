@@ -1,4 +1,4 @@
-"""Exercise split SH at the public module boundary on each Forge target."""
+"""Exercise split SH at the public module boundary on Warp and Forge targets."""
 import importlib.util
 import os
 from pathlib import Path
@@ -8,10 +8,11 @@ import unittest
 from unittest.mock import patch
 
 
-@unittest.skipUnless(importlib.util.find_spec("taichi_forge"), "requires Forge")
 class SplitSHTests(unittest.TestCase):
-    def check_arch(self, arch):
-        env = dict(os.environ, GSWARP_DSL="forge", GSWARP_ARCH=arch)
+    def check_arch(self, arch, dsl="forge"):
+        if not importlib.util.find_spec("taichi_forge" if dsl == "forge" else "warp"):
+            self.skipTest(f"requires {dsl}")
+        env = dict(os.environ, GSWARP_DSL=dsl, GSWARP_ARCH=arch)
         result = subprocess.run([sys.executable, __file__, arch], capture_output=True, text=True,
                                 env=env, timeout=180)
         if result.returncode == 77:
@@ -27,19 +28,28 @@ class SplitSHTests(unittest.TestCase):
     def test_vulkan(self):
         self.check_arch("vulkan")
 
+    def test_warp_cpu(self):
+        self.check_arch("cpu", "warp")
+
+    def test_warp_cuda(self):
+        self.check_arch("cuda", "warp")
+
 
 def run(arch):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from contextlib import nullcontext
     import torch
     from gswarp import GaussianRasterizer, GaussianRasterizationSettings
-    from gswarp._internal.backends.forge import runtime, shared_storage, tiles
 
     device = torch.device("cpu" if arch == "cpu" else "cuda:0")
-    if ((device.type == "cuda" and not torch.cuda.is_available())
-            or not runtime.ti.lang.misc.is_arch_supported(getattr(runtime.ti, arch))):
+    forge = os.environ["GSWARP_DSL"] == "forge"
+    if device.type == "cuda" and not torch.cuda.is_available():
         sys.exit(77)
-    target = runtime.resolve_target(device)
+    if forge:
+        from gswarp._internal.backends.forge import runtime, shared_storage, tiles
+        if not runtime.ti.lang.misc.is_arch_supported(getattr(runtime.ti, arch)):
+            sys.exit(77)
+        target = runtime.resolve_target(device)
     torch.manual_seed(281)
     n = 37
     means = torch.rand(n, 3, device=device)
@@ -69,8 +79,8 @@ def run(arch):
         for got, expected in zip(evaluate(True), evaluate(False)):
             torch.testing.assert_close(got, expected, rtol=2e-4, atol=1e-5)
 
-    for degree in (0, 1, 3):
-        with patch.object(tiles, "prefer_sparse_sh", return_value=True):
+    for degree in range(4):
+        with patch.object(tiles, "prefer_sparse_sh", return_value=True) if forge else nullcontext():
             compare(dc, rest, degree)
     saved_shapes = []
     def snapshot(tensor):
@@ -81,9 +91,13 @@ def run(arch):
     dc_grad, rest_grad = torch.autograd.grad(image.sum(), (dc, rest))
     assert dc_grad.abs().sum() > 0 and not torch.count_nonzero(rest_grad)
     assert rest.shape not in saved_shapes
+    compare(dc.detach(), rest.detach(), 3)
     compare(dc.detach(), rest, 3)
+    means.requires_grad_(False)
+    compare(dc, rest, 2)
+    means.requires_grad_()
     compare(dc, rest, 3, hooks=True)
-    if arch != "vulkan" or device != target.device or not hasattr(runtime.ti.interop, "torch_access_session"):
+    if not forge or arch != "vulkan" or device != target.device or not hasattr(runtime.ti.interop, "torch_access_session"):
         return
 
     with patch.dict(os.environ, GSWARP_FORGE_VULKAN_IO="resident"):

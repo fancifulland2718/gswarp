@@ -301,7 +301,7 @@ if wp is not None:
             grad_means2D[tid] = wp.vec3(rp[0], rp[1], 0.0)
 
     @lru_cache(maxsize=None)
-    def _sh_adjoint_kernel(write_position, write_coefficients):
+    def _sh_adjoint_kernel(write_position, write_coefficients, split=False):
         @wp.kernel(module="unique", enable_backward=False)
         def _backward_rgb_from_sh_v3_warp_kernel(
             means3d: wp.array(dtype=wp.vec3),
@@ -314,6 +314,7 @@ if wp is not None:
             clamped_flat: wp.array(dtype=wp.int32),
             grad_means: wp.array(dtype=wp.vec3),
             grad_sh_v3: wp.array(dtype=wp.vec3),
+            grad_dc: wp.array(dtype=wp.vec3),
         ):
             tid = wp.tid()
             if radii[tid] <= 0:
@@ -321,6 +322,8 @@ if wp is not None:
                     grad_means[tid] = wp.vec3(0.0)
                 return
             sh_base = tid * coeff_count
+            if wp.static(split):
+                sh_base = tid * (coeff_count - 1) - 1
 
             dir_orig = means3d[tid] - wp.vec3(campos_flat[0], campos_flat[1], campos_flat[2])
             dir_len_sq = wp.dot(dir_orig, dir_orig)
@@ -344,7 +347,10 @@ if wp is not None:
 
             if coeff_count > 0:
                 if wp.static(write_coefficients):
-                    grad_sh_v3[sh_base] = sh_c0 * grad_rgb
+                    if wp.static(split):
+                        grad_dc[tid] = sh_c0 * grad_rgb
+                    else:
+                        grad_sh_v3[sh_base] = sh_c0 * grad_rgb
 
             if degree > 0 and coeff_count > 3:
                 if wp.static(write_coefficients):
@@ -416,7 +422,7 @@ if wp is not None:
 
         return _backward_rgb_from_sh_v3_warp_kernel
 
-    _backward_rgb_from_sh_v3_warp_kernel = _sh_adjoint_kernel(True, True)
+    _backward_rgb_from_sh_v3_warp_kernel = _sh_adjoint_kernel(True, True, False)
 
     @wp.kernel
     def _backward_rgb_from_sh_warp_kernel(

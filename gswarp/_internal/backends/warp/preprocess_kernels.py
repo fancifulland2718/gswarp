@@ -272,14 +272,17 @@ if wp is not None:
     def _forward_rgb_from_sh_v3_warp_kernel(
         means3d: wp.array(dtype=wp.vec3),
         campos_flat: wp.array(dtype=wp.float32),
+        dc: wp.array(dtype=wp.vec3),
         shs_v3: wp.array(dtype=wp.vec3),
+        split: wp.int32,
         degree: wp.int32,
         coeff_count: wp.int32,
         rgb_v3: wp.array(dtype=wp.vec3),
         clamped_flat: wp.array(dtype=wp.int32),
     ):
         tid = wp.tid()
-        sh_base = tid * coeff_count
+        # With separate DC, logical coefficient 1 starts at rest[tid, 0].
+        sh_base = tid * (coeff_count - split) - split
 
         dir_orig = means3d[tid] - wp.vec3(campos_flat[0], campos_flat[1], campos_flat[2])
         dir_len_sq = dir_orig[0] * dir_orig[0] + dir_orig[1] * dir_orig[1] + dir_orig[2] * dir_orig[2]
@@ -289,7 +292,7 @@ if wp is not None:
         y = direction[1]
         z = direction[2]
 
-        color = sh_c0 * shs_v3[sh_base]
+        color = sh_c0 * dc[tid if split else sh_base]
 
         if degree > 0 and coeff_count > 3:
             color = color + (-sh_c1 * y) * shs_v3[sh_base + 1]

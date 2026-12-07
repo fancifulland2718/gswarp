@@ -16,6 +16,7 @@ from ...._tuning import (
     FAMILY_WARP_SPECIALIZED,
 )
 from ...._stream import TransientLaunchArrayScope, set_launch_params, torch_launch_array
+from ...api.validation import SplitSH
 from ...coverage import (
     BASELINE_3DGS_COVERAGE,
     resolve_tile_coverage_mode_id,
@@ -71,11 +72,15 @@ def _make_empty_forward_outputs(means3D, background, image_height, image_width):
     )
 
 
+def _sh_rows(sh, count):
+    if isinstance(sh, SplitSH):
+        return sh
+    return sh.reshape(count, -1, NUM_CHANNELS) if sh.numel() else None
+
+
 def preprocess_3dgs_stage(inputs, *, capture_backward_interop: bool):
     common = dict(
-        shs=inputs.sh.reshape(inputs.means3d.shape[0], -1, NUM_CHANNELS)
-        if inputs.sh.numel() != 0
-        else None,
+        shs=_sh_rows(inputs.sh, len(inputs.means3d)),
         degree=inputs.degree,
         campos=inputs.campos,
         colors_precomp=inputs.colors if inputs.colors.numel() != 0 else None,
@@ -246,7 +251,9 @@ def _compute_rgb_from_sh_warp(
     means3d_array=None,
 ):
     point_count = means3D.shape[0]
-    if point_count == 0 or shs.numel() == 0:
+    split = isinstance(shs, SplitSH)
+    harmonics = shs.rest if split else shs
+    if point_count == 0 or harmonics.numel() == 0:
         rgb = torch.zeros((point_count, NUM_CHANNELS), dtype=torch.float32, device=means3D.device)
         clamped_int = torch.zeros((point_count, NUM_CHANNELS), dtype=torch.int32, device=means3D.device)
         return rgb, clamped_int, None
@@ -254,13 +261,15 @@ def _compute_rgb_from_sh_warp(
     rgb = torch.empty((point_count, NUM_CHANNELS), dtype=torch.float32, device=means3D.device)
     clamped_int = torch.empty((point_count, NUM_CHANNELS), dtype=torch.int32, device=means3D.device)
 
-    coeff_count = shs.shape[1]
+    coeff_count = harmonics.shape[1] + int(split)
+    coefficients = torch_launch_array(_prep(harmonics).reshape(-1, 3), dtype=wp.vec3)
+    dc = torch_launch_array(_prep(shs.dc).reshape(-1, 3), dtype=wp.vec3) if split else coefficients
     _dev = str(means3D.device)
     # P2b: vec3 SH forward 鈥?3脳 fewer load/store instructions
     _inp = [
         means3d_array if means3d_array is not None else torch_launch_array(_prep(means3D), dtype=wp.vec3),
         torch_launch_array(_prep(campos).reshape(-1), dtype=wp.float32),
-        torch_launch_array(_prep(shs).reshape(-1, 3), dtype=wp.vec3),
+        dc, coefficients, int(split),
         int(degree),
         int(coeff_count),
     ]
@@ -557,10 +566,13 @@ def preprocess_gaussians(
         if colors_precomp is not None and colors_precomp.numel() != 0:
             rgb = colors_precomp.reshape(point_count, NUM_CHANNELS).to(dtype=torch.float32)
             clamped = torch.zeros_like(rgb, dtype=torch.bool, memory_format=torch.contiguous_format)
-        elif shs is not None and shs.numel() != 0:
+        elif isinstance(shs, SplitSH) or (shs is not None and shs.numel() != 0):
             if campos is None:
                 raise ValueError("campos is required when computing colors from SH coefficients")
-            shs = shs.to(device=device, dtype=torch.float32)
+            if isinstance(shs, SplitSH):
+                shs = SplitSH(*(v.to(device=device, dtype=torch.float32) for v in shs))
+            else:
+                shs = shs.to(device=device, dtype=torch.float32)
             campos = campos.to(device=device, dtype=torch.float32)
             rgb, clamped, sh_backward_interop = _compute_rgb_from_sh_warp(
                 means3D,

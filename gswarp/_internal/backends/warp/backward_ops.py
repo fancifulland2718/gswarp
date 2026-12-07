@@ -35,7 +35,8 @@ from .memory import (
     _C4_LAUNCH_CACHE_SH_V3,
 )
 from .packing import _unpack_forward_aux_buffers
-from .preprocess_ops import _compute_cov3d_from_scale_rotation_warp, _compute_rgb_from_sh_warp, preprocess_gaussians
+from ...api.validation import SplitSH
+from .preprocess_ops import _compute_cov3d_from_scale_rotation_warp, _compute_rgb_from_sh_warp, _sh_rows, preprocess_gaussians
 from .binning_ops import _build_binning_state
 from .render_ops import _render_tiles_warp
 from .backward_kernels import (
@@ -45,7 +46,6 @@ from .backward_kernels import (
     _backward_render_tiles_warp32_kernel,
     _backward_render_rgb_packed_kernel,
     _backward_render_tiles_rgb_kernel,
-    _backward_rgb_from_sh_v3_warp_kernel,
     _backward_rgb_from_sh_warp_kernel,
     _render_adjoint_kernel,
     _sh_adjoint_kernel,
@@ -61,6 +61,12 @@ def _saved_launch_array(cached, tensor, dtype):
     if tensor.is_contiguous() and tensor.data_ptr() == ptr:
         return cached
     return torch_launch_array(tensor.contiguous(), dtype=dtype)
+
+
+def _zero_sh_grad(sh):
+    if isinstance(sh, SplitSH):
+        return SplitSH(torch.zeros_like(sh.dc), torch.zeros_like(sh.rest))
+    return torch.zeros_like(sh)
 
 
 def _backward_rgb_from_sh_warp(
@@ -79,11 +85,14 @@ def _backward_rgb_from_sh_warp(
     point_count = means3D.shape[0]
     # Culled points and coefficients above the active degree keep zero gradients.
     # Allocate a contiguous output even when the input is a strided SH view.
-    grad_sh = shs.new_zeros(shs.shape) if need_coefficients else shs.new_empty((0, 3))
-    if point_count == 0 or shs.numel() == 0:
+    split = isinstance(shs, SplitSH)
+    harmonics = shs.rest if split else shs
+    grad_sh = harmonics.new_zeros(harmonics.shape) if need_coefficients else harmonics.new_empty((0, 3))
+    grad_dc = shs.dc.new_zeros(shs.dc.shape) if split and need_coefficients else None
+    if point_count == 0 or harmonics.numel() == 0:
         return torch.zeros_like(means3D), grad_sh
 
-    coeff_count = shs.shape[1]
+    coeff_count = harmonics.shape[1] + int(split)
     # L2: skip conversion when clamped already int32 (from geom_buffer unpack or SH forward)
     clamped_i32 = clamped.contiguous() if clamped.dtype == torch.int32 else clamped.to(torch.int32).contiguous()
     _dev = str(means3D.device)
@@ -110,7 +119,7 @@ def _backward_rgb_from_sh_warp(
                   if need_position else means3D.new_empty((0, 3)))
     _w_grad_means = _dynamic_array(grad_means, dtype=wp.vec3)
 
-    if degree <= 1 and need_coefficients and need_position:
+    if not split and degree <= 1 and need_coefficients and need_position:
         # degree 0-1: use monolithic kernel (scalar arrays, no deg 2-3 work)
         _w_shs = _dynamic_array(shs.contiguous().reshape(-1), dtype=wp.float32)
         _w_clamped = (
@@ -136,7 +145,7 @@ def _backward_rgb_from_sh_warp(
     else:
         _w_grad_sh_v3 = _dynamic_array(grad_sh.view(-1, 3), dtype=wp.vec3)
         # Only the view-direction derivative reads the input coefficients.
-        _w_shs_v3 = (_dynamic_array(shs.contiguous().view(-1, 3), dtype=wp.vec3)
+        _w_shs_v3 = (_dynamic_array(harmonics.contiguous().view(-1, 3), dtype=wp.vec3)
                      if need_position else _w_grad_sh_v3)
         _w_radii = _dynamic_array(radii.contiguous(), dtype=wp.int32)
         # M2: pass grad_color + clamped directly to kernel (avoids _masked_grad allocation)
@@ -148,13 +157,14 @@ def _backward_rgb_from_sh_warp(
             if _w_clamped_forward is not None
             else torch_launch_array(clamped_i32.reshape(-1), dtype=wp.int32)
         )
-        _key = (_dev, point_count, need_position, need_coefficients)
-        _inp = [_w_means, _w_campos, _w_shs_v3, int(degree), int(coeff_count), _w_radii, _w_grad_color_v3, _w_clamped_i32]
-        _out = [_w_grad_means, _w_grad_sh_v3]
+        _key = (_dev, point_count, need_position, need_coefficients, split)
+        _inp = [_w_means, _w_campos, _w_shs_v3, int(degree), int(coeff_count), _w_radii,
+                _w_grad_color_v3, _w_clamped_i32]
+        dc_output = _dynamic_array(grad_dc.view(-1, 3), dtype=wp.vec3) if grad_dc is not None else _w_grad_sh_v3
+        _out = [_w_grad_means, _w_grad_sh_v3, dc_output]
         _cmd = _C4_LAUNCH_CACHE_SH_V3.get(_key)
         if _cmd is None:
-            kernel = (_backward_rgb_from_sh_v3_warp_kernel if need_position and need_coefficients
-                      else _sh_adjoint_kernel(need_position, need_coefficients))
+            kernel = _sh_adjoint_kernel(need_position, need_coefficients, split)
             _cmd = wp.launch(kernel=kernel, dim=point_count,
                              inputs=_inp, outputs=_out, device=_dev, record_cmd=True)
             _C4_LAUNCH_CACHE_SH_V3[_key] = _cmd
@@ -162,7 +172,7 @@ def _backward_rgb_from_sh_warp(
             set_launch_params(_cmd, _inp + _out)
         _cmd.launch()
 
-    return grad_means, grad_sh
+    return grad_means, SplitSH(grad_dc, grad_sh) if grad_dc is not None else grad_sh
 
 
 def _backward_cov3d_from_scale_rotation_warp(scales, scale_modifier, rotations, grad_cov3d):
@@ -476,13 +486,15 @@ def _rasterize_gaussians_backward_python(*args: Any, forward_state=None, input_g
         # C3: grad_means2D and grad_means3D allocated later by fused accumulation kernel
         # O3: empty_like for grads that are always overwritten before return
         # L1: grad_scales/grad_rotations deferred to branch interiors (saves ~7 MB @262K on fused path)
+        split_sh = isinstance(_sh, SplitSH)
+
         if point_count == 0:
             grad_cov3D = torch.empty_like(_cov3D_precomp)
             grad_colors = torch.empty_like(_colors)
             grad_opacities = torch.empty_like(_opacities)
             grad_means2D = torch.zeros((point_count, 3), dtype=torch.float32, device=device)
             grad_means3D = torch.zeros_like(means3D)
-            grad_sh = torch.empty_like(_sh)
+            grad_sh = _zero_sh_grad(_sh)
             grad_scales = torch.zeros_like(_scales)
             grad_rotations = torch.zeros_like(_rotations)
             return grad_means2D, grad_colors, grad_opacities, grad_means3D, grad_cov3D, grad_sh, grad_scales, grad_rotations
@@ -492,7 +504,7 @@ def _rasterize_gaussians_backward_python(*args: Any, forward_state=None, input_g
         )
         need_footprint = need_geometry or need_screen or need_opacity
         sh_position = need_position and _degree > 0
-        need_sh_adjoint = bool(_sh.numel()) and grad_color is not None and (need_sh or sh_position)
+        need_sh_adjoint = (split_sh or bool(_sh.numel())) and grad_color is not None and (need_sh or sh_position)
         need_feature = need_sh_adjoint or (need_color and _colors.numel() != 0)
         if not need_geometry and (not has_image_grad or (grad_color is None and not need_footprint)):
             # Preserve zero gradients for trainable inputs disconnected from this loss.
@@ -501,7 +513,7 @@ def _rasterize_gaussians_backward_python(*args: Any, forward_state=None, input_g
                 torch.zeros_like(_colors) if need_color else None,
                 torch.zeros_like(_opacities) if need_opacity else None,
                 None, torch.zeros_like(_cov3D_precomp) if need_cov else None,
-                torch.zeros_like(_sh) if need_sh else None,
+                _zero_sh_grad(_sh) if need_sh else None,
                 torch.zeros_like(_scales) if need_scale else None,
                 torch.zeros_like(_rotations) if need_rotation else None,
             )
@@ -548,7 +560,7 @@ def _rasterize_gaussians_backward_python(*args: Any, forward_state=None, input_g
                     _tan_fovx,
                     _tan_fovy,
                     cov3D_precomp=cov3d_all,
-                    shs=_sh.reshape(point_count, -1, NUM_CHANNELS) if _sh.numel() != 0 else None,
+                    shs=_sh_rows(_sh, point_count),
                     degree=_degree,
                     campos=_campos,
                     colors_precomp=_colors if _colors.numel() != 0 else None,
@@ -619,13 +631,15 @@ def _rasterize_gaussians_backward_python(*args: Any, forward_state=None, input_g
                 sh_interop = None
             _grad_mean_sh, coefficients = _backward_rgb_from_sh_warp(
                 means3D, _campos.to(device=device, dtype=torch.float32),
-                _sh.reshape(point_count, -1, NUM_CHANNELS), _degree,
+                _sh_rows(_sh, point_count), _degree,
                 preprocess_outputs.clamped, render_grad_feature, _radii, sh_interop,
                 need_coefficients=need_sh, need_position=need_position,
             )
-            grad_sh = coefficients.reshape_as(_sh) if need_sh else None
+            grad_sh = None
+            if need_sh:
+                grad_sh = coefficients if split_sh else coefficients.reshape_as(_sh)
         else:
-            grad_sh = torch.zeros_like(_sh) if need_sh else None
+            grad_sh = _zero_sh_grad(_sh) if need_sh else None
         if not need_geometry:
             grad_screen = torch.nn.functional.pad(render_grad_points, (0, 1)) if need_screen else None
             return (grad_screen, grad_colors, grad_opacities, None,
@@ -855,6 +869,7 @@ def rasterize_gaussians_backward_typed(*args: Any, forward_state, input_grads=No
 # unless that callable also supports absent output gradients.
 rasterize_gaussians_backward_typed.accepts_missing_grads = True
 rasterize_gaussians_backward_typed.accepts_input_grad_mask = True
+rasterize_gaussians_backward_typed.accepts_split_sh = True
 
 __all__ = [
     "rasterize_gaussians_backward",
