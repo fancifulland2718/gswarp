@@ -50,6 +50,7 @@ def check_transport():
     from gswarp._internal.backends.forge.shared_storage import available_pool
 
     pool = available_pool(runtime.ti.lang.impl.runtime_generation(), device)
+    check_direct_sh()
     check_saved_sh(pool)
     pool.budget = 256 * 1024  # Exercise eviction even for tiny images and point counts.
     torch.manual_seed(318)
@@ -103,6 +104,45 @@ def check_transport():
     runtime.ti.reset()
     assert device_pool.bytes == 0 and len(device_pool.views) == 0
     assert scan is None or (scan.ends is None and scan.records is None and scan.totals is None)
+
+
+def check_direct_sh():
+    from contextlib import ExitStack
+
+    import torch
+    from gswarp._internal.backends.forge import appearance, runtime
+
+    ti = runtime.ti
+    if not hasattr(ti.interop, "torch_vulkan_view"):
+        return
+
+    @ti.kernel
+    def consume(values: ti.types.ndarray(ti.math.vec3, 1)):
+        for i in values:
+            values[i] += 1
+    n = 37
+    source = (torch.randn(n, 3, device="cuda"), torch.randn(3, device="cuda"),
+              torch.randn(n, 16, 3, device="cuda"))
+    expected = torch.empty_like(source[0])
+    runtime.launch(appearance.evaluate, *source, 16, expected, outputs=("raw",))
+    with ExitStack() as stack:
+        specs = ((ti.math.vec3, (n,)), (ti.f32, (3,)), (ti.math.vec3, (n, 16)), (ti.math.vec3, (n,)))
+        owners = [stack.enter_context(ti.interop.TorchVulkanBuffer(dtype, shape)) for dtype, shape in specs]
+        session = stack.enter_context(ti.interop.torch_access_session(owners))
+        for dst, src in zip(session.tensors, source):
+            dst.copy_(src)
+        prepared = session.prepare(*session.tensors)
+
+        def no_copy(rows, *_):
+            assert not rows, "Shared input/output unexpectedly entered the staging path"
+
+        with patch("gswarp._internal.backends.forge.shared_storage._transfer", no_copy):
+            args = (*session.tensors[:3], 16, session.tensors[3])
+            runtime.launch_batch(((appearance.evaluate, args, ("raw",), ()),),
+                                 consume=(("raw",), lambda arrays: consume(arrays[0])))
+        torch.testing.assert_close(session.tensors[3], expected + 1, rtol=0, atol=0)
+        assert all(ti.interop.torch_vulkan_view(t, element_shape=tuple(t.shape[len(v.shape):])) is v
+                   for t, v in zip(session.tensors, prepared))
 
 
 def check_saved_sh(pool):

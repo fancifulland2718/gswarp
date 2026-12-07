@@ -98,6 +98,8 @@ def vulkan_sh_parameters(dc, rest, *, share_rest_gradient=False):
         owners = tuple(stack.enter_context(ti.interop.TorchVulkanBuffer(ti.math.vec3, shape, device=dc.device))
                        for shape in shapes)
         session = stack.enter_context(session_scope(owners))
+        # Retain preparation for the parameter-storage lifetime, not one launch.
+        prepared = session.prepare(*session.tensors) if hasattr(session, "prepare") else ()
         params = []
         for src, view in zip((dc, rest), session.tensors):
             view = view.reshape_as(src)
@@ -120,6 +122,7 @@ def vulkan_sh_parameters(dc, rest, *, share_rest_gradient=False):
                     del _sh_outputs[session.tensors[gradient.index].data_ptr()]
                 for key in keys:
                     del _sh_parameters[key]
+            del prepared
 
 
 class SavedRead:
@@ -309,6 +312,8 @@ def submit_batch(commands, device, submit, results, zeroed, saved_read=None, *, 
     stream = torch.cuda.current_stream(device)
     try:
         loans = {}
+        direct = []
+        shared_view = getattr(ti.interop, "torch_vulkan_view", None)
         zeros = {t.data_ptr() for t in zeroed}
         for kernel, args, outputs, preserve in commands:
             if outputs is None:
@@ -327,6 +332,20 @@ def submit_batch(commands, device, submit, results, zeroed, saved_read=None, *, 
                 shape = tuple(arg.shape[:annotation.ndim])
                 layout = (str(dtype), shape)
                 ptr = arg.data_ptr()
+                if shared_view is not None:
+                    view = shared_view(arg, element_shape=tuple(arg.shape[annotation.ndim:]))
+                    if view is not None:
+                        native[i] = view
+                        direct.append(view)
+                        if capture_names and param.name in capture_names:
+                            captured[param.name] = view
+                        if ptr in zeros:
+                            # A shared output already belongs to the caller's CUDA
+                            # stream. Initialize there before the group is borrowed.
+                            with torch.no_grad():
+                                arg.zero_()
+                            zeros.remove(ptr)
+                        continue
                 if managed and param.name == "g_sh" and param.name in outputs:
                     # The output can be shared even when position gradients are disabled
                     # and the kernel reads a dummy SH input instead of the enrolled leaf.
@@ -369,10 +388,12 @@ def submit_batch(commands, device, submit, results, zeroed, saved_read=None, *, 
                 else:
                     inputs.append(row)
         _transfer(inputs, stream, True)
-        if loans:
+        if loans or direct:
             # Other tensor inputs are already enqueued on the CUDA stream.
             # Restore CUDA ownership before exporting the normal gradient tensors.
             with ExitStack() as borrowed:
+                if direct:
+                    borrowed.enter_context(ti.interop.vulkan_access(direct))
                 for session, slots in loans.items():
                     arrays = borrowed.enter_context(session.vulkan_access())
                     for bindings, slot, index, clear in slots:
@@ -381,12 +402,15 @@ def submit_batch(commands, device, submit, results, zeroed, saved_read=None, *, 
                             ti.lang.impl.get_runtime().prog.fill_int(arrays[index].arr, 0)
                 for kernel, args, native in launches:
                     submit(kernel, args, device, native)
+                if after_launch is not None:
+                    # Direct captures must be consumed before their session
+                    # returns ownership to the CUDA stream.
+                    after_launch(tuple(captured[name] for name in capture_names))
         else:
             for kernel, args, native in launches:
                 submit(kernel, args, device, native)
-        if after_launch is not None:
-            # The consumer enqueues its reads before the producer leases return to the pool.
-            after_launch(tuple(captured[name] for name in capture_names))
+            if after_launch is not None:
+                after_launch(tuple(captured[name] for name in capture_names))
         wanted = None if results is None else {t.data_ptr() for t in results}
         _transfer([row for (ptr, _), row in rows.items() if row.written and (wanted is None or ptr in wanted)],
                   stream, False)
