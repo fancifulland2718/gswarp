@@ -1,0 +1,481 @@
+{
+  "gswarp_baseline": "3d6e34c",
+  "gswarp": "488e11d",
+  "local_forge_master": "e65e0fb0a",
+  "device": "NVIDIA GeForce RTX 5090",
+  "uuid": "a69ec1380e308d1ee2994a0f2a2a6645",
+  "python": "3.14.3",
+  "torch": "2.11.0+cu130",
+  "warp": "1.20.0",
+  "checkpoint_sha256": "2443fddb46fdf969b26ca1aef387ec9bf92a1dbeada356fe36f0f30e0908561c",
+  "camera_sequence_sha256": "60133c5ffd53a1350f6935dbaa58810a4b0a732e1a31e70ef4d106f7d55d9719",
+  "methodology": {
+    "scene": "Tanks and Temples Truck, 979x546, SH3. Standard L1+DSSIM, backward, densification statistics and Adam; includes the topology change at step 5100. Each fresh process restores step 5000 and runs steps 5001..5101 on the same cameras. This does not resume the paused training job.",
+    "windows": "Time from checkpoint ready to the end of step 5101. Disk kernels cached. First step is per-process; steady is the mean over steps 5006..5099. Summary uses the median of independent windows. Vulkan arms each have four windows, with two different arm orders. Other arms have two. No profiler in timed windows.",
+    "arms": "baseline uses unmodified Graphdeco indexed statistics. renderer uses new automatic SH reuse, native tile-range fill and sort scratch with the original caller. renderer_and_stats and stats replace the two caller updates with gswarp.training.update_densification_stats. A scratch copy of the trainer function selected the arm before measurement.",
+    "profiling": "Separate Nsight Systems capture per backend/arm on 000085.jpg, full step 5001 after three warmups. CUDA copyKind 8 is same-device and 2 is device-to-host. NVTX scopes attribute synchronization and readbacks. The benchmark explicitly fences at exit. Vulkan native counts copy 16 bytes outside CUPTI.",
+    "correctness": "Per backend RGB/radii compared bitwise against the previous saved snapshot; remaining metrics are relative L2. The stats gate accumulates indexed and dense updates on identical real gradients, resetting the reference after densification. Compare at a gradient threshold of 0.0002.",
+    "runtime": "Local Python allocation API tested with the existing native development build. Only fully overwritten exact-length sort keys and point IDs opt out of public default zero initialization."
+  },
+  "summary": {
+    "forge_vulkan": {
+      "baseline": {
+        "first_ms": 1214.5222499966621,
+        "steady_5006_5099_ms": 23.674052128162078,
+        "total_s": 3.688948650029488
+      },
+      "renderer": {
+        "first_ms": 1259.0293500106782,
+        "steady_5006_5099_ms": 23.15276648918603,
+        "total_s": 3.615766399889253
+      },
+      "renderer_and_stats": {
+        "first_ms": 1263.25359987095,
+        "steady_5006_5099_ms": 21.89411063792501,
+        "total_s": 3.577607149956748
+      }
+    },
+    "forge_cuda": {
+      "baseline": {
+        "first_ms": 1165.3013000031933,
+        "steady_5006_5099_ms": 14.690447872395607,
+        "total_s": 2.697695350041613
+      },
+      "renderer_and_stats": {
+        "first_ms": 1140.5981000280008,
+        "steady_5006_5099_ms": 13.375511702566229,
+        "total_s": 2.5625705000711605
+      }
+    },
+    "warp_cuda": {
+      "baseline": {
+        "first_ms": 416.8715999694541,
+        "steady_5006_5099_ms": 13.562966489847353,
+        "total_s": 1.8170220999745652
+      },
+      "stats": {
+        "first_ms": 376.93489994853735,
+        "steady_5006_5099_ms": 12.095888298837112,
+        "total_s": 1.6532572500873357
+      }
+    }
+  },
+  "windows": {
+    "forge_vulkan": {
+      "baseline": [
+        {
+          "run": "window-public-transport-old-old-1-vulkan",
+          "first_ms": 1189.1678001265973,
+          "steady_5006_5099_ms": 23.64415531987919,
+          "densify_step_ms": 84.87159991636872,
+          "next_step_ms": 31.437200028449297,
+          "total_s": 3.6354072000831366,
+          "final_points": 1535301,
+          "loss_5101": 0.056669190526008606
+        },
+        {
+          "run": "window-public-transport-old-old-11-vulkan",
+          "first_ms": 1299.024699954316,
+          "steady_5006_5099_ms": 23.703948936444966,
+          "densify_step_ms": 79.3979000300169,
+          "next_step_ms": 32.247799914330244,
+          "total_s": 3.7424900999758393,
+          "final_points": 1535302,
+          "loss_5101": 0.056670933961868286
+        },
+        {
+          "run": "window-public-transport-old-old-6-vulkan",
+          "first_ms": 1179.3351999949664,
+          "steady_5006_5099_ms": 23.55222978648987,
+          "densify_step_ms": 81.61460002884269,
+          "next_step_ms": 31.87130019068718,
+          "total_s": 3.6128930000122637,
+          "final_points": 1535302,
+          "loss_5101": 0.05666883662343025
+        },
+        {
+          "run": "window-public-transport-old-old-8-vulkan",
+          "first_ms": 1239.876699866727,
+          "steady_5006_5099_ms": 24.824899997799953,
+          "densify_step_ms": 93.88230019249022,
+          "next_step_ms": 33.72109984047711,
+          "total_s": 3.8186386998277158,
+          "final_points": 1535301,
+          "loss_5101": 0.05644639953970909
+        }
+      ],
+      "renderer": [
+        {
+          "run": "window-public-transport-new-old-10-vulkan",
+          "first_ms": 1249.402199871838,
+          "steady_5006_5099_ms": 23.166642554025067,
+          "densify_step_ms": 79.52319993637502,
+          "next_step_ms": 31.445599859580398,
+          "total_s": 3.6364485998637974,
+          "final_points": 1535303,
+          "loss_5101": 0.05699678137898445
+        },
+        {
+          "run": "window-public-transport-new-old-2-vulkan",
+          "first_ms": 1268.6565001495183,
+          "steady_5006_5099_ms": 22.167207447792144,
+          "densify_step_ms": 72.47959985397756,
+          "next_step_ms": 30.899900011718273,
+          "total_s": 3.5539798999670893,
+          "final_points": 1535303,
+          "loss_5101": 0.05696573853492737
+        },
+        {
+          "run": "window-public-transport-new-old-5-vulkan",
+          "first_ms": 1419.9525001458824,
+          "steady_5006_5099_ms": 28.17043723498887,
+          "densify_step_ms": 193.36629984900355,
+          "next_step_ms": 33.62650005146861,
+          "total_s": 4.442981000058353,
+          "final_points": 1535300,
+          "loss_5101": 0.056670382618904114
+        },
+        {
+          "run": "window-public-transport-new-old-9-vulkan",
+          "first_ms": 1220.1368000824004,
+          "steady_5006_5099_ms": 23.138890424346986,
+          "densify_step_ms": 69.36980015598238,
+          "next_step_ms": 29.103499837219715,
+          "total_s": 3.5950841999147087,
+          "final_points": 1535304,
+          "loss_5101": 0.056670840829610825
+        }
+      ],
+      "renderer_and_stats": [
+        {
+          "run": "window-public-transport-new-dense-12-vulkan",
+          "first_ms": 1160.9175999183208,
+          "steady_5006_5099_ms": 20.939512765332264,
+          "densify_step_ms": 85.9993000049144,
+          "next_step_ms": 29.175500152632594,
+          "total_s": 3.3376843000296503,
+          "final_points": 1535302,
+          "loss_5101": 0.05666910111904144
+        },
+        {
+          "run": "window-public-transport-new-dense-3-vulkan",
+          "first_ms": 1171.9489998649806,
+          "steady_5006_5099_ms": 20.632748935431085,
+          "densify_step_ms": 97.1485001500696,
+          "next_step_ms": 28.478299966081977,
+          "total_s": 3.32964999997057,
+          "final_points": 1535302,
+          "loss_5101": 0.05644518882036209
+        },
+        {
+          "run": "window-public-transport-new-dense-4-vulkan",
+          "first_ms": 1392.1083000022918,
+          "steady_5006_5099_ms": 23.298391490243375,
+          "densify_step_ms": 106.9387998431921,
+          "next_step_ms": 33.36320002563298,
+          "total_s": 3.8280459998641163,
+          "final_points": 1535301,
+          "loss_5101": 0.05673693120479584
+        },
+        {
+          "run": "window-public-transport-new-dense-7-vulkan",
+          "first_ms": 1354.5581998769194,
+          "steady_5006_5099_ms": 22.848708510517756,
+          "densify_step_ms": 178.6428999621421,
+          "next_step_ms": 30.426699900999665,
+          "total_s": 3.8175299998838454,
+          "final_points": 1535303,
+          "loss_5101": 0.05682918056845665
+        }
+      ]
+    },
+    "forge_cuda": {
+      "baseline": [
+        {
+          "run": "window-transport-all-before-1-cuda",
+          "first_ms": 1110.0178000051528,
+          "steady_5006_5099_ms": 14.239039361239113,
+          "densify_step_ms": 63.86650004424155,
+          "next_step_ms": 21.183100063353777,
+          "total_s": 2.59653770015575,
+          "final_points": 1535294,
+          "loss_5101": 0.05686737969517708
+        },
+        {
+          "run": "window-transport-all-before-4-cuda",
+          "first_ms": 1220.5848000012338,
+          "steady_5006_5099_ms": 15.141856383552101,
+          "densify_step_ms": 65.37640001624823,
+          "next_step_ms": 22.74719998240471,
+          "total_s": 2.798852999927476,
+          "final_points": 1535293,
+          "loss_5101": 0.0568678081035614
+        }
+      ],
+      "renderer_and_stats": [
+        {
+          "run": "window-transport-all-after-2-cuda",
+          "first_ms": 1073.9009000826627,
+          "steady_5006_5099_ms": 13.192708509914736,
+          "densify_step_ms": 79.84609995037317,
+          "next_step_ms": 21.56780008226633,
+          "total_s": 2.4763669001404196,
+          "final_points": 1535293,
+          "loss_5101": 0.05664979666471481
+        },
+        {
+          "run": "window-transport-all-after-3-cuda",
+          "first_ms": 1207.2952999733388,
+          "steady_5006_5099_ms": 13.558314895217723,
+          "densify_step_ms": 86.50500001385808,
+          "next_step_ms": 20.130099961534142,
+          "total_s": 2.6487741000019014,
+          "final_points": 1535292,
+          "loss_5101": 0.05687008798122406
+        }
+      ]
+    },
+    "warp_cuda": {
+      "baseline": [
+        {
+          "run": "window-transport-warp-old-1-cuda",
+          "first_ms": 409.29499990306795,
+          "steady_5006_5099_ms": 13.059578724502725,
+          "densify_step_ms": 42.69819986075163,
+          "next_step_ms": 20.952200051397085,
+          "total_s": 1.754836699925363,
+          "final_points": 1535287,
+          "loss_5101": 0.05664077401161194
+        },
+        {
+          "run": "window-transport-warp-old-4-cuda",
+          "first_ms": 424.4482000358403,
+          "steady_5006_5099_ms": 14.066354255191982,
+          "densify_step_ms": 53.182699950411916,
+          "next_step_ms": 22.036600159481168,
+          "total_s": 1.8792075000237674,
+          "final_points": 1535288,
+          "loss_5101": 0.0565626360476017
+        }
+      ],
+      "stats": [
+        {
+          "run": "window-transport-warp-dense-2-cuda",
+          "first_ms": 377.18819989822805,
+          "steady_5006_5099_ms": 12.101730851932093,
+          "densify_step_ms": 66.71259994618595,
+          "next_step_ms": 21.411600057035685,
+          "total_s": 1.6517646999564022,
+          "final_points": 1535302,
+          "loss_5101": 0.05676059424877167
+        },
+        {
+          "run": "window-transport-warp-dense-3-cuda",
+          "first_ms": 376.68159999884665,
+          "steady_5006_5099_ms": 12.090045745742131,
+          "densify_step_ms": 72.04979984089732,
+          "next_step_ms": 19.826500210911036,
+          "total_s": 1.6547498002182692,
+          "final_points": 1535296,
+          "loss_5101": 0.05658943951129913
+        }
+      ]
+    }
+  },
+  "nsight_systems": {
+    "forge_vulkan": {
+      "baseline": {
+        "report_sha256": "ee5a0c3c09a4575ebf57019d900f194f98c2c5b5d2a9e88c0cd6ed4fc0f8f464",
+        "cuda_memcpy": {
+          "2": {
+            "calls": 8,
+            "bytes": 32
+          },
+          "8": {
+            "calls": 77,
+            "bytes": 1637272980
+          }
+        },
+        "sh_copies": 3,
+        "stream_synchronizations": 9,
+        "stats_synchronizations": 8,
+        "stats_d2h_enqueues": 8,
+        "queue_submits": 46,
+        "fence_waits": 6,
+        "bin_fence_waits": 4,
+        "wait_external": 16
+      },
+      "after": {
+        "report_sha256": "3de17630b6c52d07c18be0e4a434faa6b1eb8b40f207c6843870d46db8df8e95",
+        "cuda_memcpy": {
+          "8": {
+            "calls": 75,
+            "bytes": 1346814532
+          }
+        },
+        "sh_copies": 2,
+        "stream_synchronizations": 1,
+        "stats_synchronizations": 0,
+        "stats_d2h_enqueues": 0,
+        "queue_submits": 41,
+        "fence_waits": 4,
+        "bin_fence_waits": 2,
+        "wait_external": 15
+      }
+    },
+    "forge_cuda": {
+      "baseline": {
+        "report_sha256": "c55978aedea6d01ecb277fa92f31bae833bd0a6afbb994aaa9c42e772e9d4421",
+        "cuda_memcpy": {
+          "1": {
+            "calls": 13,
+            "bytes": 3168
+          },
+          "2": {
+            "calls": 9,
+            "bytes": 48
+          },
+          "8": {
+            "calls": 1,
+            "bytes": 18152568
+          }
+        },
+        "sh_copies": 0,
+        "stream_synchronizations": 10,
+        "stats_synchronizations": 8,
+        "stats_d2h_enqueues": 8
+      },
+      "after": {
+        "report_sha256": "a7e045a3ad2b9de64c4fe47d69ce202778fbefc2460d12989eb2c4dc8c099df9",
+        "cuda_memcpy": {
+          "1": {
+            "calls": 13,
+            "bytes": 3168
+          },
+          "2": {
+            "calls": 1,
+            "bytes": 16
+          },
+          "8": {
+            "calls": 1,
+            "bytes": 18152568
+          }
+        },
+        "sh_copies": 0,
+        "stream_synchronizations": 2,
+        "stats_synchronizations": 0,
+        "stats_d2h_enqueues": 0
+      }
+    }
+  },
+  "stats_gate": {
+    "cuda": [
+      {
+        "iteration": 5001,
+        "points": 1512714,
+        "radius_exact": true,
+        "count_exact": true,
+        "grad_max_abs": 0.0,
+        "threshold_disagreements": 0
+      },
+      {
+        "iteration": 5050,
+        "points": 1512714,
+        "radius_exact": true,
+        "count_exact": true,
+        "grad_max_abs": 0.0,
+        "threshold_disagreements": 0
+      },
+      {
+        "iteration": 5099,
+        "points": 1512714,
+        "radius_exact": true,
+        "count_exact": true,
+        "grad_max_abs": 0.0,
+        "threshold_disagreements": 0
+      },
+      {
+        "iteration": 5100,
+        "points": 1512714,
+        "radius_exact": true,
+        "count_exact": true,
+        "grad_max_abs": 0.0,
+        "threshold_disagreements": 0
+      },
+      {
+        "iteration": 5101,
+        "points": 1535293,
+        "radius_exact": true,
+        "count_exact": true,
+        "grad_max_abs": 0.0,
+        "threshold_disagreements": 0
+      }
+    ],
+    "vulkan": [
+      {
+        "iteration": 5001,
+        "points": 1512714,
+        "radius_exact": true,
+        "count_exact": true,
+        "grad_max_abs": 0.0,
+        "threshold_disagreements": 0
+      },
+      {
+        "iteration": 5050,
+        "points": 1512714,
+        "radius_exact": true,
+        "count_exact": true,
+        "grad_max_abs": 0.0,
+        "threshold_disagreements": 0
+      },
+      {
+        "iteration": 5099,
+        "points": 1512714,
+        "radius_exact": true,
+        "count_exact": true,
+        "grad_max_abs": 0.0,
+        "threshold_disagreements": 0
+      },
+      {
+        "iteration": 5100,
+        "points": 1512714,
+        "radius_exact": true,
+        "count_exact": true,
+        "grad_max_abs": 0.0,
+        "threshold_disagreements": 0
+      },
+      {
+        "iteration": 5101,
+        "points": 1535303,
+        "radius_exact": true,
+        "count_exact": true,
+        "grad_max_abs": 0.0,
+        "threshold_disagreements": 0
+      }
+    ]
+  },
+  "same_camera_gradients": {
+    "cuda": {
+      "xyz": 8.414824440347789e-07,
+      "f_dc": 3.705050128042958e-07,
+      "f_rest": 3.7467870890226457e-07,
+      "opacity": 2.15635942694833e-07,
+      "scaling": 1.1731152106527301e-05,
+      "rotation": 8.453030489466346e-06,
+      "screen_xy": 5.497880467591858e-08,
+      "rgb": true,
+      "radii": true
+    },
+    "vulkan": {
+      "xyz": 4.73775058520641e-07,
+      "f_dc": 1.087068632580438e-07,
+      "f_rest": 1.1001145875987584e-07,
+      "opacity": 1.1578924944994486e-07,
+      "scaling": 6.645272779003752e-06,
+      "rotation": 1.6305817135423302e-06,
+      "screen_xy": 2.8016889120123708e-08,
+      "rgb": true,
+      "radii": true
+    }
+  }
+}
