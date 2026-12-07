@@ -69,7 +69,12 @@ def subgroup_adjoint(with_depth, image_grads=(True, True, True), *, sparse_write
         for t in range(groups * 256):
             tile, slot = t // 256, t % 256
             while tile < nx * ny:
-                x, y = 16 * (tile % nx) + slot % 16, 16 * (tile // nx) + slot // 16
+                # Compact pixel neighborhoods shorten the longest contributor
+                # list within a group. This remains a bijection of the tile for
+                # other subgroup widths; only reduction routing depends on caps.
+                lane, patch = slot % 32, slot // 32
+                x = 16 * (tile % nx) + (patch % 2) * 8 + lane % 8
+                y = 16 * (tile // nx) + (patch // 2) * 4 + lane // 8
                 start = ranges_in[tile][0]
                 end, trans, behind = start, 1.0, 0.0
                 grad_rgb, grad_z, grad_a = vec3(0), 0.0, 0.0

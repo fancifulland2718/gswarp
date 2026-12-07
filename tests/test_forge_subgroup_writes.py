@@ -31,9 +31,9 @@ def check_writes():
     except ValueError:
         sys.exit(77)
 
-    # One Gaussian and one 16x2 group. The last-contributor image selects
+    # One Gaussian and one 8x4 group. The last-contributor image selects
     # the active lanes; small populations leave the first lane inactive.
-    h, w = 2, 16
+    h, w = 4, 8
     last = np.zeros((h, w), np.int32)
     f32 = np.float32
     inputs = (np.array([[0, 1]], np.int32), np.array([0], np.int32),
