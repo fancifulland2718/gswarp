@@ -103,3 +103,7 @@ Forge 开发提交 `44a4e36d7` 加入了按 CUDA 流完成情况释放临时持�
 - **Perform** 在当前流或队列提交这份计划。输入数组的内容可以更新；用 `prepared.submit(values={"count": n})` 改变活动系数数目，返回的凭据可交给消费端。需要另一组数组时，基于同一份产物重新绑定。训练中的共享梯度还检查上一份借出的存储是否仍有引用。
 
 独立 Runtime 进程在 x64、RTX 5090 CUDA 和同卡 Vulkan 上实际执行了 `evaluate_split`，覆盖 31 和 277 个点。分别把 16、4 个活动系数切换到 1 并恢复，三端对普通 JIT 的最大绝对差为 7.16×10⁻⁷。该测试验证分离 SH 前向；前述 Truck 端到端训练数据来自 JIT。生产、准备、首个完成调用与常态调用分别计时。[逐设备测量](../benchmarks/results/forge-sh-definition-package-5090.json) · [独立消费测试](../tests/test_forge_sh_package.py)
+
+
+动态增密训练可显式使用 `gswarp.forge.VulkanSHStorage` 管理 SH 参数和 Adam 状态的容量与寿命。
+其收益和显存代价取决于容量复用，当前保持可选；参见[接口约定与连续 Truck 实测](forge_full_scene_training.md#动态点数的共享-sh-存储)。
