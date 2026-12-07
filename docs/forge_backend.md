@@ -92,3 +92,14 @@ Forge 开发提交 `44a4e36d7` 加入了按 CUDA 流完成情况释放临时持�
 绑定开销仍会影响完整调用。另一次 256 点、64×48、非默认 CUDA 流的正反序对照中，含损失和反向的耗时中位数为借用入口 2.31–2.79 ms、公开 eager 入口 7.74–7.90 ms、公开入口复用 8 个 DLPack view 时 6.61–6.76 ms。更换入口时应同时复核原位更新、存储替换、非默认流上的梯度和整步耗时。
 
 本分支复用 Forge 的 JIT 类型检查与编译入口，并在一处绑定借用的连续 Torch 存储。它将生命周期交还给本来就拥有这些分配的 Torch stream allocator。回归测试在释放计算图后检查重复运行的显存，快速迭代无需在每次 kernel 后同步整个设备。该适配使用版本相关的 launch context 接口，所以可选依赖固定在 0.7.1。
+
+
+## SH 前向的 Produce、Prepare、Perform
+
+训练器和导出器使用 `gswarp._internal.backends.forge.appearance_forward` 的同一组数值定义。模块定义 SH 公式、数组的 dtype、rank 与固定元素宽度。训练器负责决定哪些输入需要求导，以及 Torch 和 Vulkan 如何共享存储。
+
+- **Produce** 在构建进程中调用 `ti.aot.export_package(appearance_forward, output, artifact_format="unified-bitcode-library")`。包包含打包和分离 SH 各自的普通前向及掩码前向，共四个入口。使用新的输出目录。当前实测包为 34,491 字节，两次构建的三个文件逐字节相同。
+- **Prepare** 在应用选定设备并绑定实际数组后建立执行计划。对于同一个 Graph，用 `graph.prepare(args, mutable_parameters=("count",))` 绑定数组、声明可变 SH 系数数目，再调用 `initialize()`。训练集的相机、点值和梯度缓冲地址不进入产物身份。
+- **Perform** 在当前流或队列提交这份计划。输入数组的内容可以更新；用 `prepared.submit(values={"count": n})` 改变活动系数数目，返回的凭据可交给消费端。需要另一组数组时，基于同一份产物重新绑定。训练中的共享梯度还检查上一份借出的存储是否仍有引用。
+
+独立 Runtime 进程在 x64、RTX 5090 CUDA 和同卡 Vulkan 上实际执行了 `evaluate_split`，覆盖 31 和 277 个点。分别把 16、4 个活动系数切换到 1 并恢复，三端对普通 JIT 的最大绝对差为 7.16×10⁻⁷。该测试验证分离 SH 前向；前述 Truck 端到端训练数据来自 JIT。生产、准备、首个完成调用与常态调用分别计时。[逐设备测量](../benchmarks/results/forge-sh-definition-package-5090.json) · [独立消费测试](../tests/test_forge_sh_package.py)

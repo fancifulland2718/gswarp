@@ -1,0 +1,150 @@
+{
+  "source": "gswarp._internal.backends.forge.appearance_forward.evaluate_split",
+  "source_sha256": "3236d4291e886ef5f46317a49927750cb60b4931030049c0c17f6233170ba557",
+  "frontend_python": "3.14.3",
+  "forge_frontend_commit": "b0ca8e66f",
+  "forge_native_commit": "270846d4",
+  "tcm_sha256": "81c6ed15f7a2af8bd82a9e37b6d9453e464f106472000adb7e1fecaeabded889",
+  "frozen_package_bytes": 34491,
+  "cold_export_repeat_ms": 3275.4935,
+  "identical_repeat_files": {
+    "code.tcm": true,
+    "package.json": true,
+    "host\\__init__.py": true
+  },
+  "exported_definitions": [
+    "gswarp._internal.backends.forge.appearance_forward.evaluate",
+    "gswarp._internal.backends.forge.appearance_forward.evaluate_masked",
+    "gswarp._internal.backends.forge.appearance_forward.evaluate_split",
+    "gswarp._internal.backends.forge.appearance_forward.evaluate_split_masked"
+  ],
+  "cpu_jit_recheck": {
+    "31": {
+      "ms": 100.7273998260498,
+      "max_abs_reference": 0.0
+    },
+    "277": {
+      "ms": 0.5164999961853027,
+      "max_abs_reference": 0.0
+    }
+  },
+  "consumer": {
+    "x64": {
+      "arch": "x64",
+      "index": 0,
+      "tcm_sha256": "81c6ed15f7a2af8bd82a9e37b6d9453e464f106472000adb7e1fecaeabded889",
+      "load_ms": 88.37190008163452,
+      "record_compile_ms": 4.124899864196777,
+      "31": {
+        "mutable_count1_error": 0.0,
+        "count": 16,
+        "direct_ms": 1.3178000450134277,
+        "prepare_ms": 85.0181999206543,
+        "first_completed_ms": 0.04340004920959473,
+        "steady_per_call_ms": 0.01392187550663948,
+        "max_abs": 2.384185791015625e-07,
+        "rel_l2": 6.143343966868997e-08,
+        "shape": [
+          31,
+          3
+        ]
+      },
+      "277": {
+        "mutable_count1_error": 0.0,
+        "count": 4,
+        "direct_ms": 0.35899996757507324,
+        "prepare_ms": 61.132999897003174,
+        "first_completed_ms": 0.13210010528564453,
+        "steady_per_call_ms": 0.0645187497138977,
+        "max_abs": 0.0,
+        "rel_l2": 0.0,
+        "shape": [
+          277,
+          3
+        ]
+      },
+      "imported_gswarp_frontend": false,
+      "package_bytes": 34491
+    },
+    "cuda": {
+      "arch": "cuda",
+      "index": 0,
+      "load_ms": 131.45029997825623,
+      "record_compile_ms": 4.125399827957153,
+      "31": {
+        "mutable_count1_error": 5.960464477539063e-08,
+        "count": 16,
+        "direct_ms": 1.5486998558044434,
+        "prepare_ms": 108.78569984436035,
+        "first_completed_ms": 0.23269987106323242,
+        "steady_per_call_ms": 0.008860938251018524,
+        "max_abs": 4.76837158203125e-07,
+        "rel_l2": 1.5260984298492986e-07,
+        "shape": [
+          31,
+          3
+        ]
+      },
+      "277": {
+        "mutable_count1_error": 1.1920928955078125e-07,
+        "count": 4,
+        "direct_ms": 0.4065999984741211,
+        "prepare_ms": 38.19689989089966,
+        "first_completed_ms": 0.0625,
+        "steady_per_call_ms": 0.008073437958955765,
+        "max_abs": 2.384185791015625e-07,
+        "rel_l2": 6.714640221616719e-08,
+        "shape": [
+          277,
+          3
+        ]
+      },
+      "imported_gswarp_frontend": false,
+      "package_bytes": 34491
+    },
+    "vulkan": {
+      "arch": "vulkan",
+      "index": 1,
+      "load_ms": 82.65149998664856,
+      "record_compile_ms": 4.007699966430664,
+      "31": {
+        "mutable_count1_error": 5.960464477539063e-08,
+        "count": 16,
+        "direct_ms": 1.8910999298095703,
+        "prepare_ms": 53.435800075531006,
+        "first_completed_ms": 27.544699907302856,
+        "steady_per_call_ms": 0.02780156210064888,
+        "max_abs": 7.152557373046875e-07,
+        "rel_l2": 1.7095851490012137e-07,
+        "shape": [
+          31,
+          3
+        ]
+      },
+      "277": {
+        "mutable_count1_error": 1.1920928955078125e-07,
+        "count": 4,
+        "direct_ms": 0.7277998924255371,
+        "prepare_ms": 30.996800184249878,
+        "first_completed_ms": 0.44140005111694336,
+        "steady_per_call_ms": 0.025103121995925903,
+        "max_abs": 2.384185791015625e-07,
+        "rel_l2": 6.714640221616719e-08,
+        "shape": [
+          277,
+          3
+        ]
+      },
+      "imported_gswarp_frontend": false,
+      "package_bytes": 34491
+    }
+  },
+  "tested_kernel": "evaluate_split",
+  "gpu_device": {
+    "name": "NVIDIA GeForce RTX 5090",
+    "uuid": "a69ec138-0e30-8d1e-e299-4a0f2a2a6645",
+    "cuda_index": 0,
+    "vulkan_index": 1
+  },
+  "scope": "One standalone package with four forward entry definitions. In independent runtime-only processes, execute standard split SH for 31 points with 16 coefficients and 277 points with 4 coefficients. Rebind runtime inputs and graph storage for each shape. A separately prepared mutable count in each shape goes to 1 and back via a waited submission ticket. The kernel outputs are compared to actual gswarp standard JIT. Preparation/run/readback timing is a bounded micro-observation and excludes training, optimizer and cross-API interop."
+}
