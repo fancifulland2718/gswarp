@@ -1,0 +1,276 @@
+"""Measure a complete external Graphdeco training run, without per-step waits.
+
+TrainingLog owns delayed scalar readback. This adapter adds bounded event samples,
+phase boundaries, allocator curves, and the qualified Vulkan storage integration.
+"""
+import argparse
+import csv
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--trainer', type=Path, required=True)
+    parser.add_argument('--source', type=Path, required=True)
+    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--dsl', choices=('forge', 'warp'), default='forge')
+    parser.add_argument('--arch', choices=('cuda', 'vulkan'), default='cuda')
+    parser.add_argument('--steps', type=int, default=30000)
+    parser.add_argument('--quality-interval', type=int, default=5000)
+    parser.add_argument('--checkpoints', type=int, nargs='*', default=[])
+    parser.add_argument('--compose-densification', action=argparse.BooleanOptionalAction, default=True)
+    args = parser.parse_args()
+    if args.steps < 2 or args.quality_interval < 1:
+        parser.error('steps must be at least 2 and quality interval positive')
+    if args.dsl == 'warp' and args.arch != 'cuda':
+        parser.error('this single-GPU training benchmark uses Warp CUDA')
+    if (args.output/'standard_metrics.json').exists():
+        parser.error('completed output exists; use a new directory')
+    args.output.mkdir(parents=True, exist_ok=True)
+    args.output.with_name(args.output.name+'-worker-pid.txt').write_text(str(os.getpid()))
+    os.environ.update(GSWARP_DSL=args.dsl, GSWARP_ARCH=args.arch)
+    sys.path.insert(0, str(args.trainer.resolve()))
+    import torch
+    import train
+    import gswarp
+    from _densification import ATTRIBUTES, install
+    torch.set_num_threads(4)
+    synthetic = (args.source/'transforms_train.json').exists()
+    if synthetic:
+        from PIL import Image
+        from utils import camera_utils
+        camera = camera_utils.Camera
+        def white_camera(*a, image, **kw):
+            if image.mode == 'RGBA':
+                image = Image.alpha_composite(Image.new('RGBA', image.size, 'white'), image).convert('RGB')
+            return camera(*a, image=image, **kw)
+        camera_utils.Camera = white_camera
+    options = argparse.ArgumentParser()
+    mp, op, pp = train.ModelParams(options), train.OptimizationParams(options), train.PipelineParams(options)
+    command = ['-s', str(args.source), '-m', str(args.output), '--eval',
+               '--iterations', str(args.steps), '--resolution', '1']
+    if synthetic:
+        command += ['--white_background']
+    parsed = options.parse_args(command)
+    parsed.metrics_interval = min(100, args.steps)
+    train.safe_state(False)
+    tests = sorted(set([args.steps] + list(range(args.quality_interval, args.steps, args.quality_interval))))
+    manager = None
+    last_model = None
+    active = None
+    samples = []
+    edits = []
+    starts = {}
+    quality = []
+    eval_values = None
+    test_names = set()
+    identity = dict(name=torch.cuda.get_device_name(0), uuid=str(torch.cuda.get_device_properties(0).uuid))
+    phases = dict(eval_s=0., save_s=0., checkpoint_s=0., final_log_drain_s=0.)
+    memfile = (args.output/'memory.csv').open('w', newline='', buffering=1)
+    memwriter = csv.DictWriter(memfile, fieldnames=['iteration','phase','points','device_used_bytes',
+        'torch_allocated_bytes','torch_reserved_bytes','torch_peak_allocated_bytes','torch_peak_reserved_bytes',
+        'storage_capacity','storage_current_bytes','storage_retired_bytes','storage_pinned_bytes',
+        'storage_gradient_bytes','storage_retired_gradient_bytes'])
+    memwriter.writeheader()
+    def fence():
+        if args.dsl == 'forge':
+            import taichi_forge as ti
+            if ti.lang.impl.get_runtime().prog is not None:
+                ti.sync()
+        torch.cuda.synchronize()
+    def memory(iteration, phase):
+        free, total = torch.cuda.mem_get_info()
+        row = dict(iteration=iteration, phase=phase, points=len(last_model.get_xyz),
+                   device_used_bytes=total-free, torch_allocated_bytes=torch.cuda.memory_allocated(),
+                   torch_reserved_bytes=torch.cuda.memory_reserved(),
+                   torch_peak_allocated_bytes=torch.cuda.max_memory_allocated(),
+                   torch_peak_reserved_bytes=torch.cuda.max_memory_reserved())
+        if manager:
+            row.update({'storage_'+k:v for k,v in manager.statistics().items()
+                        if 'storage_'+k in memwriter.fieldnames})
+        memwriter.writerow(row)
+    def event():
+        e = torch.cuda.Event(enable_timing=True)
+        e.record()
+        return e
+    def finish_sample():
+        nonlocal active
+        if active:
+            active['end'] = event()
+            samples.append(active)
+            active = None
+    old_update = train.GaussianModel.update_learning_rate
+    old_render = train.render
+    old_report = train.training_report
+    old_save = train.Scene.save
+    old_torch_save = torch.save
+    old_log_exit = train.TrainingLog.__exit__
+
+    def update(model, iteration):
+        nonlocal manager, last_model, active
+        last_model = model
+        finish_sample()
+        if iteration == 1:
+            prepare = time.perf_counter()
+            if args.dsl == 'forge' and args.arch == 'vulkan':
+                from gswarp.forge import VulkanSHStorage
+                import taichi_forge as ti
+                manager = VulkanSHStorage(model.optimizer, share_rest_gradient=True)
+                for name, parameter in manager.parameters.items():
+                    setattr(model, ATTRIBUTES[name], parameter)
+                model.cat_tensors_to_optimizer = manager.append
+                model._prune_optimizer = manager.select
+                def replace(value, name):
+                    result = manager.replace(value, name)
+                    for key, parameter in result.items():
+                        setattr(model, ATTRIBUTES[key], parameter)
+                    return result
+                model.replace_tensor_to_optimizer = replace
+                if args.compose_densification:
+                    install(model, manager)
+                hw = json.loads(ti.lang.impl.get_runtime().prog._vulkan_runtime_diagnostics()['device_json'])
+                assert hw['device_uuid'].replace('-','').lower() == identity['uuid'].replace('-','').lower()
+                identity['vulkan'] = hw
+            edit = model.densify_and_prune
+            def densify(*a, **kw):
+                before, start = len(model.get_xyz), event()
+                begin = time.perf_counter()
+                result = edit(*a, **kw)
+                edits.append(dict(iteration=current_iteration[0], before=before, after=len(model.get_xyz),
+                                  cpu_ms=(time.perf_counter()-begin)*1000, start=start, end=event()))
+                return result
+            model.densify_and_prune = densify
+            fence()
+            phases['storage_prepare_s'] = time.perf_counter()-prepare
+        current_iteration[0] = iteration
+        if iteration in (1,2,6) or iteration % 1000 == 0 or iteration-1 in tests:
+            fence()
+            starts[iteration] = time.perf_counter()
+            print('phase', iteration, len(model.get_xyz), flush=True)
+        if iteration in (1,2) or iteration % 100 == 0:
+            memory(iteration, 'training')
+        if iteration <= 10 or iteration % 100 in (0,99):
+            active = dict(iteration=iteration, points=len(model.get_xyz),
+                          includes_eval=iteration in tests, start=event())
+        return old_update(model, iteration)
+
+    def render(camera, model, *a, **kw):
+        if manager:
+            manager.collect()
+        result = old_render(camera, model, *a, **kw)
+        if eval_values is not None and camera.image_name in test_names:
+            image = result['render'].clamp(0,1)
+            gt = camera.original_image.to('cuda').clamp(0,1)
+            eval_values.append(train.ssim(image, gt).detach())
+        return result
+
+    def report(tb, iteration, l1, loss, loss_fn, elapsed, testing, scene, *a, **kw):
+        nonlocal eval_values, test_names
+        if iteration not in testing:
+            return old_report(tb, iteration, l1, loss, loss_fn, elapsed, testing, scene, *a, **kw)
+        fence()
+        memory(iteration, 'before_eval')
+        begin = time.perf_counter()
+        test_names = {c.image_name for c in scene.getTestCameras()}
+        eval_values = []
+        result = old_report(tb, iteration, l1, loss, loss_fn, elapsed, testing, scene, *a, **kw)
+        fence()
+        if eval_values:
+            quality.append(dict(iteration=iteration, ssim=torch.stack(eval_values).mean().item(),
+                                test_views=len(eval_values), points=len(last_model.get_xyz)))
+        eval_values = None
+        phases['eval_s'] += time.perf_counter()-begin
+        memory(iteration, 'after_eval')
+        (args.output/'quality_ssim.json').write_text(json.dumps(quality,indent=2))
+        return result
+
+    def save(scene, *a, **kw):
+        fence()
+        begin = time.perf_counter()
+        result = old_save(scene, *a, **kw)
+        fence()
+        phases['save_s'] += time.perf_counter()-begin
+        return result
+
+    def save_checkpoint(obj, path, *a, **kw):
+        selected = isinstance(path,(str,Path)) and Path(path).name.startswith('chkpnt') and Path(path).resolve().parent == args.output.resolve()
+        if selected:
+            fence()
+            begin = time.perf_counter()
+        result = old_torch_save(obj,path,*a,**kw)
+        if selected:
+            phases['checkpoint_s'] += time.perf_counter()-begin
+        return result
+
+    current_iteration = [0]
+    def log_exit(log, *a):
+        finish_sample()
+        fence()
+        begin = time.perf_counter()
+        try:
+            return old_log_exit(log, *a)
+        finally:
+            phases['final_log_drain_s'] += time.perf_counter()-begin
+
+    train.GaussianModel.update_learning_rate = update
+    train.render = render
+    train.training_report = report
+    train.Scene.save = save
+    torch.save = save_checkpoint
+    train.TrainingLog.__exit__ = log_exit
+    begin = time.perf_counter()
+    try:
+        train.training(mp.extract(parsed),op.extract(parsed),pp.extract(parsed),tests,[args.steps],
+                       [i for i in args.checkpoints if i<=args.steps],None,-1)
+        finish_sample()
+        fence()
+        end = time.perf_counter()
+        memory(args.steps,'completed')
+        for row in samples + edits:
+            row['gpu_ms'] = row.pop('start').elapsed_time(row.pop('end'))
+        (args.output/'step_samples.json').write_text(json.dumps(samples,indent=2))
+        (args.output/'densification.json').write_text(json.dumps(edits,indent=2))
+        with (args.output/'eval_metrics.csv').open() as f:
+            evaluated = list(csv.DictReader(f))
+        with (args.output/'training_metrics.csv').open() as f:
+            trained = list(csv.DictReader(f))
+        assert int(trained[-1]['iteration']) == args.steps
+        phases.update(init_and_load_s=starts[1]-begin, first_ms=(starts[2]-starts[1])*1000 if 2 in starts else None,
+                      loop_wall_s=end-starts[1])
+        phases['train_compute_s'] = phases['loop_wall_s']-sum(phases[k] for k in ('eval_s','save_s','checkpoint_s','final_log_drain_s'))
+        source_paths = [Path(gswarp.__file__),Path(__file__),Path(__file__).with_name('_densification.py'),
+                        args.trainer/'train.py',args.trainer/'scene/gaussian_model.py',
+                        args.trainer/'utils/training_log.py']
+        runtime = {}
+        if args.dsl == 'forge':
+            import taichi_forge as ti
+            from gswarp._internal.backends.forge import standard, parameter_storage, tiles_subgroup
+            source_paths.extend(Path(m.__file__) for m in (standard,parameter_storage,tiles_subgroup,
+                                ti.lang.impl,ti.lang.kernel_impl,ti._lib.core))
+            runtime['forge_resources'] = ti.lang.impl.get_runtime().prog._debug_ndarray_resource_stats()
+        result = dict(scene=args.source.name,dsl=args.dsl,arch=args.arch,steps=args.steps,
+                      shared_capacity=manager is not None,compose_densification=bool(manager and args.compose_densification),
+                      device=identity,python=sys.version,torch=torch.__version__,args=command,phases=phases,
+                      timestamps=starts,eval=evaluated,ssim=quality,final_points=len(last_model.get_xyz),
+                      torch_peak_allocated=torch.cuda.max_memory_allocated(),torch_peak_reserved=torch.cuda.max_memory_reserved(),
+                      input_ply_sha256=hashlib.sha256((args.output/'input.ply').read_bytes()).hexdigest(),
+                      source_sha256={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in source_paths},
+                      git_head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=Path(gswarp.__file__).parents[1],text=True).strip(),
+                      runtime=runtime)
+        (args.output/'standard_metrics.json').write_text(json.dumps(result,indent=2)+'\n')
+        print('completed',args.dsl,args.arch,result['final_points'],phases,flush=True)
+    finally:
+        memfile.close()
+        if manager:
+            manager.close()
+        torch.save = old_torch_save
+
+
+if __name__ == '__main__':
+    main()
