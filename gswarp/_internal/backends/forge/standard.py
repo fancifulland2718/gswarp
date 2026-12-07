@@ -475,16 +475,19 @@ def render_stage(inputs, p, bins, features, aux=()):
         projection = p.tile_checkpoint if isinstance(p, Projected) else None
         resident = checkpoint is not None and projection is not None
         geometry_args = p.buffers if resident else p
+        depth_mode = get_active_depth_mode()
+        opacity = inputs.opacities.reshape(-1)
+        point_depth = geometry_args.depth if depth_mode else opacity
         args = (
             ranges,
             ids,
             geometry_args.proj_2d,
             geometry_args.conic_2d,
-            inputs.opacities.reshape(-1),
+            opacity,
             features,
-            geometry_args.depth,
+            point_depth,
             inputs.background,
-            get_active_depth_mode(),
+            depth_mode,
             color,
             depth,
             alpha,
@@ -493,8 +496,8 @@ def render_stage(inputs, p, bins, features, aux=()):
             aux[0].shape[0] if aux else 0,
             bool(aux and aux[0].numel()),
             aux[0].reshape(-1) if aux and aux[0].numel() else ids,
-            aux[1].reshape(-1) if aux and aux[0].numel() else geometry_args.depth,
-            aux[2].reshape(-1) if aux and aux[0].numel() else geometry_args.depth,
+            aux[1].reshape(-1) if aux and aux[0].numel() else point_depth,
+            aux[2].reshape(-1) if aux and aux[0].numel() else point_depth,
         )
         outputs = ("color", "depth", "alpha", "last", "transmittance")
         if checkpoint is not None:
@@ -667,12 +670,19 @@ def rasterize_gaussians_backward_typed(
     allocate = empty if shared and use_raster else zeros
     gopacity = allocate(opacity) if use_raster or op else None
     rgb_grad = allocate(p.features) if use_raster or plan.precomputed_rgb else None
-    scratch = means.new_empty(6 * n) if shared else means.new_zeros(6 * n)
-    center, conic, depth_grad = scratch.split((2 * n, 3 * n, n))
-    center_grad, conic_grad = center.view(n, 2), conic.view(n, 3)
+    depth_adjoint = image_grads[1] and use_raster
+    scratch_size = (6 if depth_adjoint else 5) * n
+    scratch = means.new_empty(scratch_size) if shared else means.new_zeros(scratch_size)
+    center_grad = scratch[:2 * n].view(n, 2)
+    conic_grad = scratch[2 * n:5 * n].view(n, 3)
+    opacity_vector = opacity.reshape(-1)
+    # Inactive DSL slots borrow an existing scalar array so Vulkan has nothing extra to stage.
+    depth_grad = scratch[5 * n:] if depth_adjoint else opacity_vector
     workload = ranges.shape[0], n, pair_count
     commands = []
-    zeroed = [center_grad, conic_grad, depth_grad]
+    zeroed = [center_grad, conic_grad]
+    if depth_adjoint:
+        zeroed.append(depth_grad)
     if use_raster:
         zeroed.extend((gopacity, rgb_grad))
         if get_active_binning_sort_mode() == "global_depth":
@@ -685,14 +695,15 @@ def rasterize_gaussians_backward_typed(
         # Inactive reads compile away. Reuse an already bound argument of the
         # same ndarray type so Vulkan never stages a fabricated gradient.
         args = (
-            ranges, ids, p.proj_2d, p.conic_2d, opacity.reshape(-1), p.features, point_depth, bg,
+            ranges, ids, p.proj_2d, p.conic_2d, opacity_vector, p.features,
+            point_depth if depth_adjoint else opacity_vector, bg,
             get_active_depth_mode(), transmittance, last,
             gc if image_grads[0] else transmittance,
             gz if image_grads[1] else transmittance,
             ga if image_grads[2] else transmittance,
             center_grad, conic_grad, gopacity.reshape(-1), rgb_grad, depth_grad,
         )
-        accumulators = ("g_xy", "g_conic", "g_opacity", "g_rgb", "g_z")
+        accumulators = ("g_xy", "g_conic", "g_opacity", "g_rgb") + (("g_z",) if depth_adjoint else ())
         commands.append((backward, args, accumulators, accumulators))
 
     # An unused specialization slot borrows a compatible binding and never writes to it.
@@ -701,7 +712,7 @@ def rasterize_gaussians_backward_typed(
     gcov = empty(cov3d) if need_cov else cov3d
     if geometry_grad or screen:
         h, w = alpha.shape[1:]
-        adjoint = geometry.projection_adjoint(*metadata, screen, position, need_cov)
+        adjoint = geometry.projection_adjoint(*metadata, screen, position, need_cov, depth_adjoint)
         args = (
             means, cov3d, view, proj, tanx, tany, w / (2 * tanx), h / (2 * tany), radii,
             p.conic_2d_inv, center_grad, gxy if metadata[0] else center_grad, depth_grad,

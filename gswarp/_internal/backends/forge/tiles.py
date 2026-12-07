@@ -447,6 +447,7 @@ def accumulate_adjoint(
     g_opacity: ti.template(),
     g_rgb: ti.template(),
     g_z: ti.template(),
+    write_depth: ti.template(),
 ):
     center, conic, op, rgb, z = adjoint_terms(
         a, g, before, d_alpha, grad_rgb, grad_z, delta, q, w, h, opacity[i]
@@ -455,7 +456,8 @@ def accumulate_adjoint(
     g_conic[i] += conic
     g_opacity[i] += op
     g_rgb[i] += rgb
-    g_z[i] += z
+    if ti.static(write_depth):
+        g_z[i] += z
 
 
 @ti.func
@@ -600,7 +602,9 @@ def pixel_adjoint(global_mode=None, image_grads=(True, True, True)):
                 g, a = sample(delta, conic[i], opacity[i])
                 if a >= 1 / 255:
                     trans /= 1 - a
-                    value = depth_feature(z[i], depth_enabled)
+                    value = 0.0
+                    if ti.static(image_grads[1]):
+                        value = depth_feature(z[i], depth_enabled)
                     local = grad_rgb.dot(rgb[i]) + grad_z * value + grad_a
                     d_alpha = trans * (local - behind)
                     behind = a * local + (1 - a) * behind
@@ -622,6 +626,7 @@ def pixel_adjoint(global_mode=None, image_grads=(True, True, True)):
                         g_opacity,
                         g_rgb,
                         g_z,
+                        ti.static(image_grads[1]),
                     )
 
     return backward

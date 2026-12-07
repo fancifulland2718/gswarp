@@ -206,6 +206,20 @@ class ForgeCUDA(unittest.TestCase):
                 for got, want in zip(actual, expected, strict=True):
                     torch.testing.assert_close(got, want, rtol=4e-5, atol=2e-5)
 
+    def test_rgb_only_adjoint_with_depth_output(self):
+        data = scene(count=47)
+        opacity = data["opacities"].detach().clone()
+        config = settings()._replace(depth_mode="inverse")
+        for route in ("pixel", "warp32", "subgroup"):
+            with self.subTest(route=route), dsl("forge"), patch.dict(os.environ, GSWARP_FORGE_RASTER=route):
+                _, (rgb, depth, *_) = render(data, config)
+                leaves = parameters(data)
+                reference = torch.autograd.grad(rgb.sum() + 0 * depth.sum(), leaves, retain_graph=True)
+                actual = torch.autograd.grad(rgb.sum(), leaves)
+                for got, want in zip(actual, reference, strict=True):
+                    torch.testing.assert_close(got, want, rtol=5e-5, atol=2e-5)
+                torch.testing.assert_close(data["opacities"], opacity, rtol=0, atol=0)
+
     def test_standard_outputs_and_gradients(self):
         s = settings()
         # Nontrivial camera rotation, perspective division, hidden points and edge tiles.

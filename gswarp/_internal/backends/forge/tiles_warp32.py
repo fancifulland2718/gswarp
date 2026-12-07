@@ -142,7 +142,8 @@ def warp32_adjoint(image_grads=(True, True, True)):
                         q = conic[i]
                         g, a = sample(delta, q, opacity[i])
                         if a >= 1 / 255:
-                            value = depth_feature(z[i], depth_enabled)
+                            if ti.static(image_grads[1]):
+                                value = depth_feature(z[i], depth_enabled)
                             local = grad_rgb.dot(rgb[i]) + grad_z * value + grad_a
                         else:
                             a = 0.0
@@ -179,6 +180,7 @@ def warp32_adjoint(image_grads=(True, True, True)):
                             g_opacity,
                             g_rgb,
                             g_z,
+                            ti.static(image_grads[1]),
                         )
                     trans = ti.simt.warp.shfl_sync_f32(ti.u32(0xFFFFFFFF), before, 31)
                     behind = ti.simt.warp.shfl_sync_f32(ti.u32(0xFFFFFFFF), suffix, 31)

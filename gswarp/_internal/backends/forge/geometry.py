@@ -260,8 +260,8 @@ def flow_gradients(meta_xy, meta_conic, center, conic):
     return meta_xy + center, meta_conic + conic
 
 
-@lru_cache(maxsize=64)
-def projection_adjoint(has_xy, has_conic, has_foot, write_proxy, write_mean, write_cov):
+@lru_cache(maxsize=128)
+def projection_adjoint(has_xy, has_conic, has_foot, write_proxy, write_mean, write_cov, has_depth=True):
     @ti.kernel
     def project_backward(
         means: points,
@@ -312,8 +312,9 @@ def projection_adjoint(has_xy, has_conic, has_foot, write_proxy, write_mean, wri
                         proj[k, 0] * g.x
                         + proj[k, 1] * g.y
                         - proj[k, 3] * p.xy.dot(g) / (p.w + 1e-7)
-                        + (view[k, 2] - view[k, 3] * v.z) * g_depth[i]
                     )
+                    if ti.static(has_depth):
+                        grad[k] += (view[k, 2] - view[k, 3] * v.z) * g_depth[i]
 
                 a, b, c = footprint[i]
                 # The off-diagonal conic gradient is stored per symmetric matrix entry.

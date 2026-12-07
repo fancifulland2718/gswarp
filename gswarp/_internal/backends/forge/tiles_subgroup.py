@@ -47,6 +47,8 @@ def group_leader(slot):
 
 @lru_cache(maxsize=16)
 def subgroup_adjoint(with_depth, image_grads=(True, True, True)):
+    with_depth = with_depth and image_grads[1]
+
     @ti.kernel
     def backward(
         ranges_in: array(ti.math.ivec2, ndim=1), ids: indices, xy: pairs, conic: points,
