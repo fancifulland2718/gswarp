@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import nullcontext
 from typing import Any
 
 from gswarp._internal.methods.results import ForwardResult, RenderStageResult
@@ -17,6 +18,13 @@ def execute_typed_forward(plan, args: tuple[Any, ...]) -> ForwardResult:
     if inputs.means3d.shape[0] == 0:
         return plan.stages.empty_forward(inputs)
 
+    prepare_scope = getattr(plan.backend, "forward_scope", None)
+    with prepare_scope(plan, inputs) if prepare_scope is not None else nullcontext() as scope:
+        result = _execute_stages(plan, inputs)
+        return scope.finish(result) if scope is not None else result
+
+
+def _execute_stages(plan, inputs):
     preprocess, binning = plan.stages.preprocess, plan.stages.binning
     pair = getattr(plan.backend, "PROJECT_AND_BIN", None)
     if pair is not None and preprocess is pair[0] and binning is pair[1]:

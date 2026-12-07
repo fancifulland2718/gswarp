@@ -2,10 +2,11 @@
 
 from collections import Counter, OrderedDict
 from contextlib import ExitStack, contextmanager
-from dataclasses import dataclass
+from contextvars import ContextVar
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from math import prod
-from weakref import WeakKeyDictionary, ref
+from weakref import WeakKeyDictionary, WeakSet, ref
 
 import torch
 
@@ -64,6 +65,108 @@ def shared_rest_gradient(rest):
 # Entries exist only while the caller is training with exportable SH parameters.
 _sh_parameters = {}
 _sh_outputs = {}
+_resident = ContextVar("forge_resident_frame", default=None)
+
+
+class ResidentFrame:
+    """One autograd forward's native values, borrowed by its backward batches.
+
+    Torch destinations remain ordinary tensors. Only observable outputs are
+    copied back; saved private tensors are materialized before runtime reset.
+    Detached references preserve storage/version counters without retaining a
+    returned tensor's grad_fn. Resource leases do not enter kernel identity.
+    """
+    def __init__(self, device, parent=None):
+        self.device = device
+        self.parent = parent
+        self.pool = available_pool(ti.lang.impl.runtime_generation(), device)
+        self.rows, self.leases = {}, {}
+        self.counts = Counter()
+        self.closed = False
+        self.pool.frames.add(self)
+
+    @contextmanager
+    def activate(self):
+        token = _resident.set(None if self.closed else self)
+        try:
+            yield self
+        finally:
+            _resident.reset(token)
+
+    def lookup(self, key):
+        row = self.rows.get(key)
+        if row is None and self.parent is not None and not self.parent.closed:
+            row = self.parent.lookup(key)
+        return row
+
+    def lease(self, tensor, dtype, shape):
+        key = tensor.data_ptr(), (str(dtype), shape)
+        row = self.lookup(key)
+        if row is None:
+            row = self.pool.lease_tensor(tensor.detach(), dtype, shape, self.counts, self.leases)
+            self.rows[key] = row
+        # Nested producers (projection -> native binning) have independent
+        # access sets, while sharing the physical value/version record.
+        return replace(row, upload=False, written=False)
+
+    def submitted(self, rows):
+        for key, row in rows.items():
+            saved = self.lookup(key)
+            if row.written or row.upload:
+                saved.native_version = row.tensor._version
+                saved.torch_current = not row.written
+
+    def materialize(self, tensors):
+        wanted = {t.data_ptr() for t in tensors if t is not None and t.numel()}
+        rows = dict(self.parent.all_rows() if self.parent is not None else {})
+        rows.update(self.rows)
+        pending = [r for (ptr, _), r in rows.items()
+                   if ptr in wanted and r.native_version == r.tensor._version and not r.torch_current]
+        # This publishes an already-computed value, not a user mutation. A
+        # separate version counter keeps reset-time publication from invalidating
+        # Torch saved tensors; real external mutations still fail the check above.
+        _transfer([replace(r, tensor=r.tensor.data) for r in pending],
+                  torch.cuda.current_stream(self.device), False)
+        for row in pending:
+            row.native_version = row.tensor._version
+            row.torch_current = True
+
+    def all_rows(self):
+        return ({} if self.parent is None else self.parent.all_rows()) | self.rows
+
+    @contextmanager
+    def torch_fallback(self):
+        """Make private values observable before a capacity-overflow fallback."""
+        self.materialize([row.tensor for row in self.all_rows().values()])
+        token = _resident.set(None)
+        try:
+            yield
+        finally:
+            _resident.reset(token)
+
+    def finish(self, result):
+        self.materialize((result.color, result.depth, result.alpha, result.radii,
+                          result.proj_2d, result.conic_2d, result.conic_2d_inv, *result.aux))
+        state = result.state
+        self.raster_args = state.raster_regions, state.point_list, state.last, state.transmittance
+        self.projection_args = state.cov, state.depth
+        result.state = state._replace(device_checkpoint=self)
+        return result
+
+    def _invalidate_runtime(self):
+        if not self.closed:
+            self.materialize([r.tensor for r in self.all_rows().values()])
+            self.close()
+
+    def close(self):
+        if not self.closed:
+            self.closed = True
+            self.pool.release(self.leases)
+            self.leases.clear()
+            self.rows.clear()
+
+    def __del__(self):
+        self.close()
 
 
 @contextmanager
@@ -161,22 +264,31 @@ class _Pool:
     def __init__(self, device, prefix_view):
         self.device = device
         self.idle = OrderedDict()
+        self.free = {}
         self.bytes = 0
         self.views = WeakKeyDictionary()
         self.saved_reads = WeakKeyDictionary()
         self.view = prefix_view
         self.budget = 2 * 1024**3
+        self.closed = False
+        self.frames = WeakSet()
         ti.lang.impl.get_runtime().register_runtime_object(self)
 
     def trim(self, limit):
         while self.idle and self.bytes > limit:
-            _, (owner, size) = self.idle.popitem(last=False)
+            owner, (key, size) = self.idle.popitem(last=False)
+            self.free[key].pop(owner)
+            if not self.free[key]:
+                del self.free[key]
             self.bytes -= size
             owner.close()
 
     def take(self, key, dtype, shape, size):
-        if key in self.idle:
-            owner, size = self.idle.pop(key)
+        if key in self.free:
+            owner, _ = self.free[key].popitem()
+            if not self.free[key]:
+                del self.free[key]
+            _, size = self.idle.pop(owner)
             self.bytes -= size
             return owner
         self.trim(self.budget - size)
@@ -232,10 +344,14 @@ class _Pool:
 
     def release(self, leases):
         for key, (owner, size) in leases.items():
-            if key in self.idle:
+            if self.closed:
                 owner.close()
                 continue
-            self.idle[key] = owner, size
+            # Independent operations can return the same logical slot while
+            # another autograd frame is alive. Cache all distinct allocations
+            # within the byte budget instead of closing the duplicate slot.
+            self.idle[owner] = key, size
+            self.free.setdefault(key, OrderedDict())[owner] = None
             self.bytes += size
         self.trim(self.budget)
 
@@ -250,6 +366,11 @@ class _Pool:
             self.release({key: (owner, size)})
 
     def _invalidate_runtime(self):
+        # The pool precedes every owner it allocates in the runtime registry.
+        # Materialize active frames before any reused owner is invalidated.
+        for frame in list(self.frames):
+            frame._invalidate_runtime()
+        self.closed = True
         self.saved_reads.clear()
         self.views.clear()
         self.trim(0)
@@ -288,6 +409,8 @@ class _Binding:
     previous: SavedRead | None = None
     upload: bool = False
     written: bool = False
+    native_version: int | None = None
+    torch_current: bool = True
 
 
 def _transfer(rows, stream, upload):
@@ -315,6 +438,7 @@ def submit_batch(commands, device, submit, results, zeroed, saved_read=None, *, 
     saved_tensor, token = saved_read or (None, None)
     retained = None
     stream = torch.cuda.current_stream(device)
+    resident = _resident.get()
     try:
         loans = {}
         direct = []
@@ -366,7 +490,8 @@ def submit_batch(commands, device, submit, results, zeroed, saved_read=None, *, 
                         continue
                 alias = (ptr, layout)
                 if alias not in rows:
-                    rows[alias] = pool.lease_tensor(arg, dtype, shape, counts, leases)
+                    rows[alias] = (resident.lease(arg, dtype, shape) if resident is not None else
+                                   pool.lease_tensor(arg, dtype, shape, counts, leases))
                 row = rows[alias]
                 if capture_names and param.name in capture_names:
                     captured[param.name] = row.native
@@ -374,7 +499,7 @@ def submit_batch(commands, device, submit, results, zeroed, saved_read=None, *, 
                     retained = row
                 writing = param.name in outputs
                 if not row.written and (not writing or param.name in preserve):
-                    row.upload = True
+                    row.upload = resident is None or row.native_version != row.tensor._version
                 if writing:
                     writes.append(row)
                 native[i] = getattr(row.native, "arr", row.native)
@@ -393,6 +518,9 @@ def submit_batch(commands, device, submit, results, zeroed, saved_read=None, *, 
                 else:
                     inputs.append(row)
         _transfer(inputs, stream, True)
+        for row in inputs:
+            row.native_version = row.tensor._version
+            row.torch_current = True
         if loans or direct:
             # Other tensor inputs are already enqueued on the CUDA stream.
             # Restore CUDA ownership before exporting the normal gradient tensors.
@@ -407,6 +535,8 @@ def submit_batch(commands, device, submit, results, zeroed, saved_read=None, *, 
                             ti.lang.impl.get_runtime().prog.fill_int(arrays[index].arr, 0)
                 for kernel, args, native in launches:
                     submit(kernel, args, device, native)
+                if resident is not None:
+                    resident.submitted(rows)
                 if after_launch is not None:
                     # Direct captures must be consumed before their session
                     # returns ownership to the CUDA stream.
@@ -414,11 +544,17 @@ def submit_batch(commands, device, submit, results, zeroed, saved_read=None, *, 
         else:
             for kernel, args, native in launches:
                 submit(kernel, args, device, native)
+            if resident is not None:
+                resident.submitted(rows)
             if after_launch is not None:
                 after_launch(tuple(captured[name] for name in capture_names))
-        wanted = None if results is None else {t.data_ptr() for t in results}
-        _transfer([row for (ptr, _), row in rows.items() if row.written and (wanted is None or ptr in wanted)],
-                  stream, False)
+        if resident is not None:
+            if results is not None:
+                resident.materialize(results)
+        else:
+            wanted = None if results is None else {t.data_ptr() for t in results}
+            _transfer([row for (ptr, _), row in rows.items() if row.written and (wanted is None or ptr in wanted)],
+                      stream, False)
         if retained is not None and not retained.written:
             pool.saved_reads[retained.owner] = token
     finally:

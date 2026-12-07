@@ -1,7 +1,7 @@
 """Forge implementation of the registered standard 3DGS stage protocol."""
 
 import os
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass
 from functools import lru_cache
 from typing import NamedTuple
@@ -20,7 +20,7 @@ from ...api.execution_options import (
 )
 from . import appearance, geometry, tiles
 from .runtime import active_arch, bind_target, launch, launch_batch, resolve_target, ti  # noqa: F401
-from .shared_storage import SavedRead, shared_rest_gradient
+from .shared_storage import ResidentFrame, SavedRead, _resident, shared_rest_gradient
 from .tile_workspace import (
     bin_native_arrays, current_tile_sort_workspace, shared_bins_available, shared_native_bins,
 )
@@ -32,6 +32,41 @@ from .vulkan_buffers import (
 BACKEND_CAPABILITIES = frozenset(
     {"typed_forward", "typed_backward", "mark_visible", "generated_3dgs"}
 )
+
+
+@contextmanager
+def forward_scope(plan, inputs):
+    """Retain private values only for the unchanged standard stage protocol."""
+    expected = (preprocess_stage, _build_binning_state, feature_stage, render_stage, build_state_stage,
+                rasterize_gaussians_backward_typed)
+    actual = tuple(getattr(plan.stages, name) for name in
+                   ("preprocess", "binning", "features", "render", "build_state", "backward"))
+    hooks = getattr(torch._C._autograd, "_top_saved_tensors_default_hooks", None)
+    enabled = (os.getenv("GSWARP_FORGE_RESIDENT_FRAME", "1") == "1" and inputs.means3d.is_cuda
+               and not torch.is_inference_mode_enabled()
+               and active_arch() == ti.vulkan and actual == expected and hooks is not None
+               and _uses_shared_bins(inputs.means3d, current_tile_sort_workspace(), get_active_binning_sort_mode())
+               and shared_bins_available())
+    if enabled:
+        names = ("background", "means3d", "colors", "opacities", "scales", "rotations",
+                 "cov3d_precomp", "viewmatrix", "projmatrix", "campos")
+        sh = inputs.sh if isinstance(inputs.sh, SplitSH) else (inputs.sh,)
+        enabled = not any(t.is_inference() for t in (*[getattr(inputs, n) for n in names], *sh))
+    if enabled:
+        try:
+            enabled = hooks(True) is None
+        except TypeError:
+            enabled = False
+    if not enabled:
+        yield None
+        return
+    frame = ResidentFrame(inputs.means3d.device)
+    try:
+        with frame.activate():
+            yield frame
+    except BaseException:
+        frame.close()
+        raise
 
 
 @dataclass
@@ -137,7 +172,7 @@ class ForwardState(NamedTuple):
     point_list: torch.Tensor | None
     last: torch.Tensor | None
     transmittance: torch.Tensor | None
-    device_checkpoint: VulkanRasterCheckpoint | None = None
+    device_checkpoint: VulkanRasterCheckpoint | ResidentFrame | None = None
     rgb_mask: torch.Tensor | None = None
     sh_read: SavedRead | None = None
 
@@ -306,7 +341,7 @@ def feature_stage(inputs, p):
             p.sh_read = SavedRead.for_tensor(source)
             if p.sh_read is not None:
                 saved_read = (coefficients, p.sh_read)
-        if m.is_cuda and os.environ.get("GSWARP_FORGE_PACK_RGB_MASK") == "1":
+        if m.is_cuda and (os.environ.get("GSWARP_FORGE_PACK_RGB_MASK") == "1" or _resident.get() is not None):
             p.features = torch.empty_like(m, memory_format=torch.contiguous_format)
             p.rgb_mask = m.new_empty(len(m), dtype=torch.uint8)
             kernel = appearance.evaluate_split_masked if split else appearance.evaluate_masked
@@ -374,8 +409,12 @@ def _project_and_bin(inputs):
             result = bin_native_arrays(projected, nx, ny, arrays)
 
         projected = preprocess_stage(inputs, consume_projection=consume)
-        bins = (BinningState(nx, ny, *result) if result is not None
-                else _build_known_size_bins(projected, nx, ny, sort))
+        if result is not None:
+            bins = BinningState(nx, ny, *result)
+        else:
+            frame = _resident.get()
+            with frame.torch_fallback() if frame is not None else nullcontext():
+                bins = _build_known_size_bins(projected, nx, ny, sort)
         return projected, bins
     projected = preprocess_stage(inputs)
     return projected, _build_binning_state(projected, height, width)
@@ -775,7 +814,7 @@ def rasterize_gaussians_backward_typed(
         allocate_sh = zeros if clear_sh and not shared else empty
         if sh_grad:
             if split:
-                rest_grad = shared_rest_gradient(sh.rest) if shared and checkpoint is None else None
+                rest_grad = shared_rest_gradient(sh.rest) if shared and (checkpoint is None or isinstance(checkpoint, ResidentFrame)) else None
                 gsh = SplitSH(allocate_sh(sh.dc), rest_grad if rest_grad is not None else allocate_sh(sh.rest))
             else:
                 gsh = allocate_sh(sh)
@@ -809,7 +848,14 @@ def rasterize_gaussians_backward_typed(
     results = tuple(value if need else None for value, need in zip(values, plan.results))
     transfers = tuple(t for value in results if value is not None
                       for t in (value if isinstance(value, SplitSH) else (value,)) if t.numel())
-    if checkpoint is not None or use_device_outputs(means.device):
+    if isinstance(checkpoint, ResidentFrame):
+        batch = ResidentFrame(means.device, parent=checkpoint)
+        try:
+            with batch.activate():
+                launch_batch(commands, transfers, zeroed=zeroed, saved_read=saved_read)
+        finally:
+            batch.close()
+    elif checkpoint is not None or use_device_outputs(means.device):
         with DeviceOutputs(checkpoint) as batch:
             for command in commands:
                 batch.launch(*command)
