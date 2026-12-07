@@ -37,7 +37,7 @@ class _CoverageScan:
 
     def _invalidate_runtime(self):
         self.scan = self.record_ends = self.ends = self.records = None
-        self.totals = None
+        self.totals = self.host_totals = None
 
     def scan_projected(self, n, buffers, opacity, coverage_mode, submit):
         if self.scan is None or self.scan.sorting_length != n:
@@ -277,11 +277,11 @@ def bin_native_arrays(projected, nx, ny, arrays):
     native = replace(buffers, rect=bounds, proj_2d=xy, conic_2d=conic)
     ends = scan.scan_projected(n, native, opacity, projected.coverage_mode, lambda k, *args: k(*args))
     if scan.totals is None:
+        scan.host_totals = np.empty(2, dtype=np.int64)
         scan.totals = ti.ndarray(ti.i64, 2)
     tiles.coverage_totals(scan.record_ends, ends, scan.totals)
-    host = np.empty(2, dtype=np.int64)
-    program.copy_ndarrays_to_host([scan.totals.arr], [host])
-    required, count = map(int, host)
+    program.copy_ndarrays_to_host([scan.totals.arr], [scan.host_totals])
+    required, count = map(int, scan.host_totals)
     if required > capacity:
         return None
     if count > 2**31 - 1:

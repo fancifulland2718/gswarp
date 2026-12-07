@@ -189,11 +189,14 @@ def check_shared_bins(device):
     reference = standard._build_known_size_bins(p, 3, 3, "auto")
     torch.testing.assert_close(actual.point_list, reference.point_list, atol=0, rtol=0)
     torch.testing.assert_close(actual.ranges, reference.ranges, atol=0, rtol=0)
+    scan = _shared_coverage_scan(tiles.ti.lang.impl.runtime_generation(), 2 * n)
+    host_totals = scan.host_totals
     rect.zero_()
     empty = standard._build_binning_state(p, 48, 48)
     assert empty.point_list.numel() == 0
     assert torch.count_nonzero(empty.ranges) == 0
-    return _shared_coverage_scan(tiles.ti.lang.impl.runtime_generation(), 2 * n)
+    assert scan.host_totals is host_totals and int(host_totals[1]) == 0
+    return scan
 
 
 def check_projected_bins(device):
