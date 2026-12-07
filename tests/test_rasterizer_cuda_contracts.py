@@ -1507,6 +1507,7 @@ class RasterizerCUDAContractTests(unittest.TestCase):
         before = memory.get_warp_cache_report()["workspace_evictions"]
         outputs = []
         for stream in streams:
+            stream.wait_stream(torch.cuda.current_stream(DEVICE))
             with torch.cuda.stream(stream):
                 outputs.append(rasterizer.markVisible(points))
         for stream in streams:
@@ -1520,17 +1521,32 @@ class RasterizerCUDAContractTests(unittest.TestCase):
         for output in outputs:
             torch.testing.assert_close(output, torch.ones_like(output))
 
+    def test_mark_visible_across_streams(self) -> None:
+        self._check_mark_visible_stream(clear_workspace=False)
+
+    @patch.dict(os.environ, GSWARP_DSL="warp", GSWARP_ARCH="cuda")
     def test_cache_clear_waits_for_inflight_workspace_stream(self) -> None:
+        self._check_mark_visible_stream(clear_workspace=True)
+
+    def _check_mark_visible_stream(self, *, clear_workspace):
         background = torch.zeros(3, dtype=torch.float32, device=DEVICE)
         rasterizer = StandardRasterizer(_settings(background))
         points = torch.zeros((4096, 3), dtype=torch.float32, device=DEVICE)
         points[:, 2] = 2.0
         stream = torch.cuda.Stream(device=DEVICE)
+        producer = torch.cuda.current_stream(DEVICE)
+        stream.wait_stream(producer)
         with torch.cuda.stream(stream):
             visible = rasterizer.markVisible(points)
 
-        clear_standard_caches()
-
+        if clear_workspace:
+            finished = torch.cuda.Event()
+            finished.record(stream)
+            self.assertGreater(get_standard_cache_report()["workspace_entries"], 0)
+            clear_standard_caches()
+            self.assertTrue(finished.query())
+            self.assertEqual(get_standard_cache_report()["workspace_entries"], 0)
+        producer.wait_stream(stream)
         torch.testing.assert_close(visible, torch.ones_like(visible))
 
 
