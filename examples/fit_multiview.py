@@ -211,6 +211,8 @@ def main():
     parser.add_argument("--cuda-device-count", action="store_true",
                         help="Overlap pair-count readback with Forge CUDA sorting when --pair-capacity fits the view")
     parser.add_argument("--resume", type=Path, help="Restore model, Adam moments and camera cursor")
+    parser.add_argument("--fused-adam", action=argparse.BooleanOptionalAction, default=True,
+                        help="Use fused Adam on Torch CUDA parameters (default: enabled)")
     parser.add_argument("--resume-lr-factor", type=float,
                         help="Multiply restored Adam learning rates once at the start of this segment")
     parser.add_argument("--profile-step", type=int, help="Capture this one-based update with Nsight Systems")
@@ -364,14 +366,15 @@ def main():
     selection_ms = (time.perf_counter() - mask_start) * 1000
     params = {k: torch.nn.Parameter(v.to(device)) for k, v in initial.items()}
     rates = {"position": 0.002, "color": 0.035, "log_scale": 0.012, "rotation": 0.002, "opacity": 0.02}
-    fused_adam = device.type == "cuda"
+    fused_adam = True if device.type == "cuda" and args.fused_adam else None
+    foreach = False if fused_adam or device.type == "cpu" else None
     optimizer = torch.optim.Adam([{"params": [p], "lr": rates[k]} for k, p in params.items()],
-                                 eps=1e-8, fused=fused_adam, foreach=False)
+                                 eps=1e-8, fused=fused_adam, foreach=foreach)
     start = 0
     if saved:
         # Adam chooses the step counter device from the incoming group at restore time.
         state = saved["optimizer"]
-        groups = [dict(group, fused=fused_adam, foreach=False) for group in state["param_groups"]]
+        groups = [dict(group, fused=fused_adam, foreach=foreach) for group in state["param_groups"]]
         optimizer.load_state_dict(dict(state, param_groups=groups))
         if args.resume_lr_factor is not None:
             for group in optimizer.param_groups:
@@ -451,7 +454,7 @@ def main():
     Image.fromarray(preview).save(args.output / "heldout.png")
     steady = samples[min(5, len(samples) - 1):]
     report = {"backend": args.backend, "rgb_batch": rgb_training is not None, "auto_tune": args.auto_tune, "device": identity, "config": config, "start_step": start,
-              "rgb_adjoint_graph": args.rgb_adjoint_graph,
+              "rgb_adjoint_graph": args.rgb_adjoint_graph, "fused_adam": bool(fused_adam),
               "train_views_used": len(train), "test_views_used": len(test), "test_data_sha256": test_digest,
               "heldout_psnr_before": before["psnr"], "heldout_psnr_after": after["psnr"],
               "heldout_before": before, "heldout_after": after, "selection": selection,
