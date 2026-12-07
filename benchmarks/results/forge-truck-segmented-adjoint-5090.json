@@ -1,0 +1,148 @@
+{
+  "scope": "Single-stream RGB training on Forge CUDA in gswarp 6b7e99c, RTX 5090. Truck 5000, SH3. Fixed camera 000085.jpg. Isolated experimental candidate (eager, single outstanding forward per saved-last Tensor), no runtime routing changes. Experimental implementation. Changed only the RGB pixel/raster adjoint on the CUDA shared-forward/subgroup route.",
+  "dispatch": "Device-allocated offsets per tile with >=1024 candidates. Warp per 32 consecutive splats, 256 pixels per segment. Starts, plan and checkpoint aligned with current forward and released after backward. Capacity 96 MiB for RGBA32 (RGB+T); full overflow tile uses normal RGB backward.",
+  "parity": {
+    "normal": {
+      "plan": {
+        "forward": 1,
+        "backward": 1,
+        "capacity": 24576,
+        "reserved_bytes": 100663296,
+        "peak_torch_bytes": 2144916992,
+        "required_segments": 22696,
+        "used_segments": 22696,
+        "checkpoint_bytes": 92962816,
+        "accepted_tiles": 452,
+        "budget_fallback_tiles": 0,
+        "partial_image_tiles": 8,
+        "partial_segments": 437,
+        "tiles_with_pixels_ending_early": 452
+      },
+      "comparisons": {
+        "xyz": 1.7069300377878649e-06,
+        "f_dc": 5.902020182762888e-07,
+        "f_rest": 5.904865849051258e-07,
+        "opacity": 5.267763476042392e-07,
+        "scaling": 3.771450092027974e-06,
+        "rotation": 6.8390919217366875e-06,
+        "screen_xy": 1.1602492564082424e-06,
+        "rgb": true,
+        "radii": true
+      }
+    },
+    "overflow": {
+      "plan": {
+        "forward": 1,
+        "backward": 1,
+        "capacity": 1024,
+        "reserved_bytes": 4194304,
+        "peak_torch_bytes": 2048259584,
+        "required_segments": 22696,
+        "used_segments": 1001,
+        "checkpoint_bytes": 4100096,
+        "accepted_tiles": 25,
+        "budget_fallback_tiles": 427,
+        "partial_image_tiles": 0,
+        "partial_segments": 24,
+        "tiles_with_pixels_ending_early": 25
+      },
+      "comparisons": {
+        "xyz": 1.3698892403922242e-07,
+        "f_dc": 4.164473865568632e-07,
+        "f_rest": 4.105067322653089e-07,
+        "opacity": 3.359070348116079e-07,
+        "scaling": 2.020535528385781e-06,
+        "rotation": 8.879402812239835e-06,
+        "screen_xy": 1.0996137236948983e-07,
+        "rgb": true,
+        "radii": true
+      }
+    }
+  },
+  "memory_units": "bytes. Whole-training peak includes model densification and optimizer. Fixed-camera Torch peak reset immediately before first render and includes subsequent warm-ups/fixed repeat.",
+  "windows": [
+    {
+      "tag": "strip-window-0-base",
+      "uuid": "a69ec138-0e30-8d1e-e299-4a0f2a2a6645",
+      "first_ms": 1117.5018998328596,
+      "steady_5006_5099_ms": 9.009230852206336,
+      "densify_step_ms": 90.33060004003346,
+      "next_step_ms": 15.49409981817007,
+      "total_s": 2.1174662997946143,
+      "sinks_done_s": 2.118870300007984,
+      "final_points": 1535294,
+      "forward": 0,
+      "backward": 0,
+      "capacity": 0,
+      "reserved_bytes": 0,
+      "peak_torch_bytes": 6270169088
+    },
+    {
+      "tag": "strip-window-1-seg",
+      "uuid": "a69ec138-0e30-8d1e-e299-4a0f2a2a6645",
+      "first_ms": 1161.3592999055982,
+      "steady_5006_5099_ms": 9.185881916175973,
+      "densify_step_ms": 88.68369995616376,
+      "next_step_ms": 17.095699906349182,
+      "total_s": 2.1718744998797774,
+      "sinks_done_s": 2.1752134999260306,
+      "final_points": 1535292,
+      "forward": 101,
+      "backward": 101,
+      "capacity": 24576,
+      "reserved_bytes": 100663296,
+      "peak_torch_bytes": 6137226240
+    },
+    {
+      "tag": "strip-window-2-seg",
+      "uuid": "a69ec138-0e30-8d1e-e299-4a0f2a2a6645",
+      "first_ms": 1259.7010999452323,
+      "steady_5006_5099_ms": 9.314891488410215,
+      "densify_step_ms": 88.64290011115372,
+      "next_step_ms": 19.825399853289127,
+      "total_s": 2.2851268998347223,
+      "sinks_done_s": 2.2885262998752296,
+      "final_points": 1535293,
+      "forward": 101,
+      "backward": 101,
+      "capacity": 24576,
+      "reserved_bytes": 100663296,
+      "peak_torch_bytes": 6137226240
+    },
+    {
+      "tag": "strip-window-3-base",
+      "uuid": "a69ec138-0e30-8d1e-e299-4a0f2a2a6645",
+      "first_ms": 1083.5302001796663,
+      "steady_5006_5099_ms": 9.065557447103584,
+      "densify_step_ms": 82.6525001320988,
+      "next_step_ms": 14.259299961850047,
+      "total_s": 2.0782958001364022,
+      "sinks_done_s": 2.080081900116056,
+      "final_points": 1535294,
+      "forward": 0,
+      "backward": 0,
+      "capacity": 0,
+      "reserved_bytes": 0,
+      "peak_torch_bytes": 6270169088
+    }
+  ],
+  "steady_delta_percent": [
+    1.9607785266860578,
+    2.750344286729889
+  ],
+  "fixed_trace": {
+    "base": {
+      "forward_ms": 0.593157,
+      "layout_ms": 0,
+      "backward_ms": 2.041777,
+      "torch_peak_bytes": 4130890752
+    },
+    "seg": {
+      "forward_ms": 0.76676,
+      "layout_ms": 0.008289,
+      "backward_ms": 1.8812039999999999,
+      "torch_peak_bytes": 4231759872
+    }
+  },
+  "reference": "https://humansensinglab.github.io/taming-3dgs/docs/paper_lite.pdf"
+}

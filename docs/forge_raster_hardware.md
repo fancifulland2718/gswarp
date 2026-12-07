@@ -160,3 +160,10 @@ nsys profile --trace=vulkan,nvtx --sample=none --cpuctxsw=none -o queue python b
 ```
 
 把设备序号换成另一块卡重复运行。公共 API 用 `GSWARP_FORGE_RASTER=auto|pixel|warp32|subgroup|subgroup_vote` 和 `GSWARP_FORGE_VULKAN_IO=device|external` 可执行相同的对照。显式要求 subgroup 时会检查设备能力。Nsight SQLite 中取 NVTX 的 `gswarp.public_steps` 范围，只统计起止时间都落在该范围内的 `VULKAN_API` 记录。
+
+
+## 长 tile 的分段反向实验
+
+在 Truck 第 5,000 步的 Forge CUDA RGB 反向中，对至少有 1,024 个候选的 tile，每 32 个 splat 保存一次前向 RGB 与透射率，由一个 warp 负责一段。固定相机有 452 个长 tile，实际分派 22,696 段。96 MiB 预算下，Torch 固定相机峰值增加 96.20 MiB。减至 4 MiB 时有 25 个 tile 入选，427 个走原有反向。两个预算的 RGB 和半径均逐元素一致，梯度最大相对 L2 差为 8.88×10⁻⁶。[分段算法来源](https://humansensinglab.github.io/taming-3dgs/docs/paper_lite.pdf)
+
+固定相机的反向从 2.042 降至 1.881 ms，前向从 0.593 升至 0.767 ms，布局另耗 0.008 ms。真实 101 步续训的两组常态对照为 9.01 → 9.19 ms 和 9.07 → 9.31 ms。保留原有 CUDA 生产路由。[窗口、显存与核计时](../benchmarks/results/forge-truck-segmented-adjoint-5090.json)
