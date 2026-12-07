@@ -46,7 +46,7 @@ def main():
     import train
     import taichi_forge as ti
     from gswarp.forge import VulkanSHStorage, vulkan_sh_parameters
-    from gswarp._internal.backends.forge import runtime, parameter_storage, shared_storage, standard, tiles, tiles_subgroup
+    from gswarp._internal.backends.forge import runtime, parameter_storage, shared_storage, standard, tiles, tiles_subgroup, tile_workspace
     from gswarp._internal.methods import pipeline
     torch.set_num_threads(4)
     safe = [np._core.multiarray.scalar, np.dtype, type(np.dtype(np.float64)), type(np.dtype(np.float32))]
@@ -64,6 +64,7 @@ def main():
                   trace_stable=args.trace_stable, defer_loss_readback=args.defer_loss_readback,
                   resident_frame=os.getenv('GSWARP_FORGE_RESIDENT_FRAME', '1'),
                   subgroup_sum=os.getenv('GSWARP_FORGE_SUBGROUP_SUM', 'auto'),
+                  defer_counts=os.getenv('GSWARP_FORGE_DEFER_COUNTS', '1'),
                   checkpoint_sha256=hashlib.sha256(args.checkpoint.read_bytes()).hexdigest(),
                   rows=[], topology=[], memory=[], clocks={})
     scope = ExitStack()
@@ -247,7 +248,7 @@ def main():
         result['vulkan'] = ti.lang.impl.get_runtime().prog._vulkan_runtime_diagnostics()['device_json']
         result['source_sha256'] = {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in
                                    (Path(__file__), *(Path(m.__file__) for m in
-                                    (parameter_storage, shared_storage, standard, tiles, tiles_subgroup, pipeline)),
+                                    (parameter_storage, shared_storage, standard, tiles, tiles_subgroup, tile_workspace, pipeline)),
                                     args.trainer/'scene/gaussian_model.py', args.trainer/'train.py')}
         result['torch_peak_allocated'] = torch.cuda.max_memory_allocated()
         result['torch_peak_reserved'] = torch.cuda.max_memory_reserved()

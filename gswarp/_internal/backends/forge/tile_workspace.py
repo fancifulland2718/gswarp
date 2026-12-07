@@ -265,7 +265,7 @@ def shared_native_bins(projected, nx, ny):
         return bin_native_arrays(projected, nx, ny, arrays)
 
 
-def bin_native_arrays(projected, nx, ny, arrays):
+def bin_native_arrays(projected, nx, ny, arrays, *, defer=False):
     """Scan and sort the producer's Vulkan arrays while their leases are active."""
     buffers = projected.buffers
     rect = buffers.rect
@@ -280,19 +280,40 @@ def bin_native_arrays(projected, nx, ny, arrays):
         scan.host_totals = np.empty(2, dtype=np.int64)
         scan.totals = ti.ndarray(ti.i64, 2)
     tiles.coverage_totals(scan.record_ends, ends, scan.totals)
+    if defer:
+        # Capture this queue prefix before independent SH work is submitted.
+        # Reacquire input leases at consumption: borrowed projection views must
+        # never escape their access scope.
+        ticket = ti.interop.readback_batch((scan.totals,))
+
+        def finish():
+            required, count = map(int, ticket.wait()[0])
+            return _export_native_bins(projected, nx, ny, scan, required, count)
+
+        return finish
     program.copy_ndarrays_to_host([scan.totals.arr], [scan.host_totals])
     required, count = map(int, scan.host_totals)
-    if required > capacity:
+    return _export_native_bins(projected, nx, ny, scan, required, count, (bounds, depth))
+
+
+def _export_native_bins(projected, nx, ny, scan, required, count, native=None):
+    if required > scan.capacity:
         return None
     if count > 2**31 - 1:
         raise OverflowError("tile pair count exceeds int32 indexing or supplied counts disagree with coverage")
+    buffers = projected.buffers
+    rect = buffers.rect
     ranges = rect.new_empty((nx * ny, 2)) if count else rect.new_zeros((nx * ny, 2))
     ids = rect.new_empty(count)
     if count:
         # The exact prefix sum partitions all slots among the emitters.
         keys, values = _sort_scratch(ti.i64, count), _sort_scratch(ti.i32, count)
-        tiles.emit(bounds, ends, depth, scan.record_ends, scan.records,
-                   projected.coverage_mode, nx, values, False, True, keys, values)
+        if native is None:
+            launch(tiles.emit, rect, scan.ends, buffers.depth, scan.record_ends, scan.records,
+                   projected.coverage_mode, nx, values, False, True, keys, values, outputs=())
+        else:
+            tiles.emit(native[0], scan.ends, native[1], scan.record_ends, scan.records,
+                       projected.coverage_mode, nx, values, False, True, keys, values)
         tiles.sort_and_export(keys, values, True, ranges, ids)
     return ids, ranges, count
 

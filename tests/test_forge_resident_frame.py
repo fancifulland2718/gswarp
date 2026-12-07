@@ -22,7 +22,7 @@ class ResidentFrameTests(unittest.TestCase):
 def check_residency():
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     import torch
-    from gswarp._internal.backends.forge import runtime, shared_storage, standard
+    from gswarp._internal.backends.forge import runtime, shared_storage, standard, tile_workspace
     from test_forge_cuda import parameters, render, scene, settings
 
     if not torch.cuda.is_available() or not runtime.ti.lang.misc.is_arch_supported(runtime.ti.vulkan):
@@ -51,7 +51,14 @@ def check_residency():
         nonlocal weights
         with patch.dict(os.environ, GSWARP_FORGE_RESIDENT_FRAME=str(int(enabled))):
             with patch.object(shared_storage.ResidentFrame, 'finish', finish):
-                if overflow:
+                if overflow == 'deferred':
+                    # Real scan-record overflow is observed only after SH has
+                    # been submitted. The retry must publish those private values.
+                    scan = tile_workspace._shared_coverage_scan
+                    with patch.object(tile_workspace, '_shared_coverage_scan',
+                                      side_effect=lambda generation, capacity: scan(generation, 1)):
+                        radii, outputs = render(data, config)
+                elif overflow:
                     with patch.object(standard, 'bin_native_arrays', return_value=None):
                         radii, outputs = render(data, config)
                 else:
@@ -67,8 +74,8 @@ def check_residency():
     stream.wait_stream(torch.cuda.current_stream())
     with torch.cuda.stream(stream):
         # Interleaved graphs and repeated backward may not reuse another frame's values.
-        live = [forward(True, overflow=overflow) for overflow in (False, True)]
-        assert len(observed) == 2
+        live = [forward(True, overflow=overflow) for overflow in (False, True, 'deferred')]
+        assert len(observed) == 3
         for result in reversed(live):
             torch.testing.assert_close(result[0], reference[0], rtol=0, atol=0)
             for got, want in zip(result[1], reference[1]):

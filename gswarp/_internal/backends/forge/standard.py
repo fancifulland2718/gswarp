@@ -406,10 +406,18 @@ def _project_and_bin(inputs):
 
         def consume(projected, arrays):
             nonlocal result
-            result = bin_native_arrays(projected, nx, ny, arrays)
+            defer = (_resident.get() is not None and not inputs.colors.numel() and inputs.degree > 0
+                     and os.getenv("GSWARP_FORGE_DEFER_COUNTS", "1") == "1"
+                     and hasattr(ti.interop, "readback_batch"))
+            result = bin_native_arrays(projected, nx, ny, arrays, defer=defer)
 
         projected = preprocess_stage(inputs, consume_projection=consume)
-        if result is not None:
+        if callable(result):
+            def fallback():
+                with _resident.get().torch_fallback():
+                    return _build_known_size_bins(projected, nx, ny, sort)
+            bins = _DeferredBins(nx, ny, result, fallback)
+        elif result is not None:
             bins = BinningState(nx, ny, *result)
         else:
             frame = _resident.get()
@@ -421,6 +429,34 @@ def _project_and_bin(inputs):
 
 
 PROJECT_AND_BIN = preprocess_stage, _build_binning_state, _project_and_bin
+
+
+class _DeferredBins:
+    """Resolve the scan snapshot after independent feature work is submitted."""
+
+    def __init__(self, nx, ny, finish, fallback):
+        self.grid_x, self.grid_y = nx, ny
+        self._finish, self._fallback, self._bins = finish, fallback, None
+
+    def resolve(self):
+        if self._bins is None:
+            result = self._finish()
+            self._bins = (BinningState(self.grid_x, self.grid_y, *result)
+                          if result is not None else self._fallback())
+            self._finish = self._fallback = None
+        return self._bins
+
+    @property
+    def num_rendered(self):
+        return self.resolve().num_rendered
+
+    @property
+    def ranges(self):
+        return self.resolve().ranges
+
+    @property
+    def point_list(self):
+        return self.resolve().point_list
 
 
 def _prepare_coverage(p, rect, capacity=None):
