@@ -232,6 +232,24 @@ with vulkan_sh_parameters(initial_dc, initial_rest) as (dc, rest):
 
 另测了让 Torch 直接在共享缓冲拼接、把 SH 拆成独立 Autograd 算子，以及由 Vulkan 写入 SH 基函数和颜色梯度、Torch 在共享显存上相乘形成最终梯度。前两种接法的常态耗时分别约 22.27 和 21.44 ms。最后一种可省去稠密 SH 梯度的同卡复制，两轮为 19.54 和 22.72 ms，未纳入默认实现。所有长程画质结论仍以相应版本的完整训练为准。[逐次训练、Graph、Nsight 和精度数据](../benchmarks/results/forge-truck-split-sh-5090.json)
 
+### 标准 Truck 的默认 fused Adam 与 RGB 反向
+
+本地 Graphdeco 标准训练器和 `examples/fit_multiview.py` 默认对 CUDA 上的高斯参数使用 Torch fused Adam，包括 Forge Vulkan 渲染、Torch CUDA 更新的共享显存路径。两处入口均可传 `--no-fused-adam` 选用普通 Adam。恢复时沿用本次选择以及检查点的学习率、动量和步数。普通 Adam 的步数保存在 CPU，fused Adam 的步数保存在参数设备。显式选择的 sparse Adam 沿用训练器自身实现。
+
+从 Truck 第 5,000 步的 151 万点检查点恢复，按相同顺序训练 101 个视角。在各两次独立进程的交错对照中，使用 fused Adam 后，Forge CUDA 常态从 12.34 降到 9.58 ms/步，101 步从 2.469 降到 2.156 s。Forge Vulkan 共享 SH 路径分别从 19.47 降到 16.57 ms/步、从 3.266 降到 2.912 s。同一组实际梯度和 Adam 历史状态下，单步更新后参数的最大绝对差为 1.91×10⁻⁶。该窗口包含增密裁剪，最终点数有个位数差异。小点数训练可以使用普通 Adam 对照。[较小模型的历史测量](small_training_overhead.md)
+
+在两组都使用 fused Adam、分离 SH 入参和设备端增密统计的另一项对照中，训练器改用叶张量保存屏幕坐标梯度。Forge 在关闭深度成像时省去光栅输入的一份点深度，在损失未使用深度时省去深度伴随量的暂存、清零及归约。用于排序的几何深度照常计算。对每个后端交错运行六个独立进程，每个版本三次，表中取中位数。常态取第 5,006–5,099 步，101 步包含恢复后的首次更新和第 5,100 步的增密，加载检查点在计时区间外。
+
+| RTX 5090 训练路径 | 首步，原有 → 更新（ms） | 常态，原有 → 更新（ms/步） | 101 步，原有 → 更新（s） |
+|---|---:|---:|---:|
+| Forge CUDA | 781 → 768 | 9.39 → 9.17 | 1.805 → 1.786 |
+| Forge Vulkan，共享 SH 参数 | 533 → 515 | 16.44 → 16.19 | 2.281 → 2.242 |
+| Warp CUDA | 332 → 340 | 9.76 → 9.67 | 1.390 → 1.394 |
+
+Nsight Systems 在 `000085.jpg` 上记录的同卡复制，Forge CUDA 从 1 次降至 0 次，Warp CUDA 从 3 次降至 2 次，各减少 18,152,568 字节。Forge Vulkan 从 75 次降至 72 次，减少 30,254,280 字节。三条路径的 RGB 与半径均与各自参考结果逐元素相等，七组梯度中最大相对 L2 差为 1.25×10⁻⁵ 以内。常态改善较小，Warp 的 101 步总耗时基本持平。
+
+在单独采集的同视角 fused-Adam 基线上，Nsight Compute 测得 Forge CUDA 和 Warp CUDA 的光栅前向分别为 0.694、0.746 ms，光栅反向分别为 2.336、2.356 ms。Nsight Systems 记录到 Warp 的打包 SH 拼接 kernel 约 0.99 ms。NCU 数据来自 CUDA kernel 重放；以上训练窗口使用独立的无分析器进程。最终画质仍需完整训练验证。[逐次计时、同卡复制、NCU 指标与数值对照](../benchmarks/results/forge-truck-fused-adam-5090.json)
+
 ## 固定 65,536 点的 RGB L1
 
 各条路线使用相同种子 64、单视图 FP32 Adam、初始点选取及训练视图顺序。Lego 与 Chair 分别使用 100 张 800×800 训练图、200 张留出图。Truck 基于 COLMAP 稀疏点初始化，使用 219 张 979×546 训练图、32 张留出图。软件同时核对了各组图像摘要、物理设备 UUID、30,000 次更新记录及最终检查点。
