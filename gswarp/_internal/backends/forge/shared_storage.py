@@ -20,14 +20,19 @@ class _SHGradient:
         self.index = index
         self.previous = None
 
-    def checkout(self):
+    def checkout(self, shape=None):
         from torch.multiprocessing.reductions import StorageWeakRef
 
         if self.previous is not None and not self.previous.expired():
             return None
         # Create a distinct StorageImpl for this export. detach(), grad accumulation and
         # views retain it; another DLPack export retains its source tensor as well.
-        view = torch.from_dlpack(self.session.tensors[self.index])
+        base = self.session.tensors[self.index]
+        if shape is not None:
+            if tuple(shape[1:]) != tuple(base.shape[1:]) or not 0 < shape[0] <= len(base):
+                return None
+            base = base[:shape[0]]
+        view = torch.from_dlpack(base)
         self.previous = StorageWeakRef(view.untyped_storage())
         return view
 
@@ -38,7 +43,7 @@ class _SHParameterBinding:
     index: int
     shape: tuple
     generation: int
-    gradient: _SHGradient | None = None
+    gradient: object = None  # Fixed output or dynamic pool; both expose checkout(shape).
 
 
 def shared_rest_gradient(rest):
@@ -51,8 +56,8 @@ def shared_rest_gradient(rest):
             if (binding is not None and binding.gradient is not None
                     and binding.generation == ti.lang.impl.runtime_generation()
                     and binding.session.stream == torch.cuda.current_stream(rest.device)
-                    and tuple(rest.shape) == tuple(binding.session.tensors[binding.gradient.index].shape)):
-                return binding.gradient.checkout()
+                    and tuple(rest.shape) == (*binding.shape, 3)):
+                return binding.gradient.checkout(rest.shape)
     return None
 
 

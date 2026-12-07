@@ -7,9 +7,86 @@ import torch
 from torch.multiprocessing.reductions import StorageWeakRef
 
 from .runtime import resolve_target, ti
+from .shared_storage import _SHGradient, _SHParameterBinding, _sh_parameters
 
 _SH = ('f_dc', 'f_rest')
 _MOMENTS = ('exp_avg', 'exp_avg_sq', 'max_exp_avg_sq')
+
+
+class _GradientSlot:
+    def __init__(self, capacity, coefficients, device, stream):
+        self.capacity = capacity
+        self.stack = ExitStack()
+        self.prepared = ()
+        self.event = None
+        try:
+            owner = self.stack.enter_context(ti.interop.TorchVulkanBuffer(ti.math.vec3, (capacity, coefficients), device=device))
+            self.session = self.stack.enter_context(ti.interop.torch_access_session([owner], stream))
+            self.gradient = _SHGradient(self.session, 0)
+        except BaseException:
+            self.stack.close()
+            raise
+
+    def available(self):
+        lease = self.gradient.previous
+        return (lease is None or lease.expired()) and not self.session.has_live_views
+
+    @property
+    def nbytes(self):
+        return self.session.tensors[0].nbytes
+
+    def close(self):
+        self.prepared = ()
+        self.stack.close()
+
+
+class _GradientPool:
+    """One current output, independent of parameter and optimizer generations.
+
+    Retained grads use ordinary independent outputs until the current lease
+    expires. Growth retires its old slot, respecting both Torch and native views.
+    Allocation happens only at the topology boundary. Renewing a lease also
+    renews its host-side binding; it does not allocate or copy device storage.
+    """
+    def __init__(self, coefficients, device, stream):
+        self.coefficients, self.device, self.stream = coefficients, device, stream
+        self.current = None
+        self.retired = []
+
+    def prepare(self, capacity, count):
+        if self.current is None or self.current.capacity < capacity:
+            new = _GradientSlot(capacity, self.coefficients, self.device, self.stream)
+            if self.current is not None:
+                self.current.prepared = ()
+                self.current.event = torch.cuda.Event()
+                self.current.event.record(self.stream)
+                self.retired.append(self.current)
+            self.current = new
+        self.current.prepared = self.current.session.prepare(self.current.session.tensors[0][:count]) if count else ()
+
+    def checkout(self, shape):
+        slot = self.current
+        # A native consumer may retain only a prepared view, with no Torch alias.
+        # Drop our own binding before asking whether that independent loan lives.
+        slot.prepared = ()
+        if slot.session.has_live_views:
+            return None
+        value = slot.gradient.checkout(shape)
+        if value is not None:
+            slot.prepared = slot.session.prepare(value)
+        return value
+
+    def collect(self):
+        for slot in tuple(self.retired):
+            if slot.available() and slot.event.query():
+                self.retired.remove(slot)
+                slot.close()
+
+    def close(self):
+        for slot in self.retired + ([self.current] if self.current is not None else []):
+            slot.close()
+        self.retired.clear()
+        self.current = None
 
 
 class _Generation:
@@ -20,6 +97,7 @@ class _Generation:
         self.prepared = ()
         self.moments = {}
         self.event = None
+        self.binding_key = None
         try:
             owners = [self.stack.enter_context(ti.interop.TorchVulkanBuffer(ti.math.vec3, shape, device=device))
                       for shape in ((capacity,), (capacity, coefficients))]
@@ -45,6 +123,13 @@ class _Generation:
     def prepare(self, count):
         self.prepared = self.session.prepare(*(t[:count] for t in self.base.values())) if count else ()
 
+    def bind_gradient(self, gradient, count):
+        from .runtime import _lock
+        self.binding_key = self.base['f_rest'].data_ptr()
+        with _lock:
+            _sh_parameters[self.binding_key] = _SHParameterBinding(
+                self.session, 1, (count, self.base['f_rest'].shape[1]), ti.lang.impl.runtime_generation(), gradient)
+
     def available(self):
         return all(w.expired() for w in self.exports) and not self.session.has_live_views
 
@@ -53,6 +138,10 @@ class _Generation:
         return sum(t.nbytes for t in self.base.values()) + sum(t.nbytes for t in self.moments.values())
 
     def close(self):
+        from .runtime import _lock
+        if self.binding_key is not None:
+            with _lock:
+                _sh_parameters.pop(self.binding_key, None)
         self.prepared = ()
         self.stack.close()
         self.base.clear()
@@ -68,6 +157,11 @@ class VulkanSHStorage:
     append/select create fresh leaves with no grad, matching Graphdeco topology
     updates *before* Adam. Non-SH groups retain ordinary Torch storage.
 
+    Adam moments use ordinary Torch storage by default; ``cache_moments=True``
+    keeps capacity-backed moments with each SH generation. Optional
+    ``share_rest_gradient=True`` lends a separate shared output to backward,
+    falling back to independent storage while a previous gradient is retained.
+
     Assign the returned parameters to the model after construction and every
     edit. ``replace`` can also return the unchanged SH sibling, whose data,
     moments and grad are preserved while moving to a new generation.
@@ -82,7 +176,7 @@ class VulkanSHStorage:
     escaped Torch aliases retain their data. Use this as a context manager.
     """
 
-    def __init__(self, optimizer, *, idle_bytes=1024**3):
+    def __init__(self, optimizer, *, idle_bytes=1024**3, share_rest_gradient=False, cache_moments=False):
         if not isinstance(optimizer, (torch.optim.Adam, torch.optim.AdamW)):
             raise TypeError('VulkanSHStorage requires Torch Adam or AdamW')
         if not isinstance(idle_bytes, int) or idle_bytes < 0:
@@ -114,8 +208,15 @@ class VulkanSHStorage:
         self._retired = []
         self._idle_bytes = idle_bytes
         self._allocations = self._reuses = 0
-        self._check_context()
-        self._rebuild('enroll', None, self.count, _SH)
+        self._cache_moments = bool(cache_moments)
+        self._gradient = _GradientPool(self._coefficients, self.device, self._stream) if share_rest_gradient and rest.requires_grad else None
+        try:
+            self._check_context()
+            self._rebuild('enroll', None, self.count, _SH)
+        except BaseException:
+            if self._gradient is not None:
+                self._gradient.close()
+            raise
 
     @property
     def parameters(self):
@@ -186,7 +287,13 @@ class VulkanSHStorage:
 
                 def transform(value, moment=None):
                     shape = (count, *value.shape[1:])
-                    out = generation.export(name, count, moment) if name in _SH else torch.empty(shape, device=value.device, dtype=value.dtype)
+                    # Adam-only state need not pin/cache an entire Vulkan generation.
+                    if moment is not None and operation == 'enroll' and not self._cache_moments:
+                        # Shared leaves become contiguous. Fused Adam also needs
+                        # their existing moments to have the matching layout.
+                        return value.contiguous()
+                    use_capacity = name in _SH and (moment is None or self._cache_moments)
+                    out = generation.export(name, count, moment) if use_capacity else torch.empty(shape, device=value.device, dtype=value.dtype)
                     if operation == 'append':
                         out[:self.count].copy_(value)
                         if moment is None:
@@ -203,13 +310,16 @@ class VulkanSHStorage:
 
                 parameter = torch.nn.Parameter(transform(old), requires_grad=old.requires_grad)
                 if operation == 'enroll' or (operation == 'replace' and not changing):
-                    parameter.grad = old.grad
+                    parameter.grad = old.grad.contiguous() if old.grad is not None else None
                 for key in _MOMENTS:
                     if key in previous:
                         state[key] = transform(previous[key], key)
                 changes[name] = (parameter, state)
             if generation:
                 generation.prepare(count)
+                if self._gradient is not None:
+                    self._gradient.prepare(generation.capacity, count)
+                    generation.bind_gradient(self._gradient, count)
         except BaseException:
             if generation:
                 generation.close()
@@ -275,6 +385,8 @@ class VulkanSHStorage:
         promise. Retention can temporarily exceed budget until work completes.
         """
         self._check_context()
+        if self._gradient is not None:
+            self._gradient.collect()
         idle = [g for g in self._retired if g.available()]
         size = sum(g.nbytes for g in idle)
         for generation in idle:
@@ -291,7 +403,10 @@ class VulkanSHStorage:
                     allocations=self._allocations, reuses=self._reuses,
                     current_bytes=self._current.nbytes,
                     retired_bytes=sum(g.nbytes for g in self._retired),
-                    pinned_bytes=sum(g.nbytes for g in self._retired if not g.available()))
+                    pinned_bytes=sum(g.nbytes for g in self._retired if not g.available()),
+                    gradient_bytes=self._gradient.current.nbytes if self._gradient is not None else 0,
+                    retired_gradient_bytes=sum(s.nbytes for s in self._gradient.retired) if self._gradient is not None else 0,
+                    cache_moments=self._cache_moments)
 
     def close(self):
         if not self._closed:
@@ -300,6 +415,8 @@ class VulkanSHStorage:
                 generation.close()
             self._retired.clear()
             self._current = None
+            if self._gradient is not None:
+                self._gradient.close()
             self._closed = True
 
     def __enter__(self):

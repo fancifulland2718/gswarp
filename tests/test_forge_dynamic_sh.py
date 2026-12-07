@@ -62,7 +62,7 @@ def run():
         for name, x in parameters(a).items():
             y = parameters(b)[name]
             x.grad = torch.randn_like(x)
-            y.grad = x.grad.clone()
+            y.grad = torch.empty_like(y).copy_(x.grad)
         a.step(); b.step()
 
     def reference(opt, operation, argument):
@@ -94,6 +94,9 @@ def run():
     step(a, b)
     with VulkanSHStorage(b) as storage:
         compare(a, b)  # Enrollment preserves existing gradients and Adam step.
+        # Enrollment may normalize noncontiguous leaves, grads and moments.
+        a.step(); b.step()
+        compare(a, b)
         for operation in ('append', 'select', 'replace', 'empty_append', 'all_true', 'empty_select', 'append'):
             if operation in ('append', 'empty_append'):
                 argument = {n: torch.randn((0 if operation == 'empty_append' else 5, *p.shape[1:]), device=device)
@@ -166,6 +169,93 @@ def run():
         storage.collect()
         assert storage.statistics()['retired_bytes'] == 0
     print('dynamic SH: exact Adam/parameter equivalence and lifetime checks passed')
+
+    from gswarp import GaussianRasterizer, GaussianRasterizationSettings
+    from gswarp._internal.backends.forge.shared_storage import _sh_parameters
+    opt = optimizer(37)
+    with torch.no_grad():
+        parameters(opt)['xyz'][:, :2].mul_(0.1)
+        parameters(opt)['xyz'][:, 2].abs_().add_(2)
+    config = GaussianRasterizationSettings(28, 33, 1., 1., torch.zeros(3, device=device), 1.,
+        torch.eye(4, device=device), torch.eye(4, device=device), 3, torch.zeros(3, device=device), False, depth_mode='none')
+
+    def image_for(values):
+        means = values['xyz']
+        n = len(means)
+        return GaussianRasterizer(config)(means3D=means, means2D=torch.zeros_like(means),
+            opacities=values['opacity'].sigmoid(), scales=means.new_full((n, 3), .08),
+            rotations=means.new_tensor([1, 0, 0, 0]).repeat(n, 1),
+            dc=values['f_dc'], shs=values['f_rest'])[0]
+
+    with VulkanSHStorage(opt, share_rest_gradient=True) as storage:
+        values = storage.parameters
+        old_rest = values['f_rest']
+        loss = image_for(values).sum()
+        first, = torch.autograd.grad(loss, old_rest, retain_graph=True)
+        assert ti.interop.torch_vulkan_view(first, element_shape=(3,)) is not None
+        expected = first.clone()
+        alias = torch.from_dlpack(first)[::2]
+        del first
+        second, = torch.autograd.grad(2 * loss, old_rest, retain_graph=True)
+        assert ti.interop.torch_vulkan_view(second, element_shape=(3,)) is None
+        torch.testing.assert_close(second, 2 * expected, atol=1e-5, rtol=2e-4)
+        storage.append({name: p[:5].detach() for name, p in values.items()})
+        torch.cuda.synchronize()
+        storage.collect()
+        assert storage.statistics()['retired_gradient_bytes'] > 0
+        torch.testing.assert_close(alias, expected[::2], atol=0, rtol=0)
+        del alias
+        storage.collect()
+        assert storage.statistics()['retired_gradient_bytes'] == 0
+        # An old graph can borrow a smaller prefix of the new output capacity.
+        small, = torch.autograd.grad(loss, old_rest)
+        assert small.shape == old_rest.shape
+        torch.testing.assert_close(small, expected, atol=1e-5, rtol=2e-4)
+        view = ti.interop.from_external(small, element_shape=(3,))
+        del small
+        current = storage.parameters
+        g, = torch.autograd.grad(image_for(current).sum(), current['f_rest'])
+        assert ti.interop.torch_vulkan_view(g, element_shape=(3,)) is None
+        del view, g
+        ordinary = {name: p.detach().clone().requires_grad_(p.requires_grad) for name, p in current.items()}
+        expected, = torch.autograd.grad(image_for(ordinary).sum(), ordinary['f_rest'])
+        image_for(current).sum().backward()
+        assert ti.interop.torch_vulkan_view(current['f_rest'].grad, element_shape=(3,)) is not None
+        torch.testing.assert_close(current['f_rest'].grad, expected, atol=1e-5, rtol=2e-4)
+        # Accumulation must not overwrite the previous shared gradient.
+        image_for(current).sum().backward()
+        torch.testing.assert_close(current['f_rest'].grad, 2 * expected, atol=2e-5, rtol=2e-4)
+        assert storage.statistics()['cache_moments'] is False
+    assert not _sh_parameters
+    print('dynamic shared gradient: topology, retained views and accumulation passed')
+
+    # Keeping capacity-backed moments remains an explicit, equivalent option.
+    import copy
+    a = optimizer(23)
+    b = copy.deepcopy(a)
+    step(a, b)
+    with VulkanSHStorage(b, cache_moments=True) as storage:
+        compare(a, b)
+        mask = torch.arange(23, device=device) % 2 == 0
+        reference(a, 'select', mask)
+        storage.select(mask)
+        step(a, b)
+        compare(a, b)
+        assert storage.statistics()['cache_moments'] is True
+
+    # Failure after allocating the separate gradient must retire that session.
+    from unittest.mock import patch
+    from gswarp._internal.backends.forge.parameter_storage import _Generation, _GradientPool
+    closed = []
+    original_close = _GradientPool.close
+    def close(pool):
+        original_close(pool)
+        closed.append(pool.current is None and not pool.retired)
+    with patch.object(_GradientPool, 'close', close), patch.object(
+            _Generation, 'bind_gradient', side_effect=RuntimeError('prepare failed')):
+        with pytest.raises(RuntimeError, match='prepare failed'):
+            VulkanSHStorage(optimizer(), share_rest_gradient=True)
+    assert closed == [True] and not _sh_parameters
 
 
 if __name__ == '__main__':
