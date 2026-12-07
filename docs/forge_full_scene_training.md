@@ -359,4 +359,6 @@ Vulkan 的两个缓冲实验分别把投影协方差和 DSSIM 导数随当前 Au
 | Vulkan DSSIM 缓冲复用 | −0.24% | −0.16% |
 | Vulkan 两者组合 | −4.28% | +0.79% |
 
-这两轮独占监测均通过，绝对耗时仍有跨进程漂移。记录的频率、温度覆盖了准备和训练整个进程，尚不能把波动归因到具体训练区块。DSSIM 单独的生产候选也完成两次八区块配对，均值为 22.867→22.913 ms。数据确认了传输与提交的减少，完整训练步的稳定收益还不足以推广这些候选。[SH 融合与配对实验](../benchmarks/results/forge-truck-compact-adam-5090.json) · [DSSIM 资源与计时](../benchmarks/results/forge-truck-ssim-retention-5090.json)
+这两轮均未检测到额外的 NVML 计算进程，但监测未覆盖图形进程和 CPU 调度，不能据此确认整机独占。绝对耗时仍有跨进程漂移。记录的频率、温度覆盖了准备和训练整个进程，尚不能把波动归因到具体训练区块。DSSIM 单独的生产候选也完成两次八区块配对，均值为 22.867→22.913 ms。数据确认了传输与提交的减少，完整训练步的稳定收益还不足以推广这些候选。[SH 融合与配对实验](../benchmarks/results/forge-truck-compact-adam-5090.json) · [DSSIM 资源与计时](../benchmarks/results/forge-truck-ssim-retention-5090.json)
+
+补充复核：Vulkan 第二轮按实际执行顺序，各进程的区块均值为 15.408、15.521、25.611、27.529 ms，四个进程均采用 subgroup 反向和 shared 前向，增密前平均配对数均约 140.55 万。各方案在每个进程各出现两次，常量进程偏移会在总体差值中抵消；剩余的进程内变化、区块交互和短预热尚未由相同路径 A/A 对照量化。按原始 trace 中被移除的同尺寸 D2D 记录计算，DSSIM 复制为 0.0213 ms/步，协方差复制为 0.0833 ms/步；这是各自 profile 中的设备工作量，不代表整步关键路径收益。当前结论应区分“确定减少传输和提交”与“尚未测清整步收益”。[计时复核与监测范围](../benchmarks/results/forge-truck-timing-audit-5090.json)

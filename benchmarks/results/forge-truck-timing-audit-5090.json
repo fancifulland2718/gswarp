@@ -1,0 +1,76 @@
+{
+  "scope": "Reanalysis of recorded Truck checkpoint 5000 experiments. No new GPU timings.",
+  "paired_input_sha256": "9640cc450c393355a6282088cfd7de738f0adc5b8d3233edb0494b023cabc50c",
+  "vulkan_repeat_processes": [
+    {
+      "tag": "tri-joint-0-repeat-r0",
+      "mean_block_step_ms": 15.407754544867203,
+      "route_set": [
+        "subgroup"
+      ],
+      "forward_set": [
+        "shared"
+      ],
+      "mean_pairs_before_densification": 1405538.7474747475
+    },
+    {
+      "tag": "tri-joint-2-repeat-r0",
+      "mean_block_step_ms": 15.521469319620254,
+      "route_set": [
+        "subgroup"
+      ],
+      "forward_set": [
+        "shared"
+      ],
+      "mean_pairs_before_densification": 1405538.686868687
+    },
+    {
+      "tag": "tri-joint-1-repeat-r0",
+      "mean_block_step_ms": 25.6112431789833,
+      "route_set": [
+        "subgroup"
+      ],
+      "forward_set": [
+        "shared"
+      ],
+      "mean_pairs_before_densification": 1405538.9494949495
+    },
+    {
+      "tag": "tri-joint-3-repeat-r0",
+      "mean_block_step_ms": 27.528787502722643,
+      "route_set": [
+        "subgroup"
+      ],
+      "forward_set": [
+        "shared"
+      ],
+      "mean_pairs_before_densification": 1405539.2323232323
+    }
+  ],
+  "removed_copy_durations": [
+    {
+      "label": "DSSIM partials",
+      "trace": "ssimlife-nsys-base.sqlite",
+      "matched_copy_bytes": 19243224,
+      "calls_per_step": 2.0,
+      "matched_copy_gpu_ms_per_step": 0.021304200000000002
+    },
+    {
+      "label": "projection covariance",
+      "trace": "covlife-trace-base.sqlite",
+      "matched_copy_bytes": 36305136,
+      "calls_per_step": 2.0,
+      "matched_copy_gpu_ms_per_step": 0.08326164999999999
+    }
+  ],
+  "interpretation": [
+    "Removed D2D bytes and submission counts are directly observed work reductions; they do not by themselves establish critical-path wall-time savings.",
+    "Every arm occurs twice per Vulkan process, so a constant additive process offset cancels in the balanced overall contrast. Process drift alone does not prove bias. Short blocks and process-by-block effects still limit the estimate; an identical-path AA control was absent in these paired suites.",
+    "The monitor queried NVML compute processes only. Empty foreign-compute lists are not evidence that graphics workloads, CPU contention, or driver scheduling were absent.",
+    "Clock samples were not aligned to training-block start/end timestamps. Clock, thermal, CPU, driver, and graphics hypotheses cannot be causally separated from these records.",
+    "Five total warmup steps cycle four Vulkan arms or three CUDA arms; per-arm steady-state convergence was not established.",
+    "Routes and pair counts do not show a gross workload switch. Training states do advance separately after restoration, so equal camera blocks are not identical input tensors.",
+    "End-to-end candidate speedups remain unqualified. This is not evidence that all optimizations have intrinsically variable benefit.",
+    "The aligned float4 compact consumer regressed in both paired CUDA suites by about five percent; it is a repeatable negative result in this scope."
+  ]
+}
