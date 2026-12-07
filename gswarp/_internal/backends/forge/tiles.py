@@ -704,14 +704,16 @@ def prefer_sparse_sh(workload):
 
 
 def select_raster(mode, arch, caps=None, workload=None, *, with_depth=True):
-    if mode not in ("auto", "pixel", "warp32", "subgroup"):
-        raise ValueError("GSWARP_FORGE_RASTER must be auto, pixel, warp32 or subgroup")
+    if mode not in ("auto", "pixel", "warp32", "subgroup", "subgroup_vote"):
+        raise ValueError("GSWARP_FORGE_RASTER must be auto, pixel, warp32, subgroup or subgroup_vote")
     if mode == "pixel":
         return "pixel"
     if mode == "warp32":
         if arch != ti.cuda:
             raise ValueError("warp32 raster requires CUDA")
         return "warp32"
+    if mode == "subgroup_vote" and arch != ti.vulkan:
+        raise ValueError("subgroup_vote raster requires Vulkan")
     if arch == ti.cuda:
         if mode == "subgroup":
             return "warp32_subgroup"
@@ -722,10 +724,12 @@ def select_raster(mode, arch, caps=None, workload=None, *, with_depth=True):
         return "warp32"
     capable = (arch == ti.vulkan and caps is not None and caps["subgroup_basic"]
                and caps["subgroup_arithmetic"] and caps["workgroup_limit"] >= 256)
-    if mode == "subgroup":
+    if mode in ("subgroup", "subgroup_vote"):
         if not capable:
             raise ValueError("subgroup raster requires Vulkan compute subgroup arithmetic and 256 threads per block")
-        return "subgroup"
+        if mode == "subgroup_vote" and not caps["native_f32_atomic_add"]:
+            raise ValueError("subgroup_vote raster requires native Vulkan FP32 atomic add")
+        return mode
     if capable:
         key = _workload_key(workload)
         grouped = key in _grouped_5090 or (not with_depth and key in _dense_rgb_5090)
@@ -736,7 +740,9 @@ def select_raster(mode, arch, caps=None, workload=None, *, with_depth=True):
 
 def select_forward(request, mode, route, arch, caps, workload, *, with_depth=True):
     original = "warp32" if route.startswith("warp32") else "pixel"
-    if request == "device" or (request == "auto" and mode != "auto"):
+    # The vote variant overrides backward writes only. Keep workload selection
+    # for its forward pass unless the caller explicitly requests a forward.
+    if request == "device" or (request == "auto" and mode not in ("auto", "subgroup_vote")):
         return original
     if request == "pixel":
         return "pixel"
@@ -818,9 +824,9 @@ def raster_kernels(workload=None, *, last_workload=False, backward_only=False, w
     elif forward == "warp32":
         from . import tiles_warp32
         primal = tiles_warp32.render
-    if route in ("subgroup", "warp32_subgroup"):
+    if route in ("subgroup", "warp32_subgroup", "subgroup_vote"):
         from . import tiles_subgroup
-        adjoint = tiles_subgroup.subgroup_adjoint(with_depth, image_grads)
+        adjoint = tiles_subgroup.subgroup_adjoint(with_depth, image_grads, sparse_writes=route == "subgroup_vote")
     elif route == "warp32":
         from . import tiles_warp32
         adjoint = tiles_warp32.warp32_adjoint(image_grads)

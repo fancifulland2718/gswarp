@@ -70,6 +70,10 @@ Python 3.14.3，同一张 RTX 5090，Forge CUDA 或 Vulkan 负责渲染，Torch 
 
 归并反向把同一个 Gaussian 的梯度先在子组内求和，再由一个 lane 写回。默认选择保留各后端自己的前向。选择器直接使用分桶已有的有效配对数，对 tile 数、点数及平均每 tile 配对数分别向上取二次幂。四组实测组合启用归并，其他组合或尚无有效计数的视图沿用设备原有规则。训练时无需为选择额外回读或试跑。运行后可用 `gswarp.get_runtime_tuning_report()["last_raster_selection"]` 检查实际负载、候选及选择原因。调用者可用 `GSWARP_FORGE_RASTER` 显式选取实现。
 
+在支持原生 FP32 原子加和计算子组算术的 Vulkan 设备上，设置 `GSWARP_FORGE_RASTER=subgroup_vote` 可以试验按命中数写回梯度，前向仍按负载选择。每组 1–4 个有效像素直接写回，5 个及以上先在组内归约。为单独比较反向，给 `subgroup` 和 `subgroup_vote` 显式设置相同的前向，例如 `GSWARP_FORGE_FORWARD=shared`。
+
+RTX 5090 上从 Truck 第 5,000 步恢复四次，每次以相同相机顺序训练 101 步，包含第 5,100 步的增密。正序对照中第 5,006–5,099 步为 15.77 → 15.18 ms，反序对照为 15.65 → 19.58 ms。实际路由逐步核对；`auto` 沿用原选择。固定同一相机时 RGB 和半径逐元素相同，七组梯度的最大相对 L2 差为 1.21×10⁻⁵。[训练窗口和逐项梯度](../benchmarks/results/forge-truck-vulkan-vote-5090.json)
+
 固定检查点，在 160、320、512、800 四种宽度和 4,096、65,536 两档点数各测 16 个视图。两个后端在 160、320 的全部样本沿用原路径，在 512、800 的全部样本选择归并。以 65,536 点为例，160 时 CUDA 强制归并为 3.52–3.56 ms，固定 warp32 为 2.27–2.29 ms。512 时归并为 2.47–2.50 ms，warp32 为 3.09–3.10 ms。此处测渲染、L1 和五组梯度，不含 Adam。512 的稀疏 CUDA 样本两者很接近。跨卡与其他负载需要单独测量。
 
 独立在第 17–32 个更新的阶段两端同步，取各阶段完成耗时的中位数。Vulkan 通过共享缓冲训练入口消费结果。同步改变提交节奏，各列用来定位耗时，端到端结果以表中完整进程为准。
@@ -155,4 +159,4 @@ python benchmarks/dsl_devices.py --devices warp-cuda forge-vulkan --repeats 2 --
 nsys profile --trace=vulkan,nvtx --sample=none --cpuctxsw=none -o queue python benchmarks/forge_raster_hardware.py --arch vulkan --mode pixel --io device --samples 3 --nvtx --output trace.json
 ```
 
-把设备序号换成另一块卡重复运行。公共 API 用 `GSWARP_FORGE_RASTER=auto|pixel|warp32|subgroup` 和 `GSWARP_FORGE_VULKAN_IO=device|external` 可执行相同的对照。显式要求 subgroup 时会检查设备能力。Nsight SQLite 中取 NVTX 的 `gswarp.public_steps` 范围，只统计起止时间都落在该范围内的 `VULKAN_API` 记录。
+把设备序号换成另一块卡重复运行。公共 API 用 `GSWARP_FORGE_RASTER=auto|pixel|warp32|subgroup|subgroup_vote` 和 `GSWARP_FORGE_VULKAN_IO=device|external` 可执行相同的对照。显式要求 subgroup 时会检查设备能力。Nsight SQLite 中取 NVTX 的 `gswarp.public_steps` 范围，只统计起止时间都落在该范围内的 `VULKAN_API` 记录。

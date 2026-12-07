@@ -45,8 +45,8 @@ def group_leader(slot):
         return ti.simt.subgroup.elect()
 
 
-@lru_cache(maxsize=16)
-def subgroup_adjoint(with_depth, image_grads=(True, True, True)):
+@lru_cache(maxsize=32)
+def subgroup_adjoint(with_depth, image_grads=(True, True, True), *, sparse_writes=False):
     with_depth = with_depth and image_grads[1]
 
     @ti.kernel
@@ -80,7 +80,12 @@ def subgroup_adjoint(with_depth, image_grads=(True, True, True)):
                     delta, q = xy[i] - vec2(x, y), conic[i]
                     g, a = sample(delta, q, opacity[i])
                     valid = k < end and a >= 1 / 255
-                    if group_any(valid):
+                    hits = 0
+                    if ti.static(sparse_writes):
+                        hits = ti.simt.subgroup.reduce_add(ti.cast(valid, ti.i32))
+                    else:
+                        hits = group_any(valid)
+                    if hits:
                         center, dq, op, drgb, dz = vec2(0), vec3(0), 0.0, vec3(0), 0.0
                         if valid:
                             trans /= 1 - a
@@ -96,15 +101,18 @@ def subgroup_adjoint(with_depth, image_grads=(True, True, True)):
                             center, dq, op, drgb, dz = adjoint_terms(
                                 a, g, trans, da, grad_rgb, point_grad_z, delta, q, w, h, opacity[i]
                             )
-                        for axis in ti.static(range(2)):
-                            center[axis] = group_sum(center[axis])
-                        for axis in ti.static(range(3)):
-                            dq[axis] = group_sum(dq[axis])
-                            drgb[axis] = group_sum(drgb[axis])
-                        op = group_sum(op)
-                        if ti.static(with_depth):
-                            dz = group_sum(dz)
-                        if group_leader(slot):
+                        write = valid
+                        if ti.static(not sparse_writes) or hits > 4:
+                            for axis in ti.static(range(2)):
+                                center[axis] = group_sum(center[axis])
+                            for axis in ti.static(range(3)):
+                                dq[axis] = group_sum(dq[axis])
+                                drgb[axis] = group_sum(drgb[axis])
+                            op = group_sum(op)
+                            if ti.static(with_depth):
+                                dz = group_sum(dz)
+                            write = group_leader(slot)
+                        if write:
                             g_xy[i] += center
                             g_conic[i] += dq
                             g_opacity[i] += op

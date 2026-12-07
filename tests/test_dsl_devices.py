@@ -51,7 +51,13 @@ class DeviceTests(unittest.TestCase):
         caps = dict(subgroup_basic=True, subgroup_arithmetic=True, workgroup_limit=256, native_f32_atomic_add=False)
         self.assertEqual(tiles.select_raster("auto", tiles.ti.vulkan, caps), "subgroup")
         self.assertEqual(tiles.select_raster("pixel", tiles.ti.vulkan, caps), "pixel")
+        with self.assertRaisesRegex(ValueError, "native Vulkan FP32"):
+            tiles.select_raster("subgroup_vote", tiles.ti.vulkan, caps)
+        for arch in (tiles.ti.cpu, tiles.ti.cuda):
+            with self.assertRaisesRegex(ValueError, "requires Vulkan"):
+                tiles.select_raster("subgroup_vote", arch, caps)
         caps["native_f32_atomic_add"] = True
+        self.assertEqual(tiles.select_raster("subgroup_vote", tiles.ti.vulkan, caps), "subgroup_vote")
         self.assertEqual(tiles.select_raster("auto", tiles.ti.vulkan, caps), "pixel")
         self.assertEqual(tiles.select_raster("subgroup", tiles.ti.vulkan, caps), "subgroup")
         for field, value in (("subgroup_basic", False), ("subgroup_arithmetic", False), ("workgroup_limit", 128)):
@@ -59,6 +65,8 @@ class DeviceTests(unittest.TestCase):
             self.assertEqual(tiles.select_raster("auto", tiles.ti.vulkan, limited), "pixel")
             with self.assertRaisesRegex(ValueError, "requires Vulkan compute"):
                 tiles.select_raster("subgroup", tiles.ti.vulkan, limited)
+            with self.assertRaisesRegex(ValueError, "requires Vulkan compute"):
+                tiles.select_raster("subgroup_vote", tiles.ti.vulkan, limited)
         self.assertEqual(tiles.select_raster("auto", tiles.ti.cuda), "warp32")
         self.assertEqual(tiles.select_raster("auto", tiles.ti.cpu), "pixel")
 
@@ -86,6 +94,10 @@ class DeviceTests(unittest.TestCase):
                     self.assertEqual(route, expected)
                     self.assertEqual(tiles.select_forward("auto", "auto", route, arch, caps, work, with_depth=depth),
                                      original if depth else "shared")
+                    if arch == tiles.ti.vulkan:
+                        self.assertEqual(tiles.select_forward("auto", "subgroup_vote", "subgroup_vote", arch,
+                                                              caps, work, with_depth=depth),
+                                         original if depth else "shared")
         for arch, caps, base, grouped in ((tiles.ti.cuda, cuda, "warp32", "warp32_subgroup"),
                                           (tiles.ti.vulkan, vk, "pixel", "subgroup")):
             for work in (large, (1024, 65536, 180000), (1024, 4096, 12000), (2500, 4096, 17500)):

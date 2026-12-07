@@ -1,0 +1,113 @@
+{
+  "baseline": "6b7e99c",
+  "device": "RTX 5090",
+  "scene": "Truck",
+  "python": "3.14.3",
+  "coordinates": "Shared 16x16 tile forward; backward uses 16x2 pixel groups on this GPU.",
+  "scope": "Standard SH3 + L1/DSSIM + Adam; independent resumes from step 5000, 101 updates, identical camera sequence. Steady timing covers 5006-5099. Forced shared forward in both arms. Fixed image and radii checked by equality; seven gradients by relative L2 against saved Vulkan baseline.",
+  "runs": [
+    {
+      "name": "production-vote-0-subgroup_vote-verify",
+      "route": "subgroup_vote",
+      "mode": "verify",
+      "monitor": {
+        "returncode": 0,
+        "foreign": [],
+        "observed_gpu": true,
+        "device_memory_before_mib": 4,
+        "sampled_device_memory_peak_mib": 3892
+      },
+      "results": {
+        "xyz": 2.5434540342029367e-07,
+        "f_dc": 2.393156223359257e-07,
+        "f_rest": 2.464411055642039e-07,
+        "opacity": 2.211690024703343e-07,
+        "scaling": 2.1033575176236034e-06,
+        "rotation": 1.2081819134345245e-05,
+        "screen_xy": 7.883274234671873e-08,
+        "rgb": true,
+        "radii": true
+      }
+    },
+    {
+      "name": "production-vote-1-subgroup-window",
+      "route": "subgroup",
+      "mode": "window",
+      "monitor": {
+        "returncode": 0,
+        "foreign": [],
+        "observed_gpu": true,
+        "device_memory_before_mib": 4,
+        "sampled_device_memory_peak_mib": 6898
+      },
+      "results": {
+        "first_ms": 801.895699929446,
+        "steady_5006_5099_ms": 15.768639361882146,
+        "densify_step_ms": 94.02429987676442,
+        "total_s": 2.488627899903804,
+        "final_points": 1535294,
+        "uuid": "a69ec138-0e30-8d1e-e299-4a0f2a2a6645"
+      }
+    },
+    {
+      "name": "production-vote-2-subgroup_vote-window",
+      "route": "subgroup_vote",
+      "mode": "window",
+      "monitor": {
+        "returncode": 0,
+        "foreign": [],
+        "observed_gpu": true,
+        "device_memory_before_mib": 4,
+        "sampled_device_memory_peak_mib": 7654
+      },
+      "results": {
+        "first_ms": 752.4783997796476,
+        "steady_5006_5099_ms": 15.178351063637974,
+        "densify_step_ms": 85.39879997260869,
+        "total_s": 2.3690192999783903,
+        "final_points": 1535296,
+        "uuid": "a69ec138-0e30-8d1e-e299-4a0f2a2a6645"
+      }
+    },
+    {
+      "name": "production-vote-3-subgroup_vote-window",
+      "route": "subgroup_vote",
+      "mode": "window",
+      "monitor": {
+        "returncode": 0,
+        "foreign": [],
+        "observed_gpu": true,
+        "device_memory_before_mib": 4,
+        "sampled_device_memory_peak_mib": 8041
+      },
+      "results": {
+        "first_ms": 860.5333000887185,
+        "steady_5006_5099_ms": 19.57775106247356,
+        "densify_step_ms": 361.05900001712143,
+        "total_s": 3.191065800143406,
+        "final_points": 1535294,
+        "uuid": "a69ec138-0e30-8d1e-e299-4a0f2a2a6645"
+      }
+    },
+    {
+      "name": "production-vote-4-subgroup-window",
+      "route": "subgroup",
+      "mode": "window",
+      "monitor": {
+        "returncode": 0,
+        "foreign": [],
+        "observed_gpu": true,
+        "device_memory_before_mib": 4,
+        "sampled_device_memory_peak_mib": 6898
+      },
+      "results": {
+        "first_ms": 743.7677998095751,
+        "steady_5006_5099_ms": 15.645506383078372,
+        "densify_step_ms": 88.66270002909005,
+        "total_s": 2.4027743998449296,
+        "final_points": 1535295,
+        "uuid": "a69ec138-0e30-8d1e-e299-4a0f2a2a6645"
+      }
+    }
+  ]
+}

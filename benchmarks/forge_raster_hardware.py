@@ -44,7 +44,7 @@ def resident_args(kernel, args):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--arch", required=True, choices=("cuda", "vulkan", "cpu"))
-    ap.add_argument("--mode", choices=("auto", "pixel", "warp32", "subgroup"), default="auto")
+    ap.add_argument("--mode", choices=("auto", "pixel", "warp32", "subgroup", "subgroup_vote"), default="auto")
     ap.add_argument("--io", choices=("external", "device"), default="device")
     ap.add_argument("--output", type=Path, required=True)
     ap.add_argument("--points", type=int, default=8192)
