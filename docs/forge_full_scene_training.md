@@ -207,12 +207,12 @@ Graphdeco 分开存放 SH 的常数项和高阶项，两组 Adam 参数也有各
 | Forge Vulkan，分离 SH、共享参数 | 6 | 1.149 s | 19.38 ms | 3.197 s |
 | Forge Vulkan，分离 SH、共享参数、反向 Graph 实验 | 2 | 1.195 s | 19.43 ms | 3.240 s |
 
-**参数所有权。** 同卡 Vulkan 自动使用共享暂存。训练器还可以在建立优化器前，通过 `vulkan_sh_parameters` 创建两组由 Torch 和 Vulkan 共同访问的参数。Torch 在选定的 CUDA 流上执行 Adam。Forge 的 `torch_access_session` 在着色前向或反向实际读参数时交出两块内存，提交后把所有权还给 CUDA。反向可以运行在 Torch 的工作线程。返回的梯度仍是普通 Torch 张量。下例中的 `geometry` 包含光栅器的其余参数。
+**参数所有权。** 同卡 Vulkan 自动使用共享暂存。训练器还可以在建立优化器前，通过 `vulkan_sh_parameters` 创建两组由 Torch 和 Vulkan 共同访问的参数。Torch 在选定的 CUDA 流上执行 Adam。Forge 的 `torch_access_session` 在着色前向或反向实际读参数时交出两块内存，提交后把所有权还给 CUDA。反向可以运行在 Torch 的工作线程。默认由 Torch 分配返回的梯度。设置 `share_rest_gradient=True` 后，高阶 SH 梯度也可以直接交给 Adam。下例中的 `geometry` 包含光栅器的其余参数。
 
 ```python
 from gswarp.forge import vulkan_sh_parameters
 
-with vulkan_sh_parameters(initial_dc, initial_rest) as (dc, rest):
+with vulkan_sh_parameters(initial_dc, initial_rest, share_rest_gradient=True) as (dc, rest):
     optimizer = torch.optim.Adam([
         {"params": [dc], "lr": feature_lr},
         {"params": [rest], "lr": feature_lr / 20},
@@ -310,3 +310,18 @@ Lego 和 Chair 的 CUDA RGB Eager 与 Graph 完整进程差异低于 1%。Truck 
 环境为 Windows、Python 3.14.3、Torch 2.11.0+cu130、单卡 RTX 5090，设备 UUID 为 `a69ec1380e308d1ee2994a0f2a2a6645`。gswarp 对照基线为 `061cc4a`。固定原生运行库与 Python 扩展来自开发版 Forge `270846d4`。正式 CUDA 训练叠加本地 Forge `2db2463d0` 的 CUDA ndarray 生命周期修复。
 
 [数值、输入摘要、原始显存序列和生命周期计数](../benchmarks/results/forge-full-scene-training-5090.json)
+
+
+## Truck 高阶 SH 梯度的共享输出
+
+RTX 5090 上从第 5,000 步恢复标准训练，两个分支都用分离的共享 SH 参数。固定相机的 RGB 和半径逐元素一致，七组梯度最大相对 L2 差为 7.11×10⁻⁶。启用共享输出后，101 步均由 Vulkan 直接写出高阶梯度，实际收到高阶梯度的 100 次 Adam 更新都读到同一地址。第 5,100 步中，增密在 Adam 前替换了参数。
+
+| 20 个热步的 Nsight Systems 设备复制 | 普通梯度输出 | 共享梯度输出 |
+|---|---:|---:|
+| 每步同卡 D2D 总量 | 960.20 MB | 687.91 MB |
+| 每步高阶 SH 梯度同尺寸复制次数 | 1 | 0 |
+| 每步 D2D 累计 GPU 时间 | 1.26 ms | 0.86 ms |
+
+两个独立进程按正序比较，常态步时为 15.76 → 16.20 ms，反序为 15.74 → 15.86 ms。两轮基线的 101 步耗时为 2.41、2.45 s，共享输出为 2.63、2.46 s。训练器申领的 Torch 峰值由约 5.18 GB 降至 4.91 GB，设备端另有可导出的 Vulkan 分配。为了减少跨进程波动，另从同一检查点恢复四次，对相同的 8 组相机轮换四种分配，每组 11 个训练步，组边界等待完成。常规写回、仅共享梯度、仅按命中写回、两者同时启用分别为 16.04、16.04、15.83、15.68 ms/步。共享输出保留为可选项。[训练、传输和精度数据](../benchmarks/results/forge-truck-sh-gradient-storage-5090.json)
+
+定义阶段保留 SH 计算、梯度公式和数组 ABI。准备阶段由 `vulkan_sh_parameters` 为当前拓扑建立共享存储和流的所有权，冷编译只需数组元数据。执行阶段传入当步张量、相机、活动点数和梯度；如果旧梯度或其别名仍在使用，本步取得独立输出。调用者应将额外 CUDA 流的访问排入同一顺序。训练跟踪中仅在第 5,001 步和第 5,101 步建立 SH 绑定。gswarp 手工提交路径在第 5,001 步准备了 10 个特化，增密后复用了已有代码。这一组整步数据来自正常 JIT 训练入口。

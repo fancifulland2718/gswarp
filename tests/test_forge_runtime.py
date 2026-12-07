@@ -22,19 +22,26 @@ class ForgeCompileStorageTests(unittest.TestCase):
             self.addCleanup(ti.reset)
 
         @ti.kernel
-        def copy_points(src: points, dst: points):
+        def scale_points(src: points, dst: points, factor: ti.i32, negate: ti.template()):
             for i in range(src.shape[0]):
-                dst[i] = src[i]
+                if ti.static(negate):
+                    dst[i] = -factor * src[i]
+                else:
+                    dst[i] = factor * src[i]
 
-        for n in (7, 11):
-            src = torch.randn(n, 3, requires_grad=True)
-            dst = torch.empty_like(src)
-            refs = [StorageWeakRef(t.untyped_storage()) for t in (src, dst)]
-            with runtime.execution_context(src.device, execution_arch="cpu"):
-                runtime.launch(copy_points, src, dst)
-            torch.testing.assert_close(src, dst)
-            del src, dst
-            self.assertTrue(all(storage.expired() for storage in refs))
+        primal = scale_points._primal
+        with patch.object(primal, "ensure_compiled", wraps=primal.ensure_compiled) as prepare:
+            for n, factor, negate, specializations in ((7, 1, False, 1), (11, 3, False, 1),
+                                                       (11, 2, True, 2), (5, 7, True, 2)):
+                src = torch.randn(n, 3, requires_grad=True)
+                dst = torch.empty_like(src)
+                refs = [StorageWeakRef(t.untyped_storage()) for t in (src, dst)]
+                with runtime.execution_context(src.device, execution_arch="cpu"):
+                    runtime.launch(scale_points, src, dst, factor, negate)
+                torch.testing.assert_close(dst, src * (-factor if negate else factor))
+                self.assertEqual(prepare.call_count, specializations)
+                del src, dst
+                self.assertTrue(all(storage.expired() for storage in refs))
 
 
 @unittest.skipUnless(

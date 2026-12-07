@@ -12,20 +12,57 @@ import torch
 from .runtime import ti
 
 
+class _SHGradient:
+    """Lend a single physical output only while previous Torch storage aliases have retired."""
+
+    def __init__(self, session, index):
+        self.session = session
+        self.index = index
+        self.previous = None
+
+    def checkout(self):
+        from torch.multiprocessing.reductions import StorageWeakRef
+
+        if self.previous is not None and not self.previous.expired():
+            return None
+        # Create a distinct StorageImpl for this export. detach(), grad accumulation and
+        # views retain it; another DLPack export retains its source tensor as well.
+        view = torch.from_dlpack(self.session.tensors[self.index])
+        self.previous = StorageWeakRef(view.untyped_storage())
+        return view
+
+
 @dataclass(frozen=True)
 class _SHParameterBinding:
     session: object
     index: int
     shape: tuple
     generation: int
+    gradient: _SHGradient | None = None
+
+
+def shared_rest_gradient(rest):
+    """Return an eligible output on the enrolled stream, or let Torch allocate one."""
+    if _sh_parameters:
+        from .runtime import _lock
+
+        with _lock:
+            binding = _sh_parameters.get(rest.data_ptr())
+            if (binding is not None and binding.gradient is not None
+                    and binding.generation == ti.lang.impl.runtime_generation()
+                    and binding.session.stream == torch.cuda.current_stream(rest.device)
+                    and tuple(rest.shape) == tuple(binding.session.tensors[binding.gradient.index].shape)):
+                return binding.gradient.checkout()
+    return None
 
 
 # Entries exist only while the caller is training with exportable SH parameters.
 _sh_parameters = {}
+_sh_outputs = {}
 
 
 @contextmanager
-def vulkan_sh_parameters(dc, rest):
+def vulkan_sh_parameters(dc, rest, *, share_rest_gradient=False):
     """Create independent CUDA optimizer leaves backed by Vulkan storage.
 
     Supply the yielded (dc, rest) to GaussianRasterizer and the optimizer.
@@ -33,6 +70,12 @@ def vulkan_sh_parameters(dc, rest):
     parameters, or join other streams before rendering or leaving the scope.
     New parameters created by densification use ordinary transport until
     enrolled in a new scope.
+
+    Opt in to share_rest_gradient to allocate an additional FP32 [N, K, 3]
+    buffer. Vulkan writes the high-order SH gradient there when all aliases of
+    its previous export have retired. Retained gradients and repeated backward
+    calls use independent storage. Join other CUDA streams that use the
+    gradient before the next render/backward or scope exit.
     """
     from .runtime import _lock, resolve_target
 
@@ -50,6 +93,8 @@ def vulkan_sh_parameters(dc, rest):
         raise RuntimeError("This Forge runtime lacks torch_access_session")
     with ExitStack() as stack:
         shapes = ((len(dc),), tuple(rest.shape[:2]))
+        if share_rest_gradient and rest.requires_grad:
+            shapes += (shapes[1],)
         owners = tuple(stack.enter_context(ti.interop.TorchVulkanBuffer(ti.math.vec3, shape, device=dc.device))
                        for shape in shapes)
         session = stack.enter_context(session_scope(owners))
@@ -60,14 +105,19 @@ def vulkan_sh_parameters(dc, rest):
                 view.copy_(src)
             params.append(torch.nn.Parameter(view, requires_grad=src.requires_grad))
         generation = ti.lang.impl.runtime_generation()
+        gradient = _SHGradient(session, 2) if len(owners) == 3 else None
         keys = tuple(t.data_ptr() for t in params)
         with _lock:
+            if gradient is not None:
+                _sh_outputs[session.tensors[gradient.index].data_ptr()] = gradient
             for i, (key, shape) in enumerate(zip(keys, shapes)):
-                _sh_parameters[key] = _SHParameterBinding(session, i, shape, generation)
+                _sh_parameters[key] = _SHParameterBinding(session, i, shape, generation, gradient if i == 1 else None)
         try:
             yield tuple(params)
         finally:
             with _lock:
+                if gradient is not None:
+                    del _sh_outputs[session.tensors[gradient.index].data_ptr()]
                 for key in keys:
                     del _sh_parameters[key]
 
@@ -259,6 +309,7 @@ def submit_batch(commands, device, submit, results, zeroed, saved_read=None, *, 
     stream = torch.cuda.current_stream(device)
     try:
         loans = {}
+        zeros = {t.data_ptr() for t in zeroed}
         for kernel, args, outputs, preserve in commands:
             if outputs is None:
                 raise ValueError(f"Declare the Torch outputs of {kernel.__name__} for Vulkan sharing")
@@ -276,11 +327,18 @@ def submit_batch(commands, device, submit, results, zeroed, saved_read=None, *, 
                 shape = tuple(arg.shape[:annotation.ndim])
                 layout = (str(dtype), shape)
                 ptr = arg.data_ptr()
+                if managed and param.name == "g_sh" and param.name in outputs:
+                    # The output can be shared even when position gradients are disabled
+                    # and the kernel reads a dummy SH input instead of the enrolled leaf.
+                    gradient = _sh_outputs.get(ptr)
+                    if gradient is not None and gradient.session.stream == stream:
+                        loans.setdefault(gradient.session, []).append((native, i, gradient.index, ptr in zeros))
+                        continue
                 if managed and param.name in ("dc", "sh"):
                     binding = _sh_parameters.get(ptr)
                     if (binding is not None and binding.shape == shape and binding.generation == generation
                             and binding.session.stream == stream):
-                        loans.setdefault(binding.session, []).append((native, i, binding.index))
+                        loans.setdefault(binding.session, []).append((native, i, binding.index, False))
                         continue
                 alias = (ptr, layout)
                 if alias not in rows:
@@ -301,7 +359,6 @@ def submit_batch(commands, device, submit, results, zeroed, saved_read=None, *, 
             launches.append((kernel, args, native))
         # A fresh zero accumulator can be initialized on the Vulkan queue.
         # Keep ordinary read/modify/write arguments on the upload path.
-        zeros = {t.data_ptr() for t in zeroed}
         inputs = []
         for (ptr, _), row in rows.items():
             if row.upload:
@@ -318,8 +375,10 @@ def submit_batch(commands, device, submit, results, zeroed, saved_read=None, *, 
             with ExitStack() as borrowed:
                 for session, slots in loans.items():
                     arrays = borrowed.enter_context(session.vulkan_access())
-                    for bindings, slot, index in slots:
+                    for bindings, slot, index, clear in slots:
                         bindings[slot] = arrays[index].arr
+                        if clear:
+                            ti.lang.impl.get_runtime().prog.fill_int(arrays[index].arr, 0)
                 for kernel, args, native in launches:
                     submit(kernel, args, device, native)
         else:

@@ -1,0 +1,387 @@
+{
+  "scene": "Truck",
+  "checkpoint": 5000,
+  "points": 1512714,
+  "sh": 3,
+  "camera": "000085.jpg",
+  "python": "3.14.3",
+  "torch": "2.11.0+cu130",
+  "device": "RTX 5090",
+  "uuid": "a69ec138-0e30-8d1e-e299-4a0f2a2a6645",
+  "forge_baseline": "b0ca8e66f",
+  "forge_fix": "e7f7d082a",
+  "gswarp_metadata_fix": "7cd3ba3",
+  "native_sha256": "f5f1bd97ac3de264022ba08c4d3fd275091f998b08a54f7e9214c7028eb00ee7",
+  "method": "Standard SH3, L1+DSSIM, Adam. Windows resume 5001-5101, steady 5006-5099, densification at 5100. Transfer comparison enrolls read-only SH parameter sharing in both arms. The SH option also lends the higher-order gradient. Numbers for CUDA copies reflect same-device transfers.",
+  "windows": [
+    {
+      "first_ms": 723.4660999383777,
+      "steady_5006_5099_ms": 15.755073402691236,
+      "densify_step_ms": 101.92240006290376,
+      "next_step_ms": 32.967699924483895,
+      "total_s": 2.4080592999234796,
+      "torch_peak_bytes": 5183797248,
+      "torch_peak_reserved_bytes": 5924454400,
+      "final_points": 1535297,
+      "arm": "base",
+      "device_peak_sample_mib": 8249.28125,
+      "device_before_mib": 423.21484375
+    },
+    {
+      "first_ms": 905.9249998535961,
+      "steady_5006_5099_ms": 16.201204256194227,
+      "densify_step_ms": 95.68899986334145,
+      "next_step_ms": 30.601500067859888,
+      "total_s": 2.632818599930033,
+      "torch_peak_bytes": 4911167488,
+      "torch_peak_reserved_bytes": 5651824640,
+      "final_points": 1535294,
+      "arm": "sh",
+      "device_peak_sample_mib": 7978.96875,
+      "device_before_mib": 423.21484375
+    },
+    {
+      "first_ms": 760.214600013569,
+      "steady_5006_5099_ms": 15.860071276968464,
+      "densify_step_ms": 105.8881999924779,
+      "next_step_ms": 31.963499961420894,
+      "total_s": 2.458971600048244,
+      "torch_peak_bytes": 4911167488,
+      "torch_peak_reserved_bytes": 5651824640,
+      "final_points": 1535296,
+      "arm": "sh",
+      "device_peak_sample_mib": 7446.96875,
+      "device_before_mib": 423.21484375
+    },
+    {
+      "first_ms": 754.9159999471158,
+      "steady_5006_5099_ms": 15.743773403339722,
+      "densify_step_ms": 118.68720012716949,
+      "next_step_ms": 29.58159986883402,
+      "total_s": 2.4508479998912662,
+      "torch_peak_bytes": 5183797248,
+      "torch_peak_reserved_bytes": 5924454400,
+      "final_points": 1535298,
+      "arm": "base",
+      "device_peak_sample_mib": 8231.28125,
+      "device_before_mib": 423.21484375
+    }
+  ],
+  "nsys": {
+    "base": {
+      "updates": 20,
+      "d2d": {
+        "count": 1340,
+        "bytes": 19204055780,
+        "gpu_ms": 25.101038
+      },
+      "rest_gradient_sized": {
+        "count": 20,
+        "bytes": 5445770400,
+        "gpu_ms": 7.219085
+      },
+      "report_sha256": "66573530216a4b775215b740629345db9d72504d5f51502836898533054be673"
+    },
+    "sh": {
+      "updates": 20,
+      "d2d": {
+        "count": 1320,
+        "bytes": 13758285392,
+        "gpu_ms": 17.128435
+      },
+      "rest_gradient_sized": {
+        "count": 0,
+        "bytes": 0,
+        "gpu_ms": 0.0
+      },
+      "report_sha256": "3f40bd9d6b1bad303b7aebb912b56e03beae80693bd72f8d3aff2742eced6902"
+    }
+  },
+  "ownership": {
+    "upd-sh-aliases": {
+      "steps": 101,
+      "staged_copies": 99,
+      "consumed": 100,
+      "shared_at_adam": 2
+    },
+    "upd2-sh-aliases": {
+      "steps": 101,
+      "staged_copies": 0,
+      "consumed": 100,
+      "shared_at_adam": 100
+    },
+    "upd-final-forge-sh": {
+      "steps": 101,
+      "staged_copies": 0,
+      "consumed": 100,
+      "shared_at_adam": 100
+    }
+  },
+  "crossover": {
+    "method": "Four fresh resumes, each 8 blocks of 11 real updates (5006-5093), rotated assignments. Each arm sees each camera block exactly once. A single managed gradient buffer is prepared for all arms, and only lent on sh/both. All arms use shared forward. Each block is fenced at its endpoints; in-block steps can overlap.",
+    "blocks": [
+      [
+        {
+          "arm": "base",
+          "end": 5017,
+          "step_ms": 15.67877272397957
+        },
+        {
+          "arm": "sh",
+          "end": 5028,
+          "step_ms": 16.196563649414614
+        },
+        {
+          "arm": "vote",
+          "end": 5039,
+          "step_ms": 15.004227276552808
+        },
+        {
+          "arm": "both",
+          "end": 5050,
+          "step_ms": 16.51963636025109
+        },
+        {
+          "arm": "both",
+          "end": 5061,
+          "step_ms": 15.549545451490717
+        },
+        {
+          "arm": "vote",
+          "end": 5072,
+          "step_ms": 15.336445448073475
+        },
+        {
+          "arm": "sh",
+          "end": 5083,
+          "step_ms": 15.966000014238737
+        },
+        {
+          "arm": "base",
+          "end": 5094,
+          "step_ms": 16.312590927224267
+        }
+      ],
+      [
+        {
+          "arm": "sh",
+          "end": 5017,
+          "step_ms": 15.74953634884547
+        },
+        {
+          "arm": "both",
+          "end": 5028,
+          "step_ms": 14.76543638008562
+        },
+        {
+          "arm": "base",
+          "end": 5039,
+          "step_ms": 14.972036365758289
+        },
+        {
+          "arm": "vote",
+          "end": 5050,
+          "step_ms": 17.47801819477569
+        },
+        {
+          "arm": "vote",
+          "end": 5061,
+          "step_ms": 16.06988180852072
+        },
+        {
+          "arm": "base",
+          "end": 5072,
+          "step_ms": 17.373709092763338
+        },
+        {
+          "arm": "both",
+          "end": 5083,
+          "step_ms": 18.014200010590933
+        },
+        {
+          "arm": "sh",
+          "end": 5094,
+          "step_ms": 17.200590915639292
+        }
+      ],
+      [
+        {
+          "arm": "both",
+          "end": 5017,
+          "step_ms": 16.125118190591987
+        },
+        {
+          "arm": "vote",
+          "end": 5028,
+          "step_ms": 16.057481819933113
+        },
+        {
+          "arm": "sh",
+          "end": 5039,
+          "step_ms": 15.663681826977568
+        },
+        {
+          "arm": "base",
+          "end": 5050,
+          "step_ms": 16.64959091100503
+        },
+        {
+          "arm": "base",
+          "end": 5061,
+          "step_ms": 15.139381803402847
+        },
+        {
+          "arm": "sh",
+          "end": 5072,
+          "step_ms": 16.00649089298465
+        },
+        {
+          "arm": "vote",
+          "end": 5083,
+          "step_ms": 15.141009099104188
+        },
+        {
+          "arm": "both",
+          "end": 5094,
+          "step_ms": 15.018736372109164
+        }
+      ],
+      [
+        {
+          "arm": "vote",
+          "end": 5017,
+          "step_ms": 16.048600008203223
+        },
+        {
+          "arm": "base",
+          "end": 5028,
+          "step_ms": 16.321327283301137
+        },
+        {
+          "arm": "both",
+          "end": 5039,
+          "step_ms": 14.736754544587297
+        },
+        {
+          "arm": "sh",
+          "end": 5050,
+          "step_ms": 16.511354531923477
+        },
+        {
+          "arm": "sh",
+          "end": 5061,
+          "step_ms": 15.01332727176222
+        },
+        {
+          "arm": "both",
+          "end": 5072,
+          "step_ms": 14.686727261340076
+        },
+        {
+          "arm": "base",
+          "end": 5083,
+          "step_ms": 15.838236357508736
+        },
+        {
+          "arm": "vote",
+          "end": 5094,
+          "step_ms": 15.501218191771345
+        }
+      ]
+    ],
+    "mean_ms": {
+      "base": 16.035705683117904,
+      "sh": 16.038443181473255,
+      "vote": 15.82961023086682,
+      "both": 15.677019321380861
+    }
+  },
+  "fixed_camera": {
+    "xyz": 5.096919449252277e-07,
+    "f_dc": 1.2238351844295113e-07,
+    "f_rest": 1.1421953385072569e-07,
+    "opacity": 1.2132439914400926e-07,
+    "scaling": 7.102336802988061e-06,
+    "rotation": 5.977457984807229e-06,
+    "screen_xy": 3.2280646740925106e-08,
+    "rgb": true,
+    "radii": true
+  },
+  "ownership_scope": {
+    "upd-sh-aliases": "original consumer specialization, before the lifetime repair",
+    "upd2-sh-aliases": "consumer metadata repair, unpatched staged Forge frontend",
+    "upd-final-forge-sh": "consumer repair and patched local Forge frontend"
+  },
+  "preparation": {
+    "bindings": [
+      {
+        "step": 5001,
+        "points": 1512714,
+        "coefficients": 15
+      },
+      {
+        "step": 5101,
+        "points": 1535298,
+        "coefficients": 15
+      }
+    ],
+    "definitions": [
+      {
+        "step": 0,
+        "kernel": "_search",
+        "metadata_arrays": 4
+      },
+      {
+        "step": 5001,
+        "kernel": "project",
+        "metadata_arrays": 16
+      },
+      {
+        "step": 5001,
+        "kernel": "export_ranges",
+        "metadata_arrays": 2
+      },
+      {
+        "step": 5001,
+        "kernel": "evaluate_split",
+        "metadata_arrays": 5
+      },
+      {
+        "step": 5001,
+        "kernel": "render",
+        "metadata_arrays": 16
+      },
+      {
+        "step": 5001,
+        "kernel": "_vertical",
+        "metadata_arrays": 3
+      },
+      {
+        "step": 5001,
+        "kernel": "_adjoint_y",
+        "metadata_arrays": 5
+      },
+      {
+        "step": 5001,
+        "kernel": "subgroup_adjoint.<locals>.backward",
+        "metadata_arrays": 18
+      },
+      {
+        "step": 5001,
+        "kernel": "projection_adjoint.<locals>.project_backward",
+        "metadata_arrays": 15
+      },
+      {
+        "step": 5001,
+        "kernel": "covariance_adjoint.<locals>.covariance_backward",
+        "metadata_arrays": 5
+      },
+      {
+        "step": 5001,
+        "kernel": "split_backward_kernel.<locals>.backward",
+        "metadata_arrays": 8
+      }
+    ]
+  },
+  "preparation_scope": "Manual borrowed-array dispatches, including KNN before the resumed loop, monitored separately from the timing runs. Binding steps refer to the trainer-managed SH scope."
+}

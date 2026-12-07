@@ -131,6 +131,54 @@ def run(arch):
     assert torch.isfinite(ga).all() and torch.isfinite(gb).all()
     assert not shared_storage._sh_parameters
 
+    with torch.cuda.stream(torch.cuda.Stream()), vulkan_sh_parameters(dc, rest, share_rest_gradient=True) as (a, b):
+        ptr, = shared_storage._sh_outputs
+        image, _, _ = forward(a, b)
+        loss = image.sum()
+        (first,) = torch.autograd.grad(loss, b, retain_graph=True)
+        assert first.data_ptr() == ptr
+        snapshot = first.clone()
+        # A downstream consumer can own a different StorageImpl and a detached
+        # slice after the original Torch gradient is gone.
+        exported = torch.from_dlpack(first.detach().flatten()[1:])
+        del first
+        (second,) = torch.autograd.grad(2 * loss, b)
+        assert second.data_ptr() != ptr
+        torch.testing.assert_close(exported, snapshot.flatten()[1:], rtol=0, atol=0)
+        torch.testing.assert_close(second, 2 * snapshot, atol=1e-5, rtol=2e-4)
+        del exported
+
+        with patch.object(tiles, "prefer_sparse_sh", return_value=True):
+            image, _, _ = forward(a, b, degree=1)
+            image.sum().backward()
+        assert b.grad.data_ptr() == ptr
+        assert not torch.count_nonzero(b.grad[:, 3:])
+        low = b.grad.clone()
+        # Existing .grad must accumulate with the next independent backward.
+        forward(a, b)[0].sum().backward()
+        torch.testing.assert_close(b.grad, low + snapshot, atol=1e-5, rtol=2e-4)
+        b.grad = None
+
+        # A failing consumer must release Vulkan ownership before the next step.
+        interrupted = forward(a, b)[0]
+        submit = runtime._submit_borrowed
+        def fail_sh(kernel, args, device, bindings):
+            if getattr(kernel, "_split_sh_inputs", False):
+                raise RuntimeError("injected SH submission failure")
+            return submit(kernel, args, device, bindings)
+        with patch.object(runtime, "_submit_borrowed", fail_sh):
+            try:
+                torch.autograd.grad(interrupted.sum(), b)
+            except RuntimeError as exc:
+                assert "injected SH submission failure" in str(exc), exc
+            else:
+                raise AssertionError("SH submission unexpectedly succeeded")
+        del interrupted
+        surviving, = torch.autograd.grad(forward(a, b)[0].sum(), b)
+        assert surviving.data_ptr() == ptr
+    torch.testing.assert_close(surviving, snapshot, atol=1e-5, rtol=2e-4)
+    assert not shared_storage._sh_parameters and not shared_storage._sh_outputs
+
 
 if __name__ == "__main__":
     run(sys.argv[1])

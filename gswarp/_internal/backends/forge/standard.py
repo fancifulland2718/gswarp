@@ -20,7 +20,7 @@ from ...api.execution_options import (
 )
 from . import appearance, geometry, tiles
 from .runtime import active_arch, bind_target, launch, launch_batch, resolve_target, ti  # noqa: F401
-from .shared_storage import SavedRead
+from .shared_storage import SavedRead, shared_rest_gradient
 from .tile_workspace import (
     bin_native_arrays, current_tile_sort_workspace, shared_bins_available, shared_native_bins,
 )
@@ -774,7 +774,11 @@ def rasterize_gaussians_backward_typed(
         clear_sh = sh_grad and (sparse_sh or width != active_sh)
         allocate_sh = zeros if clear_sh and not shared else empty
         if sh_grad:
-            gsh = SplitSH(allocate_sh(sh.dc), allocate_sh(sh.rest)) if split else allocate_sh(sh)
+            if split:
+                rest_grad = shared_rest_gradient(sh.rest) if shared and checkpoint is None else None
+                gsh = SplitSH(allocate_sh(sh.dc), rest_grad if rest_grad is not None else allocate_sh(sh.rest))
+            else:
+                gsh = allocate_sh(sh)
             if clear_sh:
                 zeroed.extend(gsh if split else (gsh,))
         packed = p.rgb_mask is not None
