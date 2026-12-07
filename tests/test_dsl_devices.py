@@ -27,6 +27,19 @@ class DeviceTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "warp"):
                     requested_arch("warp")
 
+    @unittest.skipUnless(importlib.util.find_spec("taichi_forge"), "Forge is optional")
+    def test_subgroup_sum_requires_fixed_width_and_relative_shuffle(self):
+        from gswarp._internal.backends.forge.tiles import select_subgroup_sum
+        caps = dict(subgroup_size=32, subgroup_shuffle_relative=True)
+        self.assertEqual(select_subgroup_sum("auto", caps), "shuffle")
+        self.assertEqual(select_subgroup_sum("arithmetic", caps), "arithmetic")
+        for limited in ({}, caps | {"subgroup_size": 64}, caps | {"subgroup_shuffle_relative": False}):
+            self.assertEqual(select_subgroup_sum("auto", limited), "arithmetic")
+            with self.assertRaisesRegex(ValueError, "32 lanes"):
+                select_subgroup_sum("shuffle", limited)
+        with self.assertRaises(ValueError):
+            select_subgroup_sum("unknown", caps)
+
     @unittest.skipUnless(torch.cuda.is_available(), "CUDA caller")
     def test_warp_cpu_kernels_return_to_cuda_caller(self):
         import warp as wp

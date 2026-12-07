@@ -45,13 +45,18 @@ def check_writes():
     for count in (0, 1, 4, 5, 32):
         last.flat[:] = np.roll(np.arange(h * w) < count, 3)
         results = []
-        for sparse in (False, True):
+        caps = tiles.vulkan_raster_caps()
+        variants = [(False, False), (True, False)]
+        if caps["subgroup_size"] == 32 and caps["subgroup_shuffle_relative"]:
+            variants += [(False, True), (True, True)]
+        for sparse, shuffle in variants:
             outputs = [np.zeros(shape, np.float32) for shape in ((1, 2), (1, 3), (1,), (1, 3), (1,))]
-            tiles_subgroup.subgroup_adjoint(True, sparse_writes=sparse)(*inputs, *outputs)
+            tiles_subgroup.subgroup_adjoint(True, sparse_writes=sparse, shuffle=shuffle)(*inputs, *outputs)
             results.append(outputs)
         assert bool(results[0][3].any()) == bool(count)
-        for dense, candidate in zip(*results, strict=True):
-            np.testing.assert_allclose(candidate, dense, rtol=2e-5, atol=2e-6)
+        for candidate in results[1:]:
+            for dense, value in zip(results[0], candidate, strict=True):
+                np.testing.assert_allclose(value, dense, rtol=2e-5, atol=2e-6)
 
 
 if __name__ == "__main__":

@@ -649,6 +649,7 @@ def _vulkan_raster_caps(generation):
         "workgroup_limit": min(device["max_workgroup_invocations"], device["max_workgroup_size_x"]),
         "subgroup_basic": bool(caps.get("spirv_has_subgroup_basic")),
         "subgroup_arithmetic": bool(caps.get("spirv_has_subgroup_arithmetic")),
+        "subgroup_shuffle_relative": bool(caps.get("spirv_has_subgroup_shuffle_relative")),
         "native_f32_atomic_add": bool(caps.get("spirv_has_atomic_float_add")),
     }
 
@@ -701,6 +702,16 @@ def prefer_sparse_sh(workload):
     if arch == ti.cuda:
         return _is_5090(arch, _cuda_raster_caps(generation))
     return arch == ti.vulkan and _is_5090(arch, _vulkan_raster_caps(generation))
+
+
+def select_subgroup_sum(request, caps):
+    """Prepare a fixed-width shuffle only when the device contract permits it."""
+    if request not in ("auto", "arithmetic", "shuffle"):
+        raise ValueError("GSWARP_FORGE_SUBGROUP_SUM must be auto, arithmetic or shuffle")
+    capable = caps.get("subgroup_size") == 32 and caps.get("subgroup_shuffle_relative", False)
+    if request == "shuffle" and not capable:
+        raise ValueError("shuffle sum requires 32 lanes and relative subgroup shuffle")
+    return "shuffle" if capable and request != "arithmetic" else "arithmetic"
 
 
 def select_raster(mode, arch, caps=None, workload=None, *, with_depth=True):
@@ -826,7 +837,13 @@ def raster_kernels(workload=None, *, last_workload=False, backward_only=False, w
         primal = tiles_warp32.render
     if route in ("subgroup", "warp32_subgroup", "subgroup_vote"):
         from . import tiles_subgroup
-        adjoint = tiles_subgroup.subgroup_adjoint(with_depth, image_grads, sparse_writes=route == "subgroup_vote")
+        caps = _vulkan_raster_caps(generation) if active_arch() == ti.vulkan else {}
+        shuffle = bool(caps) and select_subgroup_sum(
+            os.environ.get("GSWARP_FORGE_SUBGROUP_SUM", "auto"), caps,
+        ) == "shuffle"
+        adjoint = tiles_subgroup.subgroup_adjoint(
+            with_depth, image_grads, sparse_writes=route == "subgroup_vote", shuffle=shuffle,
+        )
     elif route == "warp32":
         from . import tiles_warp32
         adjoint = tiles_warp32.warp32_adjoint(image_grads)

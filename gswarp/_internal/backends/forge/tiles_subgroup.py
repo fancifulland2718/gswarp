@@ -19,11 +19,17 @@ def group_max(value):
 
 
 @ti.func
-def group_sum(value):
+def group_sum(value, shuffle: ti.template()):
     # Only the elected lane consumes the sum.
     if ti.static(ti.lang.impl.current_cfg().arch == ti.cuda):
         for level in ti.static(range(5)):
             value += ti.simt.warp.shfl_down_f32(ti.u32(0xffffffff), value, 1 << level)
+    elif ti.static(shuffle):
+        lane = ti.simt.subgroup.invocation_id()
+        for level in ti.static(range(5)):
+            other = ti.simt.subgroup.shuffle_down(value, 1 << level)
+            if lane + (1 << level) < 32:
+                value += other
     else:
         value = ti.simt.subgroup.reduce_add(value)
     return value
@@ -46,7 +52,7 @@ def group_leader(slot):
 
 
 @lru_cache(maxsize=32)
-def subgroup_adjoint(with_depth, image_grads=(True, True, True), *, sparse_writes=False):
+def subgroup_adjoint(with_depth, image_grads=(True, True, True), *, sparse_writes=False, shuffle=False):
     with_depth = with_depth and image_grads[1]
 
     @ti.kernel
@@ -104,13 +110,13 @@ def subgroup_adjoint(with_depth, image_grads=(True, True, True), *, sparse_write
                         write = valid
                         if ti.static(not sparse_writes) or hits > 4:
                             for axis in ti.static(range(2)):
-                                center[axis] = group_sum(center[axis])
+                                center[axis] = group_sum(center[axis], shuffle)
                             for axis in ti.static(range(3)):
-                                dq[axis] = group_sum(dq[axis])
-                                drgb[axis] = group_sum(drgb[axis])
-                            op = group_sum(op)
+                                dq[axis] = group_sum(dq[axis], shuffle)
+                                drgb[axis] = group_sum(drgb[axis], shuffle)
+                            op = group_sum(op, shuffle)
                             if ti.static(with_depth):
-                                dz = group_sum(dz)
+                                dz = group_sum(dz, shuffle)
                             write = group_leader(slot)
                         if write:
                             g_xy[i] += center
