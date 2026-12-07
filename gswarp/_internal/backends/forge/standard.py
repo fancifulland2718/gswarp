@@ -3,6 +3,7 @@
 import os
 from contextlib import contextmanager
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import NamedTuple
 
 import torch
@@ -537,6 +538,43 @@ def build_state_stage(projected, bins, rendered):
     )
 
 
+class _GradientPlan(NamedTuple):
+    inputs: tuple
+    results: tuple
+    covariance: bool
+    sh_direction: bool
+    appearance: bool
+    precomputed_rgb: bool
+    projection_writes: tuple
+    covariance_writes: tuple
+    appearance_writes: tuple
+
+
+def _write_names(*slots):
+    return tuple(name for name, enabled in slots if enabled)
+
+
+@lru_cache(maxsize=256)
+def _gradient_plan(mask, has_sh, has_colors, has_scales, has_cov, directional_sh):
+    # Only structural choices are cached. Point counts, tensors, cameras and
+    # device resources belong to the live forward, including after densification.
+    position, screen, sh, color, op, scale, rotation, covariance = mask
+    need_cov = (covariance and has_cov) or ((scale or rotation) and has_scales)
+    sh_direction = position and has_sh and directional_sh
+    return _GradientPlan(
+        mask, (screen, color, op, position, covariance, sh, scale, rotation),
+        need_cov, sh_direction, has_sh and (sh or sh_direction), color and has_colors,
+        _write_names(("proxy", screen), ("g_mean", position), ("g_cov", need_cov)),
+        _write_names(("gs", scale), ("gq", rotation)) if has_scales else (),
+        _write_names(("g_sh", sh), ("g_mean", sh_direction)),
+    )
+
+
+def prepare_input_grads(mask, sh, colors, scales, cov, degree):
+    return _gradient_plan(mask, bool(sh.numel()), bool(colors.numel()), bool(scales.numel()),
+                          bool(cov.numel()), degree > 0)
+
+
 def rasterize_gaussians_backward_typed(
     bg,
     means,
@@ -568,132 +606,127 @@ def rasterize_gaussians_backward_typed(
     *,
     forward_state,
     flow_grad=False,
+    input_grads=None,
 ):
+    plan = input_grads
+    if not isinstance(plan, _GradientPlan):
+        mask = (True,) * 8 if plan is None else tuple(plan)
+        plan = prepare_input_grads(mask, sh, colors, scales, cov, degree)
+    position, screen, sh_grad, _, op, scale, rotation, _ = plan.inputs
     n = len(means)
+    leaves = (means, colors, opacity, means, cov, sh, scales, rotations)
 
     def zeros(t):
         return torch.zeros_like(t, memory_format=torch.contiguous_format)
 
-    if n == 0:
-        return tuple(map(zeros, (means, colors, opacity, means, cov, sh, scales, rotations)))
+    def empty(t):
+        return torch.empty_like(t, memory_format=torch.contiguous_format)
+
+    with_depth = get_active_compute_depth()
+    image_grads = (gc is not None, gz is not None and with_depth, ga is not None)
+    need_cov = plan.covariance
+    geometry_grad = position or need_cov
+    metadata = (gxy is not None, gconic is not None, gfoot is not None)
+    use_sh = plan.appearance and gc is not None
+    use_raster = any(image_grads) and (geometry_grad or screen or op or use_sh or plan.precomputed_rgb)
+    if not n or not (use_raster or (geometry_grad and any(metadata))):
+        return tuple(zeros(t) if need else None for t, need in zip(leaves, plan.results))
+
     p = forward_state
     checkpoint = p.device_checkpoint
     cov3d = p.cov if p.cov is not None else checkpoint.projection_args[0]
     point_depth = p.depth if p.depth is not None else checkpoint.projection_args[1]
-    proxy, gmean, gcov, gs, gr = (
-        torch.empty_like(t, memory_format=torch.contiguous_format)
-        for t in (means, means, cov3d, scales, rotations)
-    )
-    shared = means.is_cuda and active_arch() == ti.vulkan
     ranges, ids, last, transmittance = (checkpoint.raster_args if checkpoint is not None else
                                         (p.raster_regions, p.point_list, p.last, p.transmittance))
-    # The shared batch clears its native accumulators. Only returned gradients
-    # without a raster producer need their Torch destination cleared as well.
-    allocate = torch.empty_like if shared and ids.numel() else torch.zeros_like
-    gopacity = allocate(opacity, memory_format=torch.contiguous_format)
-    rgb_grad = allocate(p.features, memory_format=torch.contiguous_format)
+    use_raster = bool(use_raster and ids.numel())
+    shared = means.is_cuda and active_arch() == ti.vulkan
+    allocate = empty if shared and use_raster else zeros
+    gopacity = allocate(opacity)
+    rgb_grad = allocate(p.features)
     scratch = means.new_empty(6 * n) if shared else means.new_zeros(6 * n)
     center, conic, depth_grad = scratch.split((2 * n, 3 * n, n))
     center_grad, conic_grad = center.view(n, 2), conic.view(n, 3)
-    active_sh = min(16, (degree + 1) ** 2)
-    full_sh = sh.numel() > 0 and sh.numel() == n * active_sh * 3
+    workload = ranges.shape[0], n, pair_count
     commands = []
-    sparse_sh = bool(sh.numel() and not get_active_compute_depth()
-                     and get_active_binning_sort_mode() != "global_depth"
-                     and tiles.prefer_sparse_sh((ranges.shape[0], n, pair_count)))
-    clear_sh = sparse_sh or not full_sh
-    gsh = zeros(sh) if clear_sh and not shared else torch.empty_like(sh, memory_format=torch.contiguous_format)
-    if ids.numel():
+    zeroed = [center_grad, conic_grad, depth_grad, gopacity, rgb_grad]
+    if use_raster:
         if get_active_binning_sort_mode() == "global_depth":
             mode = resolve_tile_coverage_mode_id(get_active_tile_coverage_mode(), BASELINE_3DGS_COVERAGE)
-            _, backward = tiles.pixel_kernels(mode)
+            backward = tiles.pixel_adjoint(mode, image_grads)
         else:
             _, backward = tiles.raster_kernels(
-                (ranges.shape[0], n, pair_count), backward_only=True, with_depth=get_active_compute_depth()
+                workload, backward_only=True, with_depth=with_depth, image_grads=image_grads,
             )
+        # Inactive reads compile away. Reuse an already bound argument of the
+        # same ndarray type so Vulkan never stages a fabricated gradient.
         args = (
-            ranges,
-            ids,
-            p.proj_2d,
-            p.conic_2d,
-            opacity.reshape(-1),
-            p.features,
-            point_depth,
-            bg,
-            get_active_depth_mode(),
-            transmittance,
-            last,
-            gc,
-            gz,
-            ga,
-            center_grad,
-            conic_grad,
-            gopacity.reshape(-1),
-            rgb_grad,
-            depth_grad,
+            ranges, ids, p.proj_2d, p.conic_2d, opacity.reshape(-1), p.features, point_depth, bg,
+            get_active_depth_mode(), transmittance, last,
+            gc if image_grads[0] else transmittance,
+            gz if image_grads[1] else transmittance,
+            ga if image_grads[2] else transmittance,
+            center_grad, conic_grad, gopacity.reshape(-1), rgb_grad, depth_grad,
         )
         accumulators = ("g_xy", "g_conic", "g_opacity", "g_rgb", "g_z")
         commands.append((backward, args, accumulators, accumulators))
-    h, w = alpha.shape[1:]
-    args = (
-        means,
-        cov3d,
-        view,
-        proj,
-        tanx,
-        tany,
-        w / (2 * tanx),
-        h / (2 * tany),
-        radii,
-        p.conic_2d_inv,
-        center_grad,
-        gxy,
-        depth_grad,
-        conic_grad,
-        gconic,
-        gfoot,
-        int(flow_grad),
-        proxy,
-        gmean,
-        gcov,
-    )
-    commands.append((geometry.project_backward, args, ("proxy", "g_mean", "g_cov"), ()))
-    if scales.numel():
-        args = (scales, rotations, modifier, gcov, gs, gr)
-        commands.append((geometry.covariance_backward, args, ("gs", "gq"), ()))
-    if sh.numel():
-        packed = p.rgb_mask is not None
-        adjoint = appearance.backward_kernel(packed, sparse_sh)
+
+    # An unused specialization slot borrows a compatible binding and never writes to it.
+    proxy = empty(means) if screen else means
+    gmean = empty(means) if position else means
+    gcov = empty(cov3d) if need_cov else cov3d
+    if geometry_grad or screen:
+        h, w = alpha.shape[1:]
+        adjoint = geometry.projection_adjoint(*metadata, screen, position, need_cov)
         args = (
-            means,
-            camera,
-            sh.reshape(n, -1, 3),
-            active_sh,
-            p.rgb_mask if packed else p.raw_rgb,
-            rgb_grad,
-            gsh.reshape(n, -1, 3),
-            gmean,
+            means, cov3d, view, proj, tanx, tany, w / (2 * tanx), h / (2 * tany), radii,
+            p.conic_2d_inv, center_grad, gxy if metadata[0] else center_grad, depth_grad,
+            conic_grad, gconic if metadata[1] else conic_grad, gfoot if metadata[2] else conic_grad,
+            int(flow_grad), proxy, gmean, gcov,
         )
-        commands.append((adjoint, args, ("g_sh", "g_mean"), ("g_sh",) if clear_sh else ()))
-    results = (
-        proxy,
-        rgb_grad if colors.numel() else zeros(colors),
-        gopacity,
-        gmean,
-        (gcov if cov.numel() else zeros(cov)),
-        gsh,
-        gs,
-        gr,
-    )
+        commands.append((adjoint, args, plan.projection_writes, ()))
+
+    gs = empty(scales) if scale else scales
+    gr = empty(rotations) if rotation else rotations
+    if plan.covariance_writes:
+        commands.append((geometry.covariance_adjoint(scale, rotation),
+                         (scales, rotations, modifier, gcov, gs, gr), plan.covariance_writes, ()))
+
+    gsh = None
+    if use_sh and use_raster:
+        active_sh = min(16, (degree + 1) ** 2)
+        sparse_sh = (not with_depth and get_active_binning_sort_mode() != "global_depth"
+                     and tiles.prefer_sparse_sh(workload))
+        clear_sh = sh_grad and (sparse_sh or sh.numel() != n * active_sh * 3)
+        gsh = (zeros(sh) if clear_sh and not shared else empty(sh)) if sh_grad else None
+        if clear_sh:
+            zeroed.append(gsh)
+        packed = p.rgb_mask is not None
+        sh_position = plan.sh_direction
+        adjoint = appearance.backward_kernel(packed, sparse_sh, sh_grad, sh_position)
+        coefficients = sh.reshape(n, -1, 3)
+        args = (means, camera, coefficients if sh_position else means[:1].reshape(1, 1, 3),
+                active_sh, p.rgb_mask if packed else p.raw_rgb, rgb_grad,
+                gsh.reshape_as(coefficients) if sh_grad else coefficients, gmean)
+        commands.append((adjoint, args, plan.appearance_writes, ("g_sh",) if clear_sh else ()))
+    elif sh_grad:
+        gsh = zeros(sh)
+    values = (proxy, rgb_grad if colors.numel() else colors.detach(), gopacity, gmean,
+              gcov if cov.numel() else cov.detach(), gsh, gs, gr)
+    results = tuple(value if need else None for value, need in zip(values, plan.results))
+    transfers = tuple(t for t in results if t is not None and t.numel())
     if checkpoint is not None or use_device_outputs(means.device):
         with DeviceOutputs(checkpoint) as batch:
             for command in commands:
                 batch.launch(*command)
-            batch.readback(results)
+            batch.readback(transfers)
     else:
-        zeroed = (center_grad, conic_grad, depth_grad, gopacity, rgb_grad)
-        launch_batch(commands, results, zeroed=(*zeroed, gsh) if clear_sh else zeroed)
+        launch_batch(commands, transfers, zeroed=zeroed)
     return results
+
+
+rasterize_gaussians_backward_typed.prepare_input_grads = prepare_input_grads
+rasterize_gaussians_backward_typed.accepts_missing_grads = True
+rasterize_gaussians_backward_typed.accepts_input_grad_mask = True
 
 
 def get_backward_mode():

@@ -65,6 +65,14 @@ class _RasterizeGaussians(torch.autograd.Function):
             execution_options.target.arch == "cuda" and "optional_output_grads" in plan.capabilities
         ):
             ctx.set_materialize_grads(False)
+        backward = plan.stages.backward
+        ctx.input_grads = None
+        if getattr(backward, "accepts_input_grad_mask", False):
+            ctx.input_grads = ctx.needs_input_grad[1:9]
+            prepare = getattr(backward, "prepare_input_grads", None)
+            if prepare is not None:
+                ctx.input_grads = prepare(ctx.input_grads, sh, colors_precomp, scales, cov3Ds_precomp,
+                                          raster_settings.sh_degree)
         ctx.plan = plan
         ctx.raster_settings = raster_settings
         ctx.execution_options = execution_options
@@ -157,7 +165,7 @@ class _RasterizeGaussians(torch.autograd.Function):
         with plan.backend.backward_state(ctx, state_tensors, means3D.shape[0] > 0, replay) as state:
             grads = common.run_typed_backward(
                 plan, args, ctx.execution_options,
-                state, input_grads=ctx.needs_input_grad[1:9],
+                state, input_grads=ctx.input_grads,
             )
 
         (

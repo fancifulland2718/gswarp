@@ -167,6 +167,34 @@ class ForgeCUDA(unittest.TestCase):
                 self.assertEqual(grads[1][0][radii == 0].count_nonzero().item(), 0)
                 self.assertEqual(grads[1][0][:, (degree + 1) ** 2:].count_nonzero().item(), 0)
 
+    def test_frozen_leaves_and_missing_cotangents_match_full_adjoint(self):
+        config = settings()._replace(depth_mode="accumulated")
+        data = scene(sh=True, count=47)
+        # Evaluate the full adjoint with explicit zeros. A second graph freezes
+        # the other leaves and only consumes the indicated outputs.
+        cases = (
+            (("means3D",), (0,)), (("sh",), (0,)), (("means2D",), (0,)),
+            (("scales",), (4,)), (("rotations",), (5,)), (("means3D",), (3,)),
+            (("opacities",), (2,)), (("sh", "means2D"), (1,)),
+            (("opacities", "sh"), (3, 5)), (("scales", "sh"), (0, 2, 5)),
+        )
+        with dsl("forge"):
+            _, full = render(data, config)
+            live = []
+            for names, outputs in cases:
+                with self.subTest(names=names, outputs=outputs):
+                    inputs = {k: v.detach().requires_grad_(k in names) for k, v in data.items()}
+                    _, partial = render(inputs, config)
+                    weights = [torch.ones_like(v) if j in outputs else torch.zeros_like(v)
+                               for j, v in enumerate(full)]
+                    expected = torch.autograd.grad(full, [data[k] for k in names], weights, retain_graph=True)
+                    loss = sum(partial[j].sum() for j in outputs)
+                    live.append((loss, [inputs[k] for k in names], expected))
+            for loss, leaves, expected in reversed(live):
+                actual = torch.autograd.grad(loss, leaves)
+                for got, want in zip(actual, expected, strict=True):
+                    torch.testing.assert_close(got, want, rtol=4e-5, atol=2e-5)
+
     def test_standard_outputs_and_gradients(self):
         s = settings()
         # Nontrivial camera rotation, perspective division, hidden points and edge tiles.

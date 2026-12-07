@@ -67,6 +67,7 @@ def rasterize_gaussians_flow_backward_typed(
     enable_flow_grad,
     *,
     forward_state,
+    input_grads=None,
 ):
     # The reference exposes aux buffers for correspondence lookup; their incoming
     # adjoints are ignored. enable_flow_grad changes the projection/conic adjoint.
@@ -100,7 +101,13 @@ def rasterize_gaussians_flow_backward_typed(
         alpha,
         forward_state=forward_state,
         flow_grad=enable_flow_grad,
+        input_grads=input_grads,
     )
+
+
+rasterize_gaussians_flow_backward_typed.prepare_input_grads = standard.prepare_input_grads
+rasterize_gaussians_flow_backward_typed.accepts_missing_grads = True
+rasterize_gaussians_flow_backward_typed.accepts_input_grad_mask = True
 
 
 def __getattr__(name):

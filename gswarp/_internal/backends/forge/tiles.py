@@ -398,6 +398,18 @@ def record_flow(
 
 
 @ti.func
+def image_adjoints(gc: ti.template(), gz: ti.template(), ga: ti.template(), y, x, depth_mode, present: ti.template()):
+    rgb, depth, alpha = vec3(0), 0.0, 0.0
+    if ti.static(present[0]):
+        rgb = vec3(gc[0, y, x], gc[1, y, x], gc[2, y, x])
+    if ti.static(present[1]):
+        depth = gz[0, y, x] if depth_mode else 0.0
+    if ti.static(present[2]):
+        alpha = ga[0, y, x]
+    return rgb, depth, alpha
+
+
+@ti.func
 def depth_feature(z, mode):
     return 1.0 / z if mode == INVERSE_DEPTH else z
 
@@ -539,6 +551,14 @@ def pixel_kernels(global_mode=None):
             transmittance[0, y, x] = trans
 
 
+    return render, pixel_adjoint(global_mode)
+
+
+@lru_cache(maxsize=32)
+def pixel_adjoint(global_mode=None, image_grads=(True, True, True)):
+    global_order = global_mode is not None
+    region_array = array(ti.math.ivec4 if global_order else ti.math.ivec2, ndim=1)
+
     @ti.kernel
     def backward(
         ranges_in: region_array,
@@ -568,8 +588,7 @@ def pixel_kernels(global_mode=None):
                 start = ranges_in[(y // 16) * ((w + 15) // 16) + x // 16].x
             end = last[y, x]
             trans = transmittance[0, y, x]
-            grad_rgb = vec3(gc[0, y, x], gc[1, y, x], gc[2, y, x])
-            grad_z = gz[0, y, x] if depth_enabled else 0.0
+            grad_rgb, grad_z, grad_a = image_adjoints(gc, gz, ga, y, x, depth_enabled, image_grads)
             # Accumulated loss sensitivity of the sub-composite behind this splat.
             behind = vec3(bg[0], bg[1], bg[2]).dot(grad_rgb)
             for j in range(end - start):
@@ -582,7 +601,7 @@ def pixel_kernels(global_mode=None):
                 if a >= 1 / 255:
                     trans /= 1 - a
                     value = depth_feature(z[i], depth_enabled)
-                    local = grad_rgb.dot(rgb[i]) + grad_z * value + ga[0, y, x]
+                    local = grad_rgb.dot(rgb[i]) + grad_z * value + grad_a
                     d_alpha = trans * (local - behind)
                     behind = a * local + (1 - a) * behind
                     accumulate_adjoint(
@@ -605,7 +624,7 @@ def pixel_kernels(global_mode=None):
                         g_z,
                     )
 
-    return render, backward
+    return backward
 
 
 render, backward = pixel_kernels()
@@ -774,7 +793,8 @@ def last_raster_selection():
     return result
 
 
-def raster_kernels(workload=None, *, last_workload=False, backward_only=False, with_depth=None):
+def raster_kernels(workload=None, *, last_workload=False, backward_only=False, with_depth=None,
+                   image_grads=(True, True, True)):
     generation = ti.lang.impl.runtime_generation()
     if (last_workload and _last_selection is not None and _last_forward is not None
             and _last_selection[0] == _last_forward[0] == generation):
@@ -785,7 +805,7 @@ def raster_kernels(workload=None, *, last_workload=False, backward_only=False, w
         if with_depth is None:
             with_depth = True
         forward, route = _raster_selection(workload, backward_only=backward_only, with_depth=with_depth)
-    primal, adjoint = render, backward
+    primal, adjoint = render, pixel_adjoint(None, image_grads)
     if forward == "shared":
         from . import tiles_shared
         primal = tiles_shared.render
@@ -794,8 +814,8 @@ def raster_kernels(workload=None, *, last_workload=False, backward_only=False, w
         primal = tiles_warp32.render
     if route in ("subgroup", "warp32_subgroup"):
         from . import tiles_subgroup
-        adjoint = tiles_subgroup.backward if with_depth else tiles_subgroup.backward_no_depth
+        adjoint = tiles_subgroup.subgroup_adjoint(with_depth, image_grads)
     elif route == "warp32":
         from . import tiles_warp32
-        adjoint = tiles_warp32.backward
+        adjoint = tiles_warp32.warp32_adjoint(image_grads)
     return primal, adjoint

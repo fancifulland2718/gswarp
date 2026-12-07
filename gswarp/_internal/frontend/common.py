@@ -56,7 +56,7 @@ def run_typed_forward(plan, args, options):
 
 def run_typed_backward(plan, args, options, forward_state, *, input_grads=None):
     kwargs = {"forward_state": forward_state}
-    if input_grads is not None and getattr(plan.stages.backward, "accepts_input_grad_mask", False):
+    if input_grads is not None:
         kwargs["input_grads"] = input_grads
     with bind_execution_options(plan.backend, options):
         return plan.stages.backward(*args, **kwargs)

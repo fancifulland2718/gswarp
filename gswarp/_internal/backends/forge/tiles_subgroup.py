@@ -1,8 +1,10 @@
 """Group gradients for each Gaussian across neighboring pixels of the same tile."""
 
+from functools import lru_cache
+
 from .geometry import array, indices, pairs, points, scalars, vec2, vec3
 from .runtime import ti
-from .tiles import adjoint_terms, depth_feature, depth_feature_grad, image_indices, pixels, sample
+from .tiles import adjoint_terms, depth_feature, depth_feature_grad, image_adjoints, image_indices, pixels, sample
 
 
 @ti.func
@@ -43,7 +45,8 @@ def group_leader(slot):
         return ti.simt.subgroup.elect()
 
 
-def _make_backward(with_depth):
+@lru_cache(maxsize=16)
+def subgroup_adjoint(with_depth, image_grads=(True, True, True)):
     @ti.kernel
     def backward(
         ranges_in: array(ti.math.ivec2, ndim=1), ids: indices, xy: pairs, conic: points,
@@ -64,10 +67,9 @@ def _make_backward(with_depth):
                 grad_rgb, grad_z, grad_a = vec3(0), 0.0, 0.0
                 if y < h and x < w:
                     end, trans = last[y, x], transmittance[0, y, x]
-                    grad_rgb = vec3(gc[0, y, x], gc[1, y, x], gc[2, y, x])
-                    if ti.static(with_depth):
-                        grad_z = gz[0, y, x] if depth_enabled else 0.0
-                    grad_a = ga[0, y, x]
+                    grad_rgb, grad_z, grad_a = image_adjoints(
+                        gc, gz, ga, y, x, depth_enabled if ti.static(with_depth) else 0, image_grads
+                    )
                     behind = vec3(bg[0], bg[1], bg[2]).dot(grad_rgb)
                 group_end = group_max(end)
                 for j in range(group_end - start):
@@ -112,5 +114,5 @@ def _make_backward(with_depth):
     return backward
 
 
-backward = _make_backward(True)
-backward_no_depth = _make_backward(False)
+backward = subgroup_adjoint(True)
+backward_no_depth = subgroup_adjoint(False)

@@ -15,7 +15,7 @@ import torch
 
 from forge_dynamic_binning import fence, scene, standard, step, ti
 from forge_raster_hardware import measure
-from gswarp._internal.backends.forge import geometry, runtime, tiles, tiles_warp32, vulkan_buffers
+from gswarp._internal.backends.forge import runtime, tiles, tiles_warp32, vulkan_buffers
 from gswarp._internal.backends.select import clear_method_plan_cache
 
 
@@ -88,12 +88,14 @@ def binding_ledger(call, arch):
             "launches": rows, "explicit_readback_batches_bytes": downloads}
 
 
-def capture_chain(call, kernels):
-    captured = {}
+def capture_chain(call):
+    stages = ("render", "backward", "project_backward", "covariance_backward")
+    kernels, captured = {}, {}
     original = runtime._submit_borrowed
 
     def record(kernel, args, *rest):
-        if kernel in kernels:
+        if kernel.__name__ in stages or kernel is tiles.emit:
+            kernels[kernel.__name__] = kernel
             captured[kernel] = dict(zip((p.name for p in kernel._primal.arguments), args, strict=True))
         return original(kernel, args, *rest)
 
@@ -105,9 +107,9 @@ def capture_chain(call, kernels):
         patch.object(runtime, "_submit_borrowed", record),
     ):
         call()
-    if set(captured) != set(kernels):
+    if set(kernels) != {*stages, "emit"}:
         raise RuntimeError("Incomplete four-kernel capture")
-    return captured
+    return captured, tuple(kernels[name] for name in stages)
 
 
 def bin_primitives(emitted, device, samples):
@@ -325,9 +327,11 @@ def main():
             for attr, target in (("ballot", subgroup_ballot32), ("shfl_sync_i32", subgroup_shuffle32),
                                  ("shfl_sync_f32", subgroup_shuffle32), ("shfl_up_f32", subgroup_shuffle_up32)):
                 scope.enter_context(patch.object(ti.simt.warp, attr, target))
-            scope.enter_context(patch.object(tiles, "raster_kernels", return_value=(tiles_warp32.render, tiles_warp32.backward)))
+            def cooperative(*args, image_grads=(True, True, True), **kwargs):
+                return tiles_warp32.render, tiles_warp32.warp32_adjoint(image_grads)
+
+            scope.enter_context(patch.object(tiles, "raster_kernels", cooperative))
         result = call()
-        report["raster_kernels"] = [f"{k.__module__}.{k.__name__}" for k in tiles.raster_kernels(last_workload=True)]
         report["same_device_max_abs"] = {k: compare(v, baseline[k]) for k, v in result.items()}
         if args.reference:
             reference = torch.load(args.reference, map_location="cpu", weights_only=True)
@@ -348,8 +352,8 @@ def main():
                 host_call()
             report["host_to_host_ms"] = [measure(host_call, device, 4) for _ in range(args.samples)]
         report["ledger"] = binding_ledger(call, args.arch)
-        kernels = (*tiles.raster_kernels(last_workload=True), geometry.project_backward, geometry.covariance_backward)
-        captured = capture_chain(call, (*kernels, tiles.emit))
+        captured, kernels = capture_chain(call)
+        report["raster_kernels"] = [f"{k.__module__}.{k.__name__}" for k in kernels[:2]]
         report["pairs"] = captured[kernels[0]]["ids"].numel()
         report["pixel_threshold"] = pixel_threshold(captured[kernels[0]], 64, 129)
         report["bin_primitives"] = bin_primitives(captured[tiles.emit], device, args.samples)

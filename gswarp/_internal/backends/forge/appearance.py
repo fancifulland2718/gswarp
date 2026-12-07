@@ -97,8 +97,8 @@ def normalized_adjoint(vector, grad):
     return (squared * grad - vector * vector.dot(grad)) / ti.sqrt(ti.max(squared**3, 1e-20))
 
 
-@lru_cache(maxsize=4)
-def backward_kernel(packed, precleared):
+@lru_cache(maxsize=16)
+def backward_kernel(packed, precleared, write_sh=True, write_position=True):
     saved_rgb = rgb_masks if packed else points
 
     @ti.kernel
@@ -130,9 +130,12 @@ def backward_kernel(packed, precleared):
             gd = vec3(0)
             for k in range(count):
                 h = harmonic(k, d)
-                g_sh[i, k] = grad * h[0]
-                gd += h.yzw * grad.dot(sh[i, k])
-            g_mean[i] += normalized_adjoint(original, gd)
+                if ti.static(write_sh):
+                    g_sh[i, k] = grad * h[0]
+                if ti.static(write_position):
+                    gd += h.yzw * grad.dot(sh[i, k])
+            if ti.static(write_position):
+                g_mean[i] += normalized_adjoint(original, gd)
 
     return backward
 

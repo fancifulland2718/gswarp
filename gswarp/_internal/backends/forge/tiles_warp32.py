@@ -1,8 +1,10 @@
 """CUDA specialization of the ordered pixel traversal using 32-lane collectives."""
 
+from functools import lru_cache
+
 from .geometry import array, indices, pairs, points, scalars, vec2, vec3
 from .runtime import ti
-from .tiles import accumulate_adjoint, depth_feature, depth_feature_grad, image_indices, pixels, record_flow, sample
+from .tiles import accumulate_adjoint, depth_feature, depth_feature_grad, image_adjoints, image_indices, pixels, record_flow, sample
 
 
 @ti.kernel
@@ -90,93 +92,99 @@ def render(
             pixel += stride
 
 
-@ti.kernel
-def backward(
-    ranges_in: array(ti.math.ivec2, ndim=1),
-    ids: indices,
-    xy: pairs,
-    conic: points,
-    opacity: scalars,
-    rgb: points,
-    z: scalars,
-    bg: scalars,
-    depth_enabled: ti.i32,
-    transmittance: pixels,
-    last: image_indices,
-    gc: pixels,
-    gz: pixels,
-    ga: pixels,
-    g_xy: pairs,
-    g_conic: points,
-    g_opacity: scalars,
-    g_rgb: points,
-    g_z: scalars,
-):
-    # A warp scans a consecutive group of contributors for one pixel. Prefixes
-    # compose the affine recurrence behind' = (1 - a) * behind + a * local.
-    h, w = last.shape[0], last.shape[1]
-    # Cap the lane launch size; even a single 8192² image has 2³¹ pixel lanes.
-    stride = ti.min(h * w, 32768)
-    ti.loop_config(block_dim=128)
-    for thread in range(stride * 32):
-        pixel, lane = thread // 32, thread % 32
-        while pixel < h * w:
-            y, x = pixel // w, pixel % w
-            start = ranges_in[(y // 16) * ((w + 15) // 16) + x // 16].x
-            end = last[y, x]
-            trans = transmittance[0, y, x]
-            grad_rgb = vec3(gc[0, y, x], gc[1, y, x], gc[2, y, x])
-            grad_z = gz[0, y, x] if depth_enabled else 0.0
-            behind = vec3(bg[0], bg[1], bg[2]).dot(grad_rgb)
-            for chunk in range((end - start + 31) // 32):
-                k = end - 1 - chunk * 32 - lane
-                i, a, g, local = 0, 0.0, 0.0, 0.0
-                value = 0.0
-                delta, q = vec2(0), vec3(0)
-                if k >= start:
-                    i = ids[k]
-                    delta = xy[i] - vec2(x, y)
-                    q = conic[i]
-                    g, a = sample(delta, q, opacity[i])
+@lru_cache(maxsize=8)
+def warp32_adjoint(image_grads=(True, True, True)):
+    @ti.kernel
+    def backward(
+        ranges_in: array(ti.math.ivec2, ndim=1),
+        ids: indices,
+        xy: pairs,
+        conic: points,
+        opacity: scalars,
+        rgb: points,
+        z: scalars,
+        bg: scalars,
+        depth_enabled: ti.i32,
+        transmittance: pixels,
+        last: image_indices,
+        gc: pixels,
+        gz: pixels,
+        ga: pixels,
+        g_xy: pairs,
+        g_conic: points,
+        g_opacity: scalars,
+        g_rgb: points,
+        g_z: scalars,
+    ):
+        # A warp scans a consecutive group of contributors for one pixel. Prefixes
+        # compose the affine recurrence behind' = (1 - a) * behind + a * local.
+        h, w = last.shape[0], last.shape[1]
+        # Cap the lane launch size; even a single 8192² image has 2³¹ pixel lanes.
+        stride = ti.min(h * w, 32768)
+        ti.loop_config(block_dim=128)
+        for thread in range(stride * 32):
+            pixel, lane = thread // 32, thread % 32
+            while pixel < h * w:
+                y, x = pixel // w, pixel % w
+                start = ranges_in[(y // 16) * ((w + 15) // 16) + x // 16].x
+                end = last[y, x]
+                trans = transmittance[0, y, x]
+                grad_rgb, grad_z, grad_a = image_adjoints(gc, gz, ga, y, x, depth_enabled, image_grads)
+                behind = vec3(bg[0], bg[1], bg[2]).dot(grad_rgb)
+                for chunk in range((end - start + 31) // 32):
+                    k = end - 1 - chunk * 32 - lane
+                    i, a, g, local = 0, 0.0, 0.0, 0.0
+                    value = 0.0
+                    delta, q = vec2(0), vec3(0)
+                    if k >= start:
+                        i = ids[k]
+                        delta = xy[i] - vec2(x, y)
+                        q = conic[i]
+                        g, a = sample(delta, q, opacity[i])
+                        if a >= 1 / 255:
+                            value = depth_feature(z[i], depth_enabled)
+                            local = grad_rgb.dot(rgb[i]) + grad_z * value + grad_a
+                        else:
+                            a = 0.0
+                    product, bias = 1.0 - a, a * local
+                    for level in ti.static(range(5)):
+                        offset = 1 << level
+                        prev_p = ti.simt.warp.shfl_up_f32(ti.u32(0xFFFFFFFF), product, offset)
+                        prev_b = ti.simt.warp.shfl_up_f32(ti.u32(0xFFFFFFFF), bias, offset)
+                        if lane >= offset:
+                            bias += product * prev_b
+                            product *= prev_p
+                    suffix = product * behind + bias
+                    previous = ti.simt.warp.shfl_up_f32(ti.u32(0xFFFFFFFF), suffix, 1)
+                    if lane == 0:
+                        previous = behind
+                    before = trans / product
                     if a >= 1 / 255:
-                        value = depth_feature(z[i], depth_enabled)
-                        local = grad_rgb.dot(rgb[i]) + grad_z * value + ga[0, y, x]
-                    else:
-                        a = 0.0
-                product, bias = 1.0 - a, a * local
-                for level in ti.static(range(5)):
-                    offset = 1 << level
-                    prev_p = ti.simt.warp.shfl_up_f32(ti.u32(0xFFFFFFFF), product, offset)
-                    prev_b = ti.simt.warp.shfl_up_f32(ti.u32(0xFFFFFFFF), bias, offset)
-                    if lane >= offset:
-                        bias += product * prev_b
-                        product *= prev_p
-                suffix = product * behind + bias
-                previous = ti.simt.warp.shfl_up_f32(ti.u32(0xFFFFFFFF), suffix, 1)
-                if lane == 0:
-                    previous = behind
-                before = trans / product
-                if a >= 1 / 255:
-                    d_alpha = before * (local - previous)
-                    accumulate_adjoint(
-                        i,
-                        a,
-                        g,
-                        before,
-                        d_alpha,
-                        grad_rgb,
-                        depth_feature_grad(value, depth_enabled, grad_z),
-                        delta,
-                        q,
-                        w,
-                        h,
-                        opacity,
-                        g_xy,
-                        g_conic,
-                        g_opacity,
-                        g_rgb,
-                        g_z,
-                    )
-                trans = ti.simt.warp.shfl_sync_f32(ti.u32(0xFFFFFFFF), before, 31)
-                behind = ti.simt.warp.shfl_sync_f32(ti.u32(0xFFFFFFFF), suffix, 31)
-            pixel += stride
+                        d_alpha = before * (local - previous)
+                        accumulate_adjoint(
+                            i,
+                            a,
+                            g,
+                            before,
+                            d_alpha,
+                            grad_rgb,
+                            depth_feature_grad(value, depth_enabled, grad_z),
+                            delta,
+                            q,
+                            w,
+                            h,
+                            opacity,
+                            g_xy,
+                            g_conic,
+                            g_opacity,
+                            g_rgb,
+                            g_z,
+                        )
+                    trans = ti.simt.warp.shfl_sync_f32(ti.u32(0xFFFFFFFF), before, 31)
+                    behind = ti.simt.warp.shfl_sync_f32(ti.u32(0xFFFFFFFF), suffix, 31)
+                pixel += stride
+
+    return backward
+
+
+backward = warp32_adjoint()
