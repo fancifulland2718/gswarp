@@ -2,6 +2,7 @@
 
 import os
 from contextlib import ExitStack, contextmanager, nullcontext
+from contextvars import ContextVar
 from dataclasses import dataclass
 from functools import lru_cache
 from typing import NamedTuple
@@ -36,42 +37,59 @@ BACKEND_CAPABILITIES = frozenset(
 )
 
 
+_cuda_defer_counts = ContextVar("forge_cuda_defer_counts", default=False)
+
+
 @contextmanager
 def forward_scope(plan, inputs):
     """Retain private values only for the unchanged standard stage protocol."""
-    expected = (preprocess_stage, _build_binning_state, feature_stage, render_stage, build_state_stage,
-                rasterize_gaussians_backward_typed)
-    actual = tuple(getattr(plan.stages, name) for name in
-                   ("preprocess", "binning", "features", "render", "build_state", "backward"))
-    hooks = getattr(torch._C._autograd, "_top_saved_tensors_default_hooks", None)
-    enabled = (os.getenv("GSWARP_FORGE_RESIDENT_FRAME", "1") == "1" and inputs.means3d.is_cuda
-               and not torch.is_inference_mode_enabled()
-               and active_arch() == ti.vulkan and actual == expected and hooks is not None
-               and _uses_shared_bins(inputs.means3d, current_tile_sort_workspace(), get_active_binning_sort_mode())
-               and shared_bins_available())
-    if enabled:
-        names = ("background", "means3d", "colors", "opacities", "scales", "rotations",
-                 "cov3d_precomp", "viewmatrix", "projmatrix", "campos")
-        sh = inputs.sh if isinstance(inputs.sh, SplitSH) else (inputs.sh,)
-        enabled = not any(t.is_inference() for t in (*[getattr(inputs, n) for n in names], *sh))
-    if enabled:
-        try:
-            enabled = hooks(True) is None
-        except TypeError:
-            enabled = False
-    if not enabled:
-        yield None
-        return
-    domain = point_domain_for(inputs.sh.rest) if isinstance(inputs.sh, SplitSH) else None
-    frame = ResidentFrame(inputs.means3d.device, point_domain=domain, point_count=len(inputs.means3d))
+    token_scope = _cuda_defer_counts.set(False)
     try:
-        with frame.activate():
-            declare_points(inputs.means3d, inputs.colors, inputs.opacities, inputs.scales,
-                           inputs.rotations, inputs.cov3d_precomp, inputs.sh)
-            yield frame
-    except BaseException:
-        frame.close()
-        raise
+        expected = (preprocess_stage, _build_binning_state, feature_stage, render_stage, build_state_stage,
+                    rasterize_gaussians_backward_typed)
+        actual = tuple(getattr(plan.stages, name) for name in
+                       ("preprocess", "binning", "features", "render", "build_state", "backward"))
+        if (active_arch() == ti.cuda and actual == expected and inputs.means3d.is_cuda
+                and not inputs.colors.numel() and inputs.degree > 0
+                and torch.cuda.current_stream(inputs.means3d.device).cuda_stream == 0
+                and current_tile_sort_workspace() is None
+                and get_active_binning_sort_mode() in ("warp_radix", "auto")
+                and os.getenv("GSWARP_FORGE_DEFER_COUNTS", "1") == "1"):
+            _cuda_defer_counts.set(True)
+            yield None
+            return
+        hooks = getattr(torch._C._autograd, "_top_saved_tensors_default_hooks", None)
+        enabled = (os.getenv("GSWARP_FORGE_RESIDENT_FRAME", "1") == "1" and inputs.means3d.is_cuda
+                   and not torch.is_inference_mode_enabled()
+                   and active_arch() == ti.vulkan and actual == expected and hooks is not None
+                   and _uses_shared_bins(inputs.means3d, current_tile_sort_workspace(), get_active_binning_sort_mode())
+                   and shared_bins_available())
+        if enabled:
+            names = ("background", "means3d", "colors", "opacities", "scales", "rotations",
+                     "cov3d_precomp", "viewmatrix", "projmatrix", "campos")
+            sh = inputs.sh if isinstance(inputs.sh, SplitSH) else (inputs.sh,)
+            enabled = not any(t.is_inference() for t in (*[getattr(inputs, n) for n in names], *sh))
+        if enabled:
+            try:
+                enabled = hooks(True) is None
+            except TypeError:
+                enabled = False
+        if not enabled:
+            yield None
+            return
+        domain = point_domain_for(inputs.sh.rest) if isinstance(inputs.sh, SplitSH) else None
+        frame = ResidentFrame(inputs.means3d.device, point_domain=domain, point_count=len(inputs.means3d))
+        try:
+            with frame.activate():
+                declare_points(inputs.means3d, inputs.colors, inputs.opacities, inputs.scales,
+                               inputs.rotations, inputs.cov3d_precomp, inputs.sh)
+                yield frame
+        except BaseException:
+            frame.close()
+            raise
+
+    finally:
+        _cuda_defer_counts.reset(token_scope)
 
 
 @dataclass
@@ -435,6 +453,8 @@ def _project_and_bin(inputs):
                 bins = _build_known_size_bins(projected, nx, ny, sort)
         return projected, bins
     projected = preprocess_stage(inputs)
+    if _cuda_defer_counts.get():
+        return projected, _build_known_size_bins(projected, (width + 15) // 16, (height + 15) // 16, sort, defer=True)
     return projected, _build_binning_state(projected, height, width)
 
 
@@ -451,8 +471,12 @@ class _DeferredBins:
     def resolve(self):
         if self._bins is None:
             result = self._finish()
-            self._bins = (BinningState(self.grid_x, self.grid_y, *result)
-                          if result is not None else self._fallback())
+            if isinstance(result, BinningState):
+                self._bins = result
+            elif result is not None:
+                self._bins = BinningState(self.grid_x, self.grid_y, *result)
+            else:
+                self._bins = self._fallback()
             self._finish = self._fallback = None
         return self._bins
 
@@ -510,7 +534,7 @@ def _pair_prefix(p, counts, ordered):
     return order, ends
 
 
-def _build_known_size_bins(p, nx, ny, sort):
+def _build_known_size_bins(p, nx, ny, sort, *, defer=False):
     ordered = sort == "warp_depth_stable_tile"
     rect = p.rect
     # Try bounded scratch first on CUDA. The kernel reports record demand safely
@@ -518,8 +542,23 @@ def _build_known_size_bins(p, nx, ny, sort):
     capacity = min(2 * len(rect), 1 << 20) if rect.is_cuda and len(rect) else None
     record_ends, records, counts = _prepare_coverage(p, rect, capacity)
     order, ends = _pair_prefix(p, counts, ordered)
+    if defer and capacity is not None:
+        from .count_readback import CountSnapshot
+
+        snapshot = CountSnapshot(torch.stack((record_ends[-1], ends[-1])))
+
+        def finish():
+            return _finish_known_size_bins(p, nx, ny, sort, capacity, record_ends, records,
+                                           counts, order, ends, snapshot.wait())
+        return _DeferredBins(nx, ny, finish, None)
+    return _finish_known_size_bins(p, nx, ny, sort, capacity, record_ends, records, counts, order, ends)
+
+
+def _finish_known_size_bins(p, nx, ny, sort, capacity, record_ends, records, counts, order, ends, totals=None):
+    rect = p.rect
+    ordered = sort == "warp_depth_stable_tile"
     if capacity is not None:
-        required, count = torch.stack((record_ends[-1], ends[-1])).tolist()
+        required, count = totals if totals is not None else torch.stack((record_ends[-1], ends[-1])).tolist()
         if required > capacity:
             records = _count_coverage(p, rect, record_ends, counts, required)
             order, ends = _pair_prefix(p, counts, ordered)
