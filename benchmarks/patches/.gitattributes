@@ -1,2 +1,4 @@
 # Preserve the recorded patch SHA-256 across Windows checkouts.
 *.patch -text
+# Unified-diff context prefixes and original CRLF bytes are intentional; validate by applying.
+graphdeco-ply-save.patch -whitespace

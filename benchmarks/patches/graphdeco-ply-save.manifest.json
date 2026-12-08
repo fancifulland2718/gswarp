@@ -1,0 +1,45 @@
+{
+  "scope": "Only save_ply CPU structured conversion; parent applied the exact frozen before/after change, packaging itself did not edit the trainer.",
+  "target": "scene/gaussian_model.py",
+  "baseline_sha256": "ab6664e2331073e88f33cfda216e17fd55600c30bc1aac95fe9b572c04bede37",
+  "candidate_sha256_preserving_original_line_endings": "3035251a7f3405c0dc59fa23099dcea65908ce79481fa0a42f901d6a46fba845",
+  "patch_sha256": "674e4520bc67f59bbe68f0aa68bac8f4f8172044d4b18d40d7a964bc1102dd57",
+  "portable_benchmark_sha256": "fcefbc627644d6609fe3cc9e76d5671bad31d66476c4bd30eb9189e0d2a83c24",
+  "recorded_benchmark_script_sha256": "5e741ca2aec6ce25679b1b7c933f92d674eca44a9e781b0ea2677dfeede01847",
+  "baseline_functions": {
+    "save_ply": {
+      "file": "D:\\new_test_gswarp\\gaussian-splatting\\scene\\gaussian_model.py",
+      "sha256": "ab6664e2331073e88f33cfda216e17fd55600c30bc1aac95fe9b572c04bede37",
+      "line": 253,
+      "source": "    def save_ply(self, path):\n        mkdir_p(os.path.dirname(path))\n\n        xyz = self._xyz.detach().cpu().numpy()\n        normals = np.zeros_like(xyz)\n        f_dc = self._features_dc.detach().transpose(1, 2).flatten(start_dim=1).contiguous().cpu().numpy()\n        f_rest = self._features_rest.detach().transpose(1, 2).flatten(start_dim=1).contiguous().cpu().numpy()\n        opacities = self._opacity.detach().cpu().numpy()\n        scale = self._scaling.detach().cpu().numpy()\n        rotation = self._rotation.detach().cpu().numpy()\n\n        dtype_full = [(attribute, 'f4') for attribute in self.construct_list_of_attributes()]\n\n        elements = np.empty(xyz.shape[0], dtype=dtype_full)\n        attributes = np.concatenate((xyz, normals, f_dc, f_rest, opacities, scale, rotation), axis=1)\n        elements[:] = list(map(tuple, attributes))\n        el = PlyElement.describe(elements, 'vertex')\n        PlyData([el]).write(path)\n"
+    },
+    "scene_save": {
+      "file": "D:\\new_test_gswarp\\gaussian-splatting\\scene\\__init__.py",
+      "sha256": "c4a9225d23b11e516cdb74d8be51cef9bb923ab007b74889c8b2334e28f549df",
+      "line": 85,
+      "source": "    def save(self, iteration):\n        point_cloud_path = os.path.join(self.model_path, \"point_cloud/iteration_{}\".format(iteration))\n        self.gaussians.save_ply(os.path.join(point_cloud_path, \"point_cloud.ply\"))\n        exposure_dict = {\n            image_name: self.gaussians.get_exposure_from_name(image_name).detach().cpu().numpy().tolist()\n            for image_name in self.gaussians.exposure_mapping\n        }\n\n        with open(os.path.join(self.model_path, \"exposure.json\"), \"w\") as f:\n            json.dump(exposure_dict, f, indent=2)\n"
+    },
+    "get_exposure_from_name": {
+      "file": "D:\\new_test_gswarp\\gaussian-splatting\\scene\\gaussian_model.py",
+      "sha256": "ab6664e2331073e88f33cfda216e17fd55600c30bc1aac95fe9b572c04bede37",
+      "line": 149,
+      "source": "    def get_exposure_from_name(self, image_name):\n        if self.pretrained_exposures is None:\n            return self._exposure[self.exposure_mapping[image_name]]\n        else:\n            return self.pretrained_exposures[image_name]\n"
+    }
+  },
+  "candidate_expression": "np.ascontiguousarray(attributes, dtype=np.float32).view(np.dtype(dtype_full)).reshape(-1)",
+  "excluded": "GPU-to-host copies, exposure saving, optimizer/checkpoint behavior, all other existing trainer changes.",
+  "semantics": {
+    "cases": 24,
+    "all_passed": true
+  },
+  "packaging_validation": {
+    "patch_applies_to_isolated_baseline": true,
+    "applied_bytes_equal_frozen_candidate": true,
+    "packaged_semantics_cases": 24,
+    "packaged_semantics_all_passed": true,
+    "packaged_cli_smoke_points": 7,
+    "packaged_cli_smoke_runs": 4,
+    "packaged_cli_smoke_all_passed": true,
+    "no_large_rerun_after_packaging": true
+  }
+}
