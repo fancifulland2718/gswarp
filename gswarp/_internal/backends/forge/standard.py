@@ -83,6 +83,9 @@ def forward_scope(plan, inputs):
             with frame.activate():
                 declare_points(inputs.means3d, inputs.colors, inputs.opacities, inputs.scales,
                                inputs.rotations, inputs.cov3d_precomp, inputs.sh)
+                if os.getenv("GSWARP_FORGE_PREFETCH_STATIC", "1") == "1":
+                    later_reads = (inputs.background,) if inputs.colors.numel() else (inputs.campos, inputs.background)
+                    frame.prepare_reads((tensor, ti.f32, tuple(tensor.shape)) for tensor in later_reads)
                 yield frame
         except BaseException:
             frame.close()

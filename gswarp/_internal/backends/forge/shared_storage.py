@@ -171,8 +171,20 @@ class ResidentFrame:
         self.pool = available_pool(ti.lang.impl.runtime_generation(), device)
         self.rows, self.leases = {}, {}
         self.counts = Counter()
+        self.prepared_reads = []
         self.closed = False
         self.pool.frames.add(self)
+
+    def prepare_reads(self, reads):
+        """Join known later reads to this frame's next ordinary input upload."""
+        if self.closed:
+            raise RuntimeError("Cannot prepare reads on a closed resident frame")
+        for tensor, dtype, shape in reads:
+            if tensor.device != self.device:
+                raise ValueError(f"Expected a tensor on {self.device}, received {tensor.device}")
+            # Noncompact inputs keep the consumer's existing contiguous staging.
+            if tensor.numel() and tensor.is_contiguous():
+                self.prepared_reads.append((tensor, dtype, shape))
 
     @contextmanager
     def activate(self):
@@ -255,6 +267,7 @@ class ResidentFrame:
             self.pool.release(self.leases)
             self.leases.clear()
             self.rows.clear()
+            self.prepared_reads.clear()
 
     def __del__(self):
         self.close()
@@ -681,6 +694,17 @@ def submit_batch(commands, device, submit, results, zeroed, saved_read=None, *, 
             for row in writes:
                 row.written = True
             launches.append((kernel, args, native))
+        if resident is not None:
+            for tensor, dtype, shape in resident.prepared_reads:
+                alias = tensor.data_ptr(), (str(dtype), shape)
+                if alias in rows:
+                    continue  # The actual kernel already declares its read/write policy.
+                if shared_view is not None and shared_view(
+                        tensor, element_shape=tuple(tensor.shape[len(shape):])) is not None:
+                    continue  # A later zero-copy consumer owns its session borrow.
+                row = resident.lease(tensor, dtype, shape)
+                row.upload = row.native_version != row.tensor._version
+                rows[alias] = row
         # A fresh zero accumulator can be initialized on the Vulkan queue.
         # Keep ordinary read/modify/write arguments on the upload path.
         inputs = []
@@ -696,6 +720,8 @@ def submit_batch(commands, device, submit, results, zeroed, saved_read=None, *, 
         for row in inputs:
             row.native_version = row.tensor._version
             row.torch_current = True
+        if resident is not None:
+            resident.prepared_reads.clear()
         if loans or direct:
             # Other tensor inputs are already enqueued on the CUDA stream.
             # Restore CUDA ownership before exporting the normal gradient tensors.
