@@ -20,7 +20,9 @@ from ...api.execution_options import (
 )
 from . import appearance, geometry, tiles
 from .runtime import active_arch, bind_target, launch, launch_batch, resolve_target, ti  # noqa: F401
-from .shared_storage import ResidentFrame, SavedRead, _resident, available_pool, shared_rest_gradient
+from .shared_storage import (
+    ResidentFrame, SavedRead, _resident, available_pool, declare_points, point_domain_for, shared_rest_gradient,
+)
 from .tile_workspace import (
     bin_native_arrays, current_tile_sort_workspace, shared_bins_available, shared_native_bins,
 )
@@ -60,9 +62,12 @@ def forward_scope(plan, inputs):
     if not enabled:
         yield None
         return
-    frame = ResidentFrame(inputs.means3d.device)
+    domain = point_domain_for(inputs.sh.rest) if isinstance(inputs.sh, SplitSH) else None
+    frame = ResidentFrame(inputs.means3d.device, point_domain=domain, point_count=len(inputs.means3d))
     try:
         with frame.activate():
+            declare_points(inputs.means3d, inputs.colors, inputs.opacities, inputs.scales,
+                           inputs.rotations, inputs.cov3d_precomp, inputs.sh)
             yield frame
     except BaseException:
         frame.close()
@@ -265,8 +270,11 @@ def preprocess_stage(inputs, *, candidates=None, variance=0.0, consume_projectio
         resolve_tile_coverage_mode_id(get_active_tile_coverage_mode(), BASELINE_3DGS_COVERAGE),
         tiled=count_tiles,
     )
+    declare_points(buffers.cov, buffers.radii, buffers.proj_2d, buffers.conic_2d,
+                   buffers.conic_2d_inv, buffers.depth, buffers.rect)
     if not from_scales and candidates is None:
         candidates = (torch.empty_like(buffers.radii), m.new_empty((n, 3)), torch.empty_like(buffers.depth))
+        declare_points(candidates)
         launch(
             geometry.project_candidates,
             m,
@@ -344,10 +352,12 @@ def feature_stage(inputs, p):
         if m.is_cuda and (os.environ.get("GSWARP_FORGE_PACK_RGB_MASK") == "1" or _resident.get() is not None):
             p.features = torch.empty_like(m, memory_format=torch.contiguous_format)
             p.rgb_mask = m.new_empty(len(m), dtype=torch.uint8)
+            declare_points(p.features, p.rgb_mask)
             kernel = appearance.evaluate_split_masked if split else appearance.evaluate_masked
             launch(kernel, *args, p.features, p.rgb_mask, outputs=("features", "masks"), saved_read=saved_read)
         else:
             p.raw_rgb = torch.empty_like(m, memory_format=torch.contiguous_format)
+            declare_points(p.raw_rgb)
             kernel = appearance.evaluate_split if split else appearance.evaluate
             launch(kernel, *args, p.raw_rgb, outputs=("raw",), saved_read=saved_read)
             p.features = p.raw_rgb.clamp_min(0)
@@ -463,8 +473,10 @@ def _prepare_coverage(p, rect, capacity=None):
     sizes = rect.new_empty(len(rect), dtype=torch.int64)
     if not len(rect):
         return sizes, rect.new_empty((1, 2)), sizes
+    declare_points(sizes)
     launch(tiles.record_sizes, rect, p.coverage_mode, sizes, outputs=("sizes",))
     record_ends = sizes.cumsum(0)
+    declare_points(record_ends)
     if capacity is None:
         capacity = int(record_ends[-1])
     records = _count_coverage(p, rect, record_ends, sizes, capacity)
@@ -493,7 +505,9 @@ def _pair_prefix(p, counts, ordered):
         launch(tiles.depth_payload, p.depth, counts, depth_keys, payload, outputs=("depths", "payload"))
         order, counts = torch.empty_like(order), torch.empty_like(counts)
         launch(tiles.unpack_payload, payload, depth_keys.argsort(stable=True), order, counts, outputs=("points_out", "counts_out"))
-    return order, counts.cumsum(0, dtype=torch.int64)
+    ends = counts.cumsum(0, dtype=torch.int64)
+    declare_points(order, counts, ends)
+    return order, ends
 
 
 def _build_known_size_bins(p, nx, ny, sort):
@@ -771,6 +785,7 @@ def rasterize_gaussians_backward_typed(
 
     p = forward_state
     checkpoint = p.device_checkpoint
+    point_bindings = checkpoint.point_bindings if isinstance(checkpoint, ResidentFrame) else None
     cov3d = p.cov if p.cov is not None else checkpoint.projection_args[0]
     point_depth = p.depth if p.depth is not None else checkpoint.projection_args[1]
     ranges, ids, last, transmittance = (checkpoint.raster_args if checkpoint is not None else
@@ -781,7 +796,8 @@ def rasterize_gaussians_backward_typed(
             if shared and (checkpoint is None or isinstance(checkpoint, ResidentFrame)) else None)
     with ExitStack() as temporaries:
         def temporary(dtype, element_bytes, *, zero=False, slot=None):
-            return temporaries.enter_context(pool.temporary(dtype, (n,), element_bytes, zero=zero, slot=slot))
+            return temporaries.enter_context(pool.temporary(
+                dtype, (n,), element_bytes, zero=zero, slot=slot, point_bindings=point_bindings))
 
         allocate = empty if shared and use_raster else zeros
         gopacity = allocate(opacity) if use_raster or op else None
@@ -899,6 +915,8 @@ def rasterize_gaussians_backward_typed(
         results = tuple(value if need else None for value, need in zip(values, plan.results))
         transfers = tuple(t for value in results if value is not None
                           for t in (value if isinstance(value, SplitSH) else (value,)) if t.numel())
+        declare_points(gopacity, rgb_grad, center_grad, conic_grad, depth_grad, proxy, gmean, gcov,
+                       gs, gr, gsh, gxy, gconic, gfoot, bindings=point_bindings)
         if isinstance(checkpoint, ResidentFrame):
             batch = ResidentFrame(means.device, parent=checkpoint)
             try:

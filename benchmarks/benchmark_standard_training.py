@@ -28,6 +28,7 @@ def main():
     parser.add_argument('--test-data-device', choices=('same', 'cpu', 'cuda'), default='same')
     parser.add_argument('--compose-densification', action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument('--release-retired-sh', action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument('--retire-point-scratch', action=argparse.BooleanOptionalAction, default=True)
     args = parser.parse_args()
     if args.steps < 2 or args.quality_interval < 1:
         parser.error('steps must be at least 2 and quality interval positive')
@@ -77,12 +78,14 @@ def main():
     eval_values = None
     eval_is_test = False
     released_retention = False
+    point_retirement = None
     first_iteration = None
     test_cameras = set()
     identity = dict(name=torch.cuda.get_device_name(0), uuid=str(torch.cuda.get_device_properties(0).uuid))
-    phases = dict(eval_s=0., save_s=0., checkpoint_s=0., final_log_drain_s=0., retention_change_s=0.)
+    phases = dict(eval_s=0., save_s=0., checkpoint_s=0., final_log_drain_s=0., retention_change_s=0.,
+                  point_retirement_s=0.)
     memfile = (args.output/'memory.csv').open('w', newline='', buffering=1)
-    memwriter = csv.DictWriter(memfile, fieldnames=['iteration','phase','points','device_used_bytes',
+    memwriter = csv.DictWriter(memfile, fieldnames=['iteration','phase','points','monotonic_s','device_used_bytes',
         'torch_allocated_bytes','torch_reserved_bytes','torch_peak_allocated_bytes','torch_peak_reserved_bytes',
         'storage_capacity','storage_current_bytes','storage_retired_bytes','storage_pinned_bytes',
         'storage_gradient_bytes','storage_retired_gradient_bytes','storage_idle_budget_bytes'])
@@ -93,9 +96,9 @@ def main():
             if ti.lang.impl.get_runtime().prog is not None:
                 ti.sync()
         torch.cuda.synchronize()
-    def memory(iteration, phase):
+    def memory(iteration, phase, *, timestamp=None):
         free, total = torch.cuda.mem_get_info()
-        row = dict(iteration=iteration, phase=phase, points=len(last_model.get_xyz),
+        row = dict(iteration=iteration, phase=phase, points=len(last_model.get_xyz), monotonic_s=timestamp,
                    device_used_bytes=total-free, torch_allocated_bytes=torch.cuda.memory_allocated(),
                    torch_reserved_bytes=torch.cuda.memory_reserved(),
                    torch_peak_allocated_bytes=torch.cuda.max_memory_allocated(),
@@ -123,7 +126,7 @@ def main():
     old_log_exit = train.TrainingLog.__exit__
 
     def update(model, iteration):
-        nonlocal manager, last_model, active, released_retention, first_iteration
+        nonlocal manager, last_model, active, released_retention, first_iteration, point_retirement
         last_model = model
         finish_sample()
         if first_iteration is None:
@@ -170,6 +173,11 @@ def main():
             phases['retention_change_s'] += time.perf_counter() - begin_retirement
             released_retention = True
             memory(iteration, 'retention_change')
+        if manager and args.retire_point_scratch and point_retirement is None and iteration >= optimization.densify_until_iter:
+            point_retirement = manager.retire_point_scratch()
+            point_retirement['iteration'] = iteration
+            phases['point_retirement_s'] += point_retirement['seconds']
+            memory(iteration, 'point_retirement', timestamp=point_retirement['finished_at_s'])
         if iteration in (first_iteration,first_iteration+1) or iteration % 100 == 0:
             memory(iteration, 'training')
         if iteration < first_iteration+10 or iteration % 100 in (0,99):
@@ -297,6 +305,7 @@ def main():
                       resume_checkpoint_sha256=hashlib.sha256(args.resume_checkpoint.read_bytes()).hexdigest() if args.resume_checkpoint else None,
                       shared_capacity=manager is not None,compose_densification=bool(manager and args.compose_densification),
                       release_retired_sh=bool(manager and args.release_retired_sh),
+                      retire_point_scratch=bool(manager and args.retire_point_scratch), point_retirement=point_retirement,
                       test_data_device=getattr(parsed,'test_data_device',parsed.data_device),
                       device=identity,python=sys.version,torch=torch.__version__,args=command,phases=phases,
                       timestamps=starts,eval=evaluated,ssim=quality,final_points=len(last_model.get_xyz),

@@ -6,6 +6,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass, replace
 from functools import lru_cache
 from math import prod
+from time import perf_counter
 from weakref import WeakKeyDictionary, WeakSet, ref
 
 import torch
@@ -45,6 +46,7 @@ class _SHParameterBinding:
     shape: tuple
     generation: int
     gradient: object = None  # Fixed output or dynamic pool; both expose checkout(shape).
+    point_domain: object = None
 
 
 def shared_rest_gradient(rest):
@@ -66,6 +68,91 @@ def shared_rest_gradient(rest):
 _sh_parameters = {}
 _sh_outputs = {}
 _resident = ContextVar("forge_resident_frame", default=None)
+_point_bindings = ContextVar("forge_point_bindings", default=None)
+
+
+class _PointCacheDomain:
+    """One parameter manager's point domain, independent of its changing leaves."""
+
+    def __init__(self):
+        self.count = None
+        self.pools = WeakSet()
+        self.retired_bytes = self.retired_owners = 0
+        self.retirement_seconds = 0.0
+        self.capacities = {}
+
+    def resume(self):
+        self.count = None
+        self.capacities.clear()
+
+    def capacity(self, pool, stride):
+        key = pool.view is not None, stride
+        if key not in self.capacities:
+            self.capacities[key] = pool.allocation_shape((self.count,), self.count * stride)[0]
+        return self.capacities[key]
+
+    def retire(self, count):
+        # This is a caller-declared phase boundary, never an inference from age.
+        before = self.retired_bytes, self.retired_owners
+        start = perf_counter()
+        with _lock:
+            self.count = count
+            self.capacities.clear()
+            pools = tuple(self.pools)
+            idle_before = sum(pool.bytes for pool in pools)
+            for pool in pools:
+                pool.retire_points(self)
+            idle_after = sum(pool.bytes for pool in pools)
+        end = perf_counter()
+        elapsed = end - start
+        self.retirement_seconds += elapsed
+        return dict(bytes=self.retired_bytes - before[0], owners=self.retired_owners - before[1], seconds=elapsed,
+                    started_at_s=start, finished_at_s=end, points=count,
+                    idle_bytes_before=idle_before, idle_bytes_after=idle_after)
+
+
+class _PointBindings:
+    """Explicit point declarations; storage leases recognize views without pinning tensors."""
+
+    def __init__(self, domain, count):
+        self.domain, self.count = domain, count
+        self.values = {}
+
+    def declare(self, values):
+        from torch.multiprocessing.reductions import StorageWeakRef
+
+        for value in values:
+            if isinstance(value, (tuple, list)):
+                self.declare(value)
+            elif isinstance(value, torch.Tensor) and value.numel():
+                if not value.ndim or len(value) != self.count:
+                    raise ValueError("A declared point array must have the current point extent")
+                storage = value.untyped_storage()
+                if storage._cdata not in self.values:
+                    self.values[storage._cdata] = StorageWeakRef(storage)
+
+    def domain_for(self, tensor):
+        if tensor.ndim and len(tensor) == self.count:
+            storage = self.values.get(tensor.untyped_storage()._cdata)
+            if storage is not None and not storage.expired():
+                return self.domain
+        return None
+
+
+def declare_points(*values, bindings=None):
+    bindings = _point_bindings.get() if bindings is None else bindings
+    if bindings is not None:
+        bindings.declare(values)
+
+
+def point_domain_for(sh):
+    binding = _sh_parameters.get(sh.data_ptr()) if isinstance(sh, torch.Tensor) and sh.numel() else None
+    if (binding is not None and binding.point_domain is not None
+            and binding.generation == ti.lang.impl.runtime_generation()
+            and binding.session.stream == torch.cuda.current_stream(sh.device)
+            and tuple(sh.shape[:2]) == binding.shape):
+        return binding.point_domain
+    return None
 
 
 class ResidentFrame:
@@ -76,9 +163,11 @@ class ResidentFrame:
     Detached references preserve storage/version counters without retaining a
     returned tensor's grad_fn. Resource leases do not enter kernel identity.
     """
-    def __init__(self, device, parent=None):
+    def __init__(self, device, parent=None, *, point_domain=None, point_count=None):
         self.device = device
         self.parent = parent
+        self.point_bindings = (parent.point_bindings if parent is not None else
+                               _PointBindings(point_domain, point_count) if point_domain is not None else None)
         self.pool = available_pool(ti.lang.impl.runtime_generation(), device)
         self.rows, self.leases = {}, {}
         self.counts = Counter()
@@ -88,9 +177,11 @@ class ResidentFrame:
     @contextmanager
     def activate(self):
         token = _resident.set(None if self.closed else self)
+        points = _point_bindings.set(None if self.closed else self.point_bindings)
         try:
             yield self
         finally:
+            _point_bindings.reset(points)
             _resident.reset(token)
 
     def lookup(self, key):
@@ -272,16 +363,66 @@ class _Pool:
         self.budget = 2 * 1024**3
         self.closed = False
         self.frames = WeakSet()
+        self.point_uses = WeakKeyDictionary()
+        self.failed_retirements = {}
         ti.lang.impl.get_runtime().register_runtime_object(self)
 
     def trim(self, limit):
         while self.idle and self.bytes > limit:
-            owner, (key, size) = self.idle.popitem(last=False)
+            owner = next(iter(self.idle))
+            key, size = self.idle.pop(owner)
             self.free[key].pop(owner)
             if not self.free[key]:
                 del self.free[key]
             self.bytes -= size
-            owner.close()
+            self._close_owner(owner, size)
+
+    def _claim_points(self, owner, domain, shape, size):
+        previous = self.point_uses.get(owner, False)
+        if domain is None:
+            self.point_uses[owner] = None
+        elif previous is False:
+            self.point_uses[owner] = (ref(domain), shape[0], size // shape[0])
+            domain.pools.add(self)
+        elif previous is not None and previous[0]() is not domain:
+            self.point_uses[owner] = None
+
+    def _obsolete_point_owner(self, owner, domain=None):
+        use = self.point_uses.get(owner)
+        if use is None:
+            return False
+        registered = use[0]()
+        if registered is None or registered.count is None or (domain is not None and registered is not domain):
+            return False
+        current = registered.capacity(self, use[2])
+        return use[1] != current
+
+    def _close_owner(self, owner, size, *, point_retirement=False):
+        use = self.point_uses.get(owner)
+        self.views.pop(owner, None)
+        self.saved_reads.pop(owner, None)
+        # A failed native close must not leave a reusable or unowned allocation.
+        self.failed_retirements[owner] = size
+        owner.close()
+        self.failed_retirements.pop(owner)
+        self.point_uses.pop(owner, None)
+        domain = use[0]() if use is not None else None
+        if point_retirement and domain is not None:
+            domain.retired_bytes += size
+            domain.retired_owners += 1
+
+    def retire_points(self, domain):
+        if self.closed:
+            return
+        for owner, (key, size) in tuple(self.idle.items()):
+            if not self._obsolete_point_owner(owner, domain):
+                continue
+            self.idle.pop(owner)
+            self.free[key].pop(owner)
+            if not self.free[key]:
+                del self.free[key]
+            self.bytes -= size
+            self._close_owner(owner, size, point_retirement=True)
 
     def take(self, key, dtype, shape, size):
         if key in self.free:
@@ -325,6 +466,8 @@ class _Pool:
         if physical != shape:
             size = size // shape[0] * physical[0]
         owner = self.take(slot, dtype, physical, size)
+        points = _point_bindings.get()
+        self._claim_points(owner, points.domain_for(tensor) if points is not None else None, physical, size)
         leases[slot] = owner, size
         # Every checkout invalidates the previous identity, including read_inputs
         # which overwrites the shared allocation before handing it to Vulkan.
@@ -345,7 +488,10 @@ class _Pool:
     def release(self, leases):
         for key, (owner, size) in leases.items():
             if self.closed:
-                owner.close()
+                self._close_owner(owner, size)
+                continue
+            if self._obsolete_point_owner(owner):
+                self._close_owner(owner, size, point_retirement=True)
                 continue
             # Independent operations can return the same logical slot while
             # another autograd frame is alive. Cache all distinct allocations
@@ -360,13 +506,14 @@ class _Pool:
         size = prod(shape) * 4
         key = ("temporary_f32", shape)
         owner = self.take(key, ti.f32, shape, size)
+        self._claim_points(owner, None, shape, size)
         try:
             yield owner
         finally:
             self.release({key: (owner, size)})
 
     @contextmanager
-    def temporary(self, dtype, shape, element_bytes, *, zero=False, slot=None):
+    def temporary(self, dtype, shape, element_bytes, *, zero=False, slot=None, point_bindings=None):
         """Borrow a typed capacity for kernels bounded by their input extents.
 
         These arrays are private to a submission chain, with no Torch destination
@@ -379,6 +526,7 @@ class _Pool:
         key = ("temporary", str(dtype), physical) if slot is None else ((str(dtype), physical), slot)
         with _lock:
             owner = self.take(key, dtype, physical, size)
+            self._claim_points(owner, point_bindings.domain if point_bindings is not None else None, physical, size)
             self.saved_reads.pop(owner, None)
         try:
             if zero:
@@ -398,6 +546,9 @@ class _Pool:
         self.saved_reads.clear()
         self.views.clear()
         self.trim(0)
+        for owner, size in tuple(self.failed_retirements.items()):
+            self._close_owner(owner, size)
+        self.point_uses.clear()
 
 
 @lru_cache(maxsize=1)

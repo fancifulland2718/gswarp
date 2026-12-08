@@ -7,7 +7,7 @@ import torch
 from torch.multiprocessing.reductions import StorageWeakRef
 
 from .runtime import resolve_target, ti
-from .shared_storage import _SHGradient, _SHParameterBinding, _sh_parameters
+from .shared_storage import _PointCacheDomain, _SHGradient, _SHParameterBinding, _sh_parameters
 
 _SH = ('f_dc', 'f_rest')
 _MOMENTS = ('exp_avg', 'exp_avg_sq', 'max_exp_avg_sq')
@@ -123,12 +123,13 @@ class _Generation:
     def prepare(self, count):
         self.prepared = self.session.prepare(*(t[:count] for t in self.base.values())) if count else ()
 
-    def bind_gradient(self, gradient, count):
+    def bind_gradient(self, gradient, count, point_domain):
         from .runtime import _lock
         self.binding_key = self.base['f_rest'].data_ptr()
         with _lock:
             _sh_parameters[self.binding_key] = _SHParameterBinding(
-                self.session, 1, (count, self.base['f_rest'].shape[1]), ti.lang.impl.runtime_generation(), gradient)
+                self.session, 1, (count, self.base['f_rest'].shape[1]), ti.lang.impl.runtime_generation(),
+                gradient, point_domain)
 
     def available(self):
         return all(w.expired() for w in self.exports) and not self.session.has_live_views
@@ -209,6 +210,7 @@ class VulkanSHStorage:
         self._idle_bytes = idle_bytes
         self._allocations = self._reuses = 0
         self._cache_moments = bool(cache_moments)
+        self._point_domain = _PointCacheDomain()
         self._gradient = _GradientPool(self._coefficients, self.device, self._stream) if share_rest_gradient and rest.requires_grad else None
         try:
             self._check_context()
@@ -275,6 +277,8 @@ class VulkanSHStorage:
 
     @torch.no_grad()
     def _rebuild(self, operation, argument, count, names):
+        if count != self.count:
+            self._point_domain.resume()
         shared = bool(set(names) & set(_SH))
         generation = self._take(count) if shared else None
         changes = {}
@@ -327,7 +331,7 @@ class VulkanSHStorage:
                 generation.prepare(count)
                 if self._gradient is not None:
                     self._gradient.prepare(generation.capacity, count)
-                    generation.bind_gradient(self._gradient, count)
+                generation.bind_gradient(self._gradient, count, self._point_domain)
         except BaseException:
             if generation:
                 generation.close()
@@ -402,6 +406,16 @@ class VulkanSHStorage:
         if not isinstance(tensor, torch.Tensor) or tensor.shape != p.shape or tensor.dtype != p.dtype or tensor.device != p.device:
             raise ValueError('Replacement must preserve shape, dtype and device')
         return self._rebuild('replace', (name, tensor), self.count, _SH if name in _SH else (name,))
+
+    def retire_point_scratch(self):
+        """Retire this model's obsolete point capacities at a topology phase boundary.
+
+        Pair/coverage buffers, mixed uses, other models and active frames remain
+        intact. Native retirement may wait and is reported separately. Later
+        topology edits resume ordinary capacity caching automatically.
+        """
+        self._check()
+        return self._point_domain.retire(self.count)
 
     def set_idle_budget(self, idle_bytes):
         """Change reusable storage retention at an application phase boundary.

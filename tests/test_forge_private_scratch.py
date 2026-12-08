@@ -168,7 +168,7 @@ class BackwardScratchRoutingTests(unittest.TestCase):
         active, leased, batches = [], [], []
 
         @contextmanager
-        def temporary(dtype, shape, element_bytes, *, zero=False, slot=None):
+        def temporary(dtype, shape, element_bytes, *, zero=False, slot=None, point_bindings=None):
             array = SimpleNamespace(dtype=dtype, shape=shape, element_bytes=element_bytes, zero=zero, slot=slot)
             active.append(array)
             leased.append(array)

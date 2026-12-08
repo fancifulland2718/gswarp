@@ -120,3 +120,5 @@ SH 参数保留容量，Adam 矩默认使用普通 Torch 存储；`share_rest_gr
 一个新代际。它与依次 `select(mask)`、`append(tensors)` 的最终参数/Adam 状态等价，
 但只发布一次；旧视图仍有效，空编辑同样生成新的无梯度叶子。
 Graphdeco 的策略组合示例见 `benchmarks/_densification.py`，该应用层规则不属于后端协议。
+
+确认停止增密后，可在训练阶段边界调用一次 `storage.retire_point_scratch()`，退役标准驻留路径中该模型已不匹配当前点数容量的闲置中间缓冲。标准训练 benchmark 默认在 `densify_until_iter` 边界调用；`--no-retire-point-scratch` 用于对照。它保留当前工作集、其他模型及相机相关缓存；活跃旧前向仍持有原缓冲，归还后才退役。后续再次增密或裁剪会恢复正常缓存使用。调用返回字节、对象数和耗时，底层关闭可能等待已有工作，应放在阶段边界。详见[显存与性能验证](forge_private_memory.md)。
