@@ -675,8 +675,16 @@ def _cuda_raster_caps(generation):
 _grouped_5090 = frozenset({(1024, 65536, 256), (1024, 4096, 16),
                            (4096, 65536, 128), (4096, 4096, 8)})
 _sparse_sh_5090 = frozenset({(4096, 2097152, 512), (4096, 2097152, 1024)})
-_dense_rgb_5090 = _sparse_sh_5090 | {(4096, 2097152, 2048)}
-_grouped_no_depth_cuda_5090 = _dense_rgb_5090 | {(4096, 131072, 256), (4096, 262144, 256)}
+# Measured RGB runs cover these early Truck classes and Lego/Chair's fixed
+# 524288-point class; these are not a rectangular range.
+# See benchmarks/results/forge-phase-gap-5090.json. Sparse SH remains separate.
+_dense_rgb_5090 = _sparse_sh_5090 | {
+    (4096, 262144, 256), (4096, 262144, 512),
+    (4096, 524288, 256), (4096, 524288, 512),
+    (4096, 1048576, 512), (4096, 1048576, 1024),
+    (4096, 2097152, 2048),
+}
+_grouped_no_depth_cuda_5090 = _dense_rgb_5090 | {(4096, 131072, 256)}
 _shared_cuda_5090 = frozenset({(512, 65536, 512), (1024, 65536, 256), (4096, 65536, 128)})
 _shared_vulkan_5090 = _shared_cuda_5090 | _grouped_5090 | {
     (128, 4096, 64), (128, 65536, 1024), (512, 4096, 32),

@@ -91,11 +91,11 @@ class DeviceTests(unittest.TestCase):
         vk = dict(vendor_id=0x10de, device_id=0x2b85, subgroup_size=32, subgroup_basic=True,
                   subgroup_arithmetic=True, workgroup_limit=1024, native_f32_atomic_add=True)
         large, small = (2500, 65536, 260000), (100, 65536, 85000)
-        for work in ((2170, 132549, 339083), (2170, 112165, 310160)):
+        for work, vk_route in (((2170, 132549, 339083), "subgroup"), ((2170, 112165, 310160), "pixel")):
             self.assertEqual(tiles.select_raster("auto", tiles.ti.cuda, cuda, work, with_depth=False), "warp32_subgroup")
             self.assertEqual(tiles.select_raster("auto", tiles.ti.cuda, cuda, work, with_depth=True), "warp32")
             self.assertEqual(tiles.select_raster("warp32", tiles.ti.cuda, cuda, work, with_depth=False), "warp32")
-            self.assertEqual(tiles.select_raster("auto", tiles.ti.vulkan, vk, work, with_depth=False), "pixel")
+            self.assertEqual(tiles.select_raster("auto", tiles.ti.vulkan, vk, work, with_depth=False), vk_route)
             self.assertEqual(tiles.select_raster("auto", tiles.ti.cuda, {}, work, with_depth=False), "warp32")
         for arch, caps, grouped, original in (
             (tiles.ti.cuda, cuda, "warp32_subgroup", "warp32"), (tiles.ti.vulkan, vk, "subgroup", "pixel"),
@@ -129,6 +129,93 @@ class DeviceTests(unittest.TestCase):
         self.assertEqual(tiles.select_forward("auto", "auto", "warp32", tiles.ti.cuda, cuda, small), "warp32")
         with self.assertRaises(ValueError):
             tiles.select_forward("shared", "auto", "pixel", tiles.ti.vulkan, vk | {"workgroup_limit": 128}, large)
+
+    @unittest.skipUnless(importlib.util.find_spec("taichi_forge"), "Forge is optional")
+    def test_rgb_training_profiles_keep_depth_device_and_override_boundaries(self):
+        from gswarp._internal.backends.forge import tiles
+
+        cuda = dict(device_name="NVIDIA GeForce RTX 5090", device_compute_capability=120)
+        vk = dict(vendor_id=0x10de, device_id=0x2b85, subgroup_size=32, subgroup_basic=True,
+                  subgroup_arithmetic=True, workgroup_limit=1024, native_f32_atomic_add=True)
+        # Exact classes observed in Truck 1..3101 and the four fixed Lego/Chair
+        # cameras, not an extrapolated cross-product of count and density.
+        classes = ((262144, 256), (262144, 512), (524288, 256), (524288, 512),
+                   (1048576, 512), (1048576, 1024))
+        for arch, caps, base, grouped in ((tiles.ti.cuda, cuda, "warp32", "warp32_subgroup"),
+                                          (tiles.ti.vulkan, vk, "pixel", "subgroup")):
+            for points, density in classes:
+                work = (2500, points, 2500 * density)
+                with self.subTest(arch=arch, points=points, density=density):
+                    self.assertEqual(tiles.select_raster("auto", arch, caps, work, with_depth=False), grouped)
+                    self.assertEqual(tiles.select_forward("auto", "auto", grouped, arch, caps, work,
+                                                          with_depth=False), "shared")
+                    self.assertEqual(tiles.select_raster("auto", arch, caps, work, with_depth=True), base)
+                    self.assertEqual(tiles.select_forward("auto", "auto", base, arch, caps, work), base)
+                    self.assertEqual(tiles.select_raster(base, arch, caps, work, with_depth=False), base)
+                    self.assertEqual(tiles.select_forward("auto", base, base, arch, caps, work,
+                                                          with_depth=False), base)
+                    for forward, expected in (("device", base), ("pixel", "pixel"), ("shared", "shared")):
+                        self.assertEqual(tiles.select_forward(forward, "auto", grouped, arch, caps, work,
+                                                              with_depth=False), expected)
+                    other = caps | ({"device_compute_capability": 89} if arch == tiles.ti.cuda
+                                    else {"device_id": 0})
+                    self.assertEqual(tiles.select_raster("auto", arch, other, work, with_depth=False), base)
+                    self.assertEqual(tiles.select_forward("auto", "auto", base, arch, other, work,
+                                                          with_depth=False), base)
+            # Neighboring count/density buckets were not measured for this route.
+            for work in ((2500, 524289, 2500 * 256), (2500, 262144, 2500 * 1024),
+                         (2500, 524288, 2500 * 1024), (2500, 1048576, 2500 * 2048)):
+                self.assertEqual(tiles.select_raster("auto", arch, caps, work, with_depth=False), base)
+                self.assertEqual(tiles.select_forward("auto", "auto", base, arch, caps, work,
+                                                      with_depth=False), base)
+        work = (2500, 299570, 811395)
+        for field, value in (("subgroup_basic", False), ("subgroup_arithmetic", False), ("workgroup_limit", 128)):
+            self.assertEqual(tiles.select_raster("auto", tiles.ti.vulkan, vk | {field: value}, work,
+                                                 with_depth=False), "pixel")
+        self.assertEqual(tiles.select_forward("auto", "auto", "pixel", tiles.ti.vulkan,
+                                              vk | {"workgroup_limit": 128}, work, with_depth=False), "pixel")
+
+    @unittest.skipUnless(importlib.util.find_spec("taichi_forge"), "Forge is optional")
+    def test_rgb_training_route_reselects_after_growth_pruning_and_missing_count(self):
+        from gswarp._internal.backends.forge import tiles
+
+        cuda = dict(device_name="NVIDIA GeForce RTX 5090", device_compute_capability=120)
+        vk = dict(vendor_id=0x10de, device_id=0x2b85, subgroup_size=32, subgroup_basic=True,
+                  subgroup_arithmetic=True, workgroup_limit=1024, native_f32_atomic_add=True)
+        # Exercise both sides of a count boundary, an unqualified density hole,
+        # and a prune back to the fixed-scene class. No device values are read.
+        sequence = (
+            ((2170, 131073, 2170 * 256), True),
+            ((2170, 262144, 2170 * 512), True),
+            ((2170, 262145, 2170 * 256), True),
+            ((2170, 524288, 2170 * 512), True),
+            ((2170, 524289, 2170 * 256), False),
+            ((2170, 524289, 2170 * 512), True),
+            ((2170, 1048576, 2170 * 1024), True),
+            ((2170, 1048577, 2170 * 1024), True),
+            ((2500, 299570, 811395), True),
+            ((2500, 299570, None), False),
+            ((2500, 299570, 0), False),
+            ((2500, 299570, 811395), True),
+        )
+        for arch, base, grouped in ((tiles.ti.cuda, "warp32", "warp32_subgroup"),
+                                    (tiles.ti.vulkan, "pixel", "subgroup")):
+            with (patch.dict("os.environ", GSWARP_FORGE_RASTER="auto", GSWARP_FORGE_FORWARD="auto"),
+                  patch.object(tiles, "active_arch", return_value=arch),
+                  patch.object(tiles, "_cuda_raster_caps", return_value=cuda),
+                  patch.object(tiles, "_vulkan_raster_caps", return_value=vk),
+                  patch.object(tiles.ti.lang.impl, "runtime_generation", return_value=41),
+                  patch.object(tiles, "_last_selection", None), patch.object(tiles, "_last_forward", None)):
+                for work, qualified in (*sequence, *reversed(sequence)):
+                    expected = ("shared", grouped) if qualified else (base, base)
+                    self.assertEqual(tiles._raster_selection(work, with_depth=False), expected)
+                    report = tiles.last_raster_selection()
+                    self.assertEqual(report["forward"], expected[0])
+                    self.assertEqual(report["route"], expected[1])
+                    self.assertEqual(report["gaussians"], work[1])
+                    self.assertEqual(report["pairs"], work[2])
+                    self.assertEqual(report["source"], "measured_workload" if qualified else "device_default")
+                self.assertEqual(tiles._raster_selection(sequence[-1][0], with_depth=True), (base, base))
 
     @unittest.skipUnless(importlib.util.find_spec("taichi_forge"), "Forge is optional")
     def test_vulkan_sort_requires_provider_and_uses_key_width_threshold(self):
