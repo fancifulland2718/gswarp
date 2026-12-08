@@ -10,7 +10,7 @@ from weakref import WeakKeyDictionary, WeakSet, ref
 
 import torch
 
-from .runtime import ti
+from .runtime import _lock, ti
 
 
 class _SHGradient:
@@ -364,6 +364,30 @@ class _Pool:
             yield owner
         finally:
             self.release({key: (owner, size)})
+
+    @contextmanager
+    def temporary(self, dtype, shape, element_bytes, *, zero=False, slot=None):
+        """Borrow a typed capacity for kernels bounded by their input extents.
+
+        These arrays are private to a submission chain, with no Torch destination
+        or saved-tensor identity. Their physical leading extent may exceed shape.
+        Queue ordering permits reuse before the device completes the batch.
+        A caller may select an ordinary slot when its live ranges permit reuse.
+        """
+        physical = self.allocation_shape(shape, prod(shape) * element_bytes)
+        size = prod(physical) * element_bytes
+        key = ("temporary", str(dtype), physical) if slot is None else ((str(dtype), physical), slot)
+        with _lock:
+            owner = self.take(key, dtype, physical, size)
+            self.saved_reads.pop(owner, None)
+        try:
+            if zero:
+                with _lock:
+                    ti.lang.impl.get_runtime().prog.fill_int(owner.ndarray.arr, 0)
+            yield owner.ndarray
+        finally:
+            with _lock:
+                self.release({key: (owner, size)})
 
     def _invalidate_runtime(self):
         # The pool precedes every owner it allocates in the runtime registry.

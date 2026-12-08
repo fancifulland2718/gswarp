@@ -1,7 +1,7 @@
 """Forge implementation of the registered standard 3DGS stage protocol."""
 
 import os
-from contextlib import contextmanager, nullcontext
+from contextlib import ExitStack, contextmanager, nullcontext
 from dataclasses import dataclass
 from functools import lru_cache
 from typing import NamedTuple
@@ -20,7 +20,7 @@ from ...api.execution_options import (
 )
 from . import appearance, geometry, tiles
 from .runtime import active_arch, bind_target, launch, launch_batch, resolve_target, ti  # noqa: F401
-from .shared_storage import ResidentFrame, SavedRead, _resident, shared_rest_gradient
+from .shared_storage import ResidentFrame, SavedRead, _resident, available_pool, shared_rest_gradient
 from .tile_workspace import (
     bin_native_arrays, current_tile_sort_workspace, shared_bins_available, shared_native_bins,
 )
@@ -777,128 +777,143 @@ def rasterize_gaussians_backward_typed(
                                         (p.raster_regions, p.point_list, p.last, p.transmittance))
     use_raster = bool(use_raster and ids.numel())
     shared = means.is_cuda and active_arch() == ti.vulkan
-    allocate = empty if shared and use_raster else zeros
-    gopacity = allocate(opacity) if use_raster or op else None
-    rgb_grad = allocate(p.features) if use_raster or plan.precomputed_rgb else None
-    depth_adjoint = image_grads[1] and use_raster
-    scratch_size = (6 if depth_adjoint else 5) * n
-    scratch = means.new_empty(scratch_size) if shared else means.new_zeros(scratch_size)
-    center_grad = scratch[:2 * n].view(n, 2)
-    conic_grad = scratch[2 * n:5 * n].view(n, 3)
-    opacity_vector = opacity.reshape(-1)
-    # Inactive DSL slots borrow an existing scalar array so Vulkan has nothing extra to stage.
-    depth_grad = scratch[5 * n:] if depth_adjoint else opacity_vector
-    workload = ranges.shape[0], n, pair_count
-    commands = []
-    zeroed = [center_grad, conic_grad]
-    if depth_adjoint:
-        zeroed.append(depth_grad)
-    if use_raster:
-        zeroed.extend((gopacity, rgb_grad))
-        if get_active_binning_sort_mode() == "global_depth":
-            mode = resolve_tile_coverage_mode_id(get_active_tile_coverage_mode(), BASELINE_3DGS_COVERAGE)
-            backward = tiles.pixel_adjoint(mode, image_grads)
+    pool = (available_pool(ti.lang.impl.runtime_generation(), means.device)
+            if shared and (checkpoint is None or isinstance(checkpoint, ResidentFrame)) else None)
+    with ExitStack() as temporaries:
+        def temporary(dtype, element_bytes, *, zero=False, slot=None):
+            return temporaries.enter_context(pool.temporary(dtype, (n,), element_bytes, zero=zero, slot=slot))
+
+        allocate = empty if shared and use_raster else zeros
+        gopacity = allocate(opacity) if use_raster or op else None
+        rgb_grad = (temporary(ti.math.vec3, 12, zero=True) if pool is not None and use_raster and not colors.numel()
+                    else allocate(p.features) if use_raster or plan.precomputed_rgb else None)
+        depth_adjoint = image_grads[1] and use_raster
+        opacity_vector = opacity.reshape(-1)
+        if pool is not None:
+            # After backward retires, evaluation can reuse either vec2 owner.
+            # Other gradient layouts keep their private allocation slots.
+            center_grad = temporary(ti.math.vec2, 8, zero=True, slot=0)
+            conic_grad = temporary(ti.math.vec3, 12, zero=True)
+            depth_grad = temporary(ti.f32, 4, zero=True) if depth_adjoint else opacity_vector
         else:
-            _, backward = tiles.raster_kernels(
-                workload, backward_only=True, with_depth=with_depth, image_grads=image_grads,
-            )
-        # Inactive reads compile away. Reuse an already bound argument of the
-        # same ndarray type so Vulkan never stages a fabricated gradient.
-        args = (
-            ranges, ids, p.proj_2d, p.conic_2d, opacity_vector, p.features,
-            point_depth if depth_adjoint else opacity_vector, bg,
-            get_active_depth_mode(), transmittance, last,
-            gc if image_grads[0] else transmittance,
-            gz if image_grads[1] else transmittance,
-            ga if image_grads[2] else transmittance,
-            center_grad, conic_grad, gopacity.reshape(-1), rgb_grad, depth_grad,
-        )
-        accumulators = ("g_xy", "g_conic", "g_opacity", "g_rgb") + (("g_z",) if depth_adjoint else ())
-        commands.append((backward, args, accumulators, accumulators))
-
-    # An unused specialization slot borrows a compatible binding and never writes to it.
-    proxy = empty(means) if screen else means
-    gmean = empty(means) if position else means
-    gcov = empty(cov3d) if need_cov else cov3d
-    if geometry_grad or screen:
-        h, w = alpha.shape[1:]
-        adjoint = geometry.projection_adjoint(*metadata, screen, position, need_cov, depth_adjoint)
-        args = (
-            means, cov3d, view, proj, tanx, tany, w / (2 * tanx), h / (2 * tany), radii,
-            p.conic_2d_inv, center_grad, gxy if metadata[0] else center_grad, depth_grad,
-            conic_grad, gconic if metadata[1] else conic_grad, gfoot if metadata[2] else conic_grad,
-            int(flow_grad), proxy, gmean, gcov,
-        )
-        commands.append((adjoint, args, plan.projection_writes, ()))
-
-    gs = empty(scales) if scale else scales
-    gr = empty(rotations) if rotation else rotations
-    if plan.covariance_writes:
-        commands.append((geometry.covariance_adjoint(scale, rotation),
-                         (scales, rotations, modifier, gcov, gs, gr), plan.covariance_writes, ()))
-
-    saved_read = None
-    gsh = None
-    if use_sh and use_raster:
-        active_sh = min(16, (degree + 1) ** 2)
-        sparse_sh = (not with_depth and get_active_binning_sort_mode() != "global_depth"
-                     and tiles.prefer_sparse_sh(workload))
-        split = isinstance(sh, SplitSH)
-        coefficients = (sh.rest if split else sh).reshape(n, -1, 3)
-        width = coefficients.shape[1] + int(split)
-        clear_sh = sh_grad and (sparse_sh or width != active_sh)
-        allocate_sh = zeros if clear_sh and not shared else empty
-        if sh_grad:
-            if split:
-                rest_grad = shared_rest_gradient(sh.rest) if shared and (checkpoint is None or isinstance(checkpoint, ResidentFrame)) else None
-                gsh = SplitSH(allocate_sh(sh.dc), rest_grad if rest_grad is not None else allocate_sh(sh.rest))
+            scratch_size = (6 if depth_adjoint else 5) * n
+            scratch = means.new_empty(scratch_size) if shared else means.new_zeros(scratch_size)
+            center_grad = scratch[:2 * n].view(n, 2)
+            conic_grad = scratch[2 * n:5 * n].view(n, 3)
+            # Inactive DSL slots borrow an existing scalar array instead of staging a dummy.
+            depth_grad = scratch[5 * n:] if depth_adjoint else opacity_vector
+        workload = ranges.shape[0], n, pair_count
+        commands = []
+        zeroed = [t for t in (center_grad, conic_grad) if isinstance(t, torch.Tensor)]
+        if depth_adjoint and isinstance(depth_grad, torch.Tensor):
+            zeroed.append(depth_grad)
+        if use_raster:
+            zeroed.extend(t for t in (gopacity, rgb_grad) if isinstance(t, torch.Tensor))
+            if get_active_binning_sort_mode() == "global_depth":
+                mode = resolve_tile_coverage_mode_id(get_active_tile_coverage_mode(), BASELINE_3DGS_COVERAGE)
+                backward = tiles.pixel_adjoint(mode, image_grads)
             else:
-                gsh = allocate_sh(sh)
-            if clear_sh:
-                zeroed.extend(gsh if split else (gsh,))
-        packed = p.rgb_mask is not None
-        sh_position = plan.sh_direction
-        if sh_position and p.sh_read is not None and p.sh_read.matches(sh.rest if split else sh):
-            saved_read = (coefficients, p.sh_read)
-        dummy = means[:1].reshape(1, 1, 3)
-        args = (means, camera, coefficients if sh_position else dummy,
-                active_sh, p.rgb_mask if packed else p.raw_rgb, rgb_grad)
-        writes = plan.appearance_writes
-        preserve = ("g_sh",) if clear_sh else ()
-        if split:
-            adjoint = appearance.split_backward_kernel(packed, sparse_sh, sh_grad, sh_position)
-            args += (gsh.dc.reshape(n, 3) if sh_grad else means,
-                     gsh.rest if sh_grad else dummy, gmean)
+                _, backward = tiles.raster_kernels(
+                    workload, backward_only=True, with_depth=with_depth, image_grads=image_grads,
+                )
+            # Inactive reads compile away. Reuse an already bound argument of the
+            # same ndarray type so Vulkan never stages a fabricated gradient.
+            args = (
+                ranges, ids, p.proj_2d, p.conic_2d, opacity_vector, p.features,
+                point_depth if depth_adjoint else opacity_vector, bg,
+                get_active_depth_mode(), transmittance, last,
+                gc if image_grads[0] else transmittance,
+                gz if image_grads[1] else transmittance,
+                ga if image_grads[2] else transmittance,
+                center_grad, conic_grad, gopacity.reshape(-1), rgb_grad, depth_grad,
+            )
+            accumulators = ("g_xy", "g_conic", "g_opacity", "g_rgb") + (("g_z",) if depth_adjoint else ())
+            commands.append((backward, args, accumulators, accumulators))
+
+        # An unused specialization slot borrows a compatible binding and never writes to it.
+        proxy = empty(means) if screen else means
+        gmean = empty(means) if position else means
+        gcov = (temporary(geometry.vec6, 24) if pool is not None and need_cov and not cov.numel()
+                else empty(cov3d) if need_cov else cov3d)
+        if geometry_grad or screen:
+            h, w = alpha.shape[1:]
+            adjoint = geometry.projection_adjoint(*metadata, screen, position, need_cov, depth_adjoint)
+            args = (
+                means, cov3d, view, proj, tanx, tany, w / (2 * tanx), h / (2 * tany), radii,
+                p.conic_2d_inv, center_grad, gxy if metadata[0] else center_grad, depth_grad,
+                conic_grad, gconic if metadata[1] else conic_grad, gfoot if metadata[2] else conic_grad,
+                int(flow_grad), proxy, gmean, gcov,
+            )
+            commands.append((adjoint, args, plan.projection_writes, ()))
+
+        gs = empty(scales) if scale else scales
+        gr = empty(rotations) if rotation else rotations
+        if plan.covariance_writes:
+            commands.append((geometry.covariance_adjoint(scale, rotation),
+                             (scales, rotations, modifier, gcov, gs, gr), plan.covariance_writes, ()))
+
+        saved_read = None
+        gsh = None
+        if use_sh and use_raster:
+            active_sh = min(16, (degree + 1) ** 2)
+            sparse_sh = (not with_depth and get_active_binning_sort_mode() != "global_depth"
+                         and tiles.prefer_sparse_sh(workload))
+            split = isinstance(sh, SplitSH)
+            coefficients = (sh.rest if split else sh).reshape(n, -1, 3)
+            width = coefficients.shape[1] + int(split)
+            clear_sh = sh_grad and (sparse_sh or width != active_sh)
+            allocate_sh = zeros if clear_sh and not shared else empty
             if sh_grad:
-                writes += ("g_dc",)
-            if clear_sh:
-                preserve += ("g_dc",)
+                if split:
+                    rest_grad = shared_rest_gradient(sh.rest) if shared and (checkpoint is None or isinstance(checkpoint, ResidentFrame)) else None
+                    gsh = SplitSH(allocate_sh(sh.dc), rest_grad if rest_grad is not None else allocate_sh(sh.rest))
+                else:
+                    gsh = allocate_sh(sh)
+                if clear_sh:
+                    zeroed.extend(gsh if split else (gsh,))
+            packed = p.rgb_mask is not None
+            sh_position = plan.sh_direction
+            if sh_position and p.sh_read is not None and p.sh_read.matches(sh.rest if split else sh):
+                saved_read = (coefficients, p.sh_read)
+            dummy = means[:1].reshape(1, 1, 3)
+            args = (means, camera, coefficients if sh_position else dummy,
+                    active_sh, p.rgb_mask if packed else p.raw_rgb, rgb_grad)
+            writes = plan.appearance_writes
+            preserve = ("g_sh",) if clear_sh else ()
+            if split:
+                adjoint = appearance.split_backward_kernel(packed, sparse_sh, sh_grad, sh_position)
+                args += (gsh.dc.reshape(n, 3) if sh_grad else means,
+                         gsh.rest if sh_grad else dummy, gmean)
+                if sh_grad:
+                    writes += ("g_dc",)
+                if clear_sh:
+                    preserve += ("g_dc",)
+            else:
+                adjoint = appearance.backward_kernel(packed, sparse_sh, sh_grad, sh_position)
+                args += (gsh.reshape_as(coefficients) if sh_grad else dummy, gmean)
+            commands.append((adjoint, args, writes, preserve))
+        elif sh_grad:
+            gsh = zeros(sh)
+        values = (proxy, rgb_grad if colors.numel() else colors.detach(), gopacity, gmean,
+                  gcov if cov.numel() else cov.detach(), gsh, gs, gr)
+        results = tuple(value if need else None for value, need in zip(values, plan.results))
+        transfers = tuple(t for value in results if value is not None
+                          for t in (value if isinstance(value, SplitSH) else (value,)) if t.numel())
+        if isinstance(checkpoint, ResidentFrame):
+            batch = ResidentFrame(means.device, parent=checkpoint)
+            try:
+                with batch.activate():
+                    launch_batch(commands, transfers, zeroed=zeroed, saved_read=saved_read)
+            finally:
+                batch.close()
+        elif checkpoint is not None or use_device_outputs(means.device):
+            with DeviceOutputs(checkpoint) as batch:
+                for command in commands:
+                    batch.launch(*command)
+                batch.readback(transfers)
         else:
-            adjoint = appearance.backward_kernel(packed, sparse_sh, sh_grad, sh_position)
-            args += (gsh.reshape_as(coefficients) if sh_grad else dummy, gmean)
-        commands.append((adjoint, args, writes, preserve))
-    elif sh_grad:
-        gsh = zeros(sh)
-    values = (proxy, rgb_grad if colors.numel() else colors.detach(), gopacity, gmean,
-              gcov if cov.numel() else cov.detach(), gsh, gs, gr)
-    results = tuple(value if need else None for value, need in zip(values, plan.results))
-    transfers = tuple(t for value in results if value is not None
-                      for t in (value if isinstance(value, SplitSH) else (value,)) if t.numel())
-    if isinstance(checkpoint, ResidentFrame):
-        batch = ResidentFrame(means.device, parent=checkpoint)
-        try:
-            with batch.activate():
-                launch_batch(commands, transfers, zeroed=zeroed, saved_read=saved_read)
-        finally:
-            batch.close()
-    elif checkpoint is not None or use_device_outputs(means.device):
-        with DeviceOutputs(checkpoint) as batch:
-            for command in commands:
-                batch.launch(*command)
-            batch.readback(transfers)
-    else:
-        launch_batch(commands, transfers, zeroed=zeroed, saved_read=saved_read)
-    return results
+            launch_batch(commands, transfers, zeroed=zeroed, saved_read=saved_read)
+        return results
 
 
 rasterize_gaussians_backward_typed.accepts_split_sh = True
