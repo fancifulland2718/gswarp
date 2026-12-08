@@ -690,7 +690,7 @@ def submit_batch(commands, device, submit, results, zeroed, saved_read=None, *, 
                     row.upload = resident is None or row.native_version != row.tensor._version
                 if writing:
                     writes.append(row)
-                native[i] = getattr(row.native, "arr", row.native)
+                native[i] = row.native
             for row in writes:
                 row.written = True
             launches.append((kernel, args, native))
@@ -722,6 +722,13 @@ def submit_batch(commands, device, submit, results, zeroed, saved_read=None, *, 
             row.torch_current = True
         if resident is not None:
             resident.prepared_reads.clear()
+        def perform():
+            from .stage_graph import submit_group
+
+            if not submit_group(launches):
+                for kernel, args, native in launches:
+                    submit(kernel, args, device, native)
+
         if loans or direct:
             # Other tensor inputs are already enqueued on the CUDA stream.
             # Restore CUDA ownership before exporting the normal gradient tensors.
@@ -731,11 +738,10 @@ def submit_batch(commands, device, submit, results, zeroed, saved_read=None, *, 
                 for session, slots in loans.items():
                     arrays = borrowed.enter_context(session.vulkan_access())
                     for bindings, slot, index, clear in slots:
-                        bindings[slot] = arrays[index].arr
+                        bindings[slot] = arrays[index]
                         if clear:
                             ti.lang.impl.get_runtime().prog.fill_int(arrays[index].arr, 0)
-                for kernel, args, native in launches:
-                    submit(kernel, args, device, native)
+                perform()
                 if resident is not None:
                     resident.submitted(rows)
                 if after_launch is not None:
@@ -743,8 +749,7 @@ def submit_batch(commands, device, submit, results, zeroed, saved_read=None, *, 
                     # returns ownership to the CUDA stream.
                     after_launch(tuple(captured[name] for name in capture_names))
         else:
-            for kernel, args, native in launches:
-                submit(kernel, args, device, native)
+            perform()
             if resident is not None:
                 resident.submitted(rows)
             if after_launch is not None:
