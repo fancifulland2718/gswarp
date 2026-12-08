@@ -1,5 +1,7 @@
 # Forge 与 Warp 的设备验证
 
+**Forge 后端处于 Alpha 测试阶段，Warp 仍为默认后端。** 当前 Forge 安装目标为 0.7.2，仅支持单设备；下文不同版本的测量保留各自来源。近期 Python 3.14、单张 RTX 5090 的阶段验证见[优化结果与证据边界](forge_stage_optimization_results.md)，不能据此推定其他硬件、多卡或所有训练配置均已通过验证。
+
 当前集成分支使用 Warp 1.20.0 和本地 Forge 开发构建复测了同一张 RTX 5090 与 CPU，包含默认后端、五种设备组合、Truck 稠密窗口及 Lego 多视图训练。[最新单设备性能与一致性](single_device_performance.md)
 
 本页保留 `bf4c6b7` 的五种设备对照。后续版本扩展了 Vulkan 的 64 位排序，调整了有序 tile 的分流阈值，并实测了 AMD 核显。[当前排序策略、硬件能力与实测](vulkan_primitives.md)

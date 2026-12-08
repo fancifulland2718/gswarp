@@ -1,4 +1,6 @@
-# Taichi-Forge 后端
+# Taichi-Forge 后端（Alpha 测试）
+
+**当前状态：Alpha 测试，可选启用，默认后端仍为 Warp。** 本分支面向 Taichi-Forge 0.7.2。近期验证使用 Windows、Python 3.14 与单张 RTX 5090，覆盖 Forge CUDA/Vulkan 的固定模型对照和指定阶段训练短批；CPU 有独立回归。gswarp 保持 Python 3.10–3.14 的接口目标，但本轮没有完成这五个 Python 版本的运行矩阵，也没有新增 30,000 步全量训练验收。验证范围与已知限制见[阶段结果](forge_stage_optimization_results.md)；历史报告保留其原始软件版本，不代表当前版本的全面验收。
 
 公开的光栅、SSIM 和 KNN 入口兼容 gswarp 1.0.5 至 1.1.0。导入 `gswarp` 只加载公共接口。首次计算时，`GSWARP_DSL` 选择 Warp（默认）或 Taichi-Forge，`GSWARP_ARCH` 选择计算架构。每次调用只使用所选 DSL。Torch 负责调用方张量、梯度以及与所选运行时的互操作。
 
@@ -16,12 +18,11 @@
 
 标准 3DGS 及其 Generated、Mip 和 Flow 变体可显式选择 `binning_sort_mode="global_depth"`，每个像素直接遍历全局深度顺序。[无桶路径的结果一致性与性能](forge_global_depth.md)
 
-本轮使用 Windows、CPython 3.14.3、PyTorch 2.11.0+cu130、Warp 1.12.1、RTX 5090 和驱动 610.88。数值基线为本地 `main` 的 `7213e77`，选择 stable Warp。Forge 0.7.1 build 2 的前端标识为 `b9dafb2a`，LLVM 20.1.7，同一版本的原生 DLL 和 Python 绑定必须配套。使用发行页的 Windows cp314 前端及 py3 原生 runtime wheel。[Forge 0.7.1 发行包](https://github.com/fancifulland2718/taichi-forge/releases/tag/forge-v0.7.1)
+当前可选依赖固定为 `taichi-forge==0.7.2`，其前端与 `taichi-forge-runtime==0.7.2` 必须配套。本轮使用本地开发构建验证，正式 wheel 的可用状态以 [Forge 发行页](https://github.com/fancifulland2718/taichi-forge/releases)为准。正式包可用后，直接安装 `.[forge]`；此前应先安装同一源码构建、与当前 Python 版本匹配的两个本地 wheel，再运行下面的命令。
 
-在分支工作树和已有 CUDA Torch 的 Python 3.14 环境中运行以下命令。示例假定两个发行 wheel 位于 `wheels` 目录。选项 `.[forge]` 声明额外依赖，源码使用 `import taichi_forge`。
+在分支工作树和已有 CUDA Torch 的 Python 3.14 环境中运行以下命令。选项 `.[forge]` 声明额外依赖，源码使用 `import taichi_forge`。
 
 ```powershell
-python -m pip install ./wheels/taichi_forge-0.7.1-2-cp314-cp314-win_amd64.whl ./wheels/taichi_forge_runtime-0.7.1-2-py3-none-win_amd64.whl
 python -m pip install -e ".[forge]"
 
 $env:GSWARP_DSL = "forge"
@@ -59,6 +60,8 @@ RTX 5090 上，213 万点、979×546 的成熟 Truck 场景中，该选项使 To
 
 ## 第一阶段数值结果（f653d93）
 
+本节及后续第一阶段性能数据使用 Windows、CPython 3.14.3、PyTorch 2.11.0+cu130、Warp 1.12.1、RTX 5090 和驱动 610.88。数值基线为本地 `main` 的 `7213e77`，选择 stable Warp；Forge 为 0.7.1 build 2（前端 `b9dafb2a`、LLVM 20.1.7）。这些是历史记录，不是当前 Alpha 后端的安装要求。
+
 81 个 Gaussian、35×49 像素的基准使用非平凡相机旋转、透视除法、非单位尺度倍率，并包含近裁剪面后的点和屏外点。对 RGB／三阶 SH 与两种协方差输入的四种组合，Forge 对 Warp 的半径差异均为零，图像及全部浮点辅助输出最大绝对差为 `4.36e-6` 以内，各输入梯度张量相对 L2 误差均小于 `1.8e-6`。另有空场景、全部裁剪、同深度高遮挡、关闭深度、非连续布局、侧流和活图寿命回归。
 
 独立 CUDA rasterizer 导出累积逆深度，gswarp 导出累积视空间深度。CUDA 对照比较颜色、半径及颜色损失的梯度，gswarp 辅助输出逐项对 Warp 验证。倍率为 1 时，RGB 和 SH 的原生颜色损失反向对照均通过。倍率为 1.2 时，Forge 和 Warp 的 scales 梯度包含链式法则中的倍率，实测相对本机原生 CUDA 尺度梯度高 20%。独立像素 alpha 的中心有限差分验证了 gswarp 的尺度导数。高遮挡下保存前向终点透射率，可避免用接近 1 的累积 alpha 反推小透射率时的消减误差。
@@ -91,7 +94,7 @@ Forge 开发提交 `44a4e36d7` 加入了按 CUDA 流完成情况释放临时持�
 
 绑定开销仍会影响完整调用。另一次 256 点、64×48、非默认 CUDA 流的正反序对照中，含损失和反向的耗时中位数为借用入口 2.31–2.79 ms、公开 eager 入口 7.74–7.90 ms、公开入口复用 8 个 DLPack view 时 6.61–6.76 ms。更换入口时应同时复核原位更新、存储替换、非默认流上的梯度和整步耗时。
 
-本分支复用 Forge 的 JIT 类型检查与编译入口，并在一处绑定借用的连续 Torch 存储。它将生命周期交还给本来就拥有这些分配的 Torch stream allocator。回归测试在释放计算图后检查重复运行的显存，快速迭代无需在每次 kernel 后同步整个设备。该适配使用版本相关的 launch context 接口，所以可选依赖固定在 0.7.1。
+本分支复用 Forge 的 JIT 类型检查与编译入口，并在一处绑定借用的连续 Torch 存储。它将生命周期交还给本来就拥有这些分配的 Torch stream allocator。回归测试在释放计算图后检查重复运行的显存，快速迭代无需在每次 kernel 后同步整个设备。该适配使用版本相关的 launch context 接口；早期实验固定为 0.7.1，当前 Alpha 分支要求配套的 0.7.2 前端与 runtime。
 
 
 ## SH 前向的 Produce、Prepare、Perform

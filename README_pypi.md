@@ -4,6 +4,8 @@
 
 gswarp reimplements the three core CUDA modules used in 3DGS training — the rasterizer, SSIM loss, and KNN initialization — using [NVIDIA Warp](https://nvidia.github.io/warp/). No C++/CUDA compilation required; install via pip and drop it in as a replacement for the original CUDA packages.
 
+**Warp is the default backend. The optional Taichi-Forge backend is in Alpha testing**, targeting Taichi-Forge 0.7.2. Select it explicitly with `GSWARP_DSL=forge`; `GSWARP_ARCH=cpu|cuda|vulkan` selects its single execution device. See the [Forge setup and tested scope](https://github.com/fancifulland2718/gswarp/blob/integration/forge-warp-unified/docs/forge_backend.md) before using it for training.
+
 > Full documentation and source: **https://github.com/fancifulland2718/gswarp**
 
 ---

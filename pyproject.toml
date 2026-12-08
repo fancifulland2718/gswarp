@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "gswarp"
 dynamic = ["version"]
-description = "Pure-Python NVIDIA Warp backend for 3D Gaussian Splatting"
+description = "Python 3D Gaussian Splatting with Warp and an Alpha Taichi-Forge backend"
 readme = "README_pypi.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
@@ -31,7 +31,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-forge = ["taichi-forge==0.7.1"]
+forge = ["taichi-forge==0.7.2"]
 
 [tool.setuptools]
 [tool.setuptools.packages.find]
