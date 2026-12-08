@@ -3,6 +3,7 @@
 import json
 import os
 from functools import lru_cache
+from inspect import signature
 
 import numpy as np
 import torch
@@ -16,6 +17,9 @@ from .runtime import active_arch, ti
 # Packed depth keys and already depth-ordered tile IDs have different host costs.
 NATIVE_PACKED_MIN_PAIRS = 65_536
 NATIVE_ORDERED_MIN_PAIRS = 262_144
+
+# Released Forge packages may not expose private uninitialized allocations.
+_sort_scratch_kwargs = {"zero_fill": False} if "zero_fill" in signature(ti.ndarray).parameters else {}
 
 longs = array(ti.i64, ndim=1)
 pixels = array(ti.f32, ndim=3)
@@ -321,8 +325,9 @@ def prepare_tile_sort(keys, values, end_bit):
 
 def native_tile_sort(emit_args, ids, ranges, *, packed, checkpoint=None):
     # Scratch belongs to this sort. The exported arrays belong to this forward.
-    keys = ti.ndarray(ti.i64 if packed else ti.i32, len(ids))
-    values = ti.ndarray(ti.i32, len(ids))
+    # emit writes both arrays over the exact pair count before the sort reads them.
+    keys = ti.ndarray(ti.i64 if packed else ti.i32, len(ids), **_sort_scratch_kwargs)
+    values = ti.ndarray(ti.i32, len(ids), **_sort_scratch_kwargs)
     from .runtime import launch
 
     launch(emit, *emit_args, packed, keys, values, outputs=())
