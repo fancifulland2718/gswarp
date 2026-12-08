@@ -891,22 +891,40 @@ def rasterize_gaussians_backward_typed(
         # An unused specialization slot borrows a compatible binding and never writes to it.
         proxy = empty(means) if screen else means
         gmean = empty(means) if position else means
-        gcov = (temporary(geometry.vec6, 24) if pool is not None and need_cov and not cov.numel()
+        gs = empty(scales) if scale else scales
+        gr = empty(rotations) if rotation else rotations
+        geometry_mode = os.getenv("GSWARP_FORGE_GEOMETRY_FUSED", "auto")
+        # The fused math is portable. Admission follows measured phase costs:
+        # Vulkan keeps the independent path while screen gradients are needed
+        # for densification; CUDA also benefits in that phase. CPU stays eager
+        # until its performance has been qualified separately.
+        geometry_default = active_arch() == ti.cuda or (active_arch() == ti.vulkan and not screen)
+        fused_geometry = (bool(plan.covariance_writes) and not cov.numel()
+                          and (geometry_mode == "1" or (geometry_mode == "auto" and geometry_default)))
+        gcov = (cov3d if fused_geometry else
+                temporary(geometry.vec6, 24) if pool is not None and need_cov and not cov.numel()
                 else empty(cov3d) if need_cov else cov3d)
         if geometry_grad or screen:
             h, w = alpha.shape[1:]
-            adjoint = geometry.projection_adjoint(*metadata, screen, position, need_cov, depth_adjoint)
             args = (
                 means, cov3d, view, proj, tanx, tany, w / (2 * tanx), h / (2 * tany), radii,
                 p.conic_2d_inv, center_grad, gxy if metadata[0] else center_grad, depth_grad,
                 conic_grad, gconic if metadata[1] else conic_grad, gfoot if metadata[2] else conic_grad,
-                int(flow_grad), proxy, gmean, gcov,
+                int(flow_grad),
             )
-            commands.append((adjoint, args, plan.projection_writes, ()))
+            if fused_geometry:
+                adjoint = geometry.fused_projection_adjoint(
+                    *metadata, screen, position, scale, rotation, depth_adjoint)
+                args += (scales, rotations, modifier, proxy, gmean, gs, gr)
+                writes = tuple(name for name in plan.projection_writes if name != "g_cov")
+                writes += plan.covariance_writes
+            else:
+                adjoint = geometry.projection_adjoint(*metadata, screen, position, need_cov, depth_adjoint)
+                args += (proxy, gmean, gcov)
+                writes = plan.projection_writes
+            commands.append((adjoint, args, writes, ()))
 
-        gs = empty(scales) if scale else scales
-        gr = empty(rotations) if rotation else rotations
-        if plan.covariance_writes:
+        if plan.covariance_writes and not fused_geometry:
             commands.append((geometry.covariance_adjoint(scale, rotation),
                              (scales, rotations, modifier, gcov, gs, gr), plan.covariance_writes, ()))
 

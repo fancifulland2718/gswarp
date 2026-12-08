@@ -260,6 +260,76 @@ def flow_gradients(meta_xy, meta_conic, center, conic):
     return meta_xy + center, meta_conic + conic
 
 
+@ti.func
+def projection_point_adjoint(
+    i, means: ti.template(), cov: ti.template(), view: ti.template(), proj: ti.template(),
+    tanx, tany, fx, fy, footprint: ti.template(), g_center: ti.template(),
+    g_meta_xy: ti.template(), g_depth: ti.template(), g_conic: ti.template(),
+    g_meta_conic: ti.template(), g_foot: ti.template(), flow_grad,
+    has_xy: ti.template(), has_conic: ti.template(), has_foot: ti.template(),
+    write_mean: ti.template(), write_cov: ti.template(), has_depth: ti.template(),
+):
+    """The visible-point projection chain shared by separate and fused kernels."""
+    result_mean, result_cov = vec3(0), vec6(0)
+    p = transform(means[i], proj)
+    v = transform(means[i], view)
+    # Both the proxy and the projected metadata use the baseline's NDC adjoint.
+    # Flow's enabled mode accumulates render adjoints into the metadata
+    # adjoints before the regular projection chain (including both paths).
+    meta_xy, meta_conic, footprint_grad = vec2(0), vec3(0), vec3(0)
+    if ti.static(has_xy):
+        meta_xy = g_meta_xy[i]
+    if ti.static(has_conic):
+        meta_conic = g_meta_conic[i]
+    if ti.static(has_foot):
+        footprint_grad = g_foot[i]
+    if flow_grad:
+        meta_xy, meta_conic = flow_gradients(meta_xy, meta_conic, g_center[i], g_conic[i])
+    g = (g_center[i] + meta_xy) / (p.w + 1e-7)
+    grad = vec3(0)
+    for k in ti.static(range(3)):
+        grad[k] = (
+            proj[k, 0] * g.x
+            + proj[k, 1] * g.y
+            - proj[k, 3] * p.xy.dot(g) / (p.w + 1e-7)
+        )
+        if ti.static(has_depth):
+            grad[k] += (view[k, 2] - view[k, 3] * v.z) * g_depth[i]
+
+    a, b, c = footprint[i]
+    # The off-diagonal conic gradient is stored per symmetric matrix entry.
+    u, vv, w = g_conic[i] + meta_conic
+    inv = inverse_determinant_squared(a * c - b * b)
+    da = (-c * c * u + 2 * b * c * vv - b * b * w) * inv + footprint_grad.x
+    db = 2 * (b * c * u - (a * c + b * b) * vv + a * b * w) * inv + footprint_grad.y
+    dc = (-b * b * u + 2 * a * b * vv - a * a * w) * inv + footprint_grad.z
+    ds = ti.Matrix([[da, db * 0.5], [db * 0.5, dc]])
+    camera = basis(view)
+    j = jacobian(v, fx, fy, tanx, tany)
+    t = camera @ j
+    grad_cov = t @ ds @ t.transpose()
+    if ti.static(write_cov):
+        result_cov = vec6(
+            grad_cov[0, 0],
+            2 * grad_cov[0, 1],
+            2 * grad_cov[0, 2],
+            grad_cov[1, 1],
+            2 * grad_cov[1, 2],
+            grad_cov[2, 2],
+        )
+    if ti.static(write_mean):
+        dj = 2 * camera.transpose() @ unpack(cov[i]) @ t @ ds
+        dx = -j[0, 0] * dj[2, 0] if ti.abs(v.x / v.z) <= 1.3 * tanx else 0.0
+        dy = -j[1, 1] * dj[2, 1] if ti.abs(v.y / v.z) <= 1.3 * tany else 0.0
+        dz = -(
+            j[0, 0] * dj[0, 0]
+            + j[1, 1] * dj[1, 1]
+            + 2 * (j[2, 0] * dj[2, 0] + j[2, 1] * dj[2, 1])
+        )
+        result_mean = grad + camera @ (vec3(dx, dy, dz) / v.z)
+    return result_mean, result_cov
+
+
 @lru_cache(maxsize=128)
 def projection_adjoint(has_xy, has_conic, has_foot, write_proxy, write_mean, write_cov, has_depth=True):
     @ti.kernel
@@ -291,62 +361,15 @@ def projection_adjoint(has_xy, has_conic, has_foot, write_proxy, write_mean, wri
             if ti.static(not (write_mean or write_cov)):
                 continue
             if radii[i] > 0:
-                p = transform(means[i], proj)
-                v = transform(means[i], view)
-                # Both the proxy and the projected metadata use the baseline's NDC adjoint.
-                # Flow's enabled mode accumulates render adjoints into the metadata
-                # adjoints before the regular projection chain (including both paths).
-                meta_xy, meta_conic, footprint_grad = vec2(0), vec3(0), vec3(0)
-                if ti.static(has_xy):
-                    meta_xy = g_meta_xy[i]
-                if ti.static(has_conic):
-                    meta_conic = g_meta_conic[i]
-                if ti.static(has_foot):
-                    footprint_grad = g_foot[i]
-                if flow_grad:
-                    meta_xy, meta_conic = flow_gradients(meta_xy, meta_conic, g_center[i], g_conic[i])
-                g = (g_center[i] + meta_xy) / (p.w + 1e-7)
-                grad = vec3(0)
-                for k in ti.static(range(3)):
-                    grad[k] = (
-                        proj[k, 0] * g.x
-                        + proj[k, 1] * g.y
-                        - proj[k, 3] * p.xy.dot(g) / (p.w + 1e-7)
-                    )
-                    if ti.static(has_depth):
-                        grad[k] += (view[k, 2] - view[k, 3] * v.z) * g_depth[i]
-
-                a, b, c = footprint[i]
-                # The off-diagonal conic gradient is stored per symmetric matrix entry.
-                u, vv, w = g_conic[i] + meta_conic
-                inv = inverse_determinant_squared(a * c - b * b)
-                da = (-c * c * u + 2 * b * c * vv - b * b * w) * inv + footprint_grad.x
-                db = 2 * (b * c * u - (a * c + b * b) * vv + a * b * w) * inv + footprint_grad.y
-                dc = (-b * b * u + 2 * a * b * vv - a * a * w) * inv + footprint_grad.z
-                ds = ti.Matrix([[da, db * 0.5], [db * 0.5, dc]])
-                camera = basis(view)
-                j = jacobian(v, fx, fy, tanx, tany)
-                t = camera @ j
-                grad_cov = t @ ds @ t.transpose()
-                if ti.static(write_cov):
-                    g_cov[i] = vec6(
-                        grad_cov[0, 0],
-                        2 * grad_cov[0, 1],
-                        2 * grad_cov[0, 2],
-                        grad_cov[1, 1],
-                        2 * grad_cov[1, 2],
-                        grad_cov[2, 2],
-                    )
+                mean_grad, cov_grad = projection_point_adjoint(
+                    i, means, cov, view, proj, tanx, tany, fx, fy, footprint, g_center,
+                    g_meta_xy, g_depth, g_conic, g_meta_conic, g_foot, flow_grad,
+                    has_xy, has_conic, has_foot, write_mean, write_cov, has_depth,
+                )
                 if ti.static(write_mean):
-                    dj = 2 * camera.transpose() @ unpack(cov[i]) @ t @ ds
-                    dx = -j[0, 0] * dj[2, 0] if ti.abs(v.x / v.z) <= 1.3 * tanx else 0.0
-                    dy = -j[1, 1] * dj[2, 1] if ti.abs(v.y / v.z) <= 1.3 * tany else 0.0
-                    dz = -(
-                        j[0, 0] * dj[0, 0]
-                        + j[1, 1] * dj[1, 1]
-                        + 2 * (j[2, 0] * dj[2, 0] + j[2, 1] * dj[2, 1])
-                    )
-                    g_mean[i] = grad + camera @ (vec3(dx, dy, dz) / v.z)
+                    g_mean[i] = mean_grad
+                if ti.static(write_cov):
+                    g_cov[i] = cov_grad
             else:
                 if ti.static(write_mean):
                     g_mean[i] = vec3(0)
@@ -359,6 +382,45 @@ def projection_adjoint(has_xy, has_conic, has_foot, write_proxy, write_mean, wri
 project_backward = projection_adjoint(True, True, True, True, True, True)
 
 
+@ti.func
+def covariance_point_adjoint(s, q, modifier, packed_gradient,
+                             write_scale: ti.template(), write_rotation: ti.template()):
+    """Consume the packed symmetric cotangent without requiring an array."""
+    result_scale, result_rotation = vec3(0), vec4(0)
+    w, x, y, z = q
+    r = rotation(q)
+    scale = s * modifier
+    g = unpack(packed_gradient)
+    for k in ti.static(range(3)):
+        g[k, k] *= 2
+    dr = r @ g
+    for k in ti.static(range(3)):
+        if ti.static(write_scale):
+            result_scale[k] = (
+                modifier * scale[k] * (dr[k, 0] * r[k, 0] + dr[k, 1] * r[k, 1] + dr[k, 2] * r[k, 2])
+            )
+        for l in ti.static(range(3)):
+            dr[k, l] *= scale[k] ** 2
+    if ti.static(write_rotation):
+        skew = vec3(dr[1, 2] - dr[2, 1], dr[2, 0] - dr[0, 2], dr[0, 1] - dr[1, 0])
+        result_rotation = 2 * vec4(
+            vec3(x, y, z).dot(skew),
+            y * (dr[1, 0] + dr[0, 1])
+            + z * (dr[2, 0] + dr[0, 2])
+            + w * skew.x
+            - 2 * x * (dr[2, 2] + dr[1, 1]),
+            x * (dr[1, 0] + dr[0, 1])
+            + w * skew.y
+            + z * (dr[1, 2] + dr[2, 1])
+            - 2 * y * (dr[2, 2] + dr[0, 0]),
+            w * skew.z
+            + x * (dr[2, 0] + dr[0, 2])
+            + y * (dr[1, 2] + dr[2, 1])
+            - 2 * z * (dr[1, 1] + dr[0, 0]),
+        )
+    return result_scale, result_rotation
+
+
 @lru_cache(maxsize=4)
 def covariance_adjoint(write_scale, write_rotation):
     @ti.kernel
@@ -366,39 +428,55 @@ def covariance_adjoint(write_scale, write_rotation):
         scales: points, rotations: quats, modifier: ti.f32, g_cov: covariances, gs: points, gq: quats
     ):
         for i in range(scales.shape[0]):
-            w, x, y, z = rotations[i]
-            r = rotation(rotations[i])
-            scale = scales[i] * modifier
-            g = unpack(g_cov[i])
-            for k in ti.static(range(3)):
-                g[k, k] *= 2
-            dr = r @ g
-            for k in ti.static(range(3)):
-                if ti.static(write_scale):
-                    gs[i][k] = (
-                        modifier * scale[k] * (dr[k, 0] * r[k, 0] + dr[k, 1] * r[k, 1] + dr[k, 2] * r[k, 2])
-                    )
-                for l in ti.static(range(3)):
-                    dr[k, l] *= scale[k] ** 2
+            scale_grad, rotation_grad = covariance_point_adjoint(
+                scales[i], rotations[i], modifier, g_cov[i], write_scale, write_rotation,
+            )
+            if ti.static(write_scale):
+                gs[i] = scale_grad
             if ti.static(write_rotation):
-                skew = vec3(dr[1, 2] - dr[2, 1], dr[2, 0] - dr[0, 2], dr[0, 1] - dr[1, 0])
-                gq[i] = 2 * vec4(
-                    vec3(x, y, z).dot(skew),
-                    y * (dr[1, 0] + dr[0, 1])
-                    + z * (dr[2, 0] + dr[0, 2])
-                    + w * skew.x
-                    - 2 * x * (dr[2, 2] + dr[1, 1]),
-                    x * (dr[1, 0] + dr[0, 1])
-                    + w * skew.y
-                    + z * (dr[1, 2] + dr[2, 1])
-                    - 2 * y * (dr[2, 2] + dr[0, 0]),
-                    w * skew.z
-                    + x * (dr[2, 0] + dr[0, 2])
-                    + y * (dr[1, 2] + dr[2, 1])
-                    - 2 * z * (dr[1, 1] + dr[0, 0]),
-                )
+                gq[i] = rotation_grad
 
     return covariance_backward
 
 
 covariance_backward = covariance_adjoint(True, True)
+
+
+@lru_cache(maxsize=256)
+def fused_projection_adjoint(has_xy, has_conic, has_foot, write_proxy, write_mean,
+                             write_scale, write_rotation, has_depth=True):
+    """Standard scale/rotation chain with no global covariance-gradient array."""
+    @ti.kernel
+    def fused_project_backward(
+        means: points, cov: covariances, view: matrix, proj: matrix,
+        tanx: ti.f32, tany: ti.f32, fx: ti.f32, fy: ti.f32,
+        radii: indices, footprint: points, g_center: pairs, g_meta_xy: pairs,
+        g_depth: scalars, g_conic: points, g_meta_conic: points, g_foot: points,
+        flow_grad: ti.i32, scales: points, rotations: quats, modifier: ti.f32,
+        proxy: points, g_mean: points, gs: points, gq: quats,
+    ):
+        for i in range(means.shape[0]):
+            # Screen-space proxy gradients are independent of the visibility gate.
+            if ti.static(write_proxy):
+                proxy[i] = vec3(g_center[i].x, g_center[i].y, 0)
+            mean_grad, scale_grad, rotation_grad = vec3(0), vec3(0), vec4(0)
+            if radii[i] > 0:
+                projected_mean, packed_cov = projection_point_adjoint(
+                    i, means, cov, view, proj, tanx, tany, fx, fy, footprint, g_center,
+                    g_meta_xy, g_depth, g_conic, g_meta_conic, g_foot, flow_grad,
+                    has_xy, has_conic, has_foot, write_mean,
+                    write_scale or write_rotation, has_depth,
+                )
+                mean_grad = projected_mean
+                if ti.static(write_scale or write_rotation):
+                    scale_grad, rotation_grad = covariance_point_adjoint(
+                        scales[i], rotations[i], modifier, packed_cov, write_scale, write_rotation,
+                    )
+            if ti.static(write_mean):
+                g_mean[i] = mean_grad
+            if ti.static(write_scale):
+                gs[i] = scale_grad
+            if ti.static(write_rotation):
+                gq[i] = rotation_grad
+
+    return fused_project_backward
