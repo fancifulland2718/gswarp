@@ -69,7 +69,7 @@ def main():
     starts = {}
     quality = []
     eval_values = None
-    test_names = set()
+    test_cameras = set()
     identity = dict(name=torch.cuda.get_device_name(0), uuid=str(torch.cuda.get_device_properties(0).uuid))
     phases = dict(eval_s=0., save_s=0., checkpoint_s=0., final_log_drain_s=0.)
     memfile = (args.output/'memory.csv').open('w', newline='', buffering=1)
@@ -164,23 +164,24 @@ def main():
         if manager:
             manager.collect()
         result = old_render(camera, model, *a, **kw)
-        if eval_values is not None and camera.image_name in test_names:
+        if eval_values is not None and id(camera) in test_cameras:
             image = result['render'].clamp(0,1)
             gt = camera.original_image.to('cuda').clamp(0,1)
             eval_values.append(train.ssim(image, gt).detach())
         return result
 
     def report(tb, iteration, l1, loss, loss_fn, elapsed, testing, scene, *a, **kw):
-        nonlocal eval_values, test_names
+        nonlocal eval_values, test_cameras
         if iteration not in testing:
             return old_report(tb, iteration, l1, loss, loss_fn, elapsed, testing, scene, *a, **kw)
         fence()
         memory(iteration, 'before_eval')
         begin = time.perf_counter()
-        test_names = {c.image_name for c in scene.getTestCameras()}
+        test_cameras = {id(c) for c in scene.getTestCameras()}
         eval_values = []
         result = old_report(tb, iteration, l1, loss, loss_fn, elapsed, testing, scene, *a, **kw)
         fence()
+        assert len(eval_values) == len(test_cameras), 'held-out SSIM view count mismatch'
         if eval_values:
             quality.append(dict(iteration=iteration, ssim=torch.stack(eval_values).mean().item(),
                                 test_views=len(eval_values), points=len(last_model.get_xyz)))
@@ -247,6 +248,9 @@ def main():
         source_paths = [Path(gswarp.__file__),Path(__file__),Path(__file__).with_name('_densification.py'),
                         args.trainer/'train.py',args.trainer/'scene/gaussian_model.py',
                         args.trainer/'utils/training_log.py']
+        # Include loss kernels and routing helpers, without importing another DSL.
+        backend_sources = Path(gswarp.__file__).parent/'_internal'/'backends'/args.dsl
+        source_paths.extend(sorted(backend_sources.rglob('*.py')))
         runtime = {}
         if args.dsl == 'forge':
             import taichi_forge as ti
