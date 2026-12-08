@@ -24,7 +24,10 @@ def main():
     parser.add_argument('--steps', type=int, default=30000)
     parser.add_argument('--quality-interval', type=int, default=5000)
     parser.add_argument('--checkpoints', type=int, nargs='*', default=[])
+    parser.add_argument('--resume-checkpoint', type=Path)
+    parser.add_argument('--test-data-device', choices=('same', 'cpu', 'cuda'), default='same')
     parser.add_argument('--compose-densification', action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument('--release-retired-sh', action=argparse.BooleanOptionalAction, default=True)
     args = parser.parse_args()
     if args.steps < 2 or args.quality_interval < 1:
         parser.error('steps must be at least 2 and quality interval positive')
@@ -57,7 +60,10 @@ def main():
                '--iterations', str(args.steps), '--resolution', '1']
     if synthetic:
         command += ['--white_background']
+    if args.test_data_device != 'same':
+        command += ['--test_data_device', args.test_data_device]
     parsed = options.parse_args(command)
+    optimization = op.extract(parsed)
     parsed.metrics_interval = min(100, args.steps)
     train.safe_state(False)
     tests = sorted(set([args.steps] + list(range(args.quality_interval, args.steps, args.quality_interval))))
@@ -69,14 +75,17 @@ def main():
     starts = {}
     quality = []
     eval_values = None
+    eval_is_test = False
+    released_retention = False
+    first_iteration = None
     test_cameras = set()
     identity = dict(name=torch.cuda.get_device_name(0), uuid=str(torch.cuda.get_device_properties(0).uuid))
-    phases = dict(eval_s=0., save_s=0., checkpoint_s=0., final_log_drain_s=0.)
+    phases = dict(eval_s=0., save_s=0., checkpoint_s=0., final_log_drain_s=0., retention_change_s=0.)
     memfile = (args.output/'memory.csv').open('w', newline='', buffering=1)
     memwriter = csv.DictWriter(memfile, fieldnames=['iteration','phase','points','device_used_bytes',
         'torch_allocated_bytes','torch_reserved_bytes','torch_peak_allocated_bytes','torch_peak_reserved_bytes',
         'storage_capacity','storage_current_bytes','storage_retired_bytes','storage_pinned_bytes',
-        'storage_gradient_bytes','storage_retired_gradient_bytes'])
+        'storage_gradient_bytes','storage_retired_gradient_bytes','storage_idle_budget_bytes'])
     memwriter.writeheader()
     def fence():
         if args.dsl == 'forge':
@@ -107,16 +116,18 @@ def main():
             active = None
     old_update = train.GaussianModel.update_learning_rate
     old_render = train.render
+    old_psnr = train.psnr
     old_report = train.training_report
     old_save = train.Scene.save
     old_torch_save = torch.save
     old_log_exit = train.TrainingLog.__exit__
 
     def update(model, iteration):
-        nonlocal manager, last_model, active
+        nonlocal manager, last_model, active, released_retention, first_iteration
         last_model = model
         finish_sample()
-        if iteration == 1:
+        if first_iteration is None:
+            first_iteration = iteration
             prepare = time.perf_counter()
             if args.dsl == 'forge' and args.arch == 'vulkan':
                 from gswarp.forge import VulkanSHStorage
@@ -149,26 +160,36 @@ def main():
             fence()
             phases['storage_prepare_s'] = time.perf_counter()-prepare
         current_iteration[0] = iteration
-        if iteration in (1,2,6) or iteration % 1000 == 0 or iteration-1 in tests:
+        if iteration in (first_iteration,first_iteration+1,first_iteration+5) or iteration % 1000 == 0 or iteration-1 in tests:
             fence()
             starts[iteration] = time.perf_counter()
             print('phase', iteration, len(model.get_xyz), flush=True)
-        if iteration in (1,2) or iteration % 100 == 0:
+        if manager and args.release_retired_sh and not released_retention and iteration >= optimization.densify_until_iter:
+            begin_retirement = time.perf_counter()
+            manager.set_idle_budget(0)
+            phases['retention_change_s'] += time.perf_counter() - begin_retirement
+            released_retention = True
+            memory(iteration, 'retention_change')
+        if iteration in (first_iteration,first_iteration+1) or iteration % 100 == 0:
             memory(iteration, 'training')
-        if iteration <= 10 or iteration % 100 in (0,99):
+        if iteration < first_iteration+10 or iteration % 100 in (0,99):
             active = dict(iteration=iteration, points=len(model.get_xyz),
                           includes_eval=iteration in tests, start=event())
         return old_update(model, iteration)
 
     def render(camera, model, *a, **kw):
+        nonlocal eval_is_test
         if manager:
             manager.collect()
-        result = old_render(camera, model, *a, **kw)
-        if eval_values is not None and id(camera) in test_cameras:
-            image = result['render'].clamp(0,1)
-            gt = camera.original_image.to('cuda').clamp(0,1)
+        eval_is_test = eval_values is not None and id(camera) in test_cameras
+        return old_render(camera, model, *a, **kw)
+
+    def psnr(image, gt, *a, **kw):
+        # Consume the evaluator's already-staged, clamped GT once. The render
+        # hook must not independently upload CPU-held evaluation images.
+        if eval_values is not None and eval_is_test:
             eval_values.append(train.ssim(image, gt).detach())
-        return result
+        return old_psnr(image, gt, *a, **kw)
 
     def report(tb, iteration, l1, loss, loss_fn, elapsed, testing, scene, *a, **kw):
         nonlocal eval_values, test_cameras
@@ -221,14 +242,19 @@ def main():
 
     train.GaussianModel.update_learning_rate = update
     train.render = render
+    train.psnr = psnr
     train.training_report = report
     train.Scene.save = save
     torch.save = save_checkpoint
     train.TrainingLog.__exit__ = log_exit
     begin = time.perf_counter()
     try:
-        train.training(mp.extract(parsed),op.extract(parsed),pp.extract(parsed),tests,[args.steps],
-                       [i for i in args.checkpoints if i<=args.steps],None,-1)
+        import numpy as np
+        with torch.serialization.safe_globals([np._core.multiarray.scalar,np.dtype,
+                                               type(np.dtype(np.float64)),type(np.dtype(np.float32))]):
+            train.training(mp.extract(parsed),optimization,pp.extract(parsed),tests,[args.steps],
+                           [i for i in args.checkpoints if i<=args.steps],
+                           str(args.resume_checkpoint) if args.resume_checkpoint else None,-1)
         finish_sample()
         fence()
         end = time.perf_counter()
@@ -241,13 +267,20 @@ def main():
             evaluated = list(csv.DictReader(f))
         with (args.output/'training_metrics.csv').open() as f:
             trained = list(csv.DictReader(f))
-        assert int(trained[-1]['iteration']) == args.steps
-        phases.update(init_and_load_s=starts[1]-begin, first_ms=(starts[2]-starts[1])*1000 if 2 in starts else None,
-                      loop_wall_s=end-starts[1])
+        # Sparse training logs need not land on an arbitrary resume endpoint.
+        assert current_iteration[0] == args.steps
+        assert int(evaluated[-1]['iteration']) == args.steps
+        phases.update(init_and_load_s=starts[first_iteration]-begin,
+                      first_ms=(starts[first_iteration+1]-starts[first_iteration])*1000 if first_iteration+1 in starts else None,
+                      loop_wall_s=end-starts[first_iteration])
         phases['train_compute_s'] = phases['loop_wall_s']-sum(phases[k] for k in ('eval_s','save_s','checkpoint_s','final_log_drain_s'))
         source_paths = [Path(gswarp.__file__),Path(__file__),Path(__file__).with_name('_densification.py'),
                         args.trainer/'train.py',args.trainer/'scene/gaussian_model.py',
-                        args.trainer/'utils/training_log.py']
+                        args.trainer/'utils/training_log.py', args.trainer/'scene/cameras.py',
+                        args.trainer/'utils/camera_utils.py',args.trainer/'arguments/__init__.py']
+        evaluation_images = args.trainer/'utils/evaluation_images.py'
+        if evaluation_images.exists():
+            source_paths.append(evaluation_images)
         # Include loss kernels and routing helpers, without importing another DSL.
         backend_sources = Path(gswarp.__file__).parent/'_internal'/'backends'/args.dsl
         source_paths.extend(sorted(backend_sources.rglob('*.py')))
@@ -259,7 +292,12 @@ def main():
                                 ti.lang.impl,ti.lang.kernel_impl,ti._lib.core))
             runtime['forge_resources'] = ti.lang.impl.get_runtime().prog._debug_ndarray_resource_stats()
         result = dict(scene=args.source.name,dsl=args.dsl,arch=args.arch,steps=args.steps,
+                      first_iteration=first_iteration,
+                      resume_checkpoint=str(args.resume_checkpoint) if args.resume_checkpoint else None,
+                      resume_checkpoint_sha256=hashlib.sha256(args.resume_checkpoint.read_bytes()).hexdigest() if args.resume_checkpoint else None,
                       shared_capacity=manager is not None,compose_densification=bool(manager and args.compose_densification),
+                      release_retired_sh=bool(manager and args.release_retired_sh),
+                      test_data_device=getattr(parsed,'test_data_device',parsed.data_device),
                       device=identity,python=sys.version,torch=torch.__version__,args=command,phases=phases,
                       timestamps=starts,eval=evaluated,ssim=quality,final_points=len(last_model.get_xyz),
                       torch_peak_allocated=torch.cuda.max_memory_allocated(),torch_peak_reserved=torch.cuda.max_memory_reserved(),
@@ -274,6 +312,7 @@ def main():
         if manager:
             manager.close()
         torch.save = old_torch_save
+        train.psnr = old_psnr
 
 
 if __name__ == '__main__':

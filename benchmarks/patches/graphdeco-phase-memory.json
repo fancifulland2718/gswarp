@@ -1,0 +1,34 @@
+{
+  "scope": "Increment relative to the already modified local Graphdeco trainer; not an upstream standalone patch.",
+  "trainer": "D:\\new_test_gswarp\\gaussian-splatting",
+  "base_sources": {
+    "arguments/__init__.py": {
+      "before_sha256": "3c11fd187677b02447bd5dad92bb13688056d43c93cd16eb99b308fe862128e6",
+      "after_sha256": "f5d7833c407dcada537acc0a3553003ca4ff7ad8be2b4f635a7f91b8e076bb0a"
+    },
+    "scene/cameras.py": {
+      "before_sha256": "8abc23f01c88e801743f3b6e1e7df5ceab34d09e79b53dc3a070626bdb651493",
+      "after_sha256": "da1a3344e069de077e983e2bb9142fb8ffd632883c81102f95b1245a06536a3c"
+    },
+    "utils/camera_utils.py": {
+      "before_sha256": "f48b6998bed9ce117c847f647ff21f35d12859f003c70b31f47e6797dadb5d47",
+      "after_sha256": "00010eb59a1156a99b97b48110cc7a53700198092d08969b7a5f66867955821d"
+    },
+    "utils/evaluation_images.py": {
+      "before_sha256": null,
+      "after_sha256": "63abbf93b9eda7e4a14b08da6a641b65f0498a3d6587cd9d8068fd8f258efff0"
+    },
+    "train.py": {
+      "before_sha256": "d9b3f5d052709eb48f8b2469771072a04bbcfbfccd66d42ada51830c245e2f8f",
+      "after_sha256": "1afbad90b721995d5465a426896043c8f1f24c26a5cdc2cf0423f38092bd31d7"
+    },
+    "tests/test_evaluation_images.py": {
+      "before_sha256": null,
+      "after_sha256": "5b179afd51291e1eef91a53795adf5907b76bbe41598a4fdcbe86f122c1fba85"
+    }
+  },
+  "unrelated_original_sources_unchanged": true,
+  "preexisting_wip_sha256": "9c6c1a2b7f8e77943f033b2df2cf4f00319d0af5915c88dffe08225c857f9dae",
+  "apply_check_returncode": 0,
+  "patch_sha256": "7b468447b9a5043c3e28111a5b53fe065816a82e1f70c3c255a893ab97fe1dbf"
+}
