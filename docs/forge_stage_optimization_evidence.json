@@ -1,0 +1,881 @@
+{
+  "date": "2026-12-08",
+  "scope": "RTX 5090, Python 3.14; fixed input comparisons and short Truck standard-training phases; no 30K rerun; no multi-GPU qualification.",
+  "gswarp_base": "6d80c88",
+  "forge_commits": [
+    "f6d492495",
+    "1e676deb1"
+  ],
+  "runtime": {
+    "source_head": "090a38e6d60119506363da4f8cfbdde33d2f9101",
+    "base_stage": "C:/Users/Administrator/Documents/Codex/2026-12-03/wo-m/work/full-training-routing-5090/forge-memory-demand-stage-v2",
+    "runtime_build": "D:/taichi/.tmp/readiness-072/build-rt",
+    "shim_build": "D:/taichi/.tmp/readiness-072/build-shim-split",
+    "scope": "CUDA async workspace retirement plus Program-queue immutable binding-frame Program views; independent execution domains unchanged",
+    "files": {
+      "taichi_forge/_lib/core/taichi_python.cp314-win_amd64.pyd": "cb82c17741b871c9cef7433b6b989cc41409cf102008e3e44e360b0e0988cb3e",
+      "taichi_forge_runtime/_lib/runtime_native/taichi_runtime.dll": "3de3262ea0bcbc302d9e744ccb157edc99e53480fc7ba7bf3728f7297f36c999",
+      "taichi_forge_runtime/_lib/runtime_native/taichi_runtime.lib": "cc3c5df973bfe3e997b41b6d2dca80f26ad4c03ffaee38db026fa60f355e90ed",
+      "taichi_forge/graph/_recipes/vulkan_binding_frames.py": "74da9eb5a5e3c45d20d2a8fd52685882ffa4934164d2799f7f9d9bf5254b1609"
+    },
+    "source": {
+      "taichi/rhi/cuda/primitives/hierarchical_ptx.cpp": "af4968a14ba0430a27a1e6bd0468cda5c01fc11aed4557518d5b37aca2582312",
+      "taichi/program/vulkan_graph_recording.cpp": "e627a1c542c0b34e8fb828da33df5c12b0554bc6a5413eeccc9894a1752741ec",
+      "taichi/python/export_lang.cpp": "d0f4e77c9f0f4a1f19296e7186f3f34237e9199bd2e68fcfb32a2a7463b17b08",
+      "python/taichi_forge/graph/_recipes/vulkan_binding_frames.py": "74da9eb5a5e3c45d20d2a8fd52685882ffa4934164d2799f7f9d9bf5254b1609"
+    }
+  },
+  "trainer_change": {
+    "source": "D:/new_test_gswarp/gaussian-splatting",
+    "scope": "Narrow patch applied over pre-existing local trainer changes; unrelated trainer WIP retained.",
+    "base": {
+      "gaussian_renderer/__init__.py": {
+        "source_sha256": "a4cbc00e58f0a1afb6710a26ada5a468f7b33b2567d20b70302e4b0663d3818e",
+        "candidate_sha256": "4a1b791d0e44ccb5819ebba1854eb417aca97c46306707d3519347a783002b37",
+        "replacement_count": 3
+      },
+      "train.py": {
+        "source_sha256": "1afbad90b721995d5465a426896043c8f1f24c26a5cdc2cf0423f38092bd31d7",
+        "candidate_sha256": "b6ae0e06498da1b91065cfeac9b50b04d526c0112a510e1d9d5d629db543958c",
+        "replacement_count": 2
+      }
+    },
+    "applied": {
+      "train.py": "48f74795bd9369904e36e00be71a4dc951c65eaa1cb26bb8a44f83ee12aa5ef4",
+      "gaussian_renderer/__init__.py": "da41f9e370383e319d0d64b66e49b7f7723e92bf83d82b40f0dad133ed1fa29c"
+    }
+  },
+  "fixed_screen": [
+    {
+      "file": "round2-final-lego-forge-cuda-screen-v2.json",
+      "points": 300831,
+      "ms": {
+        "baseline": 4.187124373856932,
+        "candidate": 4.188330624310765
+      },
+      "screen_pass": true,
+      "all_comparisons_passed": true,
+      "failed": [],
+      "source_changed": [],
+      "foreign": [],
+      "exitcode": 0
+    },
+    {
+      "file": "round2-final-lego-forge-vulkan-screen.json",
+      "points": 300831,
+      "ms": {
+        "baseline": 8.31391999963671,
+        "candidate": 8.311024375143461
+      },
+      "screen_pass": true,
+      "all_comparisons_passed": true,
+      "failed": [],
+      "source_changed": [],
+      "foreign": [],
+      "exitcode": 0
+    },
+    {
+      "file": "round2-final-lego-warp-cuda-screen.json",
+      "points": 300831,
+      "ms": {
+        "baseline": 3.9893118766485713,
+        "candidate": 3.9828268738347106
+      },
+      "screen_pass": true,
+      "all_comparisons_passed": true,
+      "failed": [],
+      "source_changed": [],
+      "foreign": [],
+      "exitcode": 0
+    },
+    {
+      "file": "round2-final-truck15k-forge-cuda-screen.json",
+      "points": 2048170,
+      "ms": {
+        "baseline": 8.536055001604836,
+        "candidate": 8.511219998763409
+      },
+      "screen_pass": true,
+      "all_comparisons_passed": true,
+      "failed": [],
+      "source_changed": [],
+      "foreign": [],
+      "exitcode": 0
+    },
+    {
+      "file": "round2-final-truck15k-forge-vulkan-geometry.json",
+      "points": 2048170,
+      "ms": {
+        "baseline": 12.706850000540726,
+        "candidate": 12.699653749587014
+      },
+      "screen_pass": true,
+      "all_comparisons_passed": false,
+      "failed": [
+        {
+          "cam": "000002.jpg",
+          "kind": "baseline_repeat",
+          "param": "rotation",
+          "shape": [
+            2048170,
+            4
+          ],
+          "max_abs": 0.000025615438062231988,
+          "relative_l1": 0.00010624160515712461,
+          "max_tolerance_ratio": 1.280653144289335,
+          "failed_elements": 1,
+          "nonfinite_elements": 0,
+          "passed": false
+        },
+        {
+          "cam": "000002.jpg",
+          "kind": "candidate",
+          "param": "rotation",
+          "shape": [
+            2048170,
+            4
+          ],
+          "max_abs": 0.00003464805558905937,
+          "relative_l1": 0.00016686724993934137,
+          "max_tolerance_ratio": 1.7322421434230277,
+          "failed_elements": 1,
+          "nonfinite_elements": 0,
+          "passed": false
+        }
+      ],
+      "source_changed": [],
+      "foreign": [],
+      "exitcode": 0
+    },
+    {
+      "file": "round2-final-truck15k-forge-vulkan-screen.json",
+      "points": 2048170,
+      "ms": {
+        "baseline": 12.731611875642557,
+        "candidate": 12.728370001423173
+      },
+      "screen_pass": true,
+      "all_comparisons_passed": false,
+      "failed": [
+        {
+          "cam": "000002.jpg",
+          "kind": "candidate",
+          "param": "rotation",
+          "shape": [
+            2048170,
+            4
+          ],
+          "max_abs": 0.00003464805558905937,
+          "relative_l1": 0.00013827023353102987,
+          "max_tolerance_ratio": 1.7322421434230277,
+          "failed_elements": 1,
+          "nonfinite_elements": 0,
+          "passed": false
+        }
+      ],
+      "source_changed": [],
+      "foreign": [],
+      "exitcode": 0
+    },
+    {
+      "file": "round2-final-truck15k-warp-cuda-screen.json",
+      "points": 2048170,
+      "ms": {
+        "baseline": 9.1233099999954,
+        "candidate": 9.11185687436955
+      },
+      "screen_pass": true,
+      "all_comparisons_passed": false,
+      "failed": [
+        {
+          "cam": "000002.jpg",
+          "kind": "baseline_repeat",
+          "param": "rotation",
+          "shape": [
+            2048170,
+            4
+          ],
+          "max_abs": 0.00004761232412420213,
+          "relative_l1": 0.00014373652900692517,
+          "max_tolerance_ratio": 2.3792591985153186,
+          "failed_elements": 1,
+          "nonfinite_elements": 0,
+          "passed": false
+        },
+        {
+          "cam": "000002.jpg",
+          "kind": "candidate",
+          "param": "rotation",
+          "shape": [
+            2048170,
+            4
+          ],
+          "max_abs": 0.00004761232412420213,
+          "relative_l1": 0.00014411042157728114,
+          "max_tolerance_ratio": 2.3792591985153186,
+          "failed_elements": 1,
+          "nonfinite_elements": 0,
+          "passed": false
+        }
+      ],
+      "source_changed": [],
+      "foreign": [],
+      "exitcode": 0
+    }
+  ],
+  "recipe": {
+    "status": "selected",
+    "seconds": 249.8277008999139,
+    "observations": 68,
+    "failed_observations": 0,
+    "ms": {
+      "ordinary": 9.658541249999999,
+      "selected": 9.670659375
+    },
+    "selected_passed": true,
+    "model_unchanged": true,
+    "source_changed": [],
+    "applicability": {
+      "schema": "taichi_forge.graph_recipe_applicability_report.v1",
+      "artifact_id": "graph-recipe-selection-artifact-v1:f38a558c252c862608ad8cd1fdcb9965a2b9572ec9b822f9d92ec564a2375da2",
+      "status": "applicable",
+      "structurally_resolvable": true,
+      "evidence_applicable": true,
+      "drift_fields": [],
+      "reason": "recipe structure and historical evidence contracts match"
+    },
+    "previously_rejected_program_view_candidate": [
+      {
+        "passed": true,
+        "mean_ms": 9.7495375,
+        "path": "vulkan_prepared_binding_plan",
+        "fallback_reason": "none"
+      },
+      {
+        "passed": true,
+        "mean_ms": 10.07914375,
+        "path": "vulkan_prepared_binding_plan",
+        "fallback_reason": "none"
+      }
+    ]
+  },
+  "standard_phase_rules": {
+    "warmup": "exclude first ten iterations, including the first step",
+    "evaluation": "exclude includes_eval=true from regular samples",
+    "transition_window": "exclude densification/retention/point retirement iteration through +2",
+    "sampling_limit": "Existing sampler observes first 10 and iteration%100 in {0,99}; small regular n is not stable throughput evidence",
+    "cost_scope": "init includes storage preparation; first_ms is wall boundary and may include stage changes; train_compute includes first/warm/densification costs. GPU edits are subintervals and must not be added again",
+    "memory": "NVML is device_used, not per-process. memory.csv device_used is CUDA mem_get_info and can differ from NVML; Torch/shared storage are separate ledgers and must not be summed",
+    "quality": "all held-out and sampled-train rows, point-count differences and nonfinite observations retained",
+    "missing": "null/pending means unavailable; zero counts only mean no observed samples"
+  },
+  "standard_phase_comparisons": [
+    {
+      "baseline": "forge-cuda-baseline",
+      "candidate": "forge-cuda-candidate",
+      "phase": "5000-5301",
+      "repeat": 0,
+      "status": "paired_complete",
+      "checkpoint_matches": true,
+      "regular_samples": {
+        "baseline": 3,
+        "candidate": 3
+      },
+      "limited_sample_warning": true,
+      "metrics": {
+        "init_and_load_s": {
+          "baseline": 4.788424699800089,
+          "candidate": 4.69199929991737,
+          "candidate_minus_baseline": -0.09642539988271892,
+          "candidate_delta_percent": -2.0137186220500536
+        },
+        "storage_prepare_s": {
+          "baseline": 0.00009719980880618095,
+          "candidate": 0.00008110003545880318,
+          "candidate_minus_baseline": -0.000016099773347377777,
+          "candidate_delta_percent": -16.563585407334656
+        },
+        "first_ms": {
+          "baseline": 767.4666000530124,
+          "candidate": 776.3722001109272,
+          "candidate_minus_baseline": 8.905600057914853,
+          "candidate_delta_percent": 1.1603892674026062
+        },
+        "loop_wall_s": {
+          "baseline": 4.413518500048667,
+          "candidate": 4.4652054000180215,
+          "candidate_minus_baseline": 0.05168689996935427,
+          "candidate_delta_percent": 1.1711041874818084,
+          "baseline_div_candidate": 0.9884245190671082
+        },
+        "train_compute_s": {
+          "baseline": 3.2700195000506938,
+          "candidate": 3.2838435999583453,
+          "candidate_minus_baseline": 0.013824099907651544,
+          "candidate_delta_percent": 0.4227528278481829,
+          "baseline_div_candidate": 0.9957902684805613
+        },
+        "eval_s": {
+          "baseline": 0.1392467999830842,
+          "candidate": 0.1844486000481993,
+          "candidate_minus_baseline": 0.045201800065115094,
+          "candidate_delta_percent": 32.46164369350409
+        },
+        "save_s": {
+          "baseline": 0,
+          "candidate": 0,
+          "candidate_minus_baseline": 0,
+          "candidate_delta_percent": null
+        },
+        "checkpoint_s": {
+          "baseline": 0,
+          "candidate": 0,
+          "candidate_minus_baseline": 0,
+          "candidate_delta_percent": null
+        },
+        "final_log_drain_s": {
+          "baseline": 1.0042522000148892,
+          "candidate": 0.9969132000114769,
+          "candidate_minus_baseline": -0.007339000003412366,
+          "candidate_delta_percent": -0.7307925243582813
+        },
+        "retention_change_s": {
+          "baseline": 0,
+          "candidate": 0,
+          "candidate_minus_baseline": 0,
+          "candidate_delta_percent": null
+        },
+        "point_retirement_s": {
+          "baseline": 0,
+          "candidate": 0,
+          "candidate_minus_baseline": 0,
+          "candidate_delta_percent": null
+        },
+        "regular_sample_median_gpu_ms": {
+          "baseline": 7.287295818328857,
+          "candidate": 7.246240139007568,
+          "candidate_minus_baseline": -0.04105567932128906,
+          "candidate_delta_percent": -0.5633870278468289,
+          "baseline_div_candidate": 1.0056657906077775
+        },
+        "nvml_full_process_peak_device_bytes": {
+          "baseline": 8431001600,
+          "candidate": 8019959808,
+          "candidate_minus_baseline": -411041792,
+          "candidate_delta_percent": -4.875361333106609
+        },
+        "driver_training_boundary_peak_bytes": {
+          "baseline": 8086159360,
+          "candidate": 7912095744,
+          "candidate_minus_baseline": -174063616,
+          "candidate_delta_percent": -2.1526117437289827
+        },
+        "torch_allocator_peak_allocated_bytes": {
+          "baseline": 5444535296,
+          "candidate": 5445234176,
+          "candidate_minus_baseline": 698880,
+          "candidate_delta_percent": 0.012836357228018791
+        },
+        "torch_allocator_peak_reserved_bytes": {
+          "baseline": 7075790848,
+          "candidate": 6939475968,
+          "candidate_minus_baseline": -136314880,
+          "candidate_delta_percent": -1.9264967397747523
+        },
+        "held_out_psnr": {
+          "baseline": 23.29218679666519,
+          "candidate": 23.294971823692322,
+          "candidate_minus_baseline": 0.002785027027130127,
+          "candidate_delta_percent": 0.011956915215582953
+        },
+        "held_out_ssim": {
+          "baseline": 0.8351921439170837,
+          "candidate": 0.835102915763855,
+          "candidate_minus_baseline": -0.00008922815322875977,
+          "candidate_delta_percent": -0.010683547957035522
+        },
+        "held_out_l1": {
+          "baseline": 0.04154330474557355,
+          "candidate": 0.0415940776001662,
+          "candidate_minus_baseline": 0.00005077285459265113,
+          "candidate_delta_percent": 0.12221669629703946
+        },
+        "final_points": {
+          "baseline": 1576546,
+          "candidate": 1576469,
+          "candidate_minus_baseline": -77,
+          "candidate_delta_percent": -0.004884094723534016
+        }
+      },
+      "nonfinite_records": {
+        "baseline": [],
+        "candidate": []
+      }
+    },
+    {
+      "baseline": "forge-vulkan-baseline",
+      "candidate": "forge-vulkan-candidate",
+      "phase": "5000-5301",
+      "repeat": 0,
+      "status": "paired_complete",
+      "checkpoint_matches": true,
+      "regular_samples": {
+        "baseline": 3,
+        "candidate": 3
+      },
+      "limited_sample_warning": true,
+      "metrics": {
+        "init_and_load_s": {
+          "baseline": 5.813630999997258,
+          "candidate": 5.724699599901214,
+          "candidate_minus_baseline": -0.08893140009604394,
+          "candidate_delta_percent": -1.5297049313258038
+        },
+        "storage_prepare_s": {
+          "baseline": 0.03872489999048412,
+          "candidate": 0.03935930016450584,
+          "candidate_minus_baseline": 0.0006344001740217209,
+          "candidate_delta_percent": 1.638222885475793
+        },
+        "first_ms": {
+          "baseline": 513.7847999576479,
+          "candidate": 548.174099996686,
+          "candidate_minus_baseline": 34.38930003903806,
+          "candidate_delta_percent": 6.693327642599156
+        },
+        "loop_wall_s": {
+          "baseline": 5.627012599958107,
+          "candidate": 5.6113237999379635,
+          "candidate_minus_baseline": -0.01568880002014339,
+          "candidate_delta_percent": -0.2788122425789519,
+          "baseline_div_candidate": 1.0027959177868717
+        },
+        "train_compute_s": {
+          "baseline": 4.386114900000393,
+          "candidate": 4.415787500096485,
+          "candidate_minus_baseline": 0.029672600096091628,
+          "candidate_delta_percent": 0.6765121473696123,
+          "baseline_div_candidate": 0.9932803378569636
+        },
+        "eval_s": {
+          "baseline": 0.2563986999448389,
+          "candidate": 0.2447205998469144,
+          "candidate_minus_baseline": -0.011678100097924471,
+          "candidate_delta_percent": -4.554664317891188
+        },
+        "save_s": {
+          "baseline": 0,
+          "candidate": 0,
+          "candidate_minus_baseline": 0,
+          "candidate_delta_percent": null
+        },
+        "checkpoint_s": {
+          "baseline": 0,
+          "candidate": 0,
+          "candidate_minus_baseline": 0,
+          "candidate_delta_percent": null
+        },
+        "final_log_drain_s": {
+          "baseline": 0.9844990000128746,
+          "candidate": 0.9508156999945641,
+          "candidate_minus_baseline": -0.03368330001831055,
+          "candidate_delta_percent": -3.421364574049346
+        },
+        "retention_change_s": {
+          "baseline": 0,
+          "candidate": 0,
+          "candidate_minus_baseline": 0,
+          "candidate_delta_percent": null
+        },
+        "point_retirement_s": {
+          "baseline": 0,
+          "candidate": 0,
+          "candidate_minus_baseline": 0,
+          "candidate_delta_percent": null
+        },
+        "regular_sample_median_gpu_ms": {
+          "baseline": 11.927167892456055,
+          "candidate": 11.47043228149414,
+          "candidate_minus_baseline": -0.45673561096191406,
+          "candidate_delta_percent": -3.8293718599433757,
+          "baseline_div_candidate": 1.0398185177117334
+        },
+        "nvml_full_process_peak_device_bytes": {
+          "baseline": 8272195584,
+          "candidate": 8243621888,
+          "candidate_minus_baseline": -28573696,
+          "candidate_delta_percent": -0.3454185253461195
+        },
+        "driver_training_boundary_peak_bytes": {
+          "baseline": 9459736576,
+          "candidate": 9445056512,
+          "candidate_minus_baseline": -14680064,
+          "candidate_delta_percent": -0.15518470183667477
+        },
+        "torch_allocator_peak_allocated_bytes": {
+          "baseline": 4658219008,
+          "candidate": 4622292480,
+          "candidate_minus_baseline": -35926528,
+          "candidate_delta_percent": -0.7712502984144831
+        },
+        "torch_allocator_peak_reserved_bytes": {
+          "baseline": 4940890112,
+          "candidate": 4898947072,
+          "candidate_minus_baseline": -41943040,
+          "candidate_delta_percent": -0.8488964346349714
+        },
+        "held_out_psnr": {
+          "baseline": 23.303157091140747,
+          "candidate": 23.327842950820923,
+          "candidate_minus_baseline": 0.02468585968017578,
+          "candidate_delta_percent": 0.10593354189574189
+        },
+        "held_out_ssim": {
+          "baseline": 0.8355386257171631,
+          "candidate": 0.8356533050537109,
+          "candidate_minus_baseline": 0.00011467933654785156,
+          "candidate_delta_percent": 0.013725198694358731
+        },
+        "held_out_l1": {
+          "baseline": 0.04151378036476672,
+          "candidate": 0.04134456458268687,
+          "candidate_minus_baseline": -0.00016921578207984567,
+          "candidate_delta_percent": -0.4076135215656307
+        },
+        "final_points": {
+          "baseline": 1576581,
+          "candidate": 1576524,
+          "candidate_minus_baseline": -57,
+          "candidate_delta_percent": -0.0036154184275938306
+        }
+      },
+      "nonfinite_records": {
+        "baseline": [],
+        "candidate": []
+      }
+    },
+    {
+      "baseline": "forge-vulkan-baseline",
+      "candidate": "forge-vulkan-candidate",
+      "phase": "15000-15101",
+      "repeat": 0,
+      "status": "paired_complete",
+      "checkpoint_matches": true,
+      "regular_samples": {
+        "baseline": 2,
+        "candidate": 2
+      },
+      "limited_sample_warning": true,
+      "metrics": {
+        "init_and_load_s": {
+          "baseline": 6.196767000015825,
+          "candidate": 6.160814200062305,
+          "candidate_minus_baseline": -0.0359527999535203,
+          "candidate_delta_percent": -0.580186409355532
+        },
+        "storage_prepare_s": {
+          "baseline": 0.0387553998734802,
+          "candidate": 0.04053270001895726,
+          "candidate_minus_baseline": 0.0017773001454770565,
+          "candidate_delta_percent": 4.585941962356688
+        },
+        "first_ms": {
+          "baseline": 503.9361999370158,
+          "candidate": 498.1776000931859,
+          "candidate_minus_baseline": -5.75859984382987,
+          "candidate_delta_percent": -1.142723988582206
+        },
+        "loop_wall_s": {
+          "baseline": 3.3843751000240445,
+          "candidate": 3.3597959000617266,
+          "candidate_minus_baseline": -0.024579199962317944,
+          "candidate_delta_percent": -0.7262551944122064,
+          "baseline_div_candidate": 1.007315682468053
+        },
+        "train_compute_s": {
+          "baseline": 2.10292820003815,
+          "candidate": 2.1028063998091966,
+          "candidate_minus_baseline": -0.00012180022895336151,
+          "candidate_delta_percent": -0.005791934738963445,
+          "baseline_div_candidate": 1.0000579227022346
+        },
+        "eval_s": {
+          "baseline": 0.2976263000164181,
+          "candidate": 0.27693430008366704,
+          "candidate_minus_baseline": -0.02069199993275106,
+          "candidate_delta_percent": -6.952342562337277
+        },
+        "save_s": {
+          "baseline": 0,
+          "candidate": 0,
+          "candidate_minus_baseline": 0,
+          "candidate_delta_percent": null
+        },
+        "checkpoint_s": {
+          "baseline": 0,
+          "candidate": 0,
+          "candidate_minus_baseline": 0,
+          "candidate_delta_percent": null
+        },
+        "final_log_drain_s": {
+          "baseline": 0.9838205999694765,
+          "candidate": 0.9800552001688629,
+          "candidate_minus_baseline": -0.0037653998006135225,
+          "candidate_delta_percent": -0.3827323600187227
+        },
+        "retention_change_s": {
+          "baseline": 0.00002150004729628563,
+          "candidate": 0.000021799933165311813,
+          "candidate_minus_baseline": 2.998858690261841e-7,
+          "candidate_delta_percent": 1.3948149271187482
+        },
+        "point_retirement_s": {
+          "baseline": 0.000004400033503770828,
+          "candidate": 0.000006200047209858894,
+          "candidate_minus_baseline": 0.000001800013706088066,
+          "candidate_delta_percent": 40.90909090909092
+        },
+        "regular_sample_median_gpu_ms": {
+          "baseline": 15.863823413848877,
+          "candidate": 15.294111728668213,
+          "candidate_minus_baseline": -0.5697116851806641,
+          "candidate_delta_percent": -3.5912634067983507,
+          "baseline_div_candidate": 1.0372503938305069
+        },
+        "nvml_full_process_peak_device_bytes": {
+          "baseline": 7082913792,
+          "candidate": 7032582144,
+          "candidate_minus_baseline": -50331648,
+          "candidate_delta_percent": -0.7106065311263343
+        },
+        "driver_training_boundary_peak_bytes": {
+          "baseline": 9297993728,
+          "candidate": 9197330432,
+          "candidate_minus_baseline": -100663296,
+          "candidate_delta_percent": -1.0826345870385223
+        },
+        "torch_allocator_peak_allocated_bytes": {
+          "baseline": 3704652288,
+          "candidate": 3704652288,
+          "candidate_minus_baseline": 0,
+          "candidate_delta_percent": 0
+        },
+        "torch_allocator_peak_reserved_bytes": {
+          "baseline": 3898605568,
+          "candidate": 3898605568,
+          "candidate_minus_baseline": 0,
+          "candidate_delta_percent": 0
+        },
+        "held_out_psnr": {
+          "baseline": 24.898238718509674,
+          "candidate": 24.89808851480484,
+          "candidate_minus_baseline": -0.00015020370483398438,
+          "candidate_delta_percent": -0.0006032704020997315
+        },
+        "held_out_ssim": {
+          "baseline": 0.8789436221122742,
+          "candidate": 0.878943920135498,
+          "candidate_minus_baseline": 2.980232238769531e-7,
+          "candidate_delta_percent": 0.00003390697838057122
+        },
+        "held_out_l1": {
+          "baseline": 0.033812426088843495,
+          "candidate": 0.0338145752903074,
+          "candidate_minus_baseline": 0.000002149201463907957,
+          "candidate_delta_percent": 0.006356247428862538
+        },
+        "final_points": {
+          "baseline": 2048170,
+          "candidate": 2048170,
+          "candidate_minus_baseline": 0,
+          "candidate_delta_percent": 0
+        }
+      },
+      "nonfinite_records": {
+        "baseline": [],
+        "candidate": []
+      }
+    },
+    {
+      "baseline": "forge-cuda-baseline",
+      "candidate": "forge-cuda-candidate",
+      "phase": "15000-15101",
+      "repeat": 0,
+      "status": "paired_complete",
+      "checkpoint_matches": true,
+      "regular_samples": {
+        "baseline": 2,
+        "candidate": 2
+      },
+      "limited_sample_warning": true,
+      "metrics": {
+        "init_and_load_s": {
+          "baseline": 5.148924899986014,
+          "candidate": 5.07418609992601,
+          "candidate_minus_baseline": -0.074738800060004,
+          "candidate_delta_percent": -1.4515418560524518
+        },
+        "storage_prepare_s": {
+          "baseline": 0.00010949978604912758,
+          "candidate": 0.00009019998833537102,
+          "candidate_minus_baseline": -0.00001929979771375656,
+          "candidate_delta_percent": -17.625420478079857
+        },
+        "first_ms": {
+          "baseline": 838.7396999169141,
+          "candidate": 852.6085000485182,
+          "candidate_minus_baseline": 13.868800131604075,
+          "candidate_delta_percent": 1.6535285182015302
+        },
+        "loop_wall_s": {
+          "baseline": 3.083248399896547,
+          "candidate": 3.1156166999135166,
+          "candidate_minus_baseline": 0.03236830001696944,
+          "candidate_delta_percent": 1.0498116213424558,
+          "baseline_div_candidate": 0.9896109492487096
+        },
+        "train_compute_s": {
+          "baseline": 1.877830300014466,
+          "candidate": 1.8798499996773899,
+          "candidate_minus_baseline": 0.002019699662923813,
+          "candidate_delta_percent": 0.10755496185721469,
+          "baseline_div_candidate": 0.9989256059455432
+        },
+        "eval_s": {
+          "baseline": 0.1643117000348866,
+          "candidate": 0.20774310012347996,
+          "candidate_minus_baseline": 0.043431400088593364,
+          "candidate_delta_percent": 26.432323492101915
+        },
+        "save_s": {
+          "baseline": 0,
+          "candidate": 0,
+          "candidate_minus_baseline": 0,
+          "candidate_delta_percent": null
+        },
+        "checkpoint_s": {
+          "baseline": 0,
+          "candidate": 0,
+          "candidate_minus_baseline": 0,
+          "candidate_delta_percent": null
+        },
+        "final_log_drain_s": {
+          "baseline": 1.0411063998471946,
+          "candidate": 1.0280236001126468,
+          "candidate_minus_baseline": -0.013082799734547734,
+          "candidate_delta_percent": -1.256624657812877
+        },
+        "retention_change_s": {
+          "baseline": 0,
+          "candidate": 0,
+          "candidate_minus_baseline": 0,
+          "candidate_delta_percent": null
+        },
+        "point_retirement_s": {
+          "baseline": 0,
+          "candidate": 0,
+          "candidate_minus_baseline": 0,
+          "candidate_delta_percent": null
+        },
+        "regular_sample_median_gpu_ms": {
+          "baseline": 11.21732759475708,
+          "candidate": 11.098383903503418,
+          "candidate_minus_baseline": -0.11894369125366211,
+          "candidate_delta_percent": -1.0603567583178708,
+          "baseline_div_candidate": 1.0107172082248943
+        },
+        "nvml_full_process_peak_device_bytes": {
+          "baseline": 6098968576,
+          "candidate": 5998305280,
+          "candidate_minus_baseline": -100663296,
+          "candidate_delta_percent": -1.6504970429937815
+        },
+        "driver_training_boundary_peak_bytes": {
+          "baseline": 6863519744,
+          "candidate": 6762856448,
+          "candidate_minus_baseline": -100663296,
+          "candidate_delta_percent": -1.4666424772508124
+        },
+        "torch_allocator_peak_allocated_bytes": {
+          "baseline": 4122560512,
+          "candidate": 4122560512,
+          "candidate_minus_baseline": 0,
+          "candidate_delta_percent": 0
+        },
+        "torch_allocator_peak_reserved_bytes": {
+          "baseline": 4672454656,
+          "candidate": 4622123008,
+          "candidate_minus_baseline": -50331648,
+          "candidate_delta_percent": -1.0771992818671472
+        },
+        "held_out_psnr": {
+          "baseline": 24.89821082353592,
+          "candidate": 24.89815330505371,
+          "candidate_minus_baseline": -0.00005751848220825195,
+          "candidate_delta_percent": -0.0002310145199468927
+        },
+        "held_out_ssim": {
+          "baseline": 0.8789438009262085,
+          "candidate": 0.8789439797401428,
+          "candidate_minus_baseline": 1.7881393432617188e-7,
+          "candidate_delta_percent": 0.000020344182893872187
+        },
+        "held_out_l1": {
+          "baseline": 0.03381280897883698,
+          "candidate": 0.033813757821917534,
+          "candidate_minus_baseline": 9.488430805504322e-7,
+          "candidate_delta_percent": 0.002806164613966544
+        },
+        "final_points": {
+          "baseline": 2048170,
+          "candidate": 2048170,
+          "candidate_minus_baseline": 0,
+          "candidate_delta_percent": 0
+        }
+      },
+      "nonfinite_records": {
+        "baseline": [],
+        "candidate": []
+      }
+    }
+  ],
+  "raw_evidence_root": "C:/Users/Administrator/Documents/Codex/2026-12-03/wo-m/work/full-training-routing-5090",
+  "curves": [
+    "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\stage-optimization-round2\\truck-standard-phases\\truck-demand-final-a\\analysis\\15000-15101-curves.png",
+    "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\stage-optimization-round2\\truck-standard-phases\\truck-demand-final-a\\analysis\\15000-15101-curves.svg",
+    "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\stage-optimization-round2\\truck-standard-phases\\truck-demand-final-a\\analysis\\5000-5301-curves.png",
+    "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\stage-optimization-round2\\truck-standard-phases\\truck-demand-final-a\\analysis\\5000-5301-curves.svg"
+  ],
+  "checks": {
+    "program_view_regressions": 12,
+    "final_cuda_regressions": 2,
+    "cpu_final": {
+      "geometry_frozen_baseline_cases": 10,
+      "stage_graph": "passed",
+      "public_recipe_search_restore_drift": "passed"
+    },
+    "runtime_execution": "Python 3.14",
+    "syntax_target": "Python 3.10",
+    "python310_syntax_files": 113
+  },
+  "policy": {
+    "graph_default": false,
+    "geometry": "auto: CUDA; Vulkan only without requested screen gradients; CPU separate",
+    "forward_vote": "withdrawn",
+    "known_exception": "Rare Truck rotation/geometry tolerance failures retained without relaxing tolerances; not all numerical comparisons pass."
+  },
+  "gswarp_implementation_commits": [
+    "58b7ec1",
+    "5b752cf"
+  ],
+  "trainer_narrow_patch_verified": [
+    {
+      "file": "train.py",
+      "only_reviewed_patch": true
+    },
+    {
+      "file": "gaussian_renderer/__init__.py",
+      "only_reviewed_patch": true
+    }
+  ]
+}
