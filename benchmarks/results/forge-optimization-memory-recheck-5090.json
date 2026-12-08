@@ -1,0 +1,226 @@
+{
+  "scope": "Retrospective same-NVML-API check, existing qualified ABBA runs; no additional GPU jobs.",
+  "sampling": "Whole-device memory sampled about every 120 ms. Steady interval uses the recorded 5006..5302 completion-clock range.",
+  "runs": {
+    "count_overlap": {
+      "baseline": [
+        {
+          "run": "goal-count-fixed-0",
+          "steady_nvml_median_bytes": 8197681152.0,
+          "steady_nvml_sample_peak_bytes": 9670733824,
+          "process_nvml_peak_bytes": 9670733824,
+          "torch_peak_allocated": 5228431360,
+          "torch_peak_reserved": 6090129408,
+          "source_sha256": {
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-count-fixed-0.json": "2562825388d1785bfde8ee25cd50fea56080220e04587d3e193754c3d3e70740",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-count-fixed-0-monitor.json": "ff14eb6d3fd94534106a1acdbacf37250d457bf8b860534179d3c4f963b94796"
+          }
+        },
+        {
+          "run": "goal-count-fixed-5",
+          "steady_nvml_median_bytes": 8197681152.0,
+          "steady_nvml_sample_peak_bytes": 10350669824,
+          "process_nvml_peak_bytes": 10350669824,
+          "torch_peak_allocated": 5228431360,
+          "torch_peak_reserved": 6090129408,
+          "source_sha256": {
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-count-fixed-5.json": "73dde99a857888a68e1029242a30af996f6ca2f5448e59649a1d1c61129cddc0",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-count-fixed-5-monitor.json": "57466b4d6b36a4987b205ccdf622fd2c62f60289a800f4b48e1a383eea8477a4"
+          }
+        }
+      ],
+      "candidate": [
+        {
+          "run": "goal-count-fixed-1",
+          "steady_nvml_median_bytes": 8195584000.0,
+          "steady_nvml_sample_peak_bytes": 9489002496,
+          "process_nvml_peak_bytes": 9489002496,
+          "torch_peak_allocated": 5228425728,
+          "torch_peak_reserved": 6096420864,
+          "source_sha256": {
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-count-fixed-1.json": "535ef1fcc6e6e63f6cfd5dff76aaf53cd108eb672570e9aeb83975e59e0cda68",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-count-fixed-1-monitor.json": "0c1f07070947a69154d0c28393702b9af04fa8d9cd4514512d5988b0a91027fa"
+          }
+        },
+        {
+          "run": "goal-count-fixed-4",
+          "steady_nvml_median_bytes": 8195584000.0,
+          "steady_nvml_sample_peak_bytes": 9569284096,
+          "process_nvml_peak_bytes": 9569284096,
+          "torch_peak_allocated": 5228425728,
+          "torch_peak_reserved": 6096420864,
+          "source_sha256": {
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-count-fixed-4.json": "97dcece89eda05ac1d47f1ff015c15e2abaf9c6761c9c0b71302fa18e5401a88",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-count-fixed-4-monitor.json": "e4acf2d9b21839cb69ad4343ab27fa967eb68674d480bf7cd7af0800a49d0425"
+          }
+        }
+      ],
+      "interpretation": "Count overlap retains the same live tensor sizes; steady NVML median is unchanged within 2 MiB."
+    },
+    "compact_raster_vulkan": {
+      "baseline": [
+        {
+          "run": "goal-patch-vulkan-0",
+          "steady_nvml_median_bytes": 8195584000.0,
+          "steady_nvml_sample_peak_bytes": 9849450496,
+          "process_nvml_peak_bytes": 9849450496,
+          "torch_peak_allocated": 5228425728,
+          "torch_peak_reserved": 6096420864,
+          "source_sha256": {
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-patch-vulkan-0.json": "476521a77a4f843cedbeb2a65021d059eb9161a962ec77654ef4620b3e763488",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-patch-vulkan-0-monitor.json": "208cac96a9f1a087c2329929616837942bc1c06a77e88b0a6d5e83ad98dde62e"
+          }
+        },
+        {
+          "run": "goal-patch-vulkan-3",
+          "steady_nvml_median_bytes": 8195584000.0,
+          "steady_nvml_sample_peak_bytes": 9916559360,
+          "process_nvml_peak_bytes": 9916559360,
+          "torch_peak_allocated": 5228425728,
+          "torch_peak_reserved": 6096420864,
+          "source_sha256": {
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-patch-vulkan-3.json": "a6e4a11e2d700ce98fd25784125436702a12385db0c37a3d467b098a7f2b897f",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-patch-vulkan-3-monitor.json": "7de2f283c76e5700e2a5640950fa5e51eec99abd1f08a8c6691c5c0f5df94435"
+          }
+        }
+      ],
+      "candidate": [
+        {
+          "run": "goal-patch-vulkan-1",
+          "steady_nvml_median_bytes": 8233332736,
+          "steady_nvml_sample_peak_bytes": 9945919488,
+          "process_nvml_peak_bytes": 9945919488,
+          "torch_peak_allocated": 5229801472,
+          "torch_peak_reserved": 6125780992,
+          "source_sha256": {
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-patch-vulkan-1.json": "67371fa3ce25bef9c9894dcdf89a392d86bb39bd620bc4f73fe5c09cc3770110",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-patch-vulkan-1-monitor.json": "731647a600375c744587aca683ab4283602b8aff1c7ebef556d7eff07340a379"
+          }
+        },
+        {
+          "run": "goal-patch-vulkan-2",
+          "steady_nvml_median_bytes": 8233332736.0,
+          "steady_nvml_sample_peak_bytes": 10359058432,
+          "process_nvml_peak_bytes": 10359058432,
+          "torch_peak_allocated": 5229818880,
+          "torch_peak_reserved": 6098518016,
+          "source_sha256": {
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-patch-vulkan-2.json": "3d71af27004f43181083d9c5d1b28d21433aca55ca03f0ae2a5dbf88169014f5",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-patch-vulkan-2-monitor.json": "363d65e62d229176fc5b6c23fa4783f89e6557b624d25ea8718dea9e3fe3b8e9"
+          }
+        }
+      ],
+      "interpretation": "Allocation graph is unchanged; CUDA exact Torch allocation/reserve match, Vulkan effective peak +1.32 MiB and steady NVML +36 MiB with floating trajectory-dependent bin coverage. Whole-device sampled peaks vary strongly between repeated controls and do not establish a strict zero-byte physical peak guarantee."
+    },
+    "compact_raster_cuda": {
+      "baseline": [
+        {
+          "run": "goal-patch-cuda-0",
+          "steady_nvml_median_bytes": 7522934784,
+          "steady_nvml_sample_peak_bytes": 7925587968,
+          "process_nvml_peak_bytes": 7988502528,
+          "torch_peak_allocated": 5961349120,
+          "torch_peak_reserved": 8071938048,
+          "source_sha256": {
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-patch-cuda-0.json": "e9c3b5efbe9dfe1691a452b470d86496837b45949c8c440f2082975b6fe9fe91",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-patch-cuda-0-monitor.json": "5bf98897def189b39de065cf0595c9a144a01c5d606e59d94759db1e7ba32ca9"
+          }
+        },
+        {
+          "run": "goal-patch-cuda-3",
+          "steady_nvml_median_bytes": 7522934784.0,
+          "steady_nvml_sample_peak_bytes": 9217433600,
+          "process_nvml_peak_bytes": 9217433600,
+          "torch_peak_allocated": 5961349120,
+          "torch_peak_reserved": 8071938048,
+          "source_sha256": {
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-patch-cuda-3.json": "0c62e8bc06b55f12565d863467a220abdee04c8c8611322a786050ea86f20d6e",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-patch-cuda-3-monitor.json": "1eeb3078b58f481bc5173d0c9ec72821b05ff53861519b151c2f82af4a02ff46"
+          }
+        }
+      ],
+      "candidate": [
+        {
+          "run": "goal-patch-cuda-1",
+          "steady_nvml_median_bytes": 7522934784.0,
+          "steady_nvml_sample_peak_bytes": 8850432000,
+          "process_nvml_peak_bytes": 8850432000,
+          "torch_peak_allocated": 5961349120,
+          "torch_peak_reserved": 8071938048,
+          "source_sha256": {
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-patch-cuda-1.json": "2e67d7e399db38ddc78dc21cca299d37a7017de8b26643bd0956ec593439adae",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-patch-cuda-1-monitor.json": "5e8b4cd4cc548b3de20c5bed8ea4a0f02583ef7bb112494d631a3838d8ac61f9"
+          }
+        },
+        {
+          "run": "goal-patch-cuda-2",
+          "steady_nvml_median_bytes": 7522934784.0,
+          "steady_nvml_sample_peak_bytes": 8917540864,
+          "process_nvml_peak_bytes": 8917540864,
+          "torch_peak_allocated": 5961349120,
+          "torch_peak_reserved": 8071938048,
+          "source_sha256": {
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-patch-cuda-2.json": "7909f68aca1cdc0b6f906a29ac011eba0b401df29b4bf1bd8d50c238dd124940",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-patch-cuda-2-monitor.json": "7752d6d91ad3981deb0afe8915f3f2553d6370a6d9b4a56540eeb6db80b02876"
+          }
+        }
+      ],
+      "interpretation": "Allocation graph is unchanged; CUDA exact Torch allocation/reserve match, Vulkan effective peak +1.32 MiB and steady NVML +36 MiB with floating trajectory-dependent bin coverage. Whole-device sampled peaks vary strongly between repeated controls and do not establish a strict zero-byte physical peak guarantee."
+    },
+    "composed_densification": {
+      "baseline": [
+        {
+          "run": "goal-densify-training-vulkan-0",
+          "steady_nvml_median_bytes": 8195584000.0,
+          "steady_nvml_sample_peak_bytes": 10356961280,
+          "process_nvml_peak_bytes": 10356961280,
+          "torch_peak_allocated": 5228649984,
+          "torch_peak_reserved": 6096420864,
+          "source_sha256": {
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-densify-training-vulkan-0.json": "363dfd9eb1562d9151222659de2120f5b3ab9b1918f4058096ec4f06be7d51b1",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-densify-training-vulkan-0-monitor.json": "19a5b3a9a81acbdae65a52900a7638355a6ab24a799f4b38ab7d12702db1d086"
+          }
+        },
+        {
+          "run": "goal-densify-training-vulkan-3",
+          "steady_nvml_median_bytes": 8195584000.0,
+          "steady_nvml_sample_peak_bytes": 9916559360,
+          "process_nvml_peak_bytes": 9916559360,
+          "torch_peak_allocated": 5228712960,
+          "torch_peak_reserved": 6096420864,
+          "source_sha256": {
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-densify-training-vulkan-3.json": "284df77dfac010388fafbcb2fcc560770ce6e1dd0ec2fdd38a7dc8bf60418d3e",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-densify-training-vulkan-3-monitor.json": "524b3e53dd3c6dccffc2ffaea0c6f40b93d2fe4ff77c613eb479f2f55877ef8a"
+          }
+        }
+      ],
+      "candidate": [
+        {
+          "run": "goal-densify-training-vulkan-1",
+          "steady_nvml_median_bytes": 7885205504.0,
+          "steady_nvml_sample_peak_bytes": 8292052992,
+          "process_nvml_peak_bytes": 8905273344,
+          "torch_peak_allocated": 5168555008,
+          "torch_peak_reserved": 5567938560,
+          "source_sha256": {
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-densify-training-vulkan-1.json": "005613bbb68fef33f0d2f22476207d76393ca19bcba7a9eedddc27611961ddb7",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-densify-training-vulkan-1-monitor.json": "5b049b0e880de200199c96ab045d5ed7e8652ae60ecfa88f2ecbb06bdafdf56e"
+          }
+        },
+        {
+          "run": "goal-densify-training-vulkan-2",
+          "steady_nvml_median_bytes": 7885205504,
+          "steady_nvml_sample_peak_bytes": 9188388864,
+          "process_nvml_peak_bytes": 9188388864,
+          "torch_peak_allocated": 5168558080,
+          "torch_peak_reserved": 5567938560,
+          "source_sha256": {
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-densify-training-vulkan-2.json": "8f63b3f9a247b384c18d67f2a19ca83b010eeea34cf5a387d6e681344823e2db",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-densify-training-vulkan-2-monitor.json": "b3b6491b50cf7b04f6a632a76061fee7a817302b121fc53426d3e812cd286824"
+          }
+        }
+      ],
+      "interpretation": "Composed Vulkan editing lowers Torch peak allocation/reserve and steady NVML median by about 296 MiB; repeat process peaks also lower."
+    }
+  }
+}

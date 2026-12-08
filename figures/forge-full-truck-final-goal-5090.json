@@ -1,0 +1,92 @@
+{
+  "Forge CUDA": {
+    "phases": {
+      "eval_s": 1.0370594998821616,
+      "save_s": 8.543119300156832,
+      "checkpoint_s": 5.760460500139743,
+      "final_log_drain_s": 0.0022685998119413853,
+      "storage_prepare_s": 7.890001870691776e-05,
+      "init_and_load_s": 4.8931251999456435,
+      "first_ms": 1019.544499926269,
+      "loop_wall_s": 356.4967875999864,
+      "train_compute_s": 341.15387969999574
+    },
+    "final_points": 2048170,
+    "last_phase_step_median_ms": 10.107327938079834,
+    "last_phase_step_mean_ms": 10.392673060099284,
+    "densification_gpu_total_ms": 5436.50396156311,
+    "memory_tail_device_min_bytes": 7314407424,
+    "memory_tail_device_max_bytes": 7691894784,
+    "final_test": {
+      "iteration": "30000",
+      "split": "test",
+      "l1": "0.030591853894293308",
+      "psnr": "25.468131065368652",
+      "num_cameras": "32",
+      "num_gaussians": "2048170"
+    },
+    "source": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-final-truck-forge-cuda",
+    "nvml_peak_bytes": 9196462080,
+    "nvml_tail_median_bytes": 6860234752.0
+  },
+  "Forge VULKAN": {
+    "phases": {
+      "eval_s": 1.3295597995165735,
+      "save_s": 8.64146769978106,
+      "checkpoint_s": 5.741064799949527,
+      "final_log_drain_s": 0.0014586001634597778,
+      "storage_prepare_s": 0.03435830003581941,
+      "init_and_load_s": 5.638753199949861,
+      "first_ms": 1195.3312000259757,
+      "loop_wall_s": 463.83107590000145,
+      "train_compute_s": 448.11752500059083
+    },
+    "final_points": 2058650,
+    "last_phase_step_median_ms": 14.133312225341797,
+    "last_phase_step_mean_ms": 14.541567592620849,
+    "densification_gpu_total_ms": 2901.4207725524902,
+    "memory_tail_device_min_bytes": 13822205952,
+    "memory_tail_device_max_bytes": 13876731904,
+    "final_test": {
+      "iteration": "30000",
+      "split": "test",
+      "l1": "0.030776836501900107",
+      "psnr": "25.438683331012726",
+      "num_cameras": "32",
+      "num_gaussians": "2058650"
+    },
+    "source": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-final-truck-forge-vulkan",
+    "nvml_peak_bytes": 10795003904,
+    "nvml_tail_median_bytes": 9476091904.0
+  },
+  "Warp CUDA": {
+    "phases": {
+      "eval_s": 0.9645406000781804,
+      "save_s": 8.347086900146678,
+      "checkpoint_s": 0.0,
+      "final_log_drain_s": 0.19178619980812073,
+      "storage_prepare_s": 3.4700147807598114e-05,
+      "init_and_load_s": 4.41004309989512,
+      "first_ms": 242.81230010092258,
+      "loop_wall_s": 284.07638940005563,
+      "train_compute_s": 274.57297570002265
+    },
+    "final_points": 2055044,
+    "last_phase_step_median_ms": 9.087200164794922,
+    "last_phase_step_mean_ms": 9.659445104599,
+    "densification_gpu_total_ms": 5391.902900695801,
+    "memory_tail_device_min_bytes": 7209549824,
+    "memory_tail_device_max_bytes": 7268270080,
+    "final_test": {
+      "iteration": "30000",
+      "split": "test",
+      "l1": "0.031007088371552527",
+      "psnr": "25.41496878862381",
+      "num_cameras": "32",
+      "num_gaussians": "2055044"
+    },
+    "source": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-full-truck-warp-cuda",
+    "nvml_peak_bytes": 8804294656,
+    "nvml_tail_median_bytes": 6432415744.0
+  }
+}

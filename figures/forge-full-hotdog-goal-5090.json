@@ -1,0 +1,62 @@
+{
+  "Forge CUDA": {
+    "phases": {
+      "eval_s": 7.036160199902952,
+      "save_s": 0.5774413999170065,
+      "checkpoint_s": 0.0,
+      "final_log_drain_s": 0.29785559978336096,
+      "storage_prepare_s": 7.54999928176403e-05,
+      "init_and_load_s": 14.426579599967226,
+      "first_ms": 1012.1404000092298,
+      "loop_wall_s": 372.28516749991104,
+      "train_compute_s": 364.3737103003077
+    },
+    "final_points": 157586,
+    "last_phase_step_median_ms": 12.13430404663086,
+    "last_phase_step_mean_ms": 11.923116397857665,
+    "densification_gpu_total_ms": 1858.9863004684448,
+    "memory_tail_device_min_bytes": 5775097856,
+    "memory_tail_device_max_bytes": 5798166528,
+    "final_test": {
+      "iteration": "30000",
+      "split": "test",
+      "l1": "0.0035485467908438297",
+      "psnr": "37.795652379989626",
+      "num_cameras": "200",
+      "num_gaussians": "157586"
+    },
+    "source": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-full-hotdog-forge-cuda",
+    "nvml_peak_bytes": 5115404288,
+    "nvml_tail_median_bytes": 4976992256.0
+  },
+  "Forge VULKAN": {
+    "phases": {
+      "eval_s": 6.89188010012731,
+      "save_s": 0.6431464999914169,
+      "checkpoint_s": 0.0,
+      "final_log_drain_s": 0.2884994000196457,
+      "storage_prepare_s": 0.03245129995048046,
+      "init_and_load_s": 15.012522300006822,
+      "first_ms": 654.1301000397652,
+      "loop_wall_s": 425.31559480004944,
+      "train_compute_s": 417.49206879991107
+    },
+    "final_points": 158023,
+    "last_phase_step_median_ms": 12.999743938446045,
+    "last_phase_step_mean_ms": 13.147902507781982,
+    "densification_gpu_total_ms": 1246.5634508132935,
+    "memory_tail_device_min_bytes": 9824231424,
+    "memory_tail_device_max_bytes": 9958449152,
+    "final_test": {
+      "iteration": "30000",
+      "split": "test",
+      "l1": "0.003543408524710685",
+      "psnr": "37.79565196037293",
+      "num_cameras": "200",
+      "num_gaussians": "158023"
+    },
+    "source": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-full-hotdog-forge-vulkan",
+    "nvml_peak_bytes": 7183503360,
+    "nvml_tail_median_bytes": 7049285632.0
+  }
+}

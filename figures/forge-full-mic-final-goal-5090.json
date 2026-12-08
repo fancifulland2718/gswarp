@@ -1,0 +1,62 @@
+{
+  "Forge CUDA": {
+    "phases": {
+      "eval_s": 8.103089600102976,
+      "save_s": 0.9688337999396026,
+      "checkpoint_s": 0.0,
+      "final_log_drain_s": 0.11959079978987575,
+      "storage_prepare_s": 7.080007344484329e-05,
+      "init_and_load_s": 13.720899000065401,
+      "first_ms": 1029.6773998998106,
+      "loop_wall_s": 304.79662630008534,
+      "train_compute_s": 295.6051121002529
+    },
+    "final_points": 277356,
+    "last_phase_step_median_ms": 10.18287992477417,
+    "last_phase_step_mean_ms": 10.277461732228597,
+    "densification_gpu_total_ms": 2117.7136068344116,
+    "memory_tail_device_min_bytes": 5892538368,
+    "memory_tail_device_max_bytes": 5892538368,
+    "final_test": {
+      "iteration": "30000",
+      "split": "test",
+      "l1": "0.002799068801687099",
+      "psnr": "36.04057289123535",
+      "num_cameras": "200",
+      "num_gaussians": "277356"
+    },
+    "source": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-final-mic-forge-cuda",
+    "nvml_peak_bytes": 5228650496,
+    "nvml_tail_median_bytes": 5094432768.0
+  },
+  "Forge VULKAN": {
+    "phases": {
+      "eval_s": 9.133748799795285,
+      "save_s": 0.9733935999684036,
+      "checkpoint_s": 0.0,
+      "final_log_drain_s": 0.11931030009873211,
+      "storage_prepare_s": 0.03323039994575083,
+      "init_and_load_s": 14.460216299863532,
+      "first_ms": 869.6624001022428,
+      "loop_wall_s": 422.9892527000047,
+      "train_compute_s": 412.7628000001423
+    },
+    "final_points": 276793,
+    "last_phase_step_median_ms": 14.130047798156738,
+    "last_phase_step_mean_ms": 14.171301746368409,
+    "densification_gpu_total_ms": 1418.6874933242798,
+    "memory_tail_device_min_bytes": 12420546560,
+    "memory_tail_device_max_bytes": 12575735808,
+    "final_test": {
+      "iteration": "30000",
+      "split": "test",
+      "l1": "0.0027859114139573648",
+      "psnr": "36.106192893981934",
+      "num_cameras": "200",
+      "num_gaussians": "276793"
+    },
+    "source": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-final-mic-forge-vulkan",
+    "nvml_peak_bytes": 8625315840,
+    "nvml_tail_median_bytes": 8409309184.0
+  }
+}

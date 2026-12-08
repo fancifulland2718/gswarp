@@ -1,0 +1,62 @@
+{
+  "Forge CUDA": {
+    "phases": {
+      "eval_s": 2.5286149997264147,
+      "save_s": 7.40529439994134,
+      "checkpoint_s": 0.0,
+      "final_log_drain_s": 0.6314979000017047,
+      "storage_prepare_s": 8.010002784430981e-05,
+      "init_and_load_s": 6.597811100073159,
+      "first_ms": 1025.679900078103,
+      "loop_wall_s": 1040.1404700998683,
+      "train_compute_s": 1029.5750628001988
+    },
+    "final_points": 1842518,
+    "last_phase_step_median_ms": 34.31928062438965,
+    "last_phase_step_mean_ms": 35.061535619099935,
+    "densification_gpu_total_ms": 4725.87371635437,
+    "memory_tail_device_min_bytes": 9629663232,
+    "memory_tail_device_max_bytes": 9996664832,
+    "final_test": {
+      "iteration": "30000",
+      "split": "test",
+      "l1": "0.020867719218648714",
+      "psnr": "30.336663015957537",
+      "num_cameras": "29",
+      "num_gaussians": "1842518"
+    },
+    "source": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-full-playroom-forge-cuda",
+    "nvml_peak_bytes": 10888863744,
+    "nvml_tail_median_bytes": 9165004800.0
+  },
+  "Forge VULKAN": {
+    "phases": {
+      "eval_s": 1.5674440001603216,
+      "save_s": 7.196803199825808,
+      "checkpoint_s": 0.0,
+      "final_log_drain_s": 0.6483495000284165,
+      "storage_prepare_s": 0.038544599898159504,
+      "init_and_load_s": 7.224075400037691,
+      "first_ms": 578.7678000051528,
+      "loop_wall_s": 832.9581702998839,
+      "train_compute_s": 823.5455735998694
+    },
+    "final_points": 1837778,
+    "last_phase_step_median_ms": 27.378768920898438,
+    "last_phase_step_mean_ms": 27.831680653889975,
+    "densification_gpu_total_ms": 2649.8783292770386,
+    "memory_tail_device_min_bytes": 15834849280,
+    "memory_tail_device_max_bytes": 15863422976,
+    "final_test": {
+      "iteration": "30000",
+      "split": "test",
+      "l1": "0.020969169792430156",
+      "psnr": "30.357928572029902",
+      "num_cameras": "29",
+      "num_gaussians": "1837778"
+    },
+    "source": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-full-playroom-forge-vulkan",
+    "nvml_peak_bytes": 13178695680,
+    "nvml_tail_median_bytes": 11619725312.0
+  }
+}

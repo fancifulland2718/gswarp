@@ -1,0 +1,62 @@
+{
+  "Forge CUDA": {
+    "phases": {
+      "eval_s": 7.806869599735364,
+      "save_s": 1.1272948000114411,
+      "checkpoint_s": 0.0,
+      "final_log_drain_s": 0.24671099986881018,
+      "storage_prepare_s": 7.580011151731014e-05,
+      "init_and_load_s": 14.558999100001529,
+      "first_ms": 1015.4467998072505,
+      "loop_wall_s": 323.03371859993786,
+      "train_compute_s": 313.85284320032224
+    },
+    "final_points": 317894,
+    "last_phase_step_median_ms": 10.69476842880249,
+    "last_phase_step_mean_ms": 10.786726608276368,
+    "densification_gpu_total_ms": 2081.915422439575,
+    "memory_tail_device_min_bytes": 6089670656,
+    "memory_tail_device_max_bytes": 6108545024,
+    "final_test": {
+      "iteration": "30000",
+      "split": "test",
+      "l1": "0.013101643489208073",
+      "psnr": "26.22765654563904",
+      "num_cameras": "200",
+      "num_gaussians": "317894"
+    },
+    "source": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-full-drums-forge-cuda",
+    "nvml_peak_bytes": 5557903360,
+    "nvml_tail_median_bytes": 5310439424.0
+  },
+  "Forge VULKAN": {
+    "phases": {
+      "eval_s": 8.070437600370497,
+      "save_s": 1.1496399999596179,
+      "checkpoint_s": 0.0,
+      "final_log_drain_s": 0.25224910001270473,
+      "storage_prepare_s": 0.03230610000900924,
+      "init_and_load_s": 15.19763549999334,
+      "first_ms": 657.1248001419008,
+      "loop_wall_s": 387.55342740006745,
+      "train_compute_s": 378.08110069972463
+    },
+    "final_points": 318873,
+    "last_phase_step_median_ms": 12.455872058868408,
+    "last_phase_step_mean_ms": 12.606139539082845,
+    "densification_gpu_total_ms": 1420.364830493927,
+    "memory_tail_device_min_bytes": 12432351232,
+    "memory_tail_device_max_bytes": 12581249024,
+    "final_test": {
+      "iteration": "30000",
+      "split": "test",
+      "l1": "0.013079003205057234",
+      "psnr": "26.238057403564454",
+      "num_cameras": "200",
+      "num_gaussians": "318873"
+    },
+    "source": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-full-drums-forge-vulkan",
+    "nvml_peak_bytes": 8611295232,
+    "nvml_tail_median_bytes": 8420454400.0
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "Forge CUDA": {
+    "phases": {
+      "eval_s": 6.860775700071827,
+      "save_s": 0.9612826001830399,
+      "checkpoint_s": 0.0,
+      "final_log_drain_s": 0.2623002000618726,
+      "storage_prepare_s": 7.830001413822174e-05,
+      "init_and_load_s": 14.385332999983802,
+      "first_ms": 1020.9759999997914,
+      "loop_wall_s": 279.3282373000402,
+      "train_compute_s": 271.24387879972346
+    },
+    "final_points": 237743,
+    "last_phase_step_median_ms": 9.381183624267578,
+    "last_phase_step_mean_ms": 9.107723525365193,
+    "densification_gpu_total_ms": 1809.2757377624512,
+    "memory_tail_device_min_bytes": 5863178240,
+    "memory_tail_device_max_bytes": 5863178240,
+    "final_test": {
+      "iteration": "30000",
+      "split": "test",
+      "l1": "0.008226168961264194",
+      "psnr": "30.137853507995604",
+      "num_cameras": "200",
+      "num_gaussians": "237743"
+    },
+    "source": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-full-materials-forge-cuda",
+    "nvml_peak_bytes": 5167833088,
+    "nvml_tail_median_bytes": 5065072640.0
+  },
+  "Forge VULKAN": {
+    "phases": {
+      "eval_s": 7.065613899612799,
+      "save_s": 0.9249668000265956,
+      "checkpoint_s": 0.0,
+      "final_log_drain_s": 0.24967400007881224,
+      "storage_prepare_s": 0.03323609987273812,
+      "init_and_load_s": 14.96588629996404,
+      "first_ms": 676.733799977228,
+      "loop_wall_s": 354.45877750008367,
+      "train_compute_s": 346.21852280036546
+    },
+    "final_points": 236311,
+    "last_phase_step_median_ms": 10.93779182434082,
+    "last_phase_step_mean_ms": 10.934662386576335,
+    "densification_gpu_total_ms": 1261.5251836776733,
+    "memory_tail_device_min_bytes": 11777474560,
+    "memory_tail_device_max_bytes": 11777474560,
+    "final_test": {
+      "iteration": "30000",
+      "split": "test",
+      "l1": "0.008236033800058067",
+      "psnr": "30.129073572158813",
+      "num_cameras": "200",
+      "num_gaussians": "236311"
+    },
+    "source": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-full-materials-forge-vulkan",
+    "nvml_peak_bytes": 8160124928,
+    "nvml_tail_median_bytes": 8080433152.0
+  }
+}

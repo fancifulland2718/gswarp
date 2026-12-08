@@ -1,0 +1,62 @@
+{
+  "Forge CUDA": {
+    "phases": {
+      "eval_s": 1.5979994994122535,
+      "save_s": 4.283411300042644,
+      "checkpoint_s": 0.0,
+      "final_log_drain_s": 0.5482162998523563,
+      "storage_prepare_s": 8.120015263557434e-05,
+      "init_and_load_s": 5.57460829988122,
+      "first_ms": 1010.4402001015842,
+      "loop_wall_s": 444.29712410015054,
+      "train_compute_s": 437.8674970008433
+    },
+    "final_points": 1099005,
+    "last_phase_step_median_ms": 8.493296146392822,
+    "last_phase_step_mean_ms": 9.414758790334066,
+    "densification_gpu_total_ms": 3355.850929260254,
+    "memory_tail_device_min_bytes": 6840451072,
+    "memory_tail_device_max_bytes": 6892879872,
+    "final_test": {
+      "iteration": "30000",
+      "split": "test",
+      "l1": "0.05787114583347973",
+      "psnr": "22.009219596260472",
+      "num_cameras": "38",
+      "num_gaussians": "1099005"
+    },
+    "source": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-full-train-forge-cuda",
+    "nvml_peak_bytes": 7285956608,
+    "nvml_tail_median_bytes": 6042345472.0
+  },
+  "Forge VULKAN": {
+    "phases": {
+      "eval_s": 1.7259243002627045,
+      "save_s": 4.406543000135571,
+      "checkpoint_s": 0.0,
+      "final_log_drain_s": 0.5248203999362886,
+      "storage_prepare_s": 0.03191559994593263,
+      "init_and_load_s": 6.188275600085035,
+      "first_ms": 627.9935999773443,
+      "loop_wall_s": 495.5936360999476,
+      "train_compute_s": 488.93634839961305
+    },
+    "final_points": 1092413,
+    "last_phase_step_median_ms": 11.800911903381348,
+    "last_phase_step_mean_ms": 12.570462697347006,
+    "densification_gpu_total_ms": 2061.3106231689453,
+    "memory_tail_device_min_bytes": 13222944768,
+    "memory_tail_device_max_bytes": 13222944768,
+    "final_test": {
+      "iteration": "30000",
+      "split": "test",
+      "l1": "0.05730795575992057",
+      "psnr": "22.05841757121839",
+      "num_cameras": "38",
+      "num_gaussians": "1092413"
+    },
+    "source": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-full-train-forge-vulkan",
+    "nvml_peak_bytes": 9704353792,
+    "nvml_tail_median_bytes": 8997154816.0
+  }
+}

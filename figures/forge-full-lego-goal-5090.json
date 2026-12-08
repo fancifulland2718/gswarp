@@ -1,0 +1,92 @@
+{
+  "Forge CUDA": {
+    "phases": {
+      "eval_s": 8.754064100096002,
+      "save_s": 1.0695347001310438,
+      "checkpoint_s": 0.0,
+      "final_log_drain_s": 0.2668369000311941,
+      "storage_prepare_s": 7.539987564086914e-05,
+      "init_and_load_s": 15.236568899825215,
+      "first_ms": 1030.5101000703871,
+      "loop_wall_s": 381.54012990021147,
+      "train_compute_s": 371.4496941999532
+    },
+    "final_points": 299570,
+    "last_phase_step_median_ms": 12.775872230529785,
+    "last_phase_step_mean_ms": 12.793160991668701,
+    "densification_gpu_total_ms": 2119.828001976013,
+    "memory_tail_device_min_bytes": 6083379200,
+    "memory_tail_device_max_bytes": 6083379200,
+    "final_test": {
+      "iteration": "30000",
+      "split": "test",
+      "l1": "0.004808799313614145",
+      "psnr": "36.059413747787474",
+      "num_cameras": "200",
+      "num_gaussians": "299570"
+    },
+    "source": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-full-lego-forge-cuda-repeat",
+    "nvml_peak_bytes": 5614526464,
+    "nvml_tail_median_bytes": 5285273600.0
+  },
+  "Forge VULKAN": {
+    "phases": {
+      "eval_s": 8.134448600234464,
+      "save_s": 1.0524498000741005,
+      "checkpoint_s": 0.0,
+      "final_log_drain_s": 0.2936968000140041,
+      "storage_prepare_s": 0.035333999898284674,
+      "init_and_load_s": 15.589539100183174,
+      "first_ms": 678.3553999848664,
+      "loop_wall_s": 410.4770785998553,
+      "train_compute_s": 400.99648339953274
+    },
+    "final_points": 299273,
+    "last_phase_step_median_ms": 13.178336143493652,
+    "last_phase_step_mean_ms": 13.304072132110596,
+    "densification_gpu_total_ms": 1366.9854369163513,
+    "memory_tail_device_min_bytes": 12016992256,
+    "memory_tail_device_max_bytes": 12153307136,
+    "final_test": {
+      "iteration": "30000",
+      "split": "test",
+      "l1": "0.004818006601417437",
+      "psnr": "36.042873573303225",
+      "num_cameras": "200",
+      "num_gaussians": "299273"
+    },
+    "source": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-full-lego-forge-vulkan",
+    "nvml_peak_bytes": 8338604032,
+    "nvml_tail_median_bytes": 8202289152.0
+  },
+  "Warp CUDA": {
+    "phases": {
+      "eval_s": 3.1913071998860687,
+      "save_s": 1.3152350999880582,
+      "checkpoint_s": 0.0,
+      "final_log_drain_s": 0.2710724000353366,
+      "storage_prepare_s": 3.1800009310245514e-05,
+      "init_and_load_s": 14.856717900140211,
+      "first_ms": 262.3417000286281,
+      "loop_wall_s": 139.33750170003623,
+      "train_compute_s": 134.55988700012676
+    },
+    "final_points": 300742,
+    "last_phase_step_median_ms": 4.416192054748535,
+    "last_phase_step_mean_ms": 4.466718104680379,
+    "densification_gpu_total_ms": 2007.6970252990723,
+    "memory_tail_device_min_bytes": 5724766208,
+    "memory_tail_device_max_bytes": 5779292160,
+    "final_test": {
+      "iteration": "30000",
+      "split": "test",
+      "l1": "0.004814463588409126",
+      "psnr": "36.05139055252075",
+      "num_cameras": "200",
+      "num_gaussians": "300742"
+    },
+    "source": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-03\\wo-m\\work\\full-training-routing-5090\\goal-full-lego-warp-cuda",
+    "nvml_peak_bytes": 5048295424,
+    "nvml_tail_median_bytes": 4981186560.0
+  }
+}
