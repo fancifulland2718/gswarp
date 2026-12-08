@@ -41,7 +41,8 @@ def _horizontal(x: ti.template(), y: ti.template(), p, row, col):
         for k in ti.static(range(-5, 6)):
             if 0 <= col + k < x.shape[2]:
                 a, b = x[p, row, col + k], y[p, row, col + k]
-                total += gaussian_weight(k) * ti.math.vec4(a, b, a * a + b * b, a * b)
+                difference = a - b
+                total += gaussian_weight(k) * ti.math.vec4(a, b, a * a + b * b, difference * difference)
     return total
 
 
@@ -67,17 +68,26 @@ def _vertical(xi: image, yi: image, crop: ti.i32, out: image, grad: partials, tr
             for k in ti.static(range(-5, 6)):
                 for axis in ti.static(range(4)):
                     total[axis] += gaussian_weight(k) * shared[axis, r + k + 5, c]
-            x, y, s, xy = total
+            x, y, s, difference_square = total
             a = x * x + y * y + 0.0001
             b = s - x * x - y * y + 0.0009
-            c1 = 2 * x * y + 0.0001
-            d = 2 * (xy - x * y) + 0.0009
-            inv = 1 / (a * b)
-            value = c1 * d * inv
+            difference = x - y
+            inverse_a, inverse_b = 1 / a, 1 / b
+            # SSIM = (1 - (mu_x-mu_y)^2/A) * (1 - Var(x-y)/B).
+            # Accumulating squared differences avoids subtracting two nearly
+            # equal covariance moments. Identical inputs give exactly one,
+            # without higher precision or another intermediate buffer.
+            luminance_error = difference * difference * inverse_a
+            contrast_error = (difference_square - difference * difference) * inverse_b
+            luminance, contrast = 1 - luminance_error, 1 - contrast_error
+            value = luminance * contrast
             out[p, h, w] = value
             if ti.static(train):
+                # Partials with respect to E[x], E[x^2+y^2], E[(x-y)^2].
                 grad[p, h, w] = ti.math.vec3(
-                    2 * (y * (d - c1) * inv + x * value * (1 / b - 1 / a)), -value / b, 2 * c1 * inv
+                    2 * (contrast * inverse_a * (x * luminance_error - difference)
+                         + luminance * inverse_b * (difference - x * contrast_error)),
+                    luminance * contrast_error * inverse_b, -luminance * inverse_b
                 )
         ti.simt.block.sync()
 
@@ -123,7 +133,8 @@ def _adjoint_y(
                 for axis in ti.static(range(3)):
                     total[axis] += gaussian_weight(k) * shared[axis, r + k + 5, c]
             out[p, h, w] = (scale[0] * inverse_count) * (
-                total.x + 2 * x[p, h, w] * total.y + y[p, h, w] * total.z
+                total.x + 2 * x[p, h, w] * total.y
+                + 2 * (x[p, h, w] - y[p, h, w]) * total.z
             )
         ti.simt.block.sync()
 
