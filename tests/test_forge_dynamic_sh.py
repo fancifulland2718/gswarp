@@ -184,6 +184,38 @@ def run():
         assert storage.statistics()['retired_bytes'] == 0
     print('dynamic SH: exact Adam/parameter equivalence and lifetime checks passed')
 
+    # A phase change affects idle history only. Aliases/native views survive a
+    # zero budget, current storage stays bound, and editing can resume later.
+    with VulkanSHStorage(optimizer(23), share_rest_gradient=True) as storage:
+        alias = storage.parameters['f_rest'].detach()
+        expected = alias.clone()
+        native = ti.interop.from_external(alias, element_shape=(3,))
+        storage.select(torch.ones(storage.count, dtype=torch.bool, device=device))
+        current = storage.parameters['f_rest']
+        pointer = current.data_ptr()
+        gradient_bytes = storage.statistics()['gradient_bytes']
+        storage.set_idle_budget(0)
+        assert storage.statistics()['pinned_bytes'] > 0
+        torch.testing.assert_close(alias, expected, atol=0, rtol=0)
+        del alias, native
+        gc.collect()
+        torch.cuda.synchronize()
+        storage.collect()
+        assert storage.statistics()['retired_bytes'] == 0
+        assert storage.statistics()['gradient_bytes'] == gradient_bytes
+        assert storage.parameters['f_rest'].data_ptr() == pointer
+        torch.testing.assert_close(current, expected, atol=0, rtol=0)
+        for invalid in (-1, 1.5):
+            with pytest.raises(ValueError):
+                storage.set_idle_budget(invalid)
+        assert storage.statistics()['idle_budget_bytes'] == 0
+        del current
+        storage.set_idle_budget(1024**2)
+        storage.select(torch.ones(storage.count, dtype=torch.bool, device=device))
+        assert storage.statistics()['retired_bytes'] > 0
+        torch.testing.assert_close(storage.parameters['f_rest'], expected, atol=0, rtol=0)
+    print('dynamic SH: phase retention preserves loans/current data and resumes edits')
+
     from gswarp import GaussianRasterizer, GaussianRasterizationSettings
     from gswarp._internal.backends.forge.shared_storage import _sh_parameters
     opt = optimizer(37)

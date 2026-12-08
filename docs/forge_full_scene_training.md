@@ -441,6 +441,10 @@ with VulkanSHStorage(optimizer, idle_bytes=1024**3) as storage:
     assign(storage.select(keep_mask))
     # collect 放在旧模型引用释放之后的方便边界；闲置预算不是显存硬上限。
     storage.collect()
+    # 应用明确停止拓扑编辑后，回收旧代际，保留当前参数和共享梯度。
+    storage.set_idle_budget(0)
+    # 若之后恢复编辑，可以恢复缓存预算。
+    storage.set_idle_budget(1024**3)
 ```
 
 `append` 和 `select` 始终生成无梯度的新参数，包括空追加和全真筛选，保留原训练器当步

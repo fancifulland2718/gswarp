@@ -403,6 +403,21 @@ class VulkanSHStorage:
             raise ValueError('Replacement must preserve shape, dtype and device')
         return self._rebuild('replace', (name, tensor), self.count, _SH if name in _SH else (name,))
 
+    def set_idle_budget(self, idle_bytes):
+        """Change reusable storage retention at an application phase boundary.
+
+        A zero budget retires unused old generations after topology freezes;
+        the current parameters, gradients and outstanding loans stay intact.
+        The caller can restore a budget before resuming topology edits. This
+        does not synchronize unfinished work; collect polls it subsequently.
+        Eligible native ownership retirement can still wait, as with collect.
+        """
+        self._check_context()
+        if not isinstance(idle_bytes, int) or idle_bytes < 0:
+            raise ValueError('idle_bytes must be a nonnegative integer')
+        self._idle_bytes = idle_bytes
+        self.collect()
+
     def collect(self):
         """Poll completion, then trim eligible generations to the idle budget.
 
@@ -426,6 +441,7 @@ class VulkanSHStorage:
     def statistics(self):
         self._check_context()
         return dict(points=self.count, capacity=self._current.capacity,
+                    idle_budget_bytes=self._idle_bytes,
                     allocations=self._allocations, reuses=self._reuses,
                     current_bytes=self._current.nbytes,
                     retired_bytes=sum(g.nbytes for g in self._retired),
